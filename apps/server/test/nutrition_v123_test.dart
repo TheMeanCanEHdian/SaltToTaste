@@ -735,10 +735,20 @@ void main() {
         }
       });
 
+      // RE-PIN (PB2b batch, v125): the sugar 746784 (← 169655) and the egg
+      // 748967 (← 171287) are panel-fill TABLE OWNS. On the UNWIDENED side
+      // they publish no sugars number, so the fill writes their entries' 269
+      // there — 99.8 and 0.37 — while on the widened side their own 269.3
+      // (99.8, 0.2) stands (own-first per def); the flour |0 790085 (←
+      // 168893) gains 269 0.41 on BOTH sides. Was: sugars moves by exactly
+      // grams x 99.8 / 100 + grams x 0.2 / 100 (24.956284585758), a 29.4264,
+      // b 54.382684585758.
       test('A SUGAR LINE: 100-percent-whole-wheat-pancakes|1 "2 tablespoons '
-          'sugar" on 746784 "Sugars, granulated" (269.3 = 99.8) and |7 "2 '
-          'large eggs" on 748967 "Eggs, Grade A, Large, egg whole" (0.2): '
-          'sugars moves by exactly grams x 99.8 / 100 + grams x 0.2 / 100', () {
+          'sugar" on 746784 "Sugars, granulated" (269.3 = 99.8; the fill '
+          '169655 269 = 99.8 on the unwidened side) and |7 "2 large eggs" on '
+          '748967 "Eggs, Grade A, Large, egg whole" (0.2; the fill 171287 '
+          '0.37): sugars moves by grams x (99.8 - 99.8) / 100 + grams x (0.2 '
+          '- 0.37) / 100', () {
         final sugar = gramsAt(_pancakes, 1);
         final eggs = gramsAt(_pancakes, 7);
         // The fixture compute's grams (the v122 rows print 24.81 and 100.00).
@@ -748,11 +758,32 @@ void main() {
         expect(_entry('748967')['nutrients'], containsPair('269.3', 0.2));
         final a = totalsOf('unwidened', _pancakes)['sugars'] as double;
         final b = totalsOf('widened', _pancakes)['sugars'] as double;
-        // By hand: 24.805896378514547 x 0.998 + 100 x 0.002 = 24.956284585758.
-        expect(b - a, closeTo(sugar * 99.8 / 100 + eggs * 0.2 / 100, 1e-9));
-        expect(b - a, closeTo(24.956284585758, 1e-9));
-        expect(a, closeTo(29.4264, 1e-9));
-        expect(b, closeTo(54.382684585758, 1e-9));
+        final flour = gramsAt(_pancakes, 0);
+        expect(flour, 311.8445);
+        // By hand: 24.805896378514547 x 0 + 100 x (0.2 - 0.37) / 100 = -0.17.
+        expect(
+          b - a,
+          closeTo(
+            sugar * (99.8 - 99.8) / 100 + eggs * (0.2 - 0.37) / 100,
+            1e-9,
+          ),
+        );
+        expect(b - a, closeTo(-0.17, 1e-9));
+        // a = 29.4264 + 24.805896378514547 x 0.998 + 100 x 0.0037 +
+        // 311.8445 x 0.0041; b = 54.382684585758 + 311.8445 x 0.0041.
+        expect(
+          a,
+          closeTo(
+            29.4264 +
+                sugar * 99.8 / 100 +
+                eggs * 0.37 / 100 +
+                flour * 0.41 / 100,
+            1e-9,
+          ),
+        );
+        expect(a, closeTo(55.831247035758, 1e-9));
+        expect(b, closeTo(54.382684585758 + flour * 0.41 / 100, 1e-9));
+        expect(b, closeTo(55.661247035758, 1e-9));
       });
 
       test('THE ORDER: best-baked-apples|0 on 1750342 "Apples, granny smith, '
@@ -767,9 +798,23 @@ void main() {
         final a = totalsOf('unwidened', _apples)['sugars'] as double;
         final b = totalsOf('widened', _apples)['sugars'] as double;
         expect(b, a);
-        expect(b, closeTo(259.715126337141, 1e-9));
-        // The other rows' share: 259.715126337 - 98.909704530.
-        expect(b - 928.72962 * 10.65 / 100, closeTo(160.805421807, 1e-8));
+        // RE-PIN (PB2b batch, v125): the pecans |3 2346395 (← 170182, 269
+        // 3.97) and the oats |5 2346396 (← 173904, 269 0.99) gain sugars on
+        // both sides (+1.622492197): was 259.715126337141, the other rows'
+        // share 160.805421807. The apples' own 269 stands (1750342 ← 171688
+        // fills no sugars).
+        expect(
+          b,
+          closeTo(
+            259.715126337141 +
+                gramsAt(_apples, 3) * 3.97 / 100 +
+                gramsAt(_apples, 5) * 0.99 / 100,
+            1e-9,
+          ),
+        );
+        expect(b, closeTo(261.337618534, 1e-9));
+        // The other rows' share: 261.337618534 - 98.909704530.
+        expect(b - 928.72962 * 10.65 / 100, closeTo(162.427914004, 1e-8));
       });
 
       test("onions 790646's fiber stays 1.9 (291); 293's 2.71 is never read; "
@@ -836,9 +881,9 @@ void main() {
                     as Map<String, dynamic>;
             expect(response.statusCode, 200);
             final perServing = body['per_serving'] as Map<String, dynamic>;
-            // 54.382684585758 / 15 = 3.6255 -> 3.63 (unwidened: 29.4264 / 15
-            // -> 1.96).
-            expect((perServing['sugars'] as Map)['amount'], 3.63);
+            // RE-PIN (PB2b batch, v125): 55.661247035758 / 15 = 3.7107 ->
+            // 3.71 (the flour's filled 269; was 54.382684585758 / 15 -> 3.63).
+            expect((perServing['sugars'] as Map)['amount'], 3.71);
           } finally {
             client.close();
             await server.close(force: true);

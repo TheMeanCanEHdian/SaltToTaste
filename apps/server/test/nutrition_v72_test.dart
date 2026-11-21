@@ -6403,6 +6403,8 @@ const Set<(String, String?)> _m86Moved = {
 const List<_Totals> _totals = [
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 1713.63 /serving, batch
   // 1713.63, fat 117.6809, protein 20.5184, sodium 1184.5820.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 71.5961 → 72.0109
+  // (energy, fat, protein unmoved).
   (
     '0975-foolproof-all-butter-dough-for-single-crust-pie.yaml',
     null,
@@ -6410,7 +6412,7 @@ const List<_Totals> _totals = [
     '1712.99',
     '1712.99',
     '117.6804',
-    '71.5961',
+    '72.0109',
     '33.2250',
     '4.2683',
     '20.5184',
@@ -6422,6 +6424,8 @@ const List<_Totals> _totals = [
   // RE-PIN (M87 batch, v91, Q1 (b′)): |9 routed to its own Basic White Rice
   // (+467.58; the replay 580.26 → 697.16): was 580.26, 2321.05, 68.7589,
   // 14.1413, 35.3805, 13.4463, 134.6738, 7165.1080.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 13.5330 → 14.6699;
+  // sodium 5231.4682 → 5232.4202 (energy, fat, protein unmoved).
   (
     '0521-fried-rice-with-shrimp-pork-and-shiitakes.yaml',
     null,
@@ -6429,13 +6433,15 @@ const List<_Totals> _totals = [
     '697.16',
     '2788.63',
     '70.7017',
-    '13.5330',
+    '14.6699',
     '34.6932',
     '12.8459',
     '141.8911',
-    '5231.4682',
+    '5232.4202',
     '826.0367',
   ),
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 8.8173 → 8.8488;
+  // cholesterol 0.0000 → 46.4932 (energy, fat, protein unmoved).
   (
     '1094-kimchi-bokkeumbap-kimchi-fried-rice.yaml',
     null,
@@ -6443,15 +6449,17 @@ const List<_Totals> _totals = [
     '380.11',
     '1520.43',
     '58.0036',
-    '8.8173',
+    '8.8488',
     '23.1241',
     '21.8644',
     '42.2448',
     '3940.7926',
-    '0.0000',
+    '46.4932',
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 803.21 /serving, batch
   // 3212.84, fat 105.9561, protein 133.6436, sodium 4993.7805.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 17.4871 → 18.6283;
+  // sodium 8488.9672 → 8491.0072 (energy, fat, protein unmoved).
   (
     '0523-nasi-goreng-indonesian-style-fried-rice.yaml',
     null,
@@ -6461,15 +6469,17 @@ const List<_Totals> _totals = [
     // RE-PIN (M86 batch, v90, 958: 2512381 rice): was 3202.59.
     '3246.55',
     '105.9561',
-    '17.4871',
+    '18.6283',
     '41.2971',
     '34.9194',
     '133.6404',
     // RE-PIN (M108 batch, v121): sodium was 4993.0252 (its step salt now
     // counted on SR 173468; every other column unchanged).
-    '8488.9672',
+    '8491.0072',
     '1369.7123',
   ),
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 3.7520 → 4.8851
+  // (energy, fat, protein unmoved).
   (
     '0523-nasi-goreng-indonesian-style-fried-rice.yaml',
     'Faux Leftover Rice',
@@ -6478,7 +6488,7 @@ const List<_Totals> _totals = [
     '1738.68',
     '1738.68',
     '32.1547',
-    '3.7520',
+    '4.8851',
     '11.8720',
     '10.7520',
     '28.3102',
@@ -6502,6 +6512,8 @@ const List<_Totals> _totals = [
   ),
   // v71: 669.02 /serving, batch 2676.07, fat 145.5555
   // RE-PIN (M82 batch, v84): was 634.73, 2538.91, 144.6737, 26.4382, 741.0719 (the replay 634.77 → 642.01).
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 43.2788 → 43.6155
+  // (energy, fat, protein unmoved).
   (
     '0962-peach-crisp.yaml',
     null,
@@ -6515,7 +6527,7 @@ const List<_Totals> _totals = [
     // test's compute): was 2511.15.
     '2506.90',
     '144.7907',
-    '43.2788',
+    '43.6155',
     '61.1988',
     '28.1095',
     // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
@@ -6529,6 +6541,8 @@ const List<_Totals> _totals = [
   // v71: 584.35 /serving, batch 4674.79, fat 215.2484
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 567.20 /serving, batch
   // 4537.62, fat 214.3666, protein 57.1481, sodium 2834.6677.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 94.0349 → 95.2425
+  // (energy, fat, protein unmoved).
   (
     '0982-fresh-peach-pie.yaml',
     null,
@@ -6536,7 +6550,7 @@ const List<_Totals> _totals = [
     '566.38',
     '4531.01',
     '214.3635',
-    '94.0349',
+    '95.2425',
     '70.1381',
     '29.4708',
     '57.1457',
@@ -6545,6 +6559,8 @@ const List<_Totals> _totals = [
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 3461.98 /serving, batch
   // 3461.98, fat 210.9655, protein 47.5568, sodium 2358.5668.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 93.9782 → 94.9736
+  // (energy, fat, protein unmoved).
   (
     '0982-fresh-peach-pie.yaml',
     'Pie Dough for Lattice-Top Pie',
@@ -6552,7 +6568,7 @@ const List<_Totals> _totals = [
     '3460.70',
     '3460.70',
     '210.9645',
-    '93.9782',
+    '94.9736',
     '70.1277',
     '29.4433',
     '47.5568',
@@ -6562,6 +6578,8 @@ const List<_Totals> _totals = [
   // v71: 584.35 /serving, batch 4674.79, fat 215.2484
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 567.20 /serving, batch
   // 4537.62, fat 214.3666, protein 57.1481, sodium 2834.6677.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 94.0349 → 95.2425
+  // (energy, fat, protein unmoved).
   (
     '1115-fresh-peach-pie-with-all-butter-lattice-top.yaml',
     null,
@@ -6569,7 +6587,7 @@ const List<_Totals> _totals = [
     '566.38',
     '4531.01',
     '214.3635',
-    '94.0349',
+    '95.2425',
     '70.1381',
     '29.4708',
     '57.1457',
@@ -6578,6 +6596,8 @@ const List<_Totals> _totals = [
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 3461.98 /serving, batch
   // 3461.98, fat 210.9655, protein 47.5568, sodium 2358.5668.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 93.9782 → 94.9736
+  // (energy, fat, protein unmoved).
   (
     '1115-fresh-peach-pie-with-all-butter-lattice-top.yaml',
     'Pie Dough for Lattice-Top Pie',
@@ -6585,7 +6605,7 @@ const List<_Totals> _totals = [
     '3460.70',
     '3460.70',
     '210.9645',
-    '93.9782',
+    '94.9736',
     '70.1277',
     '29.4433',
     '47.5568',
@@ -6595,6 +6615,8 @@ const List<_Totals> _totals = [
   // v71: 363.24 /serving, batch 2905.95, fat 155.0338
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 351.81 /serving, batch
   // 2814.50, fat 154.4459, protein 27.1541, sodium 1862.9319.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 93.0750 → 93.6312
+  // (energy, fat, protein unmoved).
   (
     '1006-peach-tarte-tatin.yaml',
     null,
@@ -6602,13 +6624,15 @@ const List<_Totals> _totals = [
     '351.57',
     '2812.59',
     '154.4443',
-    '93.0750',
+    '93.6312',
     '43.1925',
     '5.5488',
     '27.1541',
     '1862.9270',
     '396.3461',
   ),
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 66.8619 → 67.4264
+  // (energy, fat, protein unmoved).
   (
     '0875-summer-peach-cake.yaml',
     null,
@@ -6621,7 +6645,7 @@ const List<_Totals> _totals = [
     // test's compute): was 3229.66.
     '3218.32',
     '119.0901',
-    '66.8619',
+    '67.4264',
     '32.5967',
     '5.6454',
     // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
@@ -6632,6 +6656,8 @@ const List<_Totals> _totals = [
     '2693.8225',
     '685.1349',
   ),
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 129.6106 → 130.1060
+  // (energy, fat, protein unmoved).
   (
     '0996-the-best-summer-fruit-tart.yaml',
     null,
@@ -6641,7 +6667,7 @@ const List<_Totals> _totals = [
     '450.20',
     '3601.60',
     '219.7980',
-    '129.6106',
+    '130.1060',
     '55.2551',
     '4.8492',
     '37.2649',
@@ -6650,6 +6676,8 @@ const List<_Totals> _totals = [
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 386.33 /serving, batch
   // 2317.97, fat 120.0247, protein 29.5052, sodium 1244.7604.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 71.5961 → 72.2237
+  // (energy, fat, protein unmoved).
   (
     '0998-free-form-summer-fruit-tart.yaml',
     null,
@@ -6663,7 +6691,7 @@ const List<_Totals> _totals = [
     // test's compute): was 2305.57.
     '2288.56',
     '120.0221',
-    '71.5961',
+    '72.2237',
     '33.2250',
     '4.2683',
     // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
@@ -6676,6 +6704,8 @@ const List<_Totals> _totals = [
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 608.38 /serving, batch
   // 1216.76, fat 60.2031, protein 15.2395, sodium 623.2775.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 35.8080 → 36.1034
+  // (energy, fat, protein unmoved).
   (
     '0999-free-form-summer-fruit-tartlets-for-two.yaml',
     null,
@@ -6683,7 +6713,7 @@ const List<_Totals> _totals = [
     '607.10',
     '1214.20',
     '60.2010',
-    '35.8080',
+    '36.1034',
     '16.6458',
     '2.3326',
     '15.2395',
@@ -6708,6 +6738,8 @@ const List<_Totals> _totals = [
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 450.19 /serving, batch
   // 3601.56, fat 240.3418, protein 47.2369, sodium 2434.4181.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 144.7923 → 145.6218
+  // (energy, fat, protein unmoved).
   (
     '1166-fruit-hand-pies.yaml',
     null,
@@ -6715,7 +6747,7 @@ const List<_Totals> _totals = [
     '449.87',
     '3598.96',
     '240.3408',
-    '144.7923',
+    '145.6218',
     '68.2650',
     '9.4467',
     '47.2369',
@@ -6756,6 +6788,8 @@ const List<_Totals> _totals = [
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 474.84 /serving, batch
   // 474.84, fat 0.8446, protein 1.4886, sodium 293.6227.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 0.0055 → 0.0504
+  // (energy, fat, protein unmoved).
   (
     '1166-fruit-hand-pies.yaml',
     'Pineapple Hand Pie Filling',
@@ -6764,7 +6798,7 @@ const List<_Totals> _totals = [
     '452.99',
     '452.99',
     '0.8440',
-    '0.0055',
+    '0.0504',
     '0.0056',
     '0.0098',
     '1.4855',
@@ -6772,6 +6806,8 @@ const List<_Totals> _totals = [
     '0.0000',
   ),
   // v71: 290.37 /serving, batch 1742.24, fat 117.4971
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 24.5244 → 27.6453
+  // (energy, fat, protein unmoved).
   (
     '0050-brussels-sprout-salad-with-warm-mustard-vinaigrette.yaml',
     null,
@@ -6783,7 +6819,7 @@ const List<_Totals> _totals = [
     // 1701.76.
     '1620.95',
     '117.1127',
-    '24.5244',
+    '27.6453',
     '35.3583',
     '27.7466',
     '52.6551',
@@ -6793,6 +6829,8 @@ const List<_Totals> _totals = [
     '100.9242',
   ),
   // v71: 164.21 /serving, batch 985.25, fat 47.7663
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 6.5100 → 7.5825
+  // (energy, fat, protein unmoved).
   (
     '0669-roasted-brussels-sprouts.yaml',
     null,
@@ -6802,7 +6840,7 @@ const List<_Totals> _totals = [
     // RE-PIN (M86 batch, v90, 958: 2685575 brussels sprouts): was 924.52.
     '826.24',
     '47.1897',
-    '6.5100',
+    '7.5825',
     '28.7280',
     '3.9774',
     '36.5572',
@@ -6813,6 +6851,8 @@ const List<_Totals> _totals = [
   ),
   // v71: 232.28 /serving, batch 929.13, fat 72.0615
   // RE-PIN (M82 batch, v84): was 232.46, 929.82, 76.0904, 13.0318, 51.3215, 7.2713, 411.1176 (the replay 232.44 → 230.32).
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 12.8992 → 13.3758
+  // (energy, fat, protein unmoved).
   (
     '0669-skillet-roasted-brussels-sprouts-with-lemon-and-pecorino-romano.yaml',
     null,
@@ -6825,7 +6865,7 @@ const List<_Totals> _totals = [
     // RE-PIN (M86 batch, v90, 958: 2685575 brussels sprouts): was 921.33.
     '877.65',
     '75.1293',
-    '12.8992',
+    '13.3758',
     '50.6199',
     '7.1704',
     '23.0624',
@@ -6836,6 +6876,8 @@ const List<_Totals> _totals = [
   ),
   // v71: 794.35 /serving, batch 4766.11, fat 489.1821
   // RE-PIN (M82 batch, v84): was 794.35, 4766.11, 287.0642, 397.5257, 3563.1955 (the replay 794.35 → 797.57).
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 110.6992 → 110.8075
+  // (energy, fat, protein unmoved).
   (
     '0224-braised-brisket-with-pomegranate-cumin-and-cilantro.yaml',
     null,
@@ -6849,7 +6891,7 @@ const List<_Totals> _totals = [
     // '110.6942', '121.9443', '21.0922', '398.1003', '3563.3009'.
     '4807.18',
     '287.1495',
-    '110.6992',
+    '110.8075',
     '121.9487',
     '21.0929',
     '404.3167',
@@ -6873,6 +6915,8 @@ const List<_Totals> _totals = [
     '26335.2662',
     '3084.4256',
   ),
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 75.6455 → 77.0317
+  // (energy, fat, protein unmoved).
   (
     '0090-new-englandstyle-home-corned-beef-and-cabbage.yaml',
     null,
@@ -6887,7 +6931,7 @@ const List<_Totals> _totals = [
     '577.62',
     '4620.97',
     '207.6986',
-    '75.6455',
+    '77.0317',
     '97.4769',
     '8.5230',
     '445.1980',
@@ -6897,6 +6941,8 @@ const List<_Totals> _totals = [
   // RE-PIN (M74 batch, v74; the owner's Q1 (b)): 173128 at its braised pair
   // (was 577.01, 4616.08, fat 217.4788, sat 79.7188, mono 102.7726, poly
   // 8.5752, protein 461.4005, sodium 2184.7587, cholesterol 1443.5565).
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 111.6934 → 112.9896
+  // (energy, fat, protein unmoved).
   (
     '0091-home-corned-beef-with-vegetables.yaml',
     null,
@@ -6908,7 +6954,7 @@ const List<_Totals> _totals = [
     // cabbage): was 5024.10.
     '4966.36',
     '270.0050',
-    '111.6934',
+    '112.9896',
     '114.0034',
     '9.7834',
     '416.1547',
@@ -6922,6 +6968,8 @@ const List<_Totals> _totals = [
   // RE-PIN (M82 batch, v84): was 588.82, 3532.95, 126.1489, 430.5776, 1723.5943 (the replay 588.82 → 590.30).
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 590.30 /serving, batch
   // 3541.81, fat 126.1858, protein 430.8286, sodium 1723.6470.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 47.7967 → 48.1074;
+  // sodium 2306.2807 → 2307.7172 (energy, fat, protein unmoved).
   (
     '0223-onion-braised-beef-brisket.yaml',
     null,
@@ -6935,7 +6983,7 @@ const List<_Totals> _totals = [
     // test's compute): was 3534.12.
     '3532.70',
     '126.1858',
-    '47.7967',
+    '48.1074',
     '53.6581',
     '6.9644',
     // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
@@ -6945,12 +6993,14 @@ const List<_Totals> _totals = [
     // test's compute): was 1723.2694.
     // RE-PIN (M108 batch, v121): sodium was 1723.6237 (its step salt now
     // counted on SR 173468; every other column unchanged).
-    '2306.2807',
+    '2307.7172',
     '1367.5799',
   ),
   // v71: 836.27 /serving, batch 5017.64, fat 360.7148
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 762.97 /serving, batch
   // 4577.84, fat 311.8979, protein 330.1003, sodium 1783.6813.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 133.1315 → 133.2477;
+  // sodium 5286.6864 → 5295.1864 (energy, fat, protein unmoved).
   (
     '0007-tuscan-style-beef-stew.yaml',
     null,
@@ -6966,16 +7016,18 @@ const List<_Totals> _totals = [
     // '18.0875', '330.0988', '1783.6274'.
     '4581.49',
     '311.9013',
-    '133.1315',
+    '133.2477',
     '158.1806',
     '18.0879',
     '333.2070',
     // RE-PIN (M108 batch, v121): sodium was 1790.7444 (its step salt now
     // counted on SR 173468; every other column unchanged).
-    '5286.6864',
+    '5295.1864',
     '1330.1836',
   ),
   // v71: 720.08 /serving, batch 4320.46, fat 330.9343
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 117.8572 → 118.0172
+  // (energy, fat, protein unmoved).
   (
     '0087-braised-beef-short-ribs.yaml',
     null,
@@ -6995,7 +7047,7 @@ const List<_Totals> _totals = [
     // '2003.5248'.
     '3891.52',
     '284.3401',
-    '117.8572',
+    '118.0172',
     '143.1696',
     '20.0796',
     '281.0036',
@@ -7005,6 +7057,8 @@ const List<_Totals> _totals = [
     '1158.9276',
   ),
   // v71: 1080.67 /serving, batch 4322.67, fat 313.7070
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 122.5170 → 122.5677
+  // (energy, fat, protein unmoved).
   (
     '0088-slow-cooker-beer-braised-short-ribs.yaml',
     null,
@@ -7018,7 +7072,7 @@ const List<_Totals> _totals = [
     '988.27',
     '3953.07',
     '273.1801',
-    '122.5170',
+    '122.5677',
     '134.5916',
     '13.3122',
     '268.5032',
@@ -7027,6 +7081,8 @@ const List<_Totals> _totals = [
   ),
   // v71: 512.88 /serving, batch 2564.41, fat 188.0887
   // RE-PIN (M82 batch, v84): was 470.01, 2350.05, 164.4988, 67.8284, 86.4772, 7.9560, 2397.9560 (the replay 469.99 → 469.65).
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 67.8019 → 67.9696;
+  // sodium 4145.9231 → 4146.9431 (energy, fat, protein unmoved).
   (
     '0350-beef-short-rib-ragu.yaml',
     null,
@@ -7041,16 +7097,18 @@ const List<_Totals> _totals = [
     // 2348.35.
     '2331.81',
     '164.3065',
-    '67.8019',
+    '67.9696',
     '86.3369',
     '7.9358',
     '170.7866',
     // RE-PIN (M108 batch, v121): sodium was 2397.9521 (its step salt now
     // counted on SR 173468; every other column unchanged).
-    '4145.9231',
+    '4146.9431',
     '672.4443',
   ),
   // v71: 862.66 /serving, batch 5175.97, fat 306.3309
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 116.7962 → 117.2459;
+  // sodium 6816.3512 → 6819.4112 (energy, fat, protein unmoved).
   (
     '0481-carne-deshebrada-shredded-beef-tacos.yaml',
     null,
@@ -7062,18 +7120,20 @@ const List<_Totals> _totals = [
     // carrots): was 4846.13.
     '4823.89',
     '269.6605',
-    '116.7962',
+    '117.2459',
     '123.7415',
     '19.9438',
     '300.5756',
     // RE-PIN (M108 batch, v121): sodium was 2155.0953 (its step salt now
     // counted on SR 173468; every other column unchanged).
-    '6816.3512',
+    '6819.4112',
     '1079.5490',
   ),
   // v71: 612.94 /serving, batch 3677.64, fat 261.4987
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 557.97 /serving, batch
   // 3347.79, fat 224.8282, protein 254.3327, sodium 6619.2062.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 98.7073 → 98.7154;
+  // sodium 6629.3346 → 6631.3746 (energy, fat, protein unmoved).
   (
     '0535-chinese-braised-beef.yaml',
     null,
@@ -7085,15 +7145,17 @@ const List<_Totals> _totals = [
     '560.28',
     '3361.70',
     '224.8035',
-    '98.7073',
+    '98.7154',
     '114.4413',
     '10.2918',
     '258.9214',
-    '6629.3346',
+    '6631.3746',
     '994.3265',
   ),
   // RE-PIN (M82 batch, v84): was 958.77, 3835.10, 292.3790, 102.6473, 157.8699, 18.2445, 216.8326, 1025.1040 (the replay 958.80 → 951.33).
   // RE-PIN (M106 batch, v119): catalan-style-beef-stew-with-mushrooms|17 226.80 → 219.99 g (× 0.97) — was 943.17, 3772.66, 292.0047, 215.8378, 970.0212.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 102.5688 → 102.6984;
+  // sodium 3295.4144 → 3296.4344 (energy, fat, protein unmoved).
   (
     '0084-catalan-style-beef-stew-with-mushrooms.yaml',
     null,
@@ -7104,17 +7166,19 @@ const List<_Totals> _totals = [
     // 3805.19.
     '3770.40',
     '291.9919',
-    '102.5688',
+    '102.6984',
     '157.8026',
     '18.0644',
     '215.6405',
     // RE-PIN (M108 batch, v121): sodium was 969.9443 (its step salt now
     // counted on SR 173468; every other column unchanged).
-    '3295.4144',
+    '3296.4344',
     '827.8054',
   ),
   // RE-PIN (M82 batch, v84): was 877.80, 5266.77, 367.9921, 291.0827, 5340.4634 (the replay 877.80 → 881.01).
   // RE-PIN (M106 batch, v119): pub-style-steak-and-ale-pie|6 453.59 → 439.98 g (× 0.97) — was 880.66, 5283.96, 368.0701, 168.7837, 162.6707, 16.7589, 291.6573, 5340.5688.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 168.7818 → 169.3131;
+  // sodium 5339.7524 → 5340.2624 (energy, fat, protein unmoved).
   (
     '0194-pub-style-steak-and-ale-pie.yaml',
     null,
@@ -7124,11 +7188,11 @@ const List<_Totals> _totals = [
     // RE-PIN (M86 batch, v90, 958: 2346387 cream): was 5286.07.
     '5280.97',
     '368.0565',
-    '168.7818',
+    '169.3131',
     '162.6704',
     '16.7532',
     '291.3171',
-    '5339.7524',
+    '5340.2624',
     '1448.9851',
   ),
   (
@@ -7189,6 +7253,8 @@ const List<_Totals> _totals = [
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 502.17 /serving, batch
   // 2008.66, fat 102.8287, protein 99.7431, sodium 5390.4401.
+  // RE-PIN (PB2b batch, v125): the panel fill — saturated 38.8793 → 39.3515
+  // (energy, fat, protein unmoved).
   (
     '1172-nikujaga-beef-and-potato-stew.yaml',
     null,
@@ -7198,7 +7264,7 @@ const List<_Totals> _totals = [
     // RE-PIN (M86 batch, v90, 958: 2346403 potatoes): was 2007.39.
     '1994.46',
     '102.8276',
-    '38.8793',
+    '39.3515',
     '49.2610',
     '8.9183',
     '99.7431',
@@ -7444,7 +7510,10 @@ double _ofFood(
 ) {
   final own = knownFood(db, fdcId, line: line)!;
   final sibling = nutrientSiblings[fdcId];
-  final food = sibling == null ? own : knownFood(db, sibling)!;
+  // RE-PIN (PB2b batch, v125): the record the totals read is the panel-
+  // filled one (`withPanelFill`, after the sibling — RULED Q6: this hand
+  // reader reads it so every equality it pins is kept, no tolerance).
+  final food = withPanelFill(sibling == null ? own : knownFood(db, sibling))!;
   final def = nutrientDefs.firstWhere((d) => d.key == key);
   for (final number in def.fdcNumbers) {
     if (food.nutrientsPer100g[number] case final per100?) {

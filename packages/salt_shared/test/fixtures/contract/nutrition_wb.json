@@ -24,7 +24,7 @@
     },
     "trans": {
       "label": "Trans Fat",
-      "amount": 0.0,
+      "amount": 1.09,
       "unit": "g"
     },
     "monounsaturated": {
@@ -63,7 +63,7 @@
     },
     "sugars": {
       "label": "Total Sugars",
-      "amount": 21.29,
+      "amount": 23.9,
       "unit": "g"
     },
     "protein": {
@@ -74,9 +74,9 @@
     },
     "vitamin_d": {
       "label": "Vitamin D",
-      "amount": 0.34,
+      "amount": 1.77,
       "unit": "µg",
-      "dv_percent": 1.7
+      "dv_percent": 8.8
     },
     "calcium": {
       "label": "Calcium",

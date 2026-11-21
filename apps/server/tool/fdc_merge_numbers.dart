@@ -20,7 +20,12 @@
 /// REFUSES (non-zero exit, nothing written): a `--numbers` entry the map
 /// does not read; a missing `--db`, `--raw-dir` or `--numbers`; a detail
 /// raw `fdcDetailNutrients` cannot read; an id whose raws disagree on a
-/// `--numbers` value. PRINTS: the files read and skipped, each merged id in
+/// `--numbers` value; and (v125, batch PB2b — the raw loop is
+/// `readRawDetails` in fdc_provider.dart, shared with
+/// `tool/gen_panel_fills.dart`) a flag with no value, trailing or empty
+/// (64), a `--raw-dir` that is not a directory (66), a `*.json` that cannot
+/// be read or is not JSON (65) and a detail whose `fdcId` is not an integer
+/// (65). PRINTS: the files read and skipped, each merged id in
 /// write order and the rows merged per number, the `differs` report, the
 /// REVISIONS report (mapped numbers outside `--numbers` FDC publishes at
 /// another value or the row lacks — never applied), and THE RULE ROWS WITH
@@ -44,21 +49,31 @@ int run(List<String> args) {
   List<String>? numbers;
   var dryRun = false;
   final it = args.iterator;
-  String next() => it.moveNext() ? it.current : '';
+  // A value-taking flag that is the last argument, or given '', has no
+  // value (v125, batch PB2b): refused, never read as `Directory('')`.
+  String? next() => it.moveNext() && it.current.isNotEmpty ? it.current : null;
   while (it.moveNext()) {
     final arg = it.current;
+    if (arg == '--dry-run') {
+      dryRun = true;
+      continue;
+    }
+    if (arg != '--db' && arg != '--raw-dir' && arg != '--numbers') {
+      stderr.writeln('unknown argument: $arg');
+      return 64;
+    }
+    final value = next();
+    if (value == null) {
+      stderr.writeln('refused: $arg needs a value');
+      return 64;
+    }
     switch (arg) {
       case '--db':
-        dbPath = next();
+        dbPath = value;
       case '--raw-dir':
-        rawDirs.add(next());
-      case '--numbers':
-        numbers = next().split(',').where((n) => n.isNotEmpty).toList();
-      case '--dry-run':
-        dryRun = true;
+        rawDirs.add(value);
       default:
-        stderr.writeln('unknown argument: $arg');
-        return 64;
+        numbers = value.split(',').where((n) => n.isNotEmpty).toList();
     }
   }
   if (dbPath == null || dbPath.isEmpty || rawDirs.isEmpty) {
@@ -82,52 +97,33 @@ int run(List<String> args) {
   }
   final wanted = numbers.toSet();
 
-  // The raws: id → (amounts, file), every file of a dir in path order.
+  // The raws: id → (amounts, file), through the shared guarded loop
+  // (fdc_provider.dart, v125) — every file of a dir in path order.
+  final ({List<RawDetail> details, int skipped}) read;
+  try {
+    read = readRawDetails(rawDirs);
+  } on RawDirRefusal catch (e) {
+    stderr.writeln(e.message);
+    return e.exitCode;
+  }
   final raws = <int, Map<String, double>>{};
   final rawFile = <int, String>{};
-  var detailFiles = 0;
-  var skipped = 0;
+  final detailFiles = read.details.length;
+  final skipped = read.skipped;
   final disagree = <String>[];
-  for (final dir in rawDirs) {
-    final files =
-        Directory(dir)
-            .listSync()
-            .whereType<File>()
-            .where((f) => f.path.endsWith('.json'))
-            .toList()
-          ..sort((a, b) => a.path.compareTo(b.path));
-    for (final file in files) {
-      final json = jsonDecode(file.readAsStringSync());
-      if (json is! Map<String, dynamic> ||
-          !json.containsKey('fdcId') ||
-          !json.containsKey('foodNutrients')) {
-        skipped++;
-        continue;
-      }
-      detailFiles++;
-      final id = (json['fdcId']! as num).toInt();
-      final Map<String, double> amounts;
-      try {
-        amounts = fdcDetailNutrients(json, (_) => true);
-      } on NutritionProviderException catch (e) {
-        stderr.writeln(
-          'refused: unreadable raw $id ${file.path}: ${e.message}',
+  for (final (:id, :path, description: _, :amounts) in read.details) {
+    final seen = raws[id];
+    if (seen == null) {
+      raws[id] = amounts;
+      rawFile[id] = path;
+      continue;
+    }
+    for (final n in wanted) {
+      if (seen[n] != amounts[n]) {
+        disagree.add(
+          '$id $n ${seen[n]} (${rawFile[id]}) vs ${amounts[n]} '
+          '($path)',
         );
-        return 65;
-      }
-      final seen = raws[id];
-      if (seen == null) {
-        raws[id] = amounts;
-        rawFile[id] = file.path;
-        continue;
-      }
-      for (final n in wanted) {
-        if (seen[n] != amounts[n]) {
-          disagree.add(
-            '$id $n ${seen[n]} (${rawFile[id]}) vs ${amounts[n]} '
-            '(${file.path})',
-          );
-        }
       }
     }
   }

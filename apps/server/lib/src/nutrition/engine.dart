@@ -9,6 +9,7 @@ import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/nutrition/grams.dart';
 import 'package:salt_server/src/nutrition/matcher.dart';
 import 'package:salt_server/src/nutrition/nutrients.dart';
+import 'package:salt_server/src/nutrition/panel_fills.g.dart';
 import 'package:salt_server/src/nutrition/provider.dart';
 import 'package:salt_shared/salt_shared.dart';
 
@@ -104,6 +105,61 @@ const Map<int, int> nutrientSiblings = {
   748608: 171413,
   2747675: 167765,
 };
+
+/// The `fat` def ('204' then '298'): [withPanelFill]'s own and fill fat.
+final NutrientDef _fatDef = nutrientDefs.firstWhere((d) => d.key == 'fat');
+
+/// v125 (batch PB2b, design D4 / D6): [record] with, for each [panelFillKeys]
+/// def it publishes under NONE of its `fdcNumbers`, the number its
+/// [panelFills] entry carries for that def — OWN-FIRST PER DEF, never per
+/// number (onions 790646 publish sugars as 269.3 and no 269: the fill's 269
+/// is never written). Saturated and trans are scaled by own fat ÷ the fill's
+/// fat (the `fat` def's first present number on each) when both are present
+/// and the fill's fat is above 0, else copied: a same-food record's fat
+/// profile, at the own's fat. Null in → null out; a record with no entry is
+/// returned as is; otherwise a new food with the record's own id,
+/// description, data type and portions. Read at the two sites of
+/// [recomputeTotals] that feed `add`, the alcohol reader and the braise
+/// deduction (every braise / dry-heat record publishes every deducted key
+/// itself, so no fill reaches the deduction) — never in its `food()`
+/// closure, whose other readers read no fill number.
+FdcFood? withPanelFill(FdcFood? record) {
+  if (record == null) return null;
+  final fill = panelFills[record.fdcId];
+  if (fill == null) return record;
+  final own = record.nutrientsPer100g;
+  double? fatOf(Map<String, double> numbers) {
+    for (final n in _fatDef.fdcNumbers) {
+      if (numbers[n] case final v?) return v;
+    }
+    return null;
+  }
+
+  final ownFat = fatOf(own);
+  final fillFat = fill.fat;
+  final filled = <String, double>{};
+  for (final def in nutrientDefs) {
+    if (!panelFillKeys.contains(def.key)) continue;
+    if (def.fdcNumbers.any(own.containsKey)) continue;
+    final number = def.fdcNumbers.where(fill.numbers.containsKey).firstOrNull;
+    if (number == null) continue;
+    final value = fill.numbers[number]!;
+    filled[number] =
+        (def.key == 'saturated' || def.key == 'trans') &&
+            ownFat != null &&
+            fillFat != null &&
+            fillFat > 0
+        ? value * ownFat / fillFat
+        : value;
+  }
+  return FdcFood(
+    fdcId: record.fdcId,
+    description: record.description,
+    dataType: record.dataType,
+    nutrientsPer100g: {...own, ...filled},
+    portions: record.portions,
+  );
+}
 
 /// A cooking medium the recipe throws away, found from the line and the
 /// recipe's steps (audit 1 rank 12, audit 2: 19 counted frying-oil lines of
@@ -18701,10 +18757,11 @@ bool recomputeTotals(
             part: part,
             record: switch (food(part.fdcId, line: lines[row.position])) {
               null => null,
-              final own => switch (nutrientSiblings[part.fdcId]) {
+              // v125 (batch PB2b): the panel fill, after the sibling.
+              final own => withPanelFill(switch (nutrientSiblings[part.fdcId]) {
                 null => own,
                 final sibling => food(sibling),
-              },
+              }),
             },
           ),
       ];
@@ -18730,7 +18787,10 @@ bool recomputeTotals(
     }
     final own = food(row.fdcId!, line: lines[row.position]);
     final sibling = nutrientSiblings[row.fdcId];
-    final record = sibling == null || own == null ? own : food(sibling);
+    // v125 (batch PB2b): the panel fill, after the sibling.
+    final record = withPanelFill(
+      sibling == null || own == null ? own : food(sibling),
+    );
     if (record == null) {
       missing?.add(own == null ? row.fdcId! : sibling!);
       if (_isDecided(row)) {

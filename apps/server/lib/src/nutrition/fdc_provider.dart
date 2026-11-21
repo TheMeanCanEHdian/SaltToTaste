@@ -114,6 +114,105 @@ Map<String, double> fdcDetailNutrients(
   return nutrients;
 }
 
+/// One raw FDC detail file read by [readRawDetails]: its `fdcId`, the
+/// file's path, its `description` (null when not a String) and every amount
+/// [fdcDetailNutrients] reads with every number kept.
+typedef RawDetail = ({
+  int id,
+  String path,
+  String? description,
+  Map<String, double> amounts,
+});
+
+/// A refusal of [readRawDetails] (v125, batch PB2b): the calling tool prints
+/// [message] to stderr and exits with [exitCode]; nothing is written.
+class RawDirRefusal implements Exception {
+  /// Creates the refusal.
+  const RawDirRefusal(this.exitCode, this.message);
+
+  /// The tool's exit code: 66 (EX_NOINPUT) or 65 (EX_DATAERR).
+  final int exitCode;
+
+  /// The line printed to stderr.
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// The raw detail files of [dirs] (v125, batch PB2b: the loop
+/// `tool/fdc_merge_numbers.dart` held, moved here with its guards, read by
+/// it and by `tool/gen_panel_fills.dart`). The dirs in the order given; each
+/// dir's `*.json` files in path order; a file whose top-level value is not
+/// an object holding both `fdcId` and `foodNutrients` is skipped and
+/// counted; every detail returned in read order, repeats kept (each caller
+/// rules on repeats). Never writes, prints or exits: it THROWS a
+/// [RawDirRefusal] — 66 for a dir that is not an existing directory; 65 for
+/// a `*.json` that cannot be read or is not JSON, a detail whose `fdcId` is
+/// not an integer, and a raw [fdcDetailNutrients] cannot read.
+({List<RawDetail> details, int skipped}) readRawDetails(List<String> dirs) {
+  final details = <RawDetail>[];
+  var skipped = 0;
+  for (final dir in dirs) {
+    if (!Directory(dir).existsSync()) {
+      throw RawDirRefusal(66, 'refused: not a directory: $dir');
+    }
+    final files =
+        Directory(dir)
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.json'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
+    for (final file in files) {
+      final Object? json;
+      try {
+        json = jsonDecode(file.readAsStringSync());
+      } on FileSystemException catch (e) {
+        throw RawDirRefusal(
+          65,
+          'refused: unreadable file ${file.path}: ${e.message}',
+        );
+      } on FormatException catch (e) {
+        throw RawDirRefusal(
+          65,
+          'refused: not JSON ${file.path}: ${e.message}',
+        );
+      }
+      if (json is! Map<String, dynamic> ||
+          !json.containsKey('fdcId') ||
+          !json.containsKey('foodNutrients')) {
+        skipped++;
+        continue;
+      }
+      final id = json['fdcId'];
+      if (id is! int) {
+        throw RawDirRefusal(
+          65,
+          'refused: fdcId is not an integer in ${file.path}',
+        );
+      }
+      final Map<String, double> amounts;
+      try {
+        amounts = fdcDetailNutrients(json, (_) => true);
+      } on NutritionProviderException catch (e) {
+        throw RawDirRefusal(
+          65,
+          'refused: unreadable raw $id ${file.path}: ${e.message}',
+        );
+      }
+      final description = json['description'];
+      details.add((
+        id: id,
+        path: file.path,
+        description: description is String ? description : null,
+        amounts: amounts,
+      ));
+    }
+  }
+  return (details: details, skipped: skipped);
+}
+
 /// USDA FoodData Central client.
 ///
 /// The API key is fetched per request via [apiKey] (it lives in the

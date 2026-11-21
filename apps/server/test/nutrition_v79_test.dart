@@ -632,10 +632,12 @@ void main() {
         'kcal and its fat 381.33 → 239.97 g; 0622 3,680.42 × (1 − 0.659325) '
         '= 1,253.83 kcal and 330.48 → 191.27 g; protein gross', () {
       double per100(SaltDatabase db, int fdcId, IngredientLine l, String key) {
-        final record = knownFood(
-          db,
-          nutrientSiblings[fdcId] ?? fdcId,
-          line: l,
+        // RE-PIN (PB2b batch, v125): the record the totals read is the
+        // panel-filled one (`withPanelFill` — RULED Q6), e.g. 0228's and
+        // 0622's garlic 1104647 ← 169230 (saturated, sodium); every
+        // equality kept, no tolerance widened.
+        final record = withPanelFill(
+          knownFood(db, nutrientSiblings[fdcId] ?? fdcId, line: l),
         )!;
         return key == 'energy'
             ? kcalPer100g(record)

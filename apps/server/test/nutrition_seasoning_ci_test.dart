@@ -112,7 +112,8 @@ void main() {
     // RE-PIN (M109 batch, v122): matcherVersion 108 (was 107).
     // RE-PIN (PB1 batch, v123): matcherVersion 109 (was 108).
     // RE-PIN (PB2a batch, v124): matcherVersion 110 (was 109).
-    expect(matcherVersion, 110); // RE-PIN (M58 batch, v57): was 55.
+    // RE-PIN (PB2b batch, v125): matcherVersion 111 (was 110).
+    expect(matcherVersion, 111); // RE-PIN (M58 batch, v57): was 55.
     expect(
       ingredientsHashOf(recipe, ResolverMemo(db)),
       // RE-PIN (M59 batch, v58): the hash at matcherVersion 57 (was
@@ -285,7 +286,9 @@ void main() {
       // the base 05bb896, whose suite is green, gives 527adc9e).
       // RE-PIN (PB2a batch, v124): matcherVersion 110 alone (was e5cfbca5…;
       // the base a410832, whose suite is green, gives e5cfbca5).
-      '87c27cd9515b5e3ea295d506b7de80ce4c073fb30686db6d8d8009d18783b2d9',
+      // RE-PIN (PB2b batch, v125): matcherVersion 111 alone (was 87c27cd9…;
+      // the stamp has no table term: the tip with 110 put back gives 87c27cd9).
+      'c6c5219fd46ce07dd5b6feb2b22bc986b09c97841e8610eee493e45719310ba2',
     );
   });
 

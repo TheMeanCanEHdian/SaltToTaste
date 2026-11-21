@@ -79,6 +79,7 @@ dart pub get                                  # workspace root — resolves all 
 cd packages/salt_shared && dart run build_runner build   # regen *.mapper.dart after model changes
 cd packages/salt_shared && dart test          # includes the 1,198-file corpus golden test
 cd apps/app && python3 tool/gen_lucide_catalog.py  # regen lucide_catalog.g.dart (tag-icon vocabulary) after a forui/forui_assets upgrade
+cd apps/server && dart run tool/gen_panel_fills.dart --tsv tool/panel_fills.tsv --raw-dir ../../.claude/diag/2026-11-17/live57_raw --raw-dir ../../.claude/diag/2026-11-20/live58_raw --raw-dir ../../.claude/diag/2026-11-20/live59_raw --out lib/src/nutrition/panel_fills.g.dart  # regen the panel-fill table after a tool/panel_fills.tsv change; needs the .claude/diag raw archive (live57_raw, live58_raw, live59_raw)
 cd apps/app && python3 tool/gen_logo_assets.py     # after editing assets/images/logo.svg: re-adds the currentColor
                                                    # tint hook (colorFilter blanks on CanvasKit) + regens web/favicon.svg
                                                    # and the PWA icons in web/icons (rasterised with macOS qlmanage;

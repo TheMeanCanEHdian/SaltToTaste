@@ -25,6 +25,7 @@ import 'package:salt_server/src/middleware/error_handler.dart';
 import 'package:salt_server/src/middleware/request_context.dart';
 import 'package:salt_server/src/nutrition/engine.dart';
 import 'package:salt_server/src/nutrition/nutrients.dart';
+import 'package:salt_server/src/nutrition/panel_fills.g.dart';
 import 'package:salt_server/src/nutrition/provider.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:test/test.dart';
@@ -264,19 +265,43 @@ void main() {
           '197.59 g of protein', () async {
         for (final file in [_breasts, _thighs, _glazed, _wings, _marbella]) {
           // The model, def by def (energy apart: its Atwater arm is its own).
+          // RE-PIN (PB2b batch, v125): every one of the five holds a
+          // negative-205 TABLE OWN (2727569 ← 171474, 2727567 ← 172385,
+          // 2727568 ← 172390), so a def the record publishes under none of
+          // its numbers reads the TABLE's entry (`panelFills[id]`, never
+          // `withPanelFill`: this model must not share the code it checks) —
+          // saturated / trans × own fat ÷ the entry's fat when both are
+          // present and that fat > 0 (RULED 2026-11-21 Q1).
           final sums = <String, double>{};
           for (final r in counted(file)) {
             final food = (await provider.food(
               nutrientSiblings[r.fdcId!] ?? r.fdcId!,
             ))!;
+            final fill = panelFills[food.fdcId];
+            double? first(Map<String, double> m, List<String> numbers) {
+              for (final n in numbers) {
+                if (m[n] case final v?) return v;
+              }
+              return null;
+            }
+
             for (final def in nutrientDefs.skip(1)) {
-              for (final number in def.fdcNumbers) {
-                final v = food.nutrientsPer100g[number];
-                if (v != null) {
-                  sums[def.key] =
-                      (sums[def.key] ?? 0) + r.grams! * (v < 0 ? 0 : v) / 100;
-                  break;
+              var v = first(food.nutrientsPer100g, def.fdcNumbers);
+              if (v == null && fill != null) {
+                v = first(fill.numbers, def.fdcNumbers);
+                final ownFat = first(food.nutrientsPer100g, ['204', '298']);
+                final fillFat = fill.fat;
+                if (v != null &&
+                    (def.key == 'saturated' || def.key == 'trans') &&
+                    ownFat != null &&
+                    fillFat != null &&
+                    fillFat > 0) {
+                  v = v * ownFat / fillFat;
                 }
+              }
+              if (v != null) {
+                sums[def.key] =
+                    (sums[def.key] ?? 0) + r.grams! * (v < 0 ? 0 : v) / 100;
               }
             }
           }
@@ -446,10 +471,15 @@ void main() {
         }
       });
 
+      // RE-PIN (PB2b batch, v125): the avocado 2710824 is a TABLE OWN (←
+      // 171705): on the UNWIDENED side it lacks 606 / 605, so the panel fill
+      // writes its entry's saturated 2.126 × own fat 20.31 / 14.66 and its
+      // trans 0 there — the saturated delta is 450 × (4.15 − 2.126 × 20.31 /
+      // 14.66) / 100 = 5.42085470668 (was 18.675); the trans delta stays.
       test(
         'chunky-guacamole|0 "3 medium, ripe avocados" on 2710824 (450.00 g): '
-        'saturated +450 × 4.15 / 100 = 18.675, trans +450 × 0.01 / 100 = '
-        '0.045',
+        'saturated +450 × (4.15 − the fill’s 2.126 × 20.31 / 14.66) / 100 = '
+        '5.42085470668, trans +450 × (0.01 − 0) / 100 = 0.045',
         () {
           final grams = gramsAt(_guacamole, 0);
           expect(grams, 450.0);
@@ -457,13 +487,18 @@ void main() {
           final b = totals('widened', _guacamole);
           final dSat = (b['saturated'] as double) - (a['saturated'] as double);
           final dTrans = (b['trans'] as double) - (a['trans'] as double);
-          expect(dSat, closeTo(grams * 4.15 / 100, 1e-9));
-          expect(dSat, closeTo(18.675, 1e-9));
+          expect(
+            dSat,
+            closeTo(grams * (4.15 - 2.126 * 20.31 / 14.66) / 100, 1e-9),
+          );
+          expect(dSat, closeTo(5.42085470668, 1e-9));
           expect(dTrans, closeTo(grams * 0.01 / 100, 1e-9));
           expect(dTrans, closeTo(0.045, 1e-9));
         },
       );
 
+      // RE-PIN (PB2b batch, v125): the restated saturated delta follows the
+      // guacamole's, 18.675 → 5.42085470668 (the fill on the unwidened side).
       test('cheesy-nachos-with-guacamole-and-salsa restates the guacamole '
           'through its routed row: the same deltas', () {
         final routed = dbs['widened']!
@@ -473,7 +508,7 @@ void main() {
         double delta(String file, String key) =>
             (totals('widened', file)[key] as double) -
             (totals('unwidened', file)[key] as double);
-        expect(delta(_nachos, 'saturated'), closeTo(18.675, 1e-9));
+        expect(delta(_nachos, 'saturated'), closeTo(5.42085470668, 1e-9));
         expect(delta(_nachos, 'trans'), closeTo(0.045, 1e-9));
         expect(
           delta(_nachos, 'saturated'),
@@ -481,18 +516,36 @@ void main() {
         );
       });
 
+      // RE-PIN (PB2b batch, v125): the scallops 2747667 (← 174220) and the
+      // butter 173430 (← 173410) are TABLE OWNS. The butter adds trans
+      // 3.278 × 81.11 / 81.11 on BOTH sides (so a trans key is on both — was
+      // "first appears at exactly 0.0"); on the unwidened side the scallops
+      // read the fill's 605 0.005 and 606 0.128, each × own fat 0.4933 /
+      // 0.49, where the widened side reads their own 0.0 and 0.13
+      // (own-first). Was: trans absent → 0.0; saturated + grams × 0.13 / 100.
       test('pan-seared-scallops|0 on 2747667 "Scallops, sea, frozen, wild '
-          'caught": a trans key FIRST APPEARS at exactly 0.0; saturated rises '
-          'by grams × 0.13 / 100', () {
+          'caught": the widened side’s trans is the butter’s alone (the '
+          'scallops’ own 0.0 stands); the deltas are grams × (own − the '
+          'fill scaled by 0.4933 / 0.49) / 100', () {
         final grams = gramsAt(_scallops, 0);
         expect(grams, closeTo(680.39, 0.005));
         final a = totals('unwidened', _scallops);
         final b = totals('widened', _scallops);
-        expect(a.containsKey('trans'), isFalse);
-        expect(b['trans'], 0.0);
+        final butter = dbs['widened']!
+            .ingredientMatchesFor(recipes['widened']![_scallops]!.id)
+            .where((r) => r.fdcId == 173430 && (r.grams ?? 0) > 0)
+            .single;
+        expect(
+          b['trans'] as double,
+          closeTo(butter.grams! * (3.278 * 81.11 / 81.11) / 100, 1e-9),
+        );
+        expect(
+          (b['trans'] as double) - (a['trans'] as double),
+          closeTo(grams * (0.0 - 0.005 * 0.4933 / 0.49) / 100, 1e-9),
+        );
         expect(
           (b['saturated'] as double) - (a['saturated'] as double),
-          closeTo(grams * 0.13 / 100, 1e-9),
+          closeTo(grams * (0.13 - 0.128 * 0.4933 / 0.49) / 100, 1e-9),
         );
       });
     },

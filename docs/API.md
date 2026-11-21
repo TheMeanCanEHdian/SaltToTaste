@@ -5391,6 +5391,559 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v125 (batch PB2b, prep53 — the panel fill: a same-food record's
+number where a record publishes none; the third label batch; matcherVersion
+110 → 111. THE SPEC is the orchestrator's rulings
+.claude/diag/2026-11-20/pb2/orchestrator_rulings.md (THE SPLIT, "v125 =
+PB2b"; RULINGS ON THE FINALIZED TABLE; RULINGS ON THE PB2b FIRST DRAFT; OQ3
+DONE; RULINGS ON THE RE-BASED PB2b BRIEF) and the brief
+.claude/diag/2026-11-20/pb2b/brief.md (re-based on 0dfd147; it wins over the
+design .claude/diag/2026-11-17/prep53/final/design_v2.md §1 D4–D12, §2.4–§2.7,
+§4 PB2, written on v114). engine.dart (`withPanelFill` and its two sites),
+nutrients.dart (`panelFillKeys`, `PanelFill`), fdc_provider.dart (the shared
+raw-dir loop), matcher.dart (`matcherVersion` alone), the GENERATED
+lib/src/nutrition/panel_fills.g.dart, two tools (tool/gen_panel_fills.dart new,
+tool/fdc_merge_numbers.dart switched to the shared loop) and
+tool/panel_fills.tsv; no migration, no new package, no app code, no FDC
+request, no cache write, no map change. Energy, every row, rec, section, call,
+note and bucket byte-identical: the whole-library panel gate below. This
+section cites symbols, grep commands and hit counts — never a line number.)**
+- **THE RULE (design D4 / D6).** For each def of `nutrientDefs` whose key is
+  in `panelFillKeys` and that the record the totals read publishes under
+  NONE of its `fdcNumbers`, the totals read the number the record's
+  `panelFills` entry carries for that def — OWN-FIRST PER DEF, never per
+  number: onions 790646 publish sugars as 269.3 (5.82) and no 269, and the
+  fill 170000's 269 (4.24) is never written (`add` reads a def's numbers in
+  order, so a per-number merge would read the fill's 269 FIRST). Saturated
+  and trans are scaled by own fat ÷ the fill's fat (each the `fat` def's first
+  present number, '204' then '298') when both are present and the fill's fat
+  is above 0, else copied: a same-food record's fat PROFILE at the own's fat
+  (D6 — the yolk 748236's saturated is 9.551 × 28.8 / 26.54 per 100 g, the
+  whole egg 748967's trans 0.038 × 9.96 / 9.51). Null in → null out; a record
+  with no entry is returned as is; otherwise a NEW `FdcFood` with the
+  record's own `fdcId`, `description`, `dataType` and `portions` and its
+  numbers plus the filled ones. `FdcFood? withPanelFill(FdcFood? record)` in
+  engine.dart (`grep -c "FdcFood? withPanelFill(FdcFood? record)"
+  apps/server/lib/src/nutrition/engine.dart` → 1). The `fill.fat > 0` guard
+  is REAL: six lines read a fill fat of 0.0 (170674 ← 169655,
+  172240 ← 2709351, 173200 Riesling ← 174837, 174835 Pinot Noir ← 173190,
+  175112 ← 173176, 746784 "Sugars, granulated" ← 169655) — without it 0 ×
+  own fat ÷ 0 is NaN on every recipe holding sugar.
+- **THE TWO SITES** — both in `recomputeTotals`, each wrapping the record
+  AFTER `nutrientSiblings` is applied (`grep -c "withPanelFill("
+  apps/server/lib/src/nutrition/engine.dart` → 3: the definition and the
+  two): the parts arm's `record:` (`final own => withPanelFill(switch
+  (nutrientSiblings[part.fdcId]) {…})`) and the one-record arm's `final record
+  = withPanelFill(sibling == null || own == null ? own : food(sibling));`.
+  Both feed `add`; the one-record arm also feeds the Q25 alcohol reader
+  (`ethanolKcalPer100g`: energy, 203 / 204 / 205 — never filled) and the
+  braise / dry-heat deduction (`braisedKeptOf`: energy, fat, saturated,
+  monounsaturated, polyunsaturated — every one of the nine `braisedKept` /
+  `dryHeatKept` records publishes all five itself, so own-first never fills a
+  deducted key: a table test). NOT in the `food()` closure: it also feeds
+  `_m52Plan` (204, 205) and `_unplannedOf` → `engineOutcome` / `lineGrams`
+  (portions, energy presence, `publishesNothing`, `_macroComplete`), which
+  read no fill number — two sites keep the reach to the arithmetic that prints
+  the label. Null in, null out leaves the `missing` / `underived` logic as it
+  was. WITH v124's CLAMP (`max(per100, 0)` in `add`): a fill value is never
+  negative (the generator's P21, a table test), so the clamp is the identity
+  on every filled number; a NEGATIVE own value stays the own's (own-first is
+  per def). The seven negative-205 records are all table owns; 205 is no fill
+  number.
+- **`panelFillKeys` AND `PanelFill`** (nutrients.dart, after `nutrientDefs`;
+  nutrients.dart imports nothing, so the generator, the generated file and
+  engine.dart read both with no cycle): `panelFillKeys` = saturated, trans,
+  cholesterol, sodium, fiber, sugars, vitamin_d, calcium, iron, potassium —
+  the label's drawn rows less energy, fat, carbohydrate and protein (D5: the
+  sixteen undrawn keys reach no reader in the app; no Added Sugars, OQ3);
+  `PanelFill(this.from, this.fat, this.numbers)` — the fill's FDC id, its fat
+  and FDC number → per-100 g value, at most one number per def.
+- **THE SHARED RAW-DIR LOOP (R0; RULED Q2 / OQ5 — one guarded loop in lib,
+  used by BOTH tools, never a copy).** `readRawDetails(List<String> dirs)` in
+  fdc_provider.dart beside `fdcDetailNutrients` (`grep -rn
+  "readRawDetails(" apps/server/lib apps/server/tool` → the definition and
+  the two tools): the dirs in the order given, each dir's `*.json` files in
+  path order; a file whose top-level value is not an object holding both
+  `fdcId` and `foodNutrients` is skipped and counted; every detail returned
+  in read order as a `RawDetail` (id, path, `description` — a String, else
+  null — and `fdcDetailNutrients(json, (_) => true)`), repeats kept (each
+  caller rules on repeats: the merge tool's disagreement check per
+  `--numbers` stays in the merge tool, the generator's P19 in the
+  generator). It never writes, prints or exits: it throws a `RawDirRefusal`
+  (exit code + message) — L-a a dir that is not an existing directory → 66
+  (`refused: not a directory: <dir>`); L-b a `*.json` that cannot be read or
+  is not JSON → 65 (`refused: unreadable file …` / `refused: not JSON …`);
+  L-c a detail whose `fdcId` is not an integer JSON number → 65 (`refused:
+  fdcId is not an integer in <path>` — never `as num` / `.toInt()`); L-d a
+  raw `fdcDetailNutrients` cannot read → 65 with the merge tool's text moved
+  verbatim (`refused: unreadable raw <id> <path>: <message>`). The fourth
+  refusal is each TOOL's: a value-taking flag given no value (the last
+  argument, or `''`) → 64 `refused: <flag> needs a value`.
+  `tool/fdc_merge_numbers.dart`: its raw loop REPLACED by the call and the
+  no-value check added for `--db`, `--raw-dir`, `--numbers`; its merge,
+  reports, refusal texts and exit codes otherwise unchanged. ITS BEHAVIOUR ON
+  VALID INPUT DID NOT CHANGE, shown before anything else was built:
+  nutrition_v123_test.dart UNEDITED, 20 of 20 green; the widening re-run by
+  the changed tool on a fresh SNAPW copy with the thirteen dirs of
+  .claude/diag/2026-11-20/pb1/out/rawdirs.args and `--numbers 606,605` →
+  exit 0, stderr empty, the copy's FILE md5 49dfe763d284f31d964383b3b063bde8
+  and DUMP md5 93e1034f651704c66a1623780ad4c794 (SNAPW2's), its stdout
+  `cmp`-identical to the v124 tool's (md5 e35ce533e1f2edf5cb6c519a9ca978e2,
+  "files read: 370 detail, 10 skipped (not a detail); distinct ids 359,
+  repeats 11"); a second run "rows merged: 0", the file md5 unchanged, stdout
+  `cmp`-identical (md5 8248cdecafce3c0dbe4256ea24d89a0e). ON INVALID INPUT IT
+  CHANGED (RULED OQ-R5): what died uncaught (exit 255) now exits 64 / 65 / 66.
+- **THE TABLE** — `apps/server/tool/panel_fills.tsv` (a byte copy of the
+  closed table .claude/diag/2026-11-20/pb2b/table/panel_fills.tsv, md5
+  97a2405f184b10bfbac6008c02324b6e): 184 lines, no header, sorted by own id,
+  FIVE tab-separated columns `own_id fill_id grade own_description reason`
+  (the 4th copied once from SNAPW2's cache — RULED Q1 — since the generator
+  reads no database); grades 78 exact, 48 parent, 58 variant; 160 distinct
+  fill ids; 0 `self` lines (RULED Q8: refused). The 112 NONE rulings stay in
+  .claude/diag/2026-11-20/pb2b/table/none.tsv, read by no code.
+- **THE GENERATED FILE `apps/server/lib/src/nutrition/panel_fills.g.dart`**
+  (the server's first generated Dart file; its precedent the app's
+  `lucide_catalog.g.dart`) — an ORDINARY LIBRARY (RULED Q3 / OQ4: no `part`)
+  importing nutrients.dart alone; engine.dart imports it. No `ignore` of any
+  kind (A24), every line at most 80 characters (comments greedy-wrapped, one
+  number a line), an integral value printed as an int (prefer_int_literals):
+  `dart analyze` clean with no exclusion. `const Map<int, PanelFill>
+  panelFills`, one entry per TSV line in ascending own id; `numbers` holds,
+  for each `panelFillKeys` def in `nutrientDefs` order, the FIRST of its
+  `fdcNumbers` the fill's raw publishes; `fat` the `fat` def's first present
+  number. The yolk's entry, as committed:
+  `// Eggs, Grade A, Large, egg yolk ← Egg, yolk, raw, fresh (exact)` /
+  `748236: PanelFill(172184, 26.54, {` / `'606': 9.551`, `'601': 1085`,
+  `'307': 48`, `'291': 0`, `'269': 0.56`, `'328': 5.4`, `'301': 129`, `'303':
+  2.73`, `'306': 109` — 172184 publishes no 605, so the yolk's trans stays
+  unread. ITS HEADER prints the CANONICAL regenerate command (RULED OQ6: the
+  `--out` line is always `lib/src/nutrition/panel_fills.g.dart`, whatever
+  `--out` the run was given):
+  `cd apps/server && dart run tool/gen_panel_fills.dart --tsv
+  tool/panel_fills.tsv --raw-dir ../../.claude/diag/2026-11-17/live57_raw
+  --raw-dir ../../.claude/diag/2026-11-20/live58_raw --raw-dir
+  ../../.claude/diag/2026-11-20/live59_raw --out
+  lib/src/nutrition/panel_fills.g.dart` — "184 lines; 461 raw files read, 0
+  skipped; 160 fill ids." (the same command is CLAUDE.md's one Commands line,
+  RULED Q4). Never edited by hand: a wrong entry is a wrong TSV line or a
+  wrong raw.
+- **THE GENERATOR `tool/gen_panel_fills.dart`** — RAW FILES ALONE (ruled: no
+  database, no cached detail, no hit): the TSV and the raw details of every
+  `--raw-dir` through `readRawDetails`. The committed run reads RAW3, the
+  three archive dirs .claude/diag/2026-11-17/live57_raw (L57),
+  2026-11-20/live58_raw (L58) and 2026-11-20/live59_raw (L59) — 461 details,
+  461 ids; each of the 160 fill ids has ONE raw there (live58 119, live59 40,
+  live57 1: 325036 "Cheese, parmesan, grated"); never
+  test/fixtures/fdc_raw (later batches add raws there). Imports nutrients.dart
+  and fdc_provider.dart, never engine.dart. TWENTY-TWO REFUSALS, nothing
+  written on any: P1 an unknown argument, P2 no `--tsv`, P3 no `--raw-dir`, P4
+  no `--out`, P5 a flag with no value (trailing or empty) → 64; P6 an
+  unreadable TSV, P7 a line that is not five fields (any empty line but the
+  one final '\n'), P8 an id that is not a positive integer, P9 an empty
+  own_description, P10 an empty reason, P11 a grade outside exact / parent /
+  variant, P12 own id == fill id, P13 a duplicated own → 65; P14–P17 the
+  shared loop's L-a … L-d (66, 65, 65, 65); P18 a fill id with no raw (every
+  one printed, in own id order) → 65; P19 two raws of a fill that disagree
+  on an emitted number or the fat → 65; P20 a fill that publishes none of the
+  ten defs → 65; P21 a negative emitted value or fat → 65; P22 `--out`
+  cannot be written → 73. Arguments first, the TSV whole next, then the raws,
+  then the write, so a refusal names its first cause. DETERMINISTIC: no time,
+  no host, no path but what `--tsv` / `--raw-dir` carry (run repo-relative);
+  the TSV's order does not matter (entries sorted).
+- **WHAT THE TEST PROVES AND WHAT ONLY THE GATE PROVED.** On the committed mini
+  input (apps/server/test/fixtures/panel_fills/: mini.tsv — three real table
+  lines, 748236 ← 172184, 747997 ← 172183, 170154 ← 325524, in DESCENDING
+  own order — and raw/172184.json, raw/172183.json, raw/325524.json, verbatim
+  copies of live59_raw/raw_172184.json, live59_raw/raw_172183.json and
+  live58_raw/raw_325524.json, 530,406 B) the generator's three entries equal
+  the committed file's, line for line; 170154's sugars sit under the def's
+  SECOND number (`'269.3': 3.14`, no '269') and its fat is 204's 56.1, never
+  298's 52.1; and the committed TSV passes P6–P13 on all 184 lines and
+  refuses first at `refused: no raw for fill 168804 (own 167587)`. THE TSV ↔
+  TABLE LINK over all 184 (own ids == `panelFills.keys`, fill id == `from`,
+  each entry's comment carrying the TSV's own description and grade).
+  THE REGENERATION TEST re-runs the header's own command and compares the two
+  files BYTE for byte — where the archive the header names exists (the main
+  checkout: `.claude/` is git-ignored, so it SKIPS in a worktree or on CI,
+  "the raw archive is not on this machine"). Where the archive is absent the
+  test cannot prove the other 181 entries equal their raws: the GATE proved
+  it once (`fill_check.py --gdart`: 184 entries of 184, 0 differing).
+- **THE RULINGS THE OWNER IS TOLD** (the orchestrator's, under the standing
+  matcher authorization): three of the eleven bean records that publish 293
+  and no 291 read a canned WITH-LIQUID record's fiber — black 2644285 ←
+  175188, navy 2644286 ← 173747, cannellini 2644287 ← 175204 "Beans, white,
+  mature seeds, canned" (fiber likely low); the generic red and white table
+  wines' sodium, calcium, iron and potassium were measured by FDC on Merlot
+  173190 and Chardonnay 174837 and fill Pinot Noir 174835 and Riesling
+  173200; feta 173420 and tri-tip 168736 stay NONE (no raw on disk publishes
+  feta's 605; the nearest tri-tip candidate is another subprimal); the lamb
+  rib 174377, admitted for a trans fill, stays unread for trans, sugars and
+  vitamin D (no raw lamb rib record publishes them); potatoes without skin
+  read a flesh-and-skin record's fiber; honey ham 174611 reads FNDDS 2705878
+  "Ham"; the avocado 2710824 and the scallops 2747667, whose own 606 / 605
+  v124 merged, take cholesterol, fiber, sugars and vitamin D alone from their
+  lines (← 171705, ← 174220).
+- **THE REACH** — G1 against G0 (unrounded, `fill_check.py`; the condition: a
+  record the totals read that publishes a `panelFillKeys` def under none of
+  its numbers and has a table line whose fill publishes it), ids moving and
+  the library delta: saturated 1,031 / +2,633.462738 g; trans 746 /
+  +2,598.061188 g; cholesterol 103 / +52,744.175490 mg; sodium 604 /
+  +11,296.302085 mg; fiber 544 / +4,900.886098 g; sugars 964 / +4,532.012011
+  g; vitamin D 353 / +1,197.752366 µg; calcium 604 / +16,106.608265 mg; iron
+  604 / +233.599140 mg; potassium 605 / +36,933.255998 mg. 1,182 ids carry a
+  changed (id, key) — 6,191 pairs: 6,158 moving totals and 33 keys first
+  created at exactly 0.0. KEYS FIRST CREATED (OQ4: the label SHOWS the line):
+  74 on 52 ids — trans 47 (classic-prime-rib 48.129676 g by the whole rib
+  168675 ← 172169; graham-cracker-crust 2.324191 g by the butter 173430 ←
+  173410), vitamin D 10, sugars 6, fiber 5, saturated 4, cholesterol 2.
+  COVERAGE, BEFORE → AFTER (the kit's `reach.py` on SNAPW2 over the v124 rows:
+  the 12,820 counted reads, 1,840,818.62 g; the share of grams whose record
+  publishes the key, or is filled, or whose absence fat < 0.5 g / carbohydrate
+  < 1 g explains): saturated 90.80 % → 99.84 %; trans 63.47 % → 78.64 % (7.92
+  % sits on FNDDS records, which never publish 605); cholesterol 72.14 % →
+  99.40 %; sodium, calcium, iron and potassium 99.06 % → 100.00 %; fiber 83.35
+  % → 99.46 %; sugars 85.89 % → 98.73 %; vitamin D 56.57 % → 96.96 %. Bounds
+  (0.005): saturated > fat 0, saturated + trans > fat 0, fiber > carbs 0,
+  sugars > carbs 3 on G0 and on G1 (grill-smoked-salmon, oven-fried-bacon,
+  rose-sangria#Simple Syrup) — none raised by the fill.
+- **THE GATE** (the replay TSVs carry energy only: the panel digest and
+  `fill_check.py` ARE the gate; `zsh apps/server/tool/replay/gate.sh <dir>
+  .claude/diag/2026-11-20/pb2a/snap33w2.db .claude/diag/2026-10-09/v124`,
+  fresh copies, main + `--reverse-parents` cmp-identical, calls 0, one at a
+  time). G0 — the BASE 0dfd147 on SNAPW2: rows, recs, sections, calls, notes
+  and buckets == the v124 set; its panel dump 38,536 lines, md5
+  c7e8fc0c086cc231846aa575958e59cc (== `v124_panel.tsv`). G1 — the TIP on
+  SNAPW2: rows, recs, sections, calls (0 bytes), notes and buckets == the
+  v124 set byte for byte ("rows differing: 0", "recs differing: 0", "buckets
+  == reference"). `panel_digest.sh --stamp bumped <G0> <G1> saturated trans
+  cholesterol sodium fiber sugars vitamin_d calcium iron potassium` → PASS:
+  (1) saturated 70,637.1407 on 1,331 ids → 73,270.6034 on 1,335; trans
+  1,196.6371 / 1,269 → 3,794.6983 / 1,316; cholesterol 764,157.7244 / 1,333 →
+  816,901.8998 / 1,335; sodium 4,295,265.9859 → 4,306,562.2880; fiber
+  17,267.7414 / 1,330 → 22,168.6275 / 1,335; sugars 115,516.4337 / 1,329 →
+  120,048.4457 / 1,335; vitamin_d 5,284.5573 / 1,324 → 6,482.3096 / 1,334;
+  calcium 773,022.3263 → 789,128.9346; iron 21,154.6275 → 21,388.2267;
+  potassium 4,191,313.5175 → 4,228,246.7735 (1,335 each); energy
+  3,496,807.5526 and every other key identical; (2) 6,191 T lines (saturated
+  1,032, trans 761, cholesterol 105, sodium 604, fiber 549, sugars 969,
+  vitamin_d 358, calcium 604, iron 604, potassium 605) and 5,977 S lines
+  (895, 736, 105, 604, 549, 949, 358, 604, 572, 605); (3) 0; (3b) 0 / 0; (3c)
+  1342 of 1342. `python3 -I .claude/diag/2026-11-20/pb2b/kit/fill_check.py
+  apps/server/tool/panel_fills.tsv <G0> <G1> --gdart
+  apps/server/lib/src/nutrition/panel_fills.g.dart` → exit 0: (A) 13,420 (id,
+  key) pairs equal to the model, 0 differing, 75 routing ids chained (each
+  routed parent restates its child's filled totals × its share — the
+  documented routed restatement); (E) 0; (D) 0 keys outside the ten; (B)
+  38,610 per-serving pairs, 0 mismatches; (C) 0 rows; (G) 184 generated
+  entries, 0 differing from the TSV and RAW3. THE FIXER'S G1 PANEL DUMP
+  (`panel_dump.sh <G1 rp_main.db> <out>`): 38,610 lines, md5
+  34be628a110e3b7f339db783dc485608 — the reference the owner's gate wrote
+  equals it. `invariants.py` on the tip's engine.dart and SNAPW2: FAILS 0.
+- **THE REFERENCE PB2b LEAVES** (written by the owner's gate under
+  .claude/diag/2026-10-09/, from its own G1): the v125 TSV set —
+  `v125_rows.tsv`, `v125_recs.tsv`, `v125_sections.tsv`, `v125_calls.tsv`,
+  `v125_notes.tsv` and `v125_bucket.out`, the gated tip replayed on SNAPW2,
+  each file byte-identical to v124's — and `v125_panel.tsv` (the kit's
+  `panel_dump.sh <G1 rp_main.db> <out>`): 38,610 lines, md5
+  34be628a110e3b7f339db783dc485608, md5-identical to the fixer's G1 dump;
+  against `v124_panel.tsv`'s 38,536 lines: 74 more (33 of them 0.0000), none
+  lost, 6,117 changed at the dump's 4 decimals — 6,191 in all, the digest's T
+  lines.
+- **PINS (apps/server/test/nutrition_v125_test.dart; 38 tests; the corpus
+  group gated, every corpus read in `setUpAll` — the file loads corpusless).**
+  THE WHOLE-PANEL MODEL (A26): on eight recipes computed over the fixtures —
+  mushroom-bisque, fluffy-yellow-layer-cake-with-milk-chocolate-frosting,
+  avgolemono-greek-chicken-and-rice-soup-with-egg-and-lemon,
+  catalan-style-beef-stew-with-mushrooms, 100-percent-whole-wheat-pancakes,
+  best-baked-apples, graham-cracker-crust and key-lime-pie — every totals key
+  but energy equals the model written in the test from the stored rows (the
+  rows `recomputeTotals` counts, in its order; parts; `nutrientSiblings`; a
+  routed row by its child's STORED totals × its stored share), each def's own
+  first number (a negative read as 0) else the TABLE's entry
+  (`panelFills[id]`, saturated / trans scaled) — never `withPanelFill` — and
+  the key sets are equal (none of the eight fires a braise / dry-heat
+  deduction: the model holds). By hand on top: the ONE-RECORD arm,
+  mushroom-bisque|11 "2 large egg yolks" (748236, 34.00 g) gains cholesterol
+  1085, saturated 9.551 × 28.8 / 26.54, sodium 48, fiber 0, sugars 0.56,
+  vitamin D 5.4, calcium 129, iron 2.73, potassium 109 (per 100 g) and no
+  trans; THE PARTS arm, fluffy-yellow-layer-cake…|9 (the yolk part and the
+  white 747997 ← 172183: sodium 166, saturated exactly 0 at own fat 0.0);
+  THE TRANS SCALING, avgolemono…|9's whole egg 748967 (100.00 g) 0.038 × 9.96
+  / 9.51 (its 204, never its 298 8.65); OWN-FIRST PER DEF,
+  catalan-style-beef-stew-with-mushrooms|1 onions (300.00 g) read their own
+  fiber 1.9, potassium 182, sugars (269.3) 5.82 and gain saturated 0.042 ×
+  0.05 / 0.1; GARLIC, the same recipe's |15 (6.00 g) sodium 17, sugars 1,
+  calcium 181, iron 1.7, potassium 401; THE FAT-0 GUARD,
+  100-percent-whole-wheat-pancakes|1's sugar: saturated + exactly 0 and
+  finite; a NON-ZERO FIBER fill, best-baked-apples|5 oats 2346396 ← 173904
+  (10.1); THE ROUTED RESTATEMENT, key-lime-pie|3 → graham-cracker-crust, whose
+  trans the fill first creates; A2, the nutrition GET through the route
+  (mushroom-bisque's cholesterol amount and `dv_percent`; the crust's trans
+  line present). The unit (null in → null out; no entry → `same`; the yolk's
+  id, description, type and `portions` kept, every own number unchanged).
+  THE TABLE TESTS: `panelFillKeys` == the ten; 184 entries, 160 `from`; no key
+  a `nutrientSiblings` key or target; no entry fills from itself; at most one
+  number per def and none of 208 / 957 / 958 / 204 / 298 / 205 / 203; no
+  negative value or fat; NO OWN IS FNDDS on the 176 table keys the fixtures
+  hold (128 entries, 48 hits), whose description equals the TSV's 4th
+  column; the narrowed braise pin over the nine `braisedKept` / `dryHeatKept`
+  records; the TSV ↔ table link; the import graph. THE SHARED LOOP'S READ
+  ORDER (`readRawDetails` called directly): the three committed mini raws
+  and raw 325524 copied verbatim as `z.json` into a second dir passed first
+  read as z.json, 172183, 172184, 325524 — the dirs in the order given, each
+  dir in path order, the repeat kept. THE GENERATOR (subprocess,
+  the mini input): exit 0, a second run byte-identical, the header, the
+  entries ascending and equal to the committed blocks, the yolk's entry by
+  hand from its raw, 170154's `'269.3'` and fat 56.1, the raw filter, P1–P22
+  each (P19 also on a repeat that publishes an emitted number the first raw
+  lacks — pinned by hand at the owner gate from a survivor: a synthesized
+  copy of raw 172184 gaining a 605 refuses, 65), and the regeneration test.
+  THE MERGE TOOL's new exits: L-a 66, L-b 65,
+  L-c 65 and the no-value refusal on both forms (64); L-d is v123's own pin.
+- **MUTANTS** (each on a snapshot copy of its file, a literal anchor of count
+  exactly 1, the diff saved before the run, restored by copy + cmp + md5 from
+  a signal-trapped driver; .claude/diag/2026-11-20/pb2b/out/mut/ and
+  out/c1/): 88 mutants: 86 KILLED (85 by a value, one by a throw — below), 2
+  SURVIVED (stated below). FOUR first spellings were INVALID, compile errors
+  and never kills, and were re-spelled: L-b's (removing the catch broke the
+  try statement's braces) as a catch of another exception type, then killed
+  on both tools; the generator's no-`--tsv` and no-`--out` checks dropped
+  (their removal broke the `String?` → `String` promotion) as the check
+  answering with a path that cannot be read (`/nonexistent/none.tsv`: 65
+  for 64) and one that cannot be written (`/nonexistent/x.dart`: 73 for
+  64); P19's disagreement over every number (it named an undefined `raws`)
+  as the check also comparing every raw amount (65 for 0, the repeat that
+  differs only in 203). THE SHARED LOOP'S ORDER (closer round 1): each dir's
+  files sorted descending, the sort dropped and the dirs read reversed —
+  each killed by a value in the read-order test. THE RULE: the fill
+  outranking the own; a per-number merge; scaling removed; inverted; applied
+  to every key and to cholesterol; on saturated alone; on trans alone; the
+  fat def read '298' first; null in not null; `portions` / `description` not
+  the own's. A25 / L2: the result carrying the filled numbers alone; the fill
+  applied to the first lacking def only; the own-first skip `continue` →
+  `break`; the entry lookup's exit inverted; the fill-lacks-the-def skip
+  `continue` → `break`. THE SITES: site 1, site 2 and both unwrapped. THE
+  KEYS: each of the ten words of `panelFillKeys` dropped and energy, fat,
+  carbs, protein added. THE GENERATOR: each of P1–P22's conditions, the def's
+  second number never tried, the TSV order kept, an integral value printed
+  as a double, the fat read '298' first, the header's `--out` as given, the
+  wrap's width check dropped, each grade word dropped and `self` admitted.
+  R0: L-a, L-b, L-c, L-d (the catch and its text), the skip `continue` →
+  `break`, the dir loop ended after one dir, the `.json` filter and each of
+  the two keys dropped, the disagreement check moved into the shared loop
+  over every number, each tool's no-value check and empty-value test
+  dropped, the merge tool's catch of the shared refusal. ONE killed by the
+  compute's THROW, not a value: the `fill.fat > 0` guard dropped — 0 × own
+  fat ÷ 0 is NaN and the compute's `jsonEncode` refuses it (setUpAll), so no
+  value can be printed. STATED SURVIVORS: (1) the wrap moved INTO the
+  `food()` closure (sites kept): its whole-library replay on SNAPW2 — rows,
+  recs, sections, calls and notes `cmp`-identical to G1's, and
+  `panel_digest.sh --stamp same <G1> <it>` PASS with (2) empty: its other
+  readers read no fill number and a second application is the identity; (2)
+  the def filter on `panelFillKeys` dropped inside `withPanelFill`: argued
+  (the table carries only the ten defs' numbers — closed by the table test).
+  ARGUED, not run: the wrap before `nutrientSiblings` (no table key is a
+  sibling key or target — both halves a table test; nearest 2758998 "Pasta,
+  dry, enriched, spaghetti" → 169736) and the own-fat / fill-fat null guards
+  and the '298' fallback (every own and every fill publishes 204; RULED Q5).
+- **RE-PINS.** `grep -rho "RE-PIN (PB2b batch, v125)" apps/server/test | wc -l`
+  → 73 in 33 files (`grep -rl`): `matcherVersion` 111 in 26 files; four stamp
+  literals (nutrition_seasoning_ci_test, nutrition_v47_resolver_test,
+  nutrition_v101_test, nutrition_v83_test — the stamp has no table term: with
+  110 put back the last three give v124's literals); nutrition_v72_test's
+  `_totals`, 33 of 42 entries (saturated on 33, sodium on 9, cholesterol on 1 —
+  kimchi-bokkeumbap 0 → 46.4932; energy, fat and protein unmoved), and its
+  `_ofFood` hand reader and nutrition_v79_test's `per100` reading
+  `withPanelFill(knownFood(…))` (RULED Q6: every equality kept);
+  nutrition_v94_test (braised-turkey saturated 87.47 → 87.53,
+  turkey-and-gravy-for-a-crowd 181.80 → 181.97); nutrition_v123_test's R3
+  group alone (the sugar line's sides now both carry a sugars number: b − a
+  −0.17; THE ORDER 261.337618534; the GET 3.63 → 3.71); nutrition_v124_test
+  (the CLAMP model in A26's form and PART M — the DATED NOTE in its block).
+  FIXTURES: foods.json (568 entries) and searches.json (1,107 queries)
+  unchanged — no answer had to be recorded. THE CONTRACT GOLDENS: 8 of the 9
+  that carry the ten keys move (nutrition_served_with does not); a JSON diff
+  of every golden finds 75 values, every one `per_serving/<one of the
+  ten>/{amount, dv_percent}`, no key added or removed.
+- **GATE-P (sw5–sw13)** — run once by the fixer on the final tree, each tree
+  on its OWN replayed SNAPW2 database (`.backup` of G0's and G1's
+  `rp_main.db`; the base a worktree of 0dfd147; 12 shards; NoNet; one at a
+  time): sw5 33,099 / sw6 39,028 / sw7 1,950 / sw8 59,346 / sw8r 5,433 / sw9
+  176 / sw13 294 combos, div 0 and refused 0 on both; sw10 159 bare and typed,
+  0 divergent on both, sw10.tsv `cmp`-identical; sw11 41,044 combos, 200
+  divergent and 13,262 refused on both; sw12 145, 54 divergent on both. EVERY
+  line set identical base vs tip (sorted `cmp`) — the sweeps print rows and
+  `E=` energy, and the fill moves neither: no person path moves.
+- **RULE C / COST.** No step reader, memo or matching path changes; the fill
+  is one lookup and one loop over the 30 defs per row the totals read, on the
+  two sites only. The read-count pins (nutrition_v82_test, nutrition_v98_test,
+  nutrition_v28_rule_c_test) and the cost families pass unchanged in the full
+  suite.
+- **SUITES** (run whole after the last change to a lib or test file; every
+  changed file's md5 equal at the suite's start and at the report): server
+  +3,847 ~4 (the base's +3,809 ~4 plus the 38 tests of
+  nutrition_v125_test.dart; the base re-measured in a worktree of 0dfd147:
+  +3,808 ~5 — one more test skips there, "no snapshot 19 here": the
+  worktree lacks the git-ignored `.claude/`),
+  salt_shared +265, app +674 (with the corpus); `dart analyze` (apps/server,
+  packages/salt_shared) and `flutter analyze` clean; `git diff 0dfd147 --
+  apps/server/lib | grep -c "^+.*// ignore"` → 0; `dart format` changes none
+  of the 41 changed or new Dart files; the 34 changed or new server test
+  files load without the corpus (+187 ~566, 0 failed to load).
+- **STATED LIMITS.** A wrong fill is a confident wrong panel line (design §7):
+  the orchestrator's calibration (orchestrator_rulings.md, "MEASURED BY ME
+  before ruling": the fill against the own's value where both publish a key
+  the rule never fills) finds the rule
+  unbiased in the median on nine of the ten keys and noisy record by record on
+  sodium, iron, sugars and trans — a filled figure is an estimate. The 112
+  NONE records (none.tsv) keep their partial lines; the mark on a partial or
+  filled line is PB3's (OQ2, mockup first). FNDDS records never publish 605,
+  so 7.92 % of the counted grams stay without trans. No Added Sugars (OQ3);
+  fiber reads 291 only (OQ1). The fill decides own-first on the LIVE cache at
+  run time: a live record that holds a key SNAPW2's lacks keeps its own.
+- **DEPLOY NOTE (written, never run).** The fill is CODE — no live step and no
+  data step of its own. v124's committed procedure ("DEPLOY NOTE — the
+  procedure" in its block) stands, restated with the version and the merge
+  tool's new refusals: no migration; (1) stop the server; (2) `.backup` the
+  live database (a plain `cp` of a WAL database is torn); (3) the chain's own
+  seeds first (L55's details and searches); (4) `dart run
+  tool/fdc_merge_numbers.dart --db <live> --raw-dir <every archive dir, in the
+  SNAPW order, then every later live*_raw dir — live58_raw and live59_raw
+  today> --raw-dir apps/server/test/fixtures/fdc_raw --numbers 269.3,606,605
+  --dry-run`, every report read; the tool now REFUSES a `--raw-dir` that is not
+  a directory (66), a broken `.json` (65), a non-integer `fdcId` (65) and a
+  flag with no value (64) instead of dying uncaught — such an exit is a typo
+  in the command or a damaged archive, never a reason to drop a dir; (5) the
+  rule rows with no raw fetched by the orchestrator, then the dry run again;
+  (6) the merge without `--dry-run`, then once more (it must merge 0);
+  compare DUMP md5s, never file md5s; (7) THEN `dart_frog build` — which now
+  compiles the table; (8) start; (9) the sweep — matcherVersion 111 stales
+  every recipe; a merge AFTER the sweep would leave the merged numbers unread
+  until the next bump.
+- **The owner gate (2026-11-21).** NO LIB OR TOOL FILE EDITED BY HAND: the
+  returned tree holds no `// ignore` and analyzes clean. THE TWO REPLAYS re-run
+  on SNAPW2 (G0 from a worktree of 0dfd147, G1 the main checkout), each main
+  and reverse `cmp`-identical, calls 0, == the v124 set in rows, recs,
+  sections, calls, notes and buckets; the digest `--stamp bumped <G0> <G1>`
+  over the ten keys PASS with the figures of THE GATE — 6,191 T lines on 1,182
+  ids and 5,977 S lines, each key's two counts as there, 0 T lines of a key
+  outside the ten, (3) 0, (3b) 0 / 0, (3c) 1342 of 1342; `fill_check.py …
+  --gdart` exit 0; `invariants.py` FAILS 0; the kit's `reach.py` re-run prints
+  the fixer's report byte for byte (THE REACH's coverage); negative totals
+  values 0 and 0; the panel dumps: G0 38,536 lines, md5
+  c7e8fc0c086cc231846aa575958e59cc == `v124_panel.tsv`; G1 38,610 lines, md5
+  34be628a110e3b7f339db783dc485608 == the fixer's. A WHOLE-PANEL MODEL OF THE
+  GATE'S OWN (.claude/diag/2026-11-20/pb2b/owner/orch_fill.py — no kit code and
+  no agent's script: the row filter read from `recomputeTotals`, the defs and
+  `nutrientSiblings` parsed from the source, the table from the TSV, every fill
+  value from RAW3's raws; written and smoke-run on the base before the build
+  returned) on the gate's two databases, every id and every key but energy: (0)
+  on G0 the model WITHOUT the fill equals the stored totals on 1,326 of the
+  1,342 ids — the 16 others are the braise / dry-heat deduction's, off in fat,
+  saturated, monounsaturated and polyunsaturated alone; (1) on G1 the model
+  WITH the fill equals the stored totals on the same 1,326, the same 16 off in
+  the same four keys; (2) on all 1,342 ids G1 − G0 equals model(fill) −
+  model(no fill) on every key but energy, 0 mismatches, and energy moves on 0
+  ids; (3) the moved set: 6,191 (id, key) pairs on 1,182 ids, 0 outside the ten
+  keys, 74 first created (33 at exactly 0.0), 0 lost, each key's library delta
+  equal to `fill_check.py`'s — and that set equals the digest's T lines and the
+  fixer's moved.tsv. THE REGENERATION by the header's own command:
+  byte-identical to the committed file (2,446 lines, md5
+  89c31c479e34f094279acc86a3beeb2d; 0 lines over 80 characters, no `ignore`, no
+  `part of`). THE MERGE TOOL re-run on a fresh SNAPW copy (the thirteen dirs,
+  `--numbers 606,605`): exit 0, stderr empty, file md5
+  49dfe763d284f31d964383b3b063bde8 and dump md5
+  93e1034f651704c66a1623780ad4c794, its stdout `cmp`-identical to the v124
+  tool's; a second run leaves the md5 and prints the v124 tool's second report.
+  THE DEPLOY NOTE'S DIRS, measured: the thirteen plus live58_raw and live59_raw
+  with `--numbers 269.3,606,605 --dry-run` on a SNAPW2 copy print "files read:
+  544 detail, 10 skipped (not a detail); distinct ids 533, repeats 11", "rows
+  merged: 0", "differs: 0" and "rule rows with no raw: 0" — the two later dirs
+  merge nothing and refuse nothing on the replay base. SNAPW's and SNAPW2's
+  md5s unchanged at the end, no `-wal` / `-shm` beside either. ELEVEN MUTANTS
+  run by the gate (.claude/diag/2026-11-20/pb2b/owner/mut/gen.py: ten of its
+  own, none a repeat of the batch's 88 or the verifiers', and the batch's
+  stated survivor (2) again), each diff read before its result, against
+  nutrition_v125_test.dart, nutrition_v124_test.dart and
+  nutrition_v123_test.dart (71 tests) or, for the generator's two,
+  nutrition_v125_test.dart: FIVE killed by a value — the filled record's data
+  type not the own's ('Panel fill' for 'Foundation'); the filled record
+  carrying the FILL's id (172184 for 748236); own-first needing EVERY number of
+  the def on the own (`any` → `every`: mushroom-bisque's `sugars`
+  31.669735013386667 for 30.81704591178667); an own amount of 0 read as lacking
+  (mushroom-bisque's `iron` 4.186950870426667 for 4.02764828376); a fill value
+  of 0 never written (the yolk's gained numbers lack '291';
+  grilled-glazed-bone-in-chicken-breasts' key set lacks `fiber`) — and SIX
+  SURVIVED, each one's reach then MEASURED: (a) saturated / trans scaled only
+  when the OWN fat is above 0 (an own fat of 0 copying the fill's value
+  unscaled); (b), (c) the fill applied before `nutrientSiblings` at the
+  one-record site and at the parts site; (d) the def filter dropped, the
+  batch's stated survivor — (a), (b) with (c), and (d) each replayed whole on
+  SNAPW2: rows, recs, sections, calls and notes `cmp`-identical to G1's and
+  `panel_digest.sh --stamp same <G1> <it>` PASS with 0 T and 0 S lines (the
+  batch had ARGUED (b), (c) and (d) and replayed none); (e) the generator's
+  disagreement check without its size comparison (a repeat whose emitted
+  numbers CONTAIN the first raw's reads as agreeing) and (f) the comment's
+  description taken from the LAST raw of a repeated fill — under each the
+  header's command regenerates the committed file byte for byte (no fill id has
+  two raws on disk). (e) is PINNED BY HAND inside P19's test — a synthesized
+  copy of raw 172184 gaining a 605, which that raw does not publish, refuses
+  with 65 — and then dies by a value (exit 0 for 65). STATED, not pinned: (a)
+  differs on no data on disk — the six table owns whose cached detail publishes
+  a fat of 0 (170674, 172240, 173200, 174835, 175112 and the egg white 747997)
+  lack no 606 or 605 that their fill holds above 0 (nearest: the white, whose
+  fill 172183 publishes 606 0.0 at a fat of 0.17), and a VALID record that
+  reaches it is not ours to synthesize (the real-data rule); (b), (c) and (d)
+  are closed by the table tests (no key a sibling key or target; every number
+  one of the ten defs'); (f) moves a comment line alone. THE FILL'S MEASURED
+  ERROR (the orchestrator's calibration,
+  .claude/diag/2026-11-20/pb2b/orch/calib.py on SNAPW2's cached details and
+  RAW3 — for each table line and key that the OWN record publishes and its fill
+  publishes too, a key the rule never fills, the fill's value ÷ the own's;
+  pairs, median, share within ±25 %): saturated 67, 1.000, 88 %; trans 17,
+  1.015, 35 %; cholesterol 54, 1.002, 90 %; sodium 139, 1.095, 44 %; fiber 86,
+  1.000, 65 %; sugars 64, 1.006, 56 %; vitamin D 8, 1.500, 25 %; calcium 168,
+  1.015, 61 %; iron 154, 1.072, 50 %; potassium 168, 0.999, 80 % — unbiased in
+  the median on nine of the ten keys, noisy record by record on sodium, iron,
+  sugars and trans. It changed no ruling (the alternative to a noisy same-food
+  value is the certain undercount of 0; sodium, calcium, iron and potassium are
+  filled on 5, 6, 6 and 7 records) and it sizes PB3: the mockup offers a mark
+  for a FILLED line as well as for a partial one. HAND-EDIT VERIFIER ROUND 1
+  (wf_aeae0bf8-e97: two agents on claude-opus-5-5; 453,020 tokens): the code
+  verifier PASS with zero findings — the eleven re-run against the batch's copy
+  of the test file, and (e) against the pinned one, the three replays and the
+  two regenerations under the survivors repeated (0 T and 0 S lines;
+  byte-identical), the gate's model re-run byte for byte and its 16 off ids
+  shown, by a reader of the verifier's own, to be exactly the ids holding a
+  braise / dry-heat deduction row, the stated equivalence of (a) confirmed by a
+  query of its own; TWELVE mutants of its own: six killed by a value (around
+  the new pin, the generator's agreement check without its `every`, its size
+  check as `<=` and its fat comparison dropped — each exit 0 for 65; own-first
+  decided on the def's first number alone; the generator's negative check as
+  `every`; a fill fat of 0 refused) and six survived, each differing on no data
+  on disk (the agreement check reversed — equal under the size check; the own
+  fat read from 204 alone — no table own publishes 298 without 204; the fill
+  skipped where its id is a sibling target — no fill id is one; `{...filled,
+  ...own}`; a top-level non-object raw refused instead of skipped — 0 of the
+  731 archived raw files is one; `--dry-run` swallowing the next argument — a
+  64 refusal). The text verifier found four LOW in the commit message and the
+  Decision-log bullet (a consequence listed among the rulings told; the pie
+  dough's trans called the butter's "own"; all six survivors said to have
+  survived the three test files; the table's finalize workflow unnamed), each
+  corrected, and one over-long line of the batch's text in this block
+  re-wrapped. ROUND 2 (wf_8c66de1b-01f: one agent on claude-opus-5-5; 138,915
+  tokens), the text delta alone: one LOW — the passage above had the eleven
+  re-run against the pinned file too, where that run was (e)'s alone —
+  corrected. SUITES at the gated tree, run whole after the last change to a lib
+  or test file: server +3,847 ~4 (the base's +3,809 ~4 plus the 38 tests of
+  nutrition_v125_test.dart), salt_shared +265, app +674; `dart analyze`
+  (apps/server, packages/salt_shared) and `flutter analyze` clean; `dart
+  format` changes none of the 41 changed or new Dart files; the 34 changed or
+  new server test files load without the corpus (+187 ~566). By hand: the one
+  pin inside P19's test; in this block this bullet, THE REFERENCE bullet, the
+  P19 clause of PINS, the reference clause of THE GATE and one re-wrapped line
+  of THE RULE; the Decision-log bullet of docs/IMPLEMENTATION.md.
+
 **Matcher v124 (batch PB2a, prep53 — a negative published amount reads as 0;
 the cached details carry their own saturated and trans fat; the second label
 batch; matcherVersion 109 → 110. THE SPEC is the orchestrator's rulings
@@ -5741,6 +6294,20 @@ never a line number.)**
   the test file's header line; in this block the adding statement's wording in
   PART N, this bullet, THE REFERENCE bullet and the PINS clause; the
   Decision-log bullet of docs/IMPLEMENTATION.md.
+- **DATED NOTE (v125, 2026-11-21).** The panel fill (Matcher v125) moves
+  PART M's pins of nutrition_v124_test.dart, re-pinned under RE-PIN comments
+  (none deleted): the avocado 2710824 (← 171705) and the scallops 2747667 (←
+  174220) are table owns, so on the test's UNWIDENED side, which lacks their
+  606 / 605, the fill writes their entries' numbers there. chunky-guacamole's
+  and cheesy-nachos's saturated delta 18.675 → 450 × (4.15 − 2.126 × 20.31 /
+  14.66) / 100 = 5.42085470668 (the trans delta 0.045 stays: 171705's 605 is
+  0); pan-seared-scallops' trans is no longer "first appears at 0.0": the
+  butter 173430 (← 173410) adds trans 3.278 g / 100 g on both sides, the
+  widened scallops keep their own 0.0, and the trans delta is 680.39 × (0 −
+  0.005 × 0.4933 / 0.49) / 100, the saturated delta 680.39 × (0.13 − 0.128
+  × 0.4933 / 0.49) / 100. "THE CLAMP ENDS THE DEF" keeps every equality; its
+  model now applies the table's entry (`panelFills[id]`, never
+  `withPanelFill`).
 
 **Matcher v123 (batch PB1, prep53 — Total Sugars from Foundation records; the
 first label batch, after the prep52 chain; matcherVersion 108 → 109. THE SPEC
@@ -5847,6 +6414,18 @@ hit counts — never a line number.)**
   `data_type` is Foundation, plus every SR Legacy or Survey (FNDDS) row whose
   nutrients lack '269' or '291', with no raw in any `--raw-dir` — `rule rows
   with no raw: n` and a `no raw <id> <type> <description>` line each.
+- **DATED NOTE (v125, 2026-11-21).** The tool's raw loop moved into lib —
+  `readRawDetails` in fdc_provider.dart (`grep -c "readRawDetails("
+  apps/server/lib/src/nutrition/fdc_provider.dart` → 1), shared with
+  `tool/gen_panel_fills.dart` — and two sentences above are stale: a `*.json`
+  that cannot be read or is not JSON is now REFUSED (65), not skipped (a JSON
+  file lacking either key is still skipped and counted); and it now also
+  refuses with 66 a `--raw-dir` that is not a directory, 65 a detail whose
+  `fdcId` is not an integer, and 64 a flag given no value (trailing or
+  empty). Its behaviour on valid input is unchanged (Matcher v125:
+  nutrition_v123_test.dart's twenty tests green unedited before the engine
+  changed, its fifteen R1 / R2 tests unedited since; the widening re-run
+  byte-identical).
 - **THE WIDENED SNAPSHOT SNAPW** = .claude/diag/2026-11-20/pb1/snap33w.db,
   made ONCE by the tool on a copy of snapshot 33 (md5
   c9700138e5be0f6935e33310759560b3, unchanged before and after), journal mode
@@ -17381,6 +17960,12 @@ counted grams > 0: `"⅓ cup kept with the bacon grease (the steps pour off
 the rest) · nutrients of \"Oil, olive, salad or cooking\""`), which named no
 sibling before (no earlier sibling row was discarded); an amount-less row
 counted 0 g keeps its text.
+
+(Cross-reference, v125: a WHOLE sibling is the energy tool — every number of
+the record the totals read is the sibling's; the panel fill, Matcher v125's
+`withPanelFill`, is the panel tool — per def the own's number first, a
+same-food record's number only where the own publishes none, read after
+`nutrientSiblings`, and no table key is a sibling key or target.)
 
 Reach on snapshot 27 (the v76 rows): 251 rows in 220 recipes (240 density,
 5 discarded, 6 unmeasured at 0 g; 10 of them section rows), 11,437.63 g;

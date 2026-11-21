@@ -18,9 +18,9 @@
     },
     "saturated": {
       "label": "Saturated Fat",
-      "amount": 0.02,
+      "amount": 0.03,
       "unit": "g",
-      "dv_percent": 0.1
+      "dv_percent": 0.2
     },
     "trans": {
       "label": "Trans Fat",

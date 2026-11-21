@@ -18,13 +18,13 @@
     },
     "saturated": {
       "label": "Saturated Fat",
-      "amount": 16.69,
+      "amount": 16.82,
       "unit": "g",
-      "dv_percent": 83.4
+      "dv_percent": 84.1
     },
     "trans": {
       "label": "Trans Fat",
-      "amount": 0.0,
+      "amount": 1.09,
       "unit": "g"
     },
     "monounsaturated": {
@@ -45,9 +45,9 @@
     },
     "sodium": {
       "label": "Sodium",
-      "amount": 318.92,
+      "amount": 325.77,
       "unit": "mg",
-      "dv_percent": 13.9
+      "dv_percent": 14.2
     },
     "carbs": {
       "label": "Total Carbohydrate",
@@ -57,13 +57,13 @@
     },
     "fiber": {
       "label": "Dietary Fiber",
-      "amount": 0.6,
+      "amount": 4.34,
       "unit": "g",
-      "dv_percent": 2.1
+      "dv_percent": 15.5
     },
     "sugars": {
       "label": "Total Sugars",
-      "amount": 22.67,
+      "amount": 33.59,
       "unit": "g"
     },
     "protein": {
@@ -80,7 +80,7 @@
     },
     "calcium": {
       "label": "Calcium",
-      "amount": 37.36,
+      "amount": 37.65,
       "unit": "mg",
       "dv_percent": 2.9
     },
@@ -92,9 +92,9 @@
     },
     "potassium": {
       "label": "Potassium",
-      "amount": 195.13,
+      "amount": 201.86,
       "unit": "mg",
-      "dv_percent": 4.2
+      "dv_percent": 4.3
     },
     "vitamin_a": {
       "label": "Vitamin A",

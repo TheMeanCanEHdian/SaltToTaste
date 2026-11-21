@@ -959,7 +959,9 @@ void main() {
         // the stamp has no map term: the tip with 108 put back gives c3be6280).
         // RE-PIN (PB2a batch, v124): matcherVersion 110 alone (was 0ed49bf7…;
         // the stamp has no rule term: the tip with 109 put back gives 0ed49bf7).
-        '416168b66b37c3a145a79e67036feeef9c556a5ce40c533e590c54ab80f1735b',
+        // RE-PIN (PB2b batch, v125): matcherVersion 111 alone (was 416168b6…;
+        // the stamp has no table term: the tip with 110 put back gives 416168b6).
+        '8e1ebd8ef591811b77d641d4dac4bab8581982ec8a4d5482987966d1536da985',
       );
     });
   });

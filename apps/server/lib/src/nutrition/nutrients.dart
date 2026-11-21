@@ -250,6 +250,41 @@ const List<NutrientDef> nutrientDefs = [
   ),
 ];
 
+/// The keys the panel fill may write (v125, batch PB2b — design D5): the
+/// label's drawn rows minus energy, fat, carbohydrate and protein. The
+/// sixteen undrawn keys reach no reader in the app, so the table fills none.
+const panelFillKeys = {
+  'saturated',
+  'trans',
+  'cholesterol',
+  'sodium',
+  'fiber',
+  'sugars',
+  'vitamin_d',
+  'calcium',
+  'iron',
+  'potassium',
+};
+
+/// One line of the generated panel-fill table (`panel_fills.g.dart`): a
+/// same-food record's numbers for the [panelFillKeys] defs a record the
+/// totals read publishes under none of its numbers.
+class PanelFill {
+  /// Creates the entry.
+  const PanelFill(this.from, this.fat, this.numbers);
+
+  /// The fill record's FDC id.
+  final int from;
+
+  /// The fill record's total fat per 100 g (the `fat` def's first present
+  /// number), the divisor of the saturated / trans scaling; null if none.
+  final double? fat;
+
+  /// FDC number → per-100 g value: at most one number per filled def, the
+  /// first of the def's `fdcNumbers` the fill's raw publishes.
+  final Map<String, double> numbers;
+}
+
 /// Nutrient defs by every FDC number they map from.
 final Map<String, NutrientDef> nutrientByFdcNumber = {
   for (final def in nutrientDefs)

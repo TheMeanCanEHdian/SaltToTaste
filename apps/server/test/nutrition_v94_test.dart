@@ -186,7 +186,8 @@ void main() {
       // RE-PIN (M109 batch, v122): matcherVersion 108 (was 107).
       // RE-PIN (PB1 batch, v123): matcherVersion 109 (was 108).
       // RE-PIN (PB2a batch, v124): matcherVersion 110 (was 109).
-      expect(matcherVersion, 110);
+      // RE-PIN (PB2b batch, v125): matcherVersion 111 (was 110).
+      expect(matcherVersion, 111);
     },
   );
 
@@ -477,8 +478,12 @@ void main() {
         // v115 replay): was 529.28.
         // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
         // test's compute): was 5292.76.
-        (_braised, '529.06', '5290.64', '246.22', '87.47'),
-        (_crowd, '546.98', '9845.70', '503.45', '181.80'),
+        // RE-PIN (PB2b batch, v125): the panel fill adds saturated on table
+        // records these recipes count (the replay: braised-turkey 87.4692 →
+        // 87.5314, turkey-and-gravy-for-a-crowd 181.8040 → 181.9699; energy,
+        // fat and the serving unmoved): was '87.47' and '181.80'.
+        (_braised, '529.06', '5290.64', '246.22', '87.53'),
+        (_crowd, '546.98', '9845.70', '503.45', '181.97'),
         // RE-PIN (M107 batch, v120): the confit's |0 "3 large onions,
         // chopped coarse (4¾ cups)" at its 4¾ cups on SR 170000's 'cup,
         // chopped', 450.00 → 760.00 g, +117.80 kcal (the replay 481.09 →

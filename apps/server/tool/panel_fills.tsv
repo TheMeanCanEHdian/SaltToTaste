@@ -1,0 +1,184 @@
+167587	168804	variant	Candies, milk chocolate	SR "Candies, ... DOVE Milk Chocolate": a milk chocolate analysed in SR; admitted as the chunk-2 Quaker SR records are (173904, 171670); trans 0.246 scaled to own fat
+167735	329370	variant	Cheese, mozzarella, low sodium	Foundation part-skim low-moisture mozzarella is mozzarella at another milk-fat grade; the key is trans (not sodium), scaled to own fat; D8-closest
+167769	173955	variant	Cherries, sour, canned, water pack, drained	SR "Cherries, sour, red, canned, water pack, solids and liquids": the same canned water-pack sour cherry with its liquid; frozen 171718 (closer) and raw 173954 are other states
+167778	169118	parent	Pears, raw, bosc (Includes foods for USDA's Food Distribution Program)	SR "Pears, raw" (detail): the generic raw pear; P1
+167874	167876	variant	Pork, cured, ham, steak, boneless, extra lean, unheated	SR cured ham, whole, lean only, unheated: an unheated uncanned cured ham; vitamin D 0.7 (unheated SR hams read 0.6-0.7, prop_2_skeptic/hamvitd.out); D8 7.03 vs 168295 12.12; canned 168279 (2.3, D8 1.59) rejected: another preparation and the outlier
+168038	169750	variant	Cornmeal, white (Navajo)	SR "Cornmeal, whole-grain, white" is the generic white whole-grain cornmeal the Navajo cornmeal belongs to
+168039	169697	variant	Cornmeal, yellow (Navajo)	SR "Cornmeal, whole-grain, yellow": yellow cornmeal; draws cholesterol 0 and vitamin D 0 only (consistent with the agreed 168038 white Navajo <- 169750)
+168202	171688	parent	Apples, raw, golden delicious, with skin	SR "Apples, raw, with skin" — the generic apple with skin golden delicious belongs to
+168367	167876	variant	Pork, cured, ham, rump, bone-in, separable lean and fat, unheated	SR cured ham, whole, lean only, unheated: vitamin D only (0.7; unheated hams 0.6-0.7); D8 7.39 vs 168295 8.28
+168586	170577	variant	Nuts, coconut meat, dried (desiccated), sweetened, shredded	SR sweetened desiccated coconut, flaked vs shredded — the same food in another cut form
+168664	168743	variant	Beef, brisket, whole, separable lean and fat, trimmed to 1/8" fat, all grades, raw	SR brisket flat half, lean and fat, 0", choice, raw: a part of the same cut; brisket lean-and-fat trans/fat agrees (0.051 choice / 0.059 select, measure2.out), scaled to own fat; consistent with agreed 173128 <- 168743; D8 20.9 vs select 24.0
+168675	172169	variant	Beef, rib, whole (ribs 6-12), separable lean and fat, trimmed to 1/8" fat, choice, raw	SR "Beef, rib, back ribs, bone-in, separable lean and fat, trimmed to 0\" fat, all grades, raw" (raw on disk; already the fill of 173405): a part of the same rib primal (ribs 6-12) for the whole, admitted by P4 as the brisket flat and the AU leg were - the rib's raw lean-and-fat records agree on trans/fat (0.0620-0.0679 over 8 records: rib eye 172152 0.0629, 173393 0.0620, 172156 0.0624; back ribs 172169 0.0662, 173405 0.0652, 173406 0.0679 - repair/measure2.out) and vitamin D (0.2 choice / all grades); P3: both rib parts are variants, D8 1.68 (fat 28.42 vs 27.93) beats the rib eye 172152 15.38 (a hit only); trans 1.881 scaled to own fat (1.8486); the corpus lines are standing rib roasts, bone-in (verify M1)
+168931	168881	variant	Rice, white, short-grain, raw, unenriched	SR "Rice, white, short-grain, enriched, uncooked" — the same short-grain rice raw, enriched
+169177	167876	variant	Pork, cured, ham, slice, bone-in, separable lean and fat, unheated	SR cured ham, whole, lean only, unheated: vitamin D only, 0.7 µg - unheated uncanned SR hams agree at 0.6-0.7 (hamvitd.out); D8 6.66 vs 168295 8.22
+170154	325524	variant	Seeds, sunflower seed kernels, toasted, without salt	Foundation sunflower kernels, dry roasted, with salt: toasted = dry roasted; salt is not a filled key; D8 8.76 vs SR 170563 16.71; trans 0.297 is FDC's measured value; its raw (L58) publishes Total Sugars as 269.3 = 3.14, which its search hit lacked (hits keep no 269.3), so the line now gains sugars too
+170170	170577	variant	Nuts, coconut meat, dried (desiccated), not sweetened	SR "Nuts, coconut meat, dried (desiccated), sweetened, flaked, packaged" — the same desiccated coconut with sugar added; trans belongs to the coconut fat, scaled by fat
+170271	170274	variant	Chocolate, dark, 45- 59% cacao solids	SR "Candies, chocolate, dark, NFS" (90 % the 45-59 % cacao class); P1 - FNDDS 2710336 relays its values verbatim (measure1 (b)); vitamin D 0 only
+170674	169655	variant	Sugar, turbinado	SR "Sugars, granulated": refined cane sugar for raw cane crystals; P1 (FNDDS 2710258 identical on every drawn key); zeros only
+170845	329370	variant	Cheese, mozzarella, whole milk	Foundation "Cheese, mozzarella, low moisture, part-skim" is mozzarella at another milk-fat grade (a stated difference, like a trim); trans scaled to own fat; D8-closest
+170847	329370	variant	Cheese, mozzarella, part skim milk	Foundation "Cheese, mozzarella, low moisture, part-skim": part-skim mozzarella; D8 11.60 vs SR 171244 11.71; the fill of the two agreed mozzarellas (170845, 167735); trans scaled to own fat
+170848	325036	variant	Cheese, parmesan, hard	the same cheese in grated form: Foundation "Cheese, parmesan, grated"; trans is a property of the milk fat, scaled by fat
+171033	172336	variant	Oil, vegetable, Natreon canola, high stability, non trans, high oleic (70%)	SR "Oil, canola" (cached detail) is the generic canola oil a high-oleic canola belongs to; the lacked minerals are trace in any oil
+171093	171528	exact	Turkey, all classes, breast, meat and skin, raw	SR "Turkey, retail parts, breast, meat and skin, raw" is the same cut and state
+171248	170851	variant	Cheese, ricotta, part skim milk	SR "Cheese, ricotta, whole milk": the same cheese at another milk fat; trans is scaled by own fat / fill fat (D6), so the fat level is carried by the own record
+171314	173412	exact	Butter, Clarified butter (ghee)	SR "Butter oil, anhydrous" — ghee is anhydrous butter oil; FNDDS "Ghee, clarified butter" 2710168 carries its macros
+171493	171134	variant	Turkey, all classes, leg, meat and skin, raw	SR turkey drumstick, meat and skin, raw: half of the leg; the two halves agree (drumstick / thigh 171533: trans/fat 0.0114 / 0.0116, vitamin D 0.5 / 0.5 - measure1 (c)), so the leg's share is bounded; D8 0.91
+171507	171447	variant	Chicken, cornish game hens, meat and skin, raw	SR "Chicken, broilers or fryers, meat and skin, raw" is the whole-bird meat and skin of another chicken class (cornish hen is a young chicken); whole-bird to whole-bird
+171670	174630	variant	Cereals, corn grits, yellow, regular and quick, unenriched, dry	SR "Cereals, QUAKER, hominy grits, white, regular, dry": a corn grits, dry (white vs yellow, branded)
+172125	168707	exact	Beef, chuck, shoulder clod, top blade, steak, separable lean and fat, trimmed to 0" fat, choice, raw	SR "Beef, shoulder top blade steak, boneless, separable lean and fat, trimmed to 0" fat, choice, raw" is the same cut, trim and grade
+172179	328841	variant	Cheese, cottage, creamed, large or small curd	Foundation "Cheese, cottage, lowfat, 2% milkfat": the same cheese at another milk fat; trans scaled by own fat / fill fat (D6)
+172240	2709351	parent	Vinegar, red wine	FNDDS "Vinegar" is the generic vinegar of which red wine vinegar is one; no SR/Foundation parent on disk (distilled 172237, cider 173469 are siblings); draws cholesterol 0 and vitamin D 0 only
+172345	168324	exact	Animal fat, bacon grease	SR "Pork, bacon, rendered fat, cooked" — rendered bacon fat IS bacon grease
+172360	172336	variant	Oil, industrial, canola (partially hydrogenated) oil for deep fat frying	SR "Oil, canola": the same oil before hydrogenation; vitamin D 0 only (hydrogenation adds none)
+172460	174266	variant	Peanut butter, chunky, vitamin and mineral fortified	SR "Peanut butter, smooth style, with salt": peanut butter at another texture; D8 9.10 vs 172470 9.14 (trans 0.0751 vs 0.0752)
+173128	168743	variant	Beef, brisket, flat half, separable lean and fat, trimmed to 1/8" fat, choice, raw	SR "Beef, brisket, flat half, boneless, separable lean and fat, trimmed to 0" fat, choice, raw" — the same cut, grade and state at another trim
+173200	174837	parent	Alcoholic beverage, wine, table, white, Riesling	SR "Alcoholic beverage, wine, table, white" is the generic white table wine; tie with FNDDS "Wine, white" 2710689 broken by SR
+173403	172156	variant	Beef, rib eye steak, boneless, lip off, separable lean and fat, trimmed to 0" fat, choice, raw	SR rib eye steak/roast boneless lip-on lean and fat 1/8" all grades raw is the same rib eye at another trim / grade (a stated difference); D8-closest
+173405	172169	parent	Beef, rib, back ribs, bone-in, separable lean and fat, trimmed to 0" fat, choice, raw	SR back ribs, bone-in, lean and fat, trimmed to 0\" fat, ALL GRADES, raw: the grade-generic record of the same cut and state
+173417	328841	variant	Cheese, cottage, lowfat, 1% milkfat	Foundation "Cheese, cottage, lowfat, 2% milkfat" is cottage cheese at another milk-fat grade; trans scaled to own fat; D8-closest
+173430	173410	variant	Butter, without salt	SR "Butter, salted" is the same butter with salt added; the key is trans (not sodium), scaled to own fat; macros identical (dE dP dF dC 0)
+173443	171257	variant	Sour cream, light	SR "Cream, sour, cultured" is regular sour cream (milk-fat grade a stated difference); trans scaled to own fat
+173904	174640	variant	Cereals, oats, regular and quick, not fortified, dry	SR "Cereals, QUAKER, Quick Oats with Iron, Dry": a branded regular/quick oat, dry; the iron fortification touches iron only, which the own publishes itself
+174284	172420	parent	Lentils, pink or red, raw	SR "Lentils, raw": the generic lentil of which red lentils are a variety; sugars 2.03 only
+174406	172659	variant	Lamb, Australian, imported, fresh, leg, sirloin half, boneless, separable lean and fat, trimmed to 1/8" fat, raw	SR Australian leg bottom, lean and fat, 1/8", raw: another section of the same Australian leg at the same trim; AU lean-and-fat cuts agree on trans/fat (leg bottom 0.0676, rib 0.0678 - measure2.out); scaled to own fat
+174611	2705878	parent	Ham, honey, smoked, cooked	FNDDS "Ham": the generic cooked cured ham a honey-smoked ham belongs to; no SR generic cooked ham publishing 328 was named by either lens; vitamin D 0.7 (heated SR hams 0.8-1.1); trans stays unread
+174835	173190	parent	Alcoholic Beverage, wine, table, red, Pinot Noir	SR "Alcoholic beverage, wine, table, red" is the generic red table wine Pinot Noir belongs to; Merlot 171925 (closer) is a sibling variety lacking cholesterol and vitamin D; white wines are other foods
+175112	173176	variant	Alcoholic beverage, wine, dessert, dry	SR "Alcoholic beverage, wine, dessert, sweet" — the same dessert wine, its sweet form (dry/sweet are sibling forms)
+175206	175250	variant	Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, solids and liquids	SR chickpeas canned solids and liquids LOW SODIUM is the same food; the key is sugars (not sodium); macros equal
+321360	170457	parent	Tomatoes, grape, raw	SR "Tomatoes, red, ripe, raw, year round average": the generic raw tomato a grape tomato belongs to (parent, D7; c3 A); no grape/cherry tomato on disk. RISK: its sugars 2.63 sit on 3.89 g carbohydrate vs the grape tomato's 5.51 - likely low
+323505	168421	exact	Kale, raw	SR "Kale, raw": same description, E/P/F/C identical (dist 0)
+325430	169928	exact	Peaches, yellow, raw	SR "Peaches, yellow, raw" same description
+326698	172234	exact	Mustard, prepared, yellow	SR "Mustard, prepared, yellow": the same condiment; P1 (FNDDS 2710085 "Mustard" carries the same cholesterol 0 / vitamin D 0)
+328637	173414	exact	Cheese, cheddar	SR "Cheese, cheddar": the same cheese (grade first over the sharp sliced variant 170899); FNDDS 2705709 relays it
+331960	171140	exact	Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, braised	SR "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, braised" — same description and state
+332397	173863	exact	Ham, sliced, pre-packaged, deli meat (96%fat free, water added)	SR "Ham, sliced, pre-packaged, deli meat (96%fat free, water added)" — same description
+332791	2710091	exact	Olives, green, Manzanilla, stuffed with pimiento	FNDDS "Olives, stuffed": its raw (L58) names one input food, "Olives, green, Manzanilla, stuffed with pimiento" - the own record's own description - so it is the same food (exact; the draft read parent from the hit); the SR green olive 169096 is unstuffed; cholesterol 0 and vitamin D 0
+333281	170051	variant	Tomatoes, canned, red, ripe, diced	SR "Tomatoes, red, ripe, canned, packed in tomato juice" (cached detail) — canned tomatoes, diced not stated (c3 A precedent)
+746766	170851	exact	Cheese, ricotta, whole milk	SR "Cheese, ricotta, whole milk" same description
+746767	171251	exact	Cheese, swiss	SR "Cheese, swiss" — identical macros
+746771	169917	exact	Oranges, raw, navels	SR "Oranges, raw, navels" — same variety, same state
+746773	169118	parent	Pears, raw, bartlett	SR "Pears, raw" (cached detail; c3 A)
+746784	169655	exact	Sugars, granulated	SR Legacy "Sugars, granulated" — the same refined white sugar under the same name, another data type (the design's own D7 example)
+747447	170379	exact	Broccoli, raw	SR "Broccoli, raw": same food and state; P1 (chol/vit D 0 on both; SR adds trans 0)
+747997	172183	exact	Eggs, Grade A, Large, egg white	SR "Egg, white, raw, fresh": the same raw white. FNDDS 2707168 carries the Foundation macros but its drawn values are this SR record's, verbatim (fndds_vs_sr.out): the SR record is their source and its fat the base of its saturated (D6).
+748236	172184	exact	Eggs, Grade A, Large, egg yolk	SR "Egg, yolk, raw, fresh": the same raw yolk. FNDDS 2707172 carries the Foundation macros but its drawn values are this SR record's, verbatim (fndds_vs_sr.out): the SR record is their source and its fat the base of its saturated (D6).
+748967	171287	parent	Eggs, Grade A, Large, egg whole	SR "Egg, whole, raw, fresh" is the same food in the same state (whole raw shell egg) under SR
+789890	168894	exact	Flour, wheat, all-purpose, enriched, bleached	SR Legacy "Wheat flour, white, all-purpose, enriched, bleached" — the same flour, same description
+789951	168936	exact	Flour, wheat, all-purpose, enriched, unbleached	SR "Wheat flour, white, all-purpose, enriched, unbleached": the same flour, same enrichment and bleach state
+790085	168893	parent	Flour, whole wheat, unenriched	SR "Wheat flour, whole-grain" — the generic whole-wheat flour (c3 B precedent)
+790214	169714	exact	Flour, rice, white, unenriched	SR "Rice flour, white, unenriched" same food
+790577	170000	parent	Onions, red, raw	SR "Onions, raw" is the generic raw onion a red onion belongs to; 170001 (closer) is COOKED
+790646	170000	parent	Onions, yellow, raw	SR "Onions, raw" is the generic raw onion a yellow onion belongs to (its volumeSibling). FNDDS 2709795 carries the Foundation macros but its drawn values are this SR record's, verbatim (fndds_vs_sr.out): the SR record is their source and its fat the base of its saturated (D6).
+1104647	169230	exact	Garlic, raw	SR "Garlic, raw": the same raw garlic (already its volumeSibling). FNDDS 2709786 carries the Foundation macros but its drawn values are this SR record's, verbatim (fndds_vs_sr.out): the SR record is their source and its fat the base of its saturated (D6).
+1104962	170000	parent	Onions, white, raw	SR "Onions, raw" (detail): the generic raw onion, as for 790646 and 790577; P1 (chol/vit D 0)
+1105314	173944	parent	Bananas, ripe and slightly ripe, raw	SR "Bananas, raw" is the generic raw banana. FNDDS 2709224 carries the Foundation macros but its drawn values are this SR record's, verbatim (fndds_vs_sr.out): the SR record is their source and its fat the base of its saturated (D6).
+1750340	171688	parent	Apples, fuji, with skin, raw	SR "Apples, raw, with skin" is the generic raw apple with skin (c3 B parent); the SR fuji record 167793 publishes neither lacked key
+1750342	171688	parent	Apples, granny smith, with skin, raw	SR "Apples, raw, with skin" is the generic raw apple with skin (c3 B parent); the SR granny smith record 168203 publishes neither lacked key
+1999627	168580	exact	Mushroom, oyster	SR "Mushrooms, oyster, raw" — same food
+1999628	169242	exact	Mushrooms, shiitake	SR "Mushrooms, shiitake, raw" — the same mushroom raw
+1999629	169251	exact	Mushrooms, white button	SR "Mushrooms, white, raw": the white button mushroom; P1 (FNDDS 2709793 same sat 0.05, sugars 1.98)
+1999632	168462	parent	Spinach, baby	SR "Spinach, raw" (cached detail; the volumeSibling, c3 A) — the generic spinach baby spinach belongs to
+1999633	168462	parent	Spinach, mature	SR "Spinach, raw" (cached detail) — the generic spinach mature spinach belongs to
+1999634	170457	parent	Tomato, roma	SR "Tomatoes, red, ripe, raw, year round average" (cached detail; c3 A) — no roma record on disk
+2003589	168933	variant	Flour, semolina, fine	SR "Semolina, unenriched" — semolina, fine grind not stated (c3 B); tie with enriched 169715 → c3's order
+2003601	168434	exact	Mushroom, crimini	SR "Mushrooms, brown, italian, or crimini, raw" (cached detail)
+2258586	170393	parent	Carrots, mature, raw	SR "Carrots, raw": the generic raw carrot; P1 (FNDDS 2709660 draws the same sat/sugars to 0.004 g and no trans)
+2258587	168568	exact	Carrots, baby, raw	SR "Carrots, baby, raw": the same food (grade first over parent 170393, d 1.37 vs 1.03)
+2258588	170427	exact	Peppers, bell, green, raw	SR "Peppers, sweet, green, raw" — green bell pepper raw
+2258589	169383	exact	Peppers, bell, yellow, raw	SR "Peppers, sweet, yellow, raw" — same food
+2258590	170108	exact	Peppers, bell, red, raw	SR "Peppers, sweet, red, raw": the raw red bell pepper; P1 (FNDDS 2709801 same sat 0.059 and sugars 4.2; no trans)
+2259793	171284	exact	Yogurt, plain, whole milk	SR "Yogurt, plain, whole milk": the same food; P1 (fiber 0 on both); trans stays unread (no plain whole-milk yogurt publishes 605)
+2259794	171304	exact	Yogurt, Greek, plain, whole milk	SR "Yogurt, Greek, plain, whole milk" same food; the only same-food record publishing both trans and fiber
+2262072	174294	parent	Peanut butter, creamy	SR "Peanut Butter, smooth" (smooth = creamy; salted like the own, sodium 220.7 mg): the same food; the closer reduced-sodium and chunk-style records are variants
+2346386	170859	exact	Cream, heavy	SR "Cream, fluid, heavy whipping" is heavy cream (same food, same state); it is the only admitted record publishing all four lacked keys
+2346387	171257	parent	Cream, sour, full fat	SR "Cream, sour, cultured" is regular (full-fat) sour cream, and it also publishes trans. FNDDS 2705614 carries the Foundation macros but its drawn values are this SR record's, verbatim (fndds_vs_sr.out): the SR record is their source and its fat the base of its saturated (D6).
+2346388	169248	exact	Lettuce, iceberg, raw	SR "Lettuce, iceberg (includes crisphead types), raw" (cached detail; c3 A)
+2346391	169249	exact	Lettuce, leaf, green, raw	SR "Lettuce, green leaf, raw": the same food (grade first over FNDDS generic lettuce)
+2346392	170591	variant	Nuts, pine nuts, raw	SR "Nuts, pine nuts, dried" is the generic shelled pine nut (SR names unroasted nut kernels "dried"); pinyon 170592 is one species (variant) and lacks sugars
+2346393	170567	exact	Nuts, almonds, whole, raw	SR "Nuts, almonds" is the raw whole almond (blanched and roasted siblings excluded)
+2346394	170187	exact	Nuts, walnuts, English, halves, raw	SR "Nuts, walnuts, english" is English walnuts raw (halves is a form of sale)
+2346395	170182	exact	Nuts, pecans, halves, raw	SR "Nuts, pecans" is the raw shelled pecan (roasted and oil-roasted siblings excluded)
+2346396	173904	parent	Oats, whole grain, rolled, old fashioned	SR "Cereals, oats, regular and quick, not fortified, dry" is the rolled (old-fashioned) oat, dry; ties FNDDS "Oats, raw" at dist 1.95 and wins as a cached detail
+2346397	173904	variant	Oats, whole grain, steel cut	SR "Cereals, oats, regular and quick, not fortified, dry" is the whole oat groat, dry (rolled; no steel-cut record on disk; c3 precedent parent); ties FNDDS "Oats, raw" and wins as the cached detail; oat FLOUR 2261421 is another form
+2346398	169124	parent	Pineapple, raw	SR "Pineapple, raw, all varieties": the generic raw pineapple; P1 (FNDDS 2709260 same sat 0.009, chol/vit D 0)
+2346400	169961	exact	Beans, snap, green, raw	SR "Beans, snap, green, raw": same description; 169962 (closer) is FROZEN. FNDDS 2709769 carries the Foundation macros but its drawn values are this SR record's, verbatim (fndds_vs_sr.out): the SR record is their source and its fat the base of its saturated (D6).
+2346401	170027	variant	Potatoes, russet, without skin, raw	SR "Potatoes, russet, flesh and skin, raw" — the same russet variety raw (c3 B precedent); gives the 291 the owner's ruling needs
+2346402	170029	variant	Potatoes, red, without skin, raw	SR "Potatoes, red, flesh and skin, raw" is the same red potato, raw, with skin (the Foundation is without skin) -- c3 B variant; the owner's 2026-11-17 ruling: the 293-and-no-291 potatoes take 291 from a same-food record
+2346403	170029	variant	Potatoes, gold, without skin, raw	the design's ONE ruled exception (D7, owner OQ1 2026-11-17): SR "Potatoes, red, flesh and skin, raw" gives the gold potato its 291 fiber
+2346405	169988	exact	Celery, raw	SR "Celery, raw": same food and state; P1 (FNDDS 2709778 identical on sat, fiber, sugars, chol, vit D; no trans)
+2346406	168409	exact	Cucumber, with peel, raw	SR Legacy "Cucumber, with peel, raw" — same description
+2346407	169975	parent	Cabbage, green, raw	SR "Cabbage, raw" is the generic raw cabbage green cabbage belongs to (its volumeSibling). FNDDS 2709773 carries the Foundation macros but its drawn values are this SR record's, verbatim (fndds_vs_sr.out): the SR record is their source and its fat the base of its saturated (D6).
+2346408	169977	exact	Cabbage, red, raw	SR "Cabbage, red, raw": same food and state; P1 (fiber 2.1, sugars 3.83 on both)
+2346409	167762	exact	Strawberries, raw	SR "Strawberries, raw": same food and state; P1 - FNDDS 2709283 differs on fiber (1.8 vs SR 2.0) and publishes no trans; its source is not on disk
+2346410	167755	exact	Raspberries, raw	SR "Raspberries, raw": same food and state; P1 (fiber 6.5 on both)
+2346411	171711	exact	Blueberries, raw	SR "Blueberries, raw": the same description (dist 0.18)
+2346412	174683	parent	Grapes, red, seedless, raw	SR "Grapes, red or green (European type), raw" (detail): covers red seedless table grapes; P1 (fiber 0.9 on both)
+2346413	174683	parent	Grapes, green, seedless, raw	SR "Grapes, red or green (European type…), raw" (cached detail; c3 A)
+2512374	170687	parent	Flour, buckwheat	SR "Buckwheat flour, whole-groat" — same food
+2512375	168887	variant	Flour, rye	SR "Rye flour, light": a rye flour (no generic rye flour on disk; c3 precedent variant: light / medium)
+2512380	169703	exact	Rice, brown, long grain, unenriched, raw	SR "Rice, brown, long-grain, raw" — same food
+2512381	169756	exact	Rice, white, long grain, unenriched, raw	SR "Rice, white, long-grain, regular, raw, unenriched" — the same rice
+2514743	174030	exact	Beef, ground, 90% lean meat / 10% fat, raw	SR "Beef, ground, 90% lean meat / 10% fat, raw" — same grade, same state
+2514744	174036	exact	Beef, ground, 80% lean meat / 20% fat, raw	SR "Beef, ground, 80% lean meat / 20% fat, raw" — same grade, same state
+2514745	168372	variant	Pork, ground, raw	SR "Pork, ground, 84% lean / 16% fat, raw" — ground pork raw at the grade nearest the own fat (17.5 g)
+2514747	172850	exact	Turkey, ground, 93% lean/ 7% fat, raw	SR "Turkey, ground, 93% lean, 7% fat, raw" — same grade, same state
+2515374	170162	exact	Nuts, cashew nuts, raw	SR "Nuts, cashew nuts, raw" same description
+2515376	172430	parent	Peanuts, raw	SR "Peanuts, all types, raw" is the generic raw peanut; variety records (virginia, valencia, spanish) are children of a generic own and not admitted
+2515378	170178	parent	Nuts, macadamia nuts, raw	SR "Nuts, macadamia nuts, raw" same description
+2515379	170184	exact	Nuts, pistachio nuts, raw	SR "Nuts, pistachio nuts, raw" — same description
+2515380	170556	variant	Seeds, pumpkin seeds (pepitas), raw	SR "Seeds, pumpkin and squash seed kernels, dried" (c3 B)
+2515381	170562	variant	Seeds, sunflower seed, kernel, raw	SR "Seeds, sunflower seed kernels, dried" (c3 B)
+2644283	172420	exact	Lentils, dry	SR "Lentils, raw" is dry lentils (c3 B exact); the only admitted record publishing all six lacked keys
+2644285	175188	variant	Beans, black, canned, sodium added, drained and rinsed	SR "Beans, black turtle, mature seeds, canned" is the canned black bean (black turtle = the black bean) with its liquid; no drained-and-rinsed black bean on disk; ties 175238 (low sodium) and wins as the salted can like the own
+2644286	173747	variant	Beans, navy, canned, sodium added, drained and rinsed	SR "Beans, navy, mature seeds, canned": the canned navy bean (drained-and-rinsed not stated); no other canned navy record on disk
+2644287	175204	parent	Beans, cannellini, canned, sodium added, drained and rinsed	SR "Beans, white, mature seeds, canned" (L58 raw; FoodOn "white bean", Phaseolus vulgaris, no cultivar named): the generic canned white bean a cannellini (white kidney) bean belongs to; canned with its liquid: fiber likely low (1 cup 262 g, water 70.1 g/100 g, sodium 340 mg: the navy 173747 profile) for a drained-and-rinsed own, admitted as the black 2644285 <- 175188 and navy 2644286 <- 173747 lines are (orchestrator ruling on the finalized table, 2026-11-20); P1 over FNDDS 2707357 "White beans, from canned" (its inputs are great northern beans; D8 22.28 vs 3.62); great northern 175192 / 173791 (D8 3.21) are another cultivar; gives the 291 the owner's OQ1 needs
+2644288	173801	exact	Chickpeas (garbanzo beans, bengal gram), canned, sodium added, drained and rinsed	SR chickpeas "canned, drained, rinsed in tap water": the same preparation (grade first over drained-only 173800, d 3.24 vs 3.76); a 293-no-291 record: fiber 291 6.3 from a same-food record
+2644289	174285	variant	Beans, kidney, dark red, canned, sodium added, sugar added, drained and rinsed	SR "Beans, kidney, red, ... canned, drained solids": both candidates are red (not dark red) variants, D8 0.94 vs 1.12 for rinsed 175243; it also gives sugars 3.8; a 293-no-291 record: fiber 291 5.5
+2644292	174286	variant	Beans, pinto, canned, sodium added, drained and rinsed	SR "Beans, pinto, canned, drained solids": the canned, drained pinto (not rinsed)
+2646168	168238	variant	Pork, loin, boneless, raw	SR fresh loin, center loin (chops), lean and fat, raw: a loin cut; D8 (1.28 vs top-loin roast 168314 2.23); vitamin D 0.5 on both
+2646170	171077	exact	Chicken, breast, boneless, skinless, raw	SR Legacy "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw" (cached detail) — the same cut, same state
+2646171	173627	parent	Chicken, thigh, boneless, skinless, raw	SR "Chicken, broilers or fryers, dark meat, thigh, meat only, raw" is a skinless boneless raw thigh
+2646175	169433	exact	Beef, flank, steak, boneless, choice, raw	SR "Beef, flank, steak, separable lean and fat, trimmed to 0\" fat, choice, raw": the same cut, grade and state
+2647438	170844	exact	Cheese, monterey jack, solid	SR "Cheese, monterey": Monterey Jack; P1 (fiber 0, sugars 0.5 on both); trans stays unread
+2647443	170898	exact	Cheese, cotija, solid	SR "Cheese, mexican, queso cotija": the same cheese; P1 (trans/fiber/sugars 0 on it; FNDDS 2705746 publishes no trans)
+2684442	175176	parent	Fish, tilapia, farm raised, raw	SR "Fish, tilapia, raw" is the generic raw tilapia a farm-raised one belongs to
+2684444	171955	exact	Fish, cod, Atlantic, wild caught, raw	SR "Fish, cod, Atlantic, raw" — the same species raw
+2684445	175165	exact	Fish, catfish, farm raised, raw	SR "Fish, catfish, channel, farmed, raw" is farm-raised catfish raw
+2685568	169291	exact	Squash, summer, green, zucchini, includes skin, raw	SR "Squash, summer, zucchini, includes skin, raw" is the same food and state; tie with FNDDS 2709808 broken by SR
+2685569	2709807	exact	Squash, summer, yellow, includes skin, raw	FNDDS "Summer squash, yellow, raw" — same food; no SR yellow squash on disk (c3 B)
+2685570	169295	exact	Squash, winter, butternut, raw	SR "Squash, winter, butternut, raw": same description; the closer baked and frozen-boiled records are COOKED
+2685571	168472	exact	Squash, winter, acorn, raw	SR "Squash, winter, acorn, raw" — same food
+2685572	170390	exact	Cabbage, bok choy, raw	SR "Cabbage, chinese (pak-choi), raw" is bok choy (c3 B exact); napa (pe-tsai) is another cabbage
+2685573	169986	exact	Cauliflower, raw	SR "Cauliflower, raw": same description; ties FNDDS 2709777 and wins as the cached detail; 170398 (closer) is FROZEN
+2685575	170383	exact	Brussels sprouts, raw	SR "Brussels sprouts, raw" same food and state; tie with FNDDS 2709772 broken by SR
+2685576	169145	exact	Beets, raw	SR "Beets, raw" — same food; FNDDS 2709770 carries identical values (D8 tie → SR)
+2685577	169228	exact	Eggplant, raw	SR "Eggplant, raw" same food and state; tie with FNDDS 2709785 broken by SR
+2685578	170051	parent	Tomatoes, whole, canned, solids and liquids, with salt added	SR "Tomatoes, red, ripe, canned, packed in tomato juice" (the with-salt record) is whole canned tomatoes with liquid; keys are cholesterol and vitamin D; tie with no-salt 170138 broken by cached detail
+2685580	170459	exact	Tomato, paste, canned, without salt added	SR "Tomato products, canned, paste, without salt added": the same no-salt canned paste
+2685581	170501	exact	Tomatoes, crushed, canned	SR "Tomatoes, crushed, canned": the same description; the closer tomato SAUCES are other foods
+2685582	170460	parent	Tomato, puree, canned	SR "Tomato products, canned, puree, without salt added" — same food; tie with 170546 (with salt) → c3's order (sodium is the own's)
+2710817	169130	variant	Plantains, ripe, raw	SR "Plantains, yellow, raw" — yellow = ripe (c3 B); FNDDS 2709560 "Plantain, raw" carries 169130's macros (D8 1.82 vs 1.83, rounding) and no 605, so the SR source is taken
+2710821	169726	exact	Wild rice, dry, raw	SR "Wild rice, raw" same food
+2710822	169387	parent	Arugula, baby, raw	SR "Arugula, raw" is the generic arugula (baby is a harvest size) -- c3 A parent; tie with FNDDS 2709791 broken by cached detail
+2710823	168389	exact	Asparagus, green, raw	SR "Asparagus, raw" same food and state; tie with FNDDS 2709767 broken by SR
+2710824	171705	parent	Avocado, Hass, peeled, raw	SR "Avocados, raw, all commercial varieties": the generic raw avocado (grade first over 171706 California, which FDC does not state is Hass); after PB2a the own detail holds its own 606 4.15 / 605 0.01 (the own raw merged), so this line gives cholesterol, fiber, sugars and vitamin D only
+2710831	2709239	parent	Kiwifruit (kiwi), green, peeled, raw	FNDDS "Kiwi fruit, raw" is green kiwifruit raw (the only kiwi record on disk)
+2710835	169696	variant	Corn flour, masa harina, white or yellow, dry, raw	SR "Corn flour, masa, unenriched, white": masa harina (c3 B); 169694 enriched publishes identical drawn values (tie -> c3 order)
+2727566	172373	parent	Chicken, drumstick, meat and skin, raw	SR "Chicken, broilers or fryers, drumstick, meat and skin, raw": the same cut with skin, raw (turkey and meat-only records excluded)
+2727567	172385	parent	Chicken, thigh, meat and skin, raw	SR "Chicken, broilers or fryers, thigh, meat and skin, raw" same food and state (c3 A exact)
+2727568	172390	parent	Chicken, wing, meat and skin, raw	SR "Chicken, broilers or fryers, wing, meat and skin, raw": the same cut with skin, raw
+2727569	171474	parent	Chicken, breast, meat and skin, raw	SR "Chicken, broilers or fryers, breast, meat and skin, raw": the same cut WITH skin, raw (skinless records excluded)
+2727570	174370	exact	Lamb, ground, raw	SR "Lamb, ground, raw": the same food (c3 exact); NZ ground 172617 is another origin whose trans/fat differs by origin (NZ lean+fat 0.046-0.052, AU 0.068 - measure2.out); trans stays unread
+2727572	171775	parent	Beef, short loin (NY strip steak), raw	SR "Beef, loin, top loin steak, boneless, lip-on, separable lean and fat, trimmed to 1/8" fat, all grades, raw" — the NY strip IS the top loin steak; "all grades" is the grade-generic record for an own of unstated grade
+2727573	173988	parent	Beef, tenderloin steak, raw	SR "Beef, loin, tenderloin steak, boneless, separable lean and fat, trimmed to 0\" fat, all grades, raw": the same steak, raw, grade-generic (the Foundation names no grade); New Zealand imported 173109 not admitted (another origin)
+2727574	172174	variant	Beef, top sirloin steak, raw	SR top sirloin cap steak, lean only, 1/8", choice, raw: a top-sirloin cut; D8 1.91 vs petite roast/filet 173408 4.16; the cap and filet lean records agree on trans/fat (0.044 vs 0.043, measure2.out)
+2727575	167829	variant	Pork, chop, center cut, raw	SR fresh loin center loin (chops) bone-in separable lean only raw is the center-cut chop (c3 B variant); D8-closest of the center-loin chop records
+2727576	167812	variant	Pork, belly, with skin, raw	SR "Pork, fresh, belly, raw" is pork belly (skin not stated) -- c3 B variant
+2747655	169385	exact	Fennel, bulb, raw	SR "Fennel, bulb, raw": same description. FNDDS 2709779 carries the Foundation macros but its drawn values are this SR record's, verbatim (fndds_vs_sr.out): the SR record is their source and its fat the base of its saturated (D6). (fat equal: the label is identical either way)
+2747659	170417	exact	Parsnips, raw	SR "Parsnips, raw" same description
+2747661	168576	parent	Peppers, jalapeno, seeded, raw	SR "Peppers, jalapeno, raw": the whole raw jalapeno the seeded sample is cut from; P1 (FNDDS 2710096 is the volume sibling but publishes no trans; chol/vit D 0 on both)
+2747663	169395	variant	Peppers, serrano, seeded, raw	SR "Peppers, serrano, raw" is serrano (seeded not stated) -- c3 B variant
+2747664	168564	exact	Radicchio, raw	SR "Radicchio, raw": same description; ties FNDDS 2709613 and wins as the cached detail
+2747667	174220	parent	Scallops, sea, frozen, wild caught	SR "Mollusks, scallop, mixed species, raw" is the generic raw scallop a sea scallop belongs to (frozen wild-caught not distinguished); after PB2a the own detail holds its own 606 / 605, so the line gives cholesterol, fiber, sugars and vitamin D only
+2747674	170465	exact	Turnips, raw	SR "Turnips, raw": same description; turnip greens 170061 (closer) are another food. FNDDS 2709809 carries the Foundation macros but its drawn values are this SR record's, verbatim (fndds_vs_sr.out): the SR record is their source and its fat the base of its saturated (D6). (fat equal: the label is identical either way)
