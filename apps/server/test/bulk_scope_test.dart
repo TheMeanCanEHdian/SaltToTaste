@@ -73,6 +73,7 @@ void main() {
       db.upsertRecipeNutrition(
         recipeId: recipe.id,
         servingBasis: 4,
+        basisSet: false,
         caloriesPerServing: 100,
         nutrientsJson: '{}',
         totalGrams: 500,

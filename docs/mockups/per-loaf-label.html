@@ -1,0 +1,355 @@
+<title>Whole-Item Label Wording</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --bg: #faf8f7; --surface: #ffffff; --fg: #231c1b; --muted: #6b5f5d; --line: #e4dcda;
+    --accent: #960000; --accent-soft: #f6e9e8; --ok: #2f6b3a; --chip: #efe9e7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #171312; --surface: #211b1a; --fg: #f1eae8; --muted: #b1a4a1; --line: #3a302e;
+      --accent: #e0736f; --accent-soft: #33201f; --ok: #86c592; --chip: #2c2423; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #171312; --surface: #211b1a; --fg: #f1eae8; --muted: #b1a4a1; --line: #3a302e;
+    --accent: #e0736f; --accent-soft: #33201f; --ok: #86c592; --chip: #2c2423; color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--fg); font-family: 'Open Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.55; }
+  .wrap { max-width: 860px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 56px; display: flex; flex-direction: column; gap: 22px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
+  h2 { font-size: 18px; margin: 0; text-wrap: balance; }
+  p { margin: 0; max-width: 68ch; }
+  .lede { color: var(--muted); }
+  .ask { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 4px; display: flex; flex-direction: column; gap: 6px; }
+  .ask b { color: var(--accent); }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .kicker { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .count { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 600; margin-left: 6px; vertical-align: 2px; }
+  .rule-line { font-size: 14px; }
+  .rule-line code, td code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: var(--chip); padding: 1px 5px; border-radius: 3px; }
+  figure.pair { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  figcaption { font-size: 13px; color: var(--muted); }
+  figcaption b { color: var(--fg); }
+  .cols { display: flex; flex-wrap: wrap; gap: 18px; }
+  .cols > div { flex: 1 1 280px; min-width: 0; max-width: 340px; display: flex; flex-direction: column; gap: 6px; }
+  .cap { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+  .cap.prop { color: var(--ok); }
+  /* The label: the app's NutritionLabel — black on white in both themes (the regulation label IS the design). */
+  .nf { background: #fff; color: #000; border: 1.5px solid #000; padding: 10px 12px 12px; font-family: 'Arimo', Arial, Helvetica, sans-serif; font-size: 12.5px; line-height: 1.35; }
+  .nf-title { font-size: 26px; font-weight: 700; line-height: 1.05; }
+  .nf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .nf-tag { border: 1.2px solid #000; border-radius: 4px; padding: 0 5px; font-size: 10.5px; font-weight: 700; line-height: 1.5; }
+  .nf-why { color: #333; font-size: 11px; margin: 2px 0 3px; }
+  .nf-row { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+  .nf-rule8 { height: 8px; background: #000; margin: 4px 0; }
+  .nf-amount { font-size: 10.5px; font-weight: 700; }
+  .nf-cal { display: flex; justify-content: space-between; align-items: flex-end; font-weight: 700; }
+  .nf-cal span:first-child { font-size: 21px; }
+  .nf-cal span:last-child { font-size: 30px; line-height: 1; }
+  .nf-fade { margin-top: 6px; border-top: 1px solid #000; padding-top: 4px; color: #777; font-size: 10.5px; font-style: italic; }
+  details { border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  .scroll { overflow-x: auto; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 560px; }
+  th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .opts { display: flex; flex-wrap: wrap; gap: 12px; }
+  .opt { flex: 1 1 260px; min-width: 0; border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .opt b { font-size: 14px; }
+  .opt .rec { color: var(--ok); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; max-width: 68ch; }
+  .foot { color: var(--muted); font-size: 13px; }
+</style>
+<div class="wrap">
+  <div class="kicker">SaltToTaste · label wording mockup · 2026-11-20 · for approval, nothing is built</div>
+  <h1>When a “serving” is a whole loaf, the label should say so</h1>
+  <p class="lede">70 recipes print neither a “serves” count nor countable pieces — only a whole item or a volume: a loaf, two pizzas, about 2 cups, four jars. The app divides them the way you ruled in September (one of the yield, or the whole batch; group 5 is the awkward case), but the label still calls the result a “serving”. You asked for a relabel, mockup first. Every example below is a real recipe with its real figures.</p>
+  <div class="ask">
+    <p><b>What I need from you:</b> approve the wording of groups 1–4 (or change any string), and pick <b>A or B</b> for group 5.</p>
+    <p>No calorie or nutrient figure changes in groups 1–4. Group 5’s option A is the one place a figure would change. It is a small build, not a string swap — see “What it takes” at the end.</p>
+  </div>
+
+  <section>
+    <div class="kicker">Group 1 <span class="count">11 recipes</span></div>
+    <h2>One loaf</h2>
+    <p class="rule-line">The header becomes <code>Per loaf</code>; the grey line states the yield in the cookbook’s words; the “per batch” tag goes away because the header now says it. “Serving size” names the loaf; “Amount per serving” becomes “Amount per loaf”.</p>
+    <figure class="pair"><figcaption><b>Classic Banana Bread</b> — the cookbook prints “MAKES ONE 9-INCH LOAF”</figcaption><div class="cols"><div><div class="cap">Today</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 1</span>
+<span class="nf-tag">per batch</span>
+</div>
+<div class="nf-why">The recipe says &quot;MAKES ONE 9-INCH LOAF&quot;, so one serving is the whole 9-inch loaf.</div>
+<div class="nf-row"><span>Serving size</span><span>1206g</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>3852</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div><div><div class="cap prop">Proposed</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per loaf</span>
+</div>
+<div class="nf-why">The recipe makes one 9-inch loaf.</div>
+<div class="nf-row"><span>Serving size</span><span>1 loaf (1206g)</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per loaf</div>
+<div class="nf-cal"><span>Calories</span><span>3852</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div></div></figure>
+    <details><summary>All 11 recipes in this group</summary><div class="scroll"><table><thead><tr><th>Recipe</th><th>Cookbook yield</th><th>Today</th><th>Proposed header</th></tr></thead><tbody>
+<tr><td>Almost No-Knead Bread</td><td>MAKES 1 ROUND LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+<tr><td>Challah</td><td>MAKES 1 LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+<tr><td>Classic Banana Bread</td><td>MAKES ONE 9-INCH LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+<tr><td>Easy Sandwich Bread</td><td>MAKES 1 LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+<tr><td>Irish Brown Soda Bread</td><td>MAKES ONE 8-INCH LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+<tr><td>Irish Soda Bread</td><td>MAKES 1 LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+<tr><td>Quick Cheese Bread</td><td>MAKES ONE 8-INCH LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+<tr><td>Rustic Country Bread</td><td>MAKES 1 LARGE ROUND LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+<tr><td>Southern Cornbread</td><td>MAKES ONE 8-INCH LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+<tr><td>Ultimate Banana Bread</td><td>MAKES ONE 9-INCH LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+<tr><td>Zucchini Bread</td><td>MAKES 1 LOAF</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per loaf</td></tr>
+</tbody></table></div></details>
+  </section>
+
+  <section>
+    <div class="kicker">Group 2 <span class="count">14 recipes</span></div>
+    <h2>Several loaves, pizzas or baguettes</h2>
+    <p class="rule-line">Today these read “Per serving · serves 2” with no hint that a serving is a whole loaf. Proposed: <code>Per loaf · makes 2 loaves</code> — the unit, then the yield in the cookbook’s words.</p>
+    <figure class="pair"><figcaption><b>Pumpkin Bread</b> — the cookbook prints “MAKES 2 LOAVES”</figcaption><div class="cols"><div><div class="cap">Today</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 2</span>
+</div>
+<div class="nf-row"><span>Serving size</span><span>916g</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>2855</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div><div><div class="cap prop">Proposed</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per loaf · makes 2 loaves</span>
+</div>
+<div class="nf-row"><span>Serving size</span><span>1 loaf (916g)</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per loaf</div>
+<div class="nf-cal"><span>Calories</span><span>2855</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div></div></figure>
+    <figure class="pair"><figcaption><b>Chicago-Style Deep-Dish Pizza</b> — the cookbook prints “MAKES TWO 9-INCH PIZZAS”</figcaption><div class="cols"><div><div class="cap">Today</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 2</span>
+</div>
+<div class="nf-row"><span>Serving size</span><span>1041g</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>2639</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div><div><div class="cap prop">Proposed</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per pizza · makes two 9-inch pizzas</span>
+</div>
+<div class="nf-row"><span>Serving size</span><span>1 pizza (1041g)</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per pizza</div>
+<div class="nf-cal"><span>Calories</span><span>2639</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div></div></figure>
+    <details><summary>All 14 recipes in this group</summary><div class="scroll"><table><thead><tr><th>Recipe</th><th>Cookbook yield</th><th>Today</th><th>Proposed header</th></tr></thead><tbody>
+<tr><td>Best Whole-Wheat Sandwich Bread</td><td>MAKES TWO 8-INCH LOAVES</td><td>Per serving · serves 2</td><td>Per loaf · makes two 8-inch loaves</td></tr>
+<tr><td>Chicago-Style Deep-Dish Pizza</td><td>MAKES TWO 9-INCH PIZZAS</td><td>Per serving · serves 2</td><td>Per pizza · makes two 9-inch pizzas</td></tr>
+<tr><td>Ciabatta</td><td>MAKES 2 LOAVES</td><td>Per serving · serves 2</td><td>Per loaf · makes 2 loaves</td></tr>
+<tr><td>Cinnamon Swirl Bread</td><td>MAKES 2 LOAVES</td><td>Per serving · serves 2</td><td>Per loaf · makes 2 loaves</td></tr>
+<tr><td>Multigrain Bread</td><td>MAKES TWO 8-INCH LOAVES</td><td>Per serving · serves 2</td><td>Per loaf · makes two 8-inch loaves</td></tr>
+<tr><td>No-Knead Brioche</td><td>MAKES 2 LOAVES</td><td>Per serving · serves 2</td><td>Per loaf · makes 2 loaves</td></tr>
+<tr><td>One-Hour Pizza</td><td>MAKES TWO 11½-INCH PIZZAS</td><td>Per serving · serves 2</td><td>Per pizza · makes two 11½-inch pizzas</td></tr>
+<tr><td>Pane Francese</td><td>MAKES 2 LOAVES</td><td>Per serving · serves 2</td><td>Per loaf · makes 2 loaves</td></tr>
+<tr><td>Pepperoni Pan Pizza</td><td>MAKES TWO 9-INCH PIZZAS</td><td>Per serving · serves 2</td><td>Per pizza · makes two 9-inch pizzas</td></tr>
+<tr><td>Pumpkin Bread</td><td>MAKES 2 LOAVES</td><td>Per serving · serves 2</td><td>Per loaf · makes 2 loaves</td></tr>
+<tr><td>Rosemary Focaccia</td><td>MAKES TWO 9-INCH ROUND LOAVES</td><td>Per serving · serves 2</td><td>Per loaf · makes two 9-inch round loaves</td></tr>
+<tr><td>The Best Gluten-Free Pizza</td><td>MAKES TWO 12-INCH PIZZAS</td><td>Per serving · serves 2</td><td>Per pizza · makes two 12-inch pizzas</td></tr>
+<tr><td>Thin-Crust Whole-Wheat Pizza with Garlic Oil, Three Cheeses, and Basil</td><td>MAKES TWO 13-INCH PIZZAS</td><td>Per serving · serves 2</td><td>Per pizza · makes two 13-inch pizzas</td></tr>
+<tr><td>Authentic Baguettes at Home</td><td>MAKES FOUR 15-INCH-LONG BAGUETTES</td><td>Per serving · serves 4</td><td>Per baguette · makes four 15-inch-long baguettes</td></tr>
+</tbody></table></div></details>
+  </section>
+
+  <section>
+    <div class="kicker">Group 3 <span class="count">15 recipes</span></div>
+    <h2>One batch that is not a loaf</h2>
+    <p class="rule-line">Pie dough “enough for one 9-inch pie”, a crust, an 8-inch square, about 1 quart of ice cream — and three odd ones: a ¼-cup vinaigrette, “1 to 16 eggs”, and a flan with no yield printed. Proposed: <code>Per batch</code>, with the yield on the grey line. I would not write “per quart” for “about 1 quart” or “per pie” for a dough: “batch” is the honest word.</p>
+    <figure class="pair"><figcaption><b>All-Butter Double-Crust Pie Dough</b> — the cookbook prints “MAKES ENOUGH FOR ONE 9-INCH PIE”</figcaption><div class="cols"><div><div class="cap">Today</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 1</span>
+<span class="nf-tag">per batch</span>
+</div>
+<div class="nf-why">The recipe says &quot;MAKES ENOUGH FOR ONE 9-INCH PIE&quot;, so one serving is the whole batch.</div>
+<div class="nf-row"><span>Serving size</span><span>643g</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>3026</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div><div><div class="cap prop">Proposed</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per batch</span>
+</div>
+<div class="nf-why">The recipe makes enough for one 9-inch pie.</div>
+<div class="nf-row"><span>Serving size</span><span>1 batch (643g)</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per batch</div>
+<div class="nf-cal"><span>Calories</span><span>3026</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div></div></figure>
+    <figure class="pair"><figcaption><b>Homemade Vanilla Ice Cream</b> — the cookbook prints “MAKES ABOUT 1 QUART”</figcaption><div class="cols"><div><div class="cap">Today</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 1</span>
+<span class="nf-tag">per batch</span>
+</div>
+<div class="nf-why">The recipe says &quot;MAKES ABOUT 1 QUART&quot;, so one serving is the whole batch.</div>
+<div class="nf-row"><span>Serving size</span><span>1060g</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>2720</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div><div><div class="cap prop">Proposed</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per batch</span>
+</div>
+<div class="nf-why">The recipe makes about 1 quart.</div>
+<div class="nf-row"><span>Serving size</span><span>1 batch (1060g)</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per batch</div>
+<div class="nf-cal"><span>Calories</span><span>2720</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div></div></figure>
+    <p class="foot">One recipe here stays imperfect either way: Sous Vide Soft-Poached Eggs prints “Makes 1 to 16 eggs”, and its figures are for the middle of that range (425 g, about 8½ eggs) — today and under this proposal. A per-egg label would need its own rule; I am not proposing one here.</p>
+    <details><summary>All 15 recipes in this group</summary><div class="scroll"><table><thead><tr><th>Recipe</th><th>Cookbook yield</th><th>Today</th><th>Proposed header</th></tr></thead><tbody>
+<tr><td>All-Butter Double-Crust Pie Dough</td><td>MAKES ENOUGH FOR ONE 9-INCH PIE</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>All-Purpose Cornbread</td><td>MAKES ONE 8-INCH SQUARE</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Basic Double-Crust Pie Dough</td><td>MAKES ENOUGH FOR ONE 9-INCH PIE</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Classic Tart Dough</td><td>MAKES ENOUGH FOR ONE 9-INCH TART</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Foolproof All-Butter Dough for Double-Crust Pie</td><td>MAKES ONE 9-INCH DOUBLE CRUST</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Foolproof All-Butter Dough for Single-Crust Pie</td><td>MAKES ONE 9-INCH SINGLE CRUST</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Foolproof Double-Crust Pie Dough</td><td>MAKES ENOUGH FOR ONE 9-INCH PIE</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Foolproof Vinaigrette</td><td>MAKES ABOUT ¼ CUP</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Frozen Yogurt</td><td>MAKES ABOUT 1 QUART</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Graham Cracker Crust</td><td>MAKES ENOUGH FOR ONE 9-INCH PIE</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Homemade Vanilla Ice Cream</td><td>MAKES ABOUT 1 QUART</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Latin Flan</td><td>(none printed)</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Pistachio Gelato</td><td>MAKES ABOUT 1 QUART</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Raspberry Sorbet</td><td>MAKES 1 QUART</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+<tr><td>Sous Vide Soft-Poached Eggs</td><td>MAKES 1 TO 16 EGGS</td><td>Per serving · serves 1 + “per batch” tag</td><td>Per batch</td></tr>
+</tbody></table></div></details>
+  </section>
+
+  <section>
+    <div class="kicker">Group 4 <span class="count">21 recipes</span></div>
+    <h2>Cups, jars and pounds</h2>
+    <p class="rule-line">Sauces, dips, jams, granola. The app divides the batch by the printed count, so a “serving” is one cup, one jar or one pound. Proposed: <code>Per cup · makes about 2 cups</code>.</p>
+    <figure class="pair"><figcaption><b>Classic Guacamole</b> — the cookbook prints “MAKES 2 CUPS”</figcaption><div class="cols"><div><div class="cap">Today</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 2</span>
+</div>
+<div class="nf-row"><span>Serving size</span><span>283g</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>478</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div><div><div class="cap prop">Proposed</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per cup · makes 2 cups</span>
+</div>
+<div class="nf-row"><span>Serving size</span><span>1 cup (283g)</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per cup</div>
+<div class="nf-cal"><span>Calories</span><span>478</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div></div></figure>
+    <figure class="pair"><figcaption><b>Bread-and-Butter Pickles</b> — the cookbook prints “MAKES FOUR 1-PINT JARS”</figcaption><div class="cols"><div><div class="cap">Today</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 4</span>
+</div>
+<div class="nf-row"><span>Serving size</span><span>569g</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>461</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div><div><div class="cap prop">Proposed</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per jar · makes four 1-pint jars</span>
+</div>
+<div class="nf-row"><span>Serving size</span><span>1 jar (569g)</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per jar</div>
+<div class="nf-cal"><span>Calories</span><span>461</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div></div></figure>
+    <details><summary>All 21 recipes in this group</summary><div class="scroll"><table><thead><tr><th>Recipe</th><th>Cookbook yield</th><th>Today</th><th>Proposed header</th></tr></thead><tbody>
+<tr><td>Classic Guacamole</td><td>MAKES 2 CUPS</td><td>Per serving · serves 2</td><td>Per cup · makes 2 cups</td></tr>
+<tr><td>Classic Tuna Salad</td><td>MAKES ABOUT 2 CUPS</td><td>Per serving · serves 2</td><td>Per cup · makes about 2 cups</td></tr>
+<tr><td>Dark Chocolate Fudge Sauce</td><td>MAKES 2 CUPS</td><td>Per serving · serves 2</td><td>Per cup · makes 2 cups</td></tr>
+<tr><td>Fresh Bulk Sausage</td><td>MAKES ABOUT 2 POUNDS SAUSAGE</td><td>Per serving · serves 2</td><td>Per pound · makes about 2 pounds sausage</td></tr>
+<tr><td>Grilled Baba Ghanoush</td><td>MAKES 2 CUPS</td><td>Per serving · serves 2</td><td>Per cup · makes 2 cups</td></tr>
+<tr><td>Grilled Tomatoes</td><td>MAKES ABOUT 2 CUPS</td><td>Per serving · serves 2</td><td>Per cup · makes about 2 cups</td></tr>
+<tr><td>Homemade Ricotta Cheese</td><td>MAKES ABOUT 2 POUNDS (4 CUPS)</td><td>Per serving · serves 2</td><td>Per pound · makes about 2 pounds (4 cups)</td></tr>
+<tr><td>Sourdough Starter</td><td>MAKES ABOUT 2 CUPS</td><td>Per serving · serves 2</td><td>Per cup · makes about 2 cups</td></tr>
+<tr><td>Spiced Pecans with Rum Glaze</td><td>MAKES ABOUT 2 CUPS</td><td>Per serving · serves 2</td><td>Per cup · makes about 2 cups</td></tr>
+<tr><td>Cranberry Chutney with Apples and Crystallized Ginger</td><td>MAKES ABOUT 3 CUPS</td><td>Per serving · serves 3</td><td>Per cup · makes about 3 cups</td></tr>
+<tr><td>Quick Tomato Sauce</td><td>MAKES ABOUT 3 CUPS</td><td>Per serving · serves 3</td><td>Per cup · makes about 3 cups</td></tr>
+<tr><td>Bread-and-Butter Pickles</td><td>MAKES FOUR 1-PINT JARS</td><td>Per serving · serves 4</td><td>Per jar · makes four 1-pint jars</td></tr>
+<tr><td>Classic Strawberry Jam</td><td>MAKES FOUR 1-CUP JARS</td><td>Per serving · serves 4</td><td>Per jar · makes four 1-cup jars</td></tr>
+<tr><td>Marinara Sauce</td><td>MAKES 4 CUPS</td><td>Per serving · serves 4</td><td>Per cup · makes 4 cups</td></tr>
+<tr><td>Simple Israeli Couscous</td><td>MAKES ABOUT 4 CUPS</td><td>Per serving · serves 4</td><td>Per cup · makes about 4 cups</td></tr>
+<tr><td>Beef Short Rib Ragu</td><td>MAKES 5 CUPS</td><td>Per serving · serves 5</td><td>Per cup · makes 5 cups</td></tr>
+<tr><td>Meatless “Meat” Sauce with Chickpeas and Mushrooms</td><td>MAKES 6 CUPS</td><td>Per serving · serves 6</td><td>Per cup · makes 6 cups</td></tr>
+<tr><td>Ragu alla Bolognese</td><td>MAKES ABOUT 6 CUPS</td><td>Per serving · serves 6</td><td>Per cup · makes about 6 cups</td></tr>
+<tr><td>Simple Italian-Style Meat Sauce</td><td>MAKES ABOUT 6 CUPS</td><td>Per serving · serves 6</td><td>Per cup · makes about 6 cups</td></tr>
+<tr><td>Strawberries and Grapes with Balsamic and Red Wine Reduction</td><td>MAKES ABOUT 6 CUPS</td><td>Per serving · serves 6</td><td>Per cup · makes about 6 cups</td></tr>
+<tr><td>Almond Granola with Dried Fruit</td><td>MAKES ABOUT 9 CUPS</td><td>Per serving · serves 9</td><td>Per cup · makes about 9 cups</td></tr>
+</tbody></table></div></details>
+  </section>
+
+  <section>
+    <div class="kicker">Group 5 — your choice <span class="count">9 recipes</span></div>
+    <h2>A yield that is not a whole number</h2>
+    <p class="rule-line">“Makes about 1½ cups”. The app rounds the count and divides by it, so today’s “serving” is an odd share of the yield — ¾ cup, ⅚ cup, ⅞ cup, 1⅛ cups, ¾ pound, depending on the recipe — a size nobody chose. “Per cup” or “per pound” would be wrong here.</p>
+    <div class="opts">
+      <div class="opt"><span class="rec">A — recommended</span><b>Per batch</b><span>Show the whole batch with the yield on the grey line, as in group 3. The figures change: they become the batch total (the example’s calories double). Besides the wording it needs a server rule and a one-time reset of these nine recipes’ stored count. An admin can already get this today, one recipe at a time, by setting the serving count to 1.</span></div>
+      <div class="opt"><span class="rec" style="color:var(--muted)">B</span><b>Leave these as they are</b><span>“Per serving · serves 2” stays. Nothing changes; the odd serving size stays unexplained.</span></div>
+    </div>
+    <figure class="pair"><figcaption><b>Creamy Herbed Spinach Dip</b> — the cookbook prints “MAKES ABOUT 1½ CUPS” and the app divides the batch by 2, so today’s “serving” is ¾ cup</figcaption><div class="cols"><div><div class="cap">Today</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 2</span>
+</div>
+<div class="nf-row"><span>Serving size</span><span>311g</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>544</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div><div><div class="cap prop">Proposed</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per batch</span>
+</div>
+<div class="nf-why">The recipe makes about 1½ cups.</div>
+<div class="nf-row"><span>Serving size</span><span>1 batch (621g)</span></div>
+<div class="nf-rule8"></div>
+<div class="nf-amount">Amount per batch</div>
+<div class="nf-cal"><span>Calories</span><span>1087</span></div>
+<div class="nf-fade">Total Fat, Sodium, … the rest of the label, unchanged</div></div></div></div></figure>
+    <p class="foot">The “Proposed” label above shows option A.</p>
+    <details><summary>All 9 recipes in this group</summary><div class="scroll"><table><thead><tr><th>Recipe</th><th>Cookbook yield</th><th>Today</th><th>Proposed header</th></tr></thead><tbody>
+<tr><td>Chocolate Hazelnut Spread</td><td>MAKES 1½ CUPS</td><td>Per serving · serves 2</td><td>Per batch</td></tr>
+<tr><td>Chocolate-Toffee Bark</td><td>MAKES ABOUT 1½ POUNDS</td><td>Per serving · serves 2</td><td>Per batch</td></tr>
+<tr><td>Classic Cranberry Sauce</td><td>MAKES 2¼ CUPS</td><td>Per serving · serves 2</td><td>Per batch</td></tr>
+<tr><td>Cold-Brew Coffee Concentrate</td><td>MAKES ABOUT 1½ CUPS</td><td>Per serving · serves 2</td><td>Per batch</td></tr>
+<tr><td>Creamy Herbed Spinach Dip</td><td>MAKES ABOUT 1½ CUPS</td><td>Per serving · serves 2</td><td>Per batch</td></tr>
+<tr><td>Vegetable Broth Base</td><td>MAKES ABOUT 1¾ CUPS BASE</td><td>Per serving · serves 2</td><td>Per batch</td></tr>
+<tr><td>Chunky Guacamole</td><td>MAKES 2½ TO 3 CUPS</td><td>Per serving · serves 3</td><td>Per batch</td></tr>
+<tr><td>Simple Farro</td><td>MAKES 2½ CUPS</td><td>Per serving · serves 3</td><td>Per batch</td></tr>
+<tr><td>Simple Applesauce</td><td>MAKES ABOUT 3½ CUPS</td><td>Per serving · serves 4</td><td>Per batch</td></tr>
+</tbody></table></div></details>
+  </section>
+
+  <section>
+    <div class="kicker">What does not change</div>
+    <ul>
+      <li>The other 1,128 recipes — those with a “serves” count and those that make pieces (cookies, muffins, rolls): untouched, still “Per serving · serves N”.</li>
+      <li>A yield that is one real portion (“Makes 1 omelet”, “Makes 1 cocktail”): still a serving.</li>
+      <li>An admin can still set a serving count on any recipe (the stepper in the review sheet); with a count of 2 or more the label reads “Per serving · serves N”, as today.</li>
+      <li>No calorie or nutrient figure moves in groups 1–4.</li>
+    </ul>
+    <p class="foot">The lower rows of the label (“% Daily Value”, the nutrient lines, the footnote, the “Full nutrition facts” bar) are not redrawn here; they keep their wording, including the footnote’s “in a serving”.</p>
+  </section>
+
+  <section>
+    <div class="kicker">What it takes to build (after your approval)</div>
+    <ul>
+      <li>Today the app knows three things about a label’s basis: the count, whether it is the whole batch, and the cookbook’s yield text. To write “per loaf” or “per cup” it also needs the yield’s unit and count — one new field from the server, documented in the API.</li>
+      <li>The label must tell the cookbook’s count from a count a person set (so “serves 4” stays “serves 4”): a check that the count still equals the yield’s, or a stored flag.</li>
+      <li>Five strings and their conditions change in the label; three app test files pin today’s wording and move with it.</li>
+      <li>Group 5, option A only: the server rule for a fractional yield, plus the one-time reset of nine stored counts.</li>
+    </ul>
+  </section>
+</div>

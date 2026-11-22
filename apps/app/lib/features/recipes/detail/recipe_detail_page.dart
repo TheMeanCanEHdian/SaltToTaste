@@ -151,7 +151,6 @@ class _DetailBody extends StatelessWidget {
                       isAdmin: isAdmin,
                       badgeFirst: true,
                       startExpanded: detail.heroImageUrl == null,
-                      yieldText: recipe.servings,
                       parent: (
                         title: recipe.title,
                         hasSections: recipe.subsections.isNotEmpty,
@@ -243,7 +242,6 @@ class _Header extends StatelessWidget {
               NutritionPanel(
                 isAdmin: isAdmin,
                 startExpanded: hero == null,
-                yieldText: detail.recipe.servings,
                 parent: (
                   title: detail.recipe.title,
                   hasSections: detail.recipe.subsections.isNotEmpty,

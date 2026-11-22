@@ -2,6 +2,8 @@
   "status": "complete",
   "serving_basis": 4,
   "basis_kind": "per_serving",
+  "basis_unit": null,
+  "yield_words": null,
   "calories_per_serving": 409.75,
   "per_serving": {
     "energy": {

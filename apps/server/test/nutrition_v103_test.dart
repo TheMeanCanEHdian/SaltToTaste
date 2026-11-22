@@ -492,8 +492,9 @@ void u5() {
     final r = await _compute(db, _fx, loadCorpusRecipe(_herb));
     final raw = sqlite3.open(config.dbPath);
     addTearDown(raw.dispose);
-    expect(raw.select('PRAGMA user_version').first.columnAt(0), 22);
-    expect(migrations.length, 22);
+    // RE-PIN (YL1 batch, v128): migration 023 (basis_set) — was 22.
+    expect(raw.select('PRAGMA user_version').first.columnAt(0), 23);
+    expect(migrations.length, 23);
     expect(
       raw
           .select('PRAGMA table_info(ingredient_matches)')

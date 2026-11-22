@@ -1020,8 +1020,9 @@ void person() {
     SaltDatabase.open(path).dispose();
     final raw = sqlite3.open(path);
     // RE-PIN (fix103 batch, v103): migration 022 (U5's held_on) — was 21.
-    expect(migrations, hasLength(22));
-    expect(raw.select('PRAGMA user_version').first.columnAt(0), 22);
+    // RE-PIN (YL1 batch, v128): migration 023 (basis_set) — was 22.
+    expect(migrations, hasLength(23));
+    expect(raw.select('PRAGMA user_version').first.columnAt(0), 23);
     final cols = {
       for (final c in raw.select('PRAGMA table_info(ingredient_decisions)'))
         c['name']: (c['type'], c['notnull'], c['dflt_value']),

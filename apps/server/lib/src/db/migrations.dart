@@ -647,6 +647,16 @@ CREATE INDEX ingredient_matches_held_on ON ingredient_matches (held_on)
   WHERE hold IN ('food_gone', 'food_unavailable')
 ''',
   ],
+  // 023 — v128 (batch YL1, the yield label): whether a PERSON set the
+  // stored serving basis (the serving-basis PUT, or a request basis). A
+  // basis no person set follows the cookbook's default on every compute;
+  // 0 on every existing row (no stored basis was set by a person).
+  [
+    '''
+ALTER TABLE recipe_nutrition
+  ADD COLUMN basis_set INTEGER NOT NULL DEFAULT 0
+''',
+  ],
 ];
 
 /// Migration 019's `host_id`: the recipe a row's `recipe_id` belongs to —

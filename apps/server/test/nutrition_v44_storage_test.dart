@@ -198,7 +198,12 @@ void main() {
               for (final column in row.keys)
                 // RE-PIN (fix103 batch, v103): migration 022's `held_on` (U5)
                 // is NULL on every existing row — pinned below, not dumped.
-                if (column != 'host_id' && column != 'held_on')
+                // RE-PIN (YL1 batch, v128): migration 023's `basis_set` is 0
+                // on every existing row — pinned below, not dumped (was
+                // dumped as absent: no such column).
+                if (column != 'host_id' &&
+                    column != 'held_on' &&
+                    column != 'basis_set')
                   '$column=${row[column]}',
             ].join('|'),
       ];
@@ -224,6 +229,15 @@ void main() {
             .select(
               'SELECT count(*) AS n FROM ingredient_matches '
               'WHERE held_on IS NOT NULL',
+            )
+            .first['n'],
+        0,
+      );
+      expect(
+        after
+            .select(
+              'SELECT count(*) AS n FROM recipe_nutrition '
+              'WHERE basis_set != 0',
             )
             .first['n'],
         0,

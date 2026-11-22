@@ -2,6 +2,8 @@
   "status": "complete",
   "serving_basis": 1,
   "basis_kind": "per_batch",
+  "basis_unit": "batch",
+  "yield_words": "enough for one 9-inch pie",
   "calories_per_serving": 1529.9,
   "per_serving": {
     "energy": {

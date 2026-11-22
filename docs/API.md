@@ -854,6 +854,8 @@ first compute, else:
   "stale_reason": "inputs | underived | interrupted",
   "serving_basis": 12,
   "basis_kind": "per_serving | per_batch",
+  "basis_unit": "loaf | pizza | baguette | cup | jar | pound | batch | null",
+  "yield_words": "one 9-inch loaf | null",
   "calories_per_serving": 466.2,
   "per_serving": { "<key>": {"label", "amount", "unit", "dv_percent"?} },
   "total_grams": 1730.5,
@@ -923,9 +925,30 @@ a square and a quarter cup of dressing. A single portion is a real serving
 (the user's ruling, 2026-09-28), so it reads `per_serving`, as does every basis above 1: a larger basis
 divides the batch by a serves count or by a MAKES yield count, where one
 "serving" is one of the yield ("MAKES TWO 9-INCH PIZZAS": one pizza), not the
-batch. The app marks a per-batch label "per batch" beside its per-serving
-header, over a line naming the recipe's MAKES yield when it has one ("The
-recipe says "MAKES 1 LOAF", so one serving is the whole loaf.").
+batch.
+
+Since v128 (batch YL1, the yield label; the approved page
+docs/mockups/per-loaf-label.html): `basis_unit` names what the basis counts
+(rule U) — on a `per_batch` basis `loaf` when the yield is exactly one loaf
+("MAKES 1 LOAF", "MAKES ONE 9-INCH LOAF"), else `batch`; otherwise the
+yield's unit word (`loaf`, `pizza`, `baguette`, `cup`, `jar`, `pound`: the
+first word of the yield's first clause that is one of them, singular or
+plural) when the basis equals the yield's ONE whole count and the recipe
+prints no serves count ("MAKES 2 LOAVES" at basis 2 → `loaf`); else null (a
+serving: a serves count, a piece yield, a single portion, or a count a
+person set that is not the yield's). `yield_words` is the yield's first
+clause less "MAKES", lower-cased ("MAKES ABOUT 2 POUNDS (4 CUPS)" → "about 2
+pounds (4 cups)"), null without a MAKES clause. Both on every computed body,
+the section body (`?section=`, its own yield) and the PUT's body included;
+absent from the `{"status": "none"}` body. The app's label (rule W) reads
+them from the body alone: the header "Per serving · serves N" when
+`basis_unit` is null, "Per {unit}" on a `per_batch` basis, else "Per {unit} ·
+makes {yield_words}"; on a `per_batch` label with words the grey line "The
+recipe makes {yield_words}."; the serving size "Ng", or "1 {unit} (Ng)"
+when `basis_unit` is set (drawn whenever `total_grams` and the basis are —
+a 0 g total reads "1 batch (0g)" as "0g" did); the amount heading "Amount
+per {unit}" (else "Amount per serving"). The "per batch" tag and the 'The
+recipe says "…", so one serving is the whole …' line are gone.
 
 `low_confidence` counts the lines in the `check` bucket: auto-matched lines
 below 0.5 confidence, or held for a `hold` reason (see the matches body),
@@ -1036,7 +1059,15 @@ the basis off) until the next compute stores them. The default is the
 first of:
 the stored basis, the parsed `serves` minimum, the parsed **yield** count
 (so `MAKES ABOUT 16 LARGE COOKIES` divides by 16, not by the whole batch),
-then 1. A yield is not a serving count — it never reaches `serves` — but it
+then 1. Since v128 (batch YL1): the first of a basis a PERSON set (this PUT
+— `recipe_nutrition.basis_set`, migration 023; `recomputeTotals`'s request
+basis sets the flag too, a parameter no route passes), the parsed `serves`
+minimum, 1 for a yield of a unit word whose count is not ONE whole number
+(rule G5: "MAKES ABOUT 1½ CUPS", "MAKES 2½ TO 3
+CUPS" are the whole batch), the parsed yield count, then 1. A basis no
+person set follows this default on EVERY compute (an edited servings text
+re-derives it at the next compute — the edit stales the recipe); until v128
+the first compute's basis stuck forever. A yield is not a serving count — it never reaches `serves` — but it
 is a better starting divisor than the batch, and this endpoint is how an
 admin overrides it. A basis change never clears `stale` — only a full
 `…/nutrition/compute` re-match does. `422` before the first compute. The
@@ -5406,6 +5437,466 @@ invariant the dual-fleet review found broken on a non-corpus input:
   2 MB body bounded them before. Every corpus recipe validates.
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
+
+**Matcher v128 — Yield label (batch YL1, the per-loaf label the owner
+approved on 2026-11-21 — groups 1–4 "Approve as shown", group 5 "A · Per
+batch" — docs/mockups/per-loaf-label.html, a byte-identical copy of the
+approved page; matcherVersion unchanged (111): no row, section, note, call
+or bucket moves and no total moves — the serving basis of nine recipes
+does. THE SPEC is the brief .claude/diag/2026-11-21/perloaf/brief.md and
+the orchestrator's rulings
+.claude/diag/2026-11-21/perloaf/orchestrator_rulings.md (Q1–Q8, O1–O5).
+salt_shared's yield helpers, the server's default rule G5, the person flag
+(migration 023) and rule U, two additive GET keys, the app's label rule W.
+This section cites symbols, never a line number.)**
+
+- **THE DEPARTURE FROM THE PAGE (RULED Q3).** The page's "What it takes to
+  build" says "one new field from the server, documented in the API"; the
+  build adds TWO additive keys to the nutrition GET, `basis_unit` and
+  `yield_words`, so the unit and the words come from ONE recipe read in ONE
+  request (the label's old `yieldText` came from the recipe GET, another
+  request). Both are documented under the GET above.
+- **R1 — salt_shared (servings_parser.dart).** `yieldUnitWords` (loaf,
+  pizza, baguette, cup, jar, pound → their plurals; not quart: "MAKES ABOUT
+  1 QUART" is a batch); `yieldClauseOf` (the servings text up to its first
+  `,` or `;`, trimmed; null unless it starts "MAKES " in any case);
+  `yieldWordsOf` (the clause less "MAKES", lower-cased); `yieldUnitOf` (the
+  clause's first whitespace token equal to a word or its plural → the
+  word: "FOUR 1-CUP JARS" → jar); `wholeYieldCount` (`parseYieldCount`'s
+  MAKES match with no range and no vulgar fraction in its count →
+  `parseYieldCount(…)?.min`, never `!`: "MAKES A LOAF" → null).
+  `parseYieldCount` is unchanged.
+- **R2 (a) — RULE G5, `defaultServingBasisOf(recipe)` (engine.dart, beside
+  `basisKindOf`; the chain's one caller): the serves minimum, else 1 for a
+  yield of a unit word whose count is not ONE whole number, else the yield
+  count, else 1.** It moves exactly NINE recipes on the replay snapshot
+  (SNAPW2; the fixer's G1 against G0, basis and kcal a serving base → tip):
+  vegetable-broth-base 2 → 1, 132.47 → 264.93; classic-cranberry-sauce 2 →
+  1, 460.25 → 920.51; chunky-guacamole 3 → 1, 318.24 → 954.71;
+  simple-applesauce 4 → 1, 294.26 → 1,177.04; creamy-herbed-spinach-dip 2 →
+  1, 543.71 → 1,087.42; simple-farro 3 → 1, 0.00 → 0.00 (partial; its one
+  counted line is salt); chocolate-hazelnut-spread 2 → 1, 1,226.98 →
+  2,453.97; cold-brew-coffee-concentrate 2 → 1, no kcal (no totals);
+  chocolate-toffee-bark 2 → 1, 2,175.51 → 4,351.03 — +6,058.19 kcal a serving
+  summed over the seven with a figure; 185 per-serving amounts move, every
+  one on the nine, each its total ÷ 1. A piece yield is untouched
+  (buttermilk-waffles "MAKES 3 TO 4 WAFFLES" keeps 3, baklava 32).
+- **R2 (b), (c) — THE PERSON FLAG AND THE NEW CHAIN ORDER.** Migration 023:
+  `ALTER TABLE recipe_nutrition ADD COLUMN basis_set INTEGER NOT NULL
+  DEFAULT 0` (0 on every existing row: no stored basis on the replay base was
+  set by a person). `RecipeNutritionRow.basisSet`; `upsertRecipeNutrition`
+  INSERTs it and sets it ON CONFLICT; `rebaseRecipeNutrition` (the PUT) sets
+  1. The chain in `recomputeTotals`: a section key → 1; else the request
+  basis, else the stored basis ONLY when `basis_set`, else
+  `defaultServingBasisOf`; the write's flag is `servingBasis != null ||
+  (stored?.basisSet ?? false)`. CONSEQUENCE (RULED Q8): a basis no person
+  set follows the
+  cookbook's default on EVERY compute — an edited servings text re-derives
+  it at its next compute (`ingredientsHashOf` hashes the servings, so the
+  edit stales the recipe); a count a person set survives every compute.
+  This is more than the page's "one-time reset of nine stored counts" — it
+  is the page's own "a stored flag" option.
+- **R2 (d) — RULE U, `basisUnitOf(basis, {servings})`.** On a `per_batch`
+  basis `loaf` when the yield names a loaf and its whole count is 1, else
+  `batch`; otherwise the unit word when the basis equals the yield's whole
+  count and no serves count is printed; else null. No person flag (RULED
+  Q2): a count a person set reads as a serving unless it equals the yield's
+  ("Per loaf · makes 2 loaves" again at 2); a person's 1 on a serves or piece
+  recipe reads "Per batch" (RULED Q7: rich-chocolate-bundt-cake at 1 → "Per
+  batch", "1 batch (1555g)", "Amount per batch"). The `loaf` arm needs a
+  whole count of EXACTLY 1: a loaf yield with no whole count — no corpus
+  text prints one; a person's servings edit can ("MAKES A LOAF", "MAKES 1½
+  LOAVES", "MAKES 1 TO 2 LOAVES") — reads `batch` at 1.
+- **R3 — THE GET.** `nutritionBody` gains `basis_unit` and `yield_words`
+  after `basis_kind` (`basis_kind` unchanged). THE CENSUS on the built
+  bodies of G1 (1,342): main recipes — null 1,128, batch 24, loaf 19, cup
+  17, pizza 5, jar 2, pound 2, baguette 1; sections — batch 144.
+- **R4 — RULE W, the app (`yieldLabelStrings`, nutrition_label.dart, one pure
+  function; the widget draws what it returns, from the body alone).** The
+  header "Per serving · serves N" (no unit), "Per {unit}" (per batch) or
+  "Per {unit} · makes {yield_words}"; the grey line "The recipe makes
+  {yield_words}." on a per-batch label with words; the Serving size "Ng" or
+  "1 {unit} (Ng)" (Dart's `round()`); "Amount per {unit}" or "Amount per
+  serving". THE SERVING SIZE AS RULED (Q1, option (i)): no special rule —
+  the row is drawn exactly when the old widget drew it, so a 0 g total reads
+  "1 batch (0g)" / "1 {unit} (0g)" on a unit label (latin-flan,
+  cold-brew-coffee-concentrate "1 batch (0g)", homemade-ricotta-cheese "1
+  pound (0g)", sourdough-starter "1 cup (0g)") and "0g" on a serving label
+  (tacos-dorados-crispy-tacos, thai-style-grilled-chicken-with-spicy-sweet-
+  and-sour-dipping-sauce, best-baked-potatoes). REMOVED: the "per batch"
+  tag, `perBatchYieldLine` and the label's `yieldText` plumbing. The 70
+  recipes of the page read its strings exactly (the 70 headers, the 8
+  example labels' four strings: 0 differences, built API bodies against
+  the page's own generator); the other 1,128 read "Per serving · serves
+  N", their old size and "Amount per serving".
+- **STATED CONSEQUENCES.** The nine's `calories_per_serving` feeds the
+  `calories:` filter and the calorie sort, so their place there moves
+  (chunky-guacamole 318.24 → 954.71 kcal leaves a `calories:<500` search)
+  and their tile shows the batch kcal. Four strings still say "per serving"
+  beside a loaf or batch label: the recipe tile's screen-reader label (RULED
+  Q5: backlog — the card carries no basis), the review sheet's "+N kcal per
+  serving", the search hint "per serving, e.g. calories:<400" and the
+  settings text "computed per serving". A person's servings edit with a
+  hyphen range or a decimal ("MAKES 2-3 CUPS", "MAKES 1.5 CUPS") reads as
+  the whole count 2 / 1 (no corpus text has either form).
+- **THE GATE on SNAPW2 (the fixer's G0 = the base, G1 = the tip; each both
+  orders byte-identical, calls 0).** Rows, sections, calls, notes and the
+  buckets equal the v125 set on both; recs differ on exactly the nine
+  lines above, in columns 3 (kcal a serving) and 4 (basis) alone (`recs
+  differing: 9; columns: {(3, 4): 7, (4,): 2}; status changes: 0`). The
+  panel dump of G1 is the v125 panel (38,610 lines, md5
+  34be628a110e3b7f339db783dc485608): no total moves. `panel_digest.sh --stamp
+  same` G0 → G1: no library sum differs, 0 `T` and 185 `S` lines, all on the
+  nine, (3) 9, (3b) 0 / 0, (3c) 0 of 1,342 (the stamp unchanged — no
+  matcherVersion bump, RULED Q4). The kit's arithmetic check (each of the
+  nine's kcal and every per-serving amount and %DV = total ÷ 1; every other
+  id identical but `computed_at`; `basis_set` 0 on every row): PASS. The 70
+  strings rendered from the BUILT bodies of G1 (the body's `yield_words`):
+  0 differences against the approved page; the 1,128 others the plain
+  serving label at their old size.
+- **GATE-P.** sw5–sw13, each tree on its own replay database, every line set
+  identical base vs tip (sw5 33,099 / sw6 39,028 / sw7 1,950 / sw8 59,346 /
+  sw8r 5,433 / sw9 176 / sw10 319 / sw11 42,044 / sw12 45,883 / sw13 767).
+  sw14 (new, `tool/replay/person_sweeps/sw14.dart`: the admin's
+  serving-count stepper — per main recipe and N in {1, stored + 1} the PUT's
+  rebase, then two plain recomputes, the row restored after): 2,396 combos,
+  failing 0 on both trees; base and tip equal with the unit masked but for
+  the nine (their N sets differ); a person's count survives both recomputes
+  on the tip, its totals and rows untouched.
+- **PINS.** apps/server/test/nutrition_v128_test.dart (the batch's 11 tests;
+  the owner gate adds 3 and assertions in five more, below: the corpus
+  property over every recipe and subsection; the chain on a real compute of
+  chunky-guacamole; the person path through the real PUT on pumpkin-bread,
+  chunky-guacamole and rich-chocolate-bundt-cake, a servings edit through the
+  real recipe PUT, a loaf yield with no whole count (pumpkin-bread's
+  servings edited to "MAKES A LOAF" through the real recipe PUT, and two
+  more texts of that shape, each SYNTHESIZED and stated: `batch`, never
+  `loaf`), the INSERT arm of the flag; the GET's keys on
+  classic-banana-bread and chraime's own section Tabil; migration 023 on a
+  row stored before it); salt_shared servings_parser_test.dart (the batch's 33
+  yield tests, the owner gate adds 2; the ten servings texts of the removed
+  `perBatchYieldLine` table moved
+  there); apps/app/test/nutrition_v128_test.dart (the batch's 8 tests, the
+  owner gate adds 1: the 70 contract
+  rows' four strings, the ruled Q1 and Q7 cases, the widget pumped). The nine
+  nutrition-GET contract goldens gain exactly the two keys each (18 added
+  keys, 0 changed values; the other 33 byte-identical). RE-PINS: one
+  stickiness pin, reported before it moved (nutrition_v85_test.dart B1a:
+  the engine-set basis 8 of gazpacho now follows its edited SERVES 4 — (8,
+  '102.46') → (4, '204.93')); the migration count (nutrition_v101_test.dart,
+  nutrition_v103_test.dart: 22 → 23; migration_upgrade_test.dart's map and
+  seeder gain 023; nutrition_v44_storage_test.dart's snapshot-19 dump leaves
+  `basis_set` out and pins it 0 on every row); the app's per-batch label
+  tests (the tag and the old grey
+  line → rule W). No FDC fixture recorded.
+- **MUTANTS.** 73 on the built code, one whole re-run on the final test
+  files: 69 killed by a value, 1 by a throw alone (`wholeYieldCount` with `!`:
+  the synthesized "MAKES A LOAF"), 1 stated unreachable (the size row's
+  `b <= 0` as `b < 0`: the PUT refuses a basis below 1 and the chain floors
+  at 1) and 2 stated equivalent and SHOWN — G5's unit arm read before the
+  serves count, and `yieldUnitOf` returning the last unit word — each its
+  own whole replay plus the bodies and strings, every output equal to G1's
+  (the first dies by a value since the owner gate's pin, below).
+  Verifier round 1's survivor — rule U's `loaf` arm reading a missing whole
+  count as 1 (`(count ?? 1) == 1`) — is killed by a value since the closer's
+  pin above (`(1, per_batch, loaf)` for `(1, per_batch, batch)`).
+- **COST.** The GET adds `basisUnitOf` and `yieldWordsOf`, the compute
+  `defaultServingBasisOf` — each a read of the servings text alone, no
+  step reader and no database read. Measured (closer round 1, the kit's
+  `dump_bodies.dart` over the 1,342 bodies on a `.backup` copy of each
+  tree's own replay, the whole process twice each): base 2.80 s / 2.64 s,
+  tip 2.61 s / 2.84 s — no difference above the run-to-run noise.
+- **SUITES at the batch's return** (the gated tree's: the owner-gate
+  bullet; run whole after the last change to a lib or test file, on
+  the live corpus): server +4,020 ~4 (the base's +4,008 ~4 plus the 11
+  tests of nutrition_v128_test.dart and the populated upgrade from version
+  22), salt_shared +298 (+265 plus 33), app +693 (+685 plus 9, less the
+  moved `perBatchYieldLine` table); analyzers clean; `dart format` changes
+  none of the 23 changed or new Dart files; every changed or new test file
+  loads without the corpus. Seven `RE-PIN (YL1 batch, v128)` tags.
+- **DEPLOY NOTE (written, not run; one deploy at the very end).** YL1 has no
+  live step of its own: migration 023 runs at boot (every live row's
+  `basis_set` 0); the nine change only when next computed, and the chain's
+  bump makes every live recipe stale, so the deploy's stale sweep
+  recomputes them (YL1 bumps nothing: alone, the nine would keep 2 / 3 / 4
+  until each is next computed). BEFORE the deploy, on a `.backup` copy of
+  the live database: the kit's `yield_label.dart <copy>` and the list of
+  ids with `stored != default_today` — a live basis a person set would be
+  lost to the default at the first recompute (the migration cannot tell it
+  apart): if the list is not empty, STOP and ask the owner. Its blind spot: a
+  person-set count EQUAL to today's default is invisible to it — on one of
+  the nine (2 / 3 / 4 set on purpose) it would be reset to 1. AFTER the
+  sweep: the nine's `serving_basis` reads 1 on the live database. `dart_frog
+  build` compiles the server and `flutter build web` the app (an app built
+  before the server reads the two keys as null: the plain serving label).
+- **The owner gate (2026-11-22).** A NEW REFERENCE SET is written, the recs
+  moving: .claude/diag/2026-10-09/v128_{rows,recs,sections,calls,notes}.tsv,
+  v128_bucket.out and v128_panel.tsv — rows, sections, calls, notes, the
+  buckets and the panel byte-identical to v125's (the panel 38,610 lines, md5
+  34be628a110e3b7f339db783dc485608), the recs differing from v125's on the nine
+  lines alone. THE TREE as returned: `git diff cb09510` is cmp-identical to
+  verifier round 2's saved patch (74,842 B); no lib or tool file was edited by
+  hand after it (the six lib files the gate's mutants touch hold their returned
+  md5s). THE REPLAYS, the gate's own, on SNAPW2: G0 from a worktree of cb09510
+  — main == rev and equal to the v125 set in rows, recs, sections, calls (0
+  bytes), notes and buckets, its panel dump `cmp`-equal to v125_panel.tsv; G1
+  the returned tree — main == rev; rows, sections, calls, notes and buckets
+  equal to v125; `recs differing: 9; columns: {(3, 4): 7, (4,): 2}; status
+  changes: 0` (kcal and basis on seven; the basis alone on simple-farro, whose
+  kcal is 0.00, and cold-brew-coffee-concentrate, which has none); its panel
+  dump `cmp`-equal to v125_panel.tsv; `panel_digest.sh --stamp same` G0 → G1: 0
+  T and 185 S lines on eight of the nine (in R2 (a)'s order of the nine 25 / 25
+  / 26 / 23 / 29 / 5 / 25 / 0 / 27), (3) 9, (3b) 0 / 0, (3c) 0 of 1,342; G1's
+  database reads `user_version` 23 and `basis_set` 0 on all 1,342 rows. A PROBE
+  OF THE GATE'S OWN (.claude/diag/2026-11-21/perloaf/owner/owner_yl1.dart — no
+  kit code, the shipped API alone, so the one file compiles on the base and on
+  the tip; each tree on a `.backup` copy of the gate's own replayed database;
+  no provider at all) and a MODEL OF THE GATE'S OWN (compare_yl1.py: G5, rule U
+  and the words written from the rules, over the shipped parsers' readings the
+  probe prints and the body's own `basis_kind` — the shipped `basisKindOf`'s,
+  which the batch does not change): (A) THE WHOLE-LIBRARY nutrition GET — the
+  1,342 stored ids (1,198 recipes, 144 sections): no base body holds either
+  key; every tip body holds both, directly after `basis_kind`; the two keys and
+  `computed_at` aside, base → tip exactly nine bodies differ, the nine, in
+  `serving_basis`, `basis_kind` (per_serving → per_batch),
+  `calories_per_serving` and `per_serving` alone, their 232 per-serving amounts
+  each the base's × its old basis within the 2-dp rounding band; the tip's
+  basis, `basis_unit` and `yield_words` equal the model's on 1,342 of 1,342.
+  The census: main recipes null 1,128, batch 24, loaf 19 (11 per batch, 8 per
+  serving), cup 17, pizza 5, jar 2, pound 2, baguette 1; sections batch 144.
+  (B) THE PERSON PATHS — each of the 1,198 main recipes on a fresh clone of its
+  own, seven steps (a plain recompute; the PUT's rebase at 7; a plain
+  recompute; the rebase at 1; a plain recompute; a recompute with a request
+  basis of 3; a plain recompute), 8,386 lines a tree, none refused: on each
+  tree the plain recompute's body equals the GET's on 1,198 of 1,198, every set
+  basis is kept by the recompute after it and that recompute moves no body;
+  base → tip, the two keys aside, the first step differs on the nine alone and
+  the six others on no recipe; the tip's stored `basis_set` reads 0 after the
+  first step and 1 after each of the six others on all 1,198; the tip's
+  `basis_unit` and `yield_words` equal the model's on 8,386 of 8,386 (at the
+  PUT's 1: batch 1,184, loaf 12 — the eleven and lemon-pound-cake — and no unit
+  on the two single portions, omelet-with-cheddar-and-chives and
+  champagne-cocktail; at the request basis 3: cup on the two "MAKES ABOUT 3
+  CUPS" recipes; at the PUT's 7: none). (C) THE STRINGS — the app's REAL
+  function (`RecipeNutrition.fromJson` then `yieldLabelStrings`, a scratch test
+  never committed) over the tip's 1,342 built bodies, against the approved page
+  READ AS HTML by a script of the gate's own (not the page's generator): each
+  of the 70 table rows names one recipe; every row's "Today" cell equals the
+  BASE body's header (with the tag where per batch) and every "Proposed header"
+  the app's; the 8 example labels' four strings and calories are the app's;
+  contract70.md's four strings on the 70: 0 differences; off the page the 1,128
+  other recipes read the plain serving label and the 144 sections "Per batch" /
+  "1 batch (Ng)" / "Amount per batch"; every serving size equals the gate's
+  arithmetic on its body (1,342 of 1,342). The script's one flag is Latin
+  Flan's yield cell, "(none printed)" for a recipe with no servings text.
+  MUTANTS — 9 of the gate's own (gen.py: eight neighbours of the batch's 73,
+  verifier round 1's 14 and round 2's 3, and the batch's stated survivor
+  `g5-before-serves` re-run as o5), each diff read before its result. Against
+  the returned test files SIX die by a value — `yieldUnitOf` taking a token
+  that BEGINS with a unit word (dark-chocolate-cupcakes reads `cup`);
+  `yieldUnitOf` reading the whole servings text; `wholeYieldCount` refusing a
+  fraction anywhere in the text (one-hour-pizza's "TWO 11½-INCH PIZZAS" reads
+  1, batch); the widget drawing its old header, its old amount heading and its
+  old plain-gram size (three mutants) — and THREE SURVIVE, each one's reach
+  then measured by the gate's probe under it: o4, `yieldClauseOf` asking that
+  the clause CONTAIN "MAKES " — `yield_words` moves on 15 of the 1,342 bodies
+  (fougasse, "SERVES 8 (MAKES 2 LOAVES)", reads "8 (makes 2 loaves)" for none;
+  the corpus prints 21 distinct servings texts of that shape) and on 91 path
+  lines of 13 recipes, the words alone; o5, G5's unit arm asked before the
+  serves count — no body and no path line moves (the batch's "equivalent",
+  confirmed on the library); o6, rule U's serving arm comparing the basis with
+  `parseYieldCount`'s ROUNDED count — no GET body moves and 4 path lines do: at
+  the request basis 3 chunky-guacamole ("MAKES 2½ TO 3 CUPS") and simple-farro
+  ("MAKES 2½ CUPS") read `cup`. THREE PINNED BY HAND, no lib edit (more below):
+  (1) salt_shared's yield table gains the real text "SERVES 8 (MAKES 2 LOAVES)"
+  → no words (o4: `'8 (makes 2 loaves)'` for null); (2)
+  nutrition_v128_test.dart's P3 (d) asks the unit after the real PUT at 3 on
+  chunky-guacamole (o6: `(3, cup)` for `(3, null)`); (3) a new test P3 (i) —
+  chunky-guacamole's servings edited through the real recipe PUT to "MAKES 2½
+  TO 3 CUPS; SERVES 4 TO 6" (SYNTHESIZED and stated: the corpus prints a serves
+  count beside a unit yield six times, each with a whole count — twice as
+  "MAKES …; SERVES …") reads the serves count 4, a serving (o5: `(1, per_batch,
+  batch)` for `(4, per_serving, null)`). The round re-run WHOLE on the pinned
+  tree: NINE die by a value. HAND-EDIT VERIFIER ROUND 1 (wf_a99289d8-b3d: two
+  agents on claude-opus-5-5; 479,392 tokens): the code verifier re-ran the
+  probe on both trees (the four outputs `cmp`-equal to the gate's), re-derived
+  every figure of the model's comparison and of the page check by scripts of
+  its own, re-ran the nine, and ran three neighbours of its own — one killed by
+  a value (the size floored: "1 loaf (1205g)" for "1 loaf (1206g)") and TWO
+  SURVIVED, each a MED: rule U's per-batch loaf arm also asking that no serves
+  count is printed — lemon-pound-cake ("MAKES ONE 8-INCH LOAF, SERVING 8") at
+  the PUT's 1 reads `batch` for `loaf`, 2 path lines of the gate's probe; and
+  the PUT's rebase setting the flag only when the basis CHANGES — a PUT of the
+  count already stored leaves it unflagged, which no line of the probe tells
+  (no recipe stores 7 before the PUT at 7). BOTH RULED by the orchestrator as
+  the tree reads them (the cake at 1 IS the one loaf it makes; a PUT states a
+  person's count whatever number is stored) and PINNED BY HAND: P1 gains
+  lemon-pound-cake's four readings — its default 8 with no unit, and at 1
+  `per_batch`, `loaf`; a new test P3 (j) — the PUT of pumpkin-bread's stored 2
+  sets the flag, and the 2 outlives a servings edit to "MAKES 3 LOAVES" (the
+  edit SYNTHESIZED and stated, P3 (e)'s) and reads no unit. The round re-run
+  whole with the two as o7 and o8: ELEVEN die by a value (o7 `(8, null,
+  per_batch, batch)` for `(8, null, per_batch, loaf)`; o8 `(2, false)` for `(2,
+  true)`). Its one LOW and the text verifier's four, each corrected where it
+  stood: the three mutants beside verifier round 1's 14 are round 2's, not the
+  closer's; o4's path lines were unsaid; two of the six corpus texts, not all,
+  are in P3 (i)'s form; and the live preview compared one hash of four columns
+  — it now compares every column of every row, and the live file's md5 before
+  and after is archived with its output. ROUND 2 (wf_fab98057-4af: two agents;
+  357,541 tokens), the delta: the code verifier re-derived the two pins' values
+  by hand, re-ran the eleven (each killed by a value) and ran six neighbours of
+  its own — three killed by a value, one equivalent (the chain reading the
+  stored basis only when it differs from the default: both branches give the
+  same basis) and TWO SURVIVED the whole server suite, each a MED: a compute
+  dropping the flag while the person's count EQUALS the current default (P3 (j)
+  had no recompute between its PUT and its servings edit), and the PUT's rebase
+  not setting the flag at a count of 1 (P3 (g) read the body alone; the
+  approved page's "setting the serving count to 1" would have gone back to the
+  cookbook's count at the next compute). BOTH PINNED BY HAND inside those two
+  tests: P3 (j) recomputes after its PUT and reads `(2, true)`; P3 (g) reads
+  the stored `(1, true)` after its PUT and again after a plain recompute. THREE
+  MORE of the gate's own around the flag (a compute dropping it at a basis of
+  1; the chain ignoring a flagged 1; the rebase setting it only when the count
+  goes UP) and the round re-run whole with the verifier's two as o9 and o10:
+  SIXTEEN die by a value (o9 `(2, false)` for `(2, true)` in P3 (j); o10 `(1,
+  false)` for `(1, true)` in P3 (g); the chain ignoring a flagged 1 `(12,
+  true)` for `(1, true)`). The text verifier's two LOW, each corrected: the
+  mutants touch four lib files, not three; and the second docs correction,
+  below, was unnamed. ROUND 3 (wf_a0bda668-c9b: two agents; 344,102 tokens),
+  the delta: the code verifier re-derived the two assertions by hand, re-ran
+  the sixteen (each killed by a value) and ran eight neighbours of its own —
+  six killed by a value and TWO SURVIVED the whole server suite, each a MED: a
+  RE-MATCH dropping the flag while the person's count equals the current
+  default (P3 (j) pinned the plain recompute alone), and a section reading its
+  host's flagged basis (P4 read Tabil under an unflagged host alone). BOTH
+  PINNED BY HAND, and the class closed by path: P3 (j) takes the PUT's 2
+  through the computes a person reaches — a plain recompute, a re-match
+  (`matchAndCompute`) and a match decision (`applyMatchOverride`, a Confirm) —
+  reading `(2, true)` after each; P4 sets 6 on chraime (SERVES 4) and
+  re-matches its section Tabil — `(1, per_batch, batch)`, stored `(1, false)`,
+  the host still `(6, true)` — then sets the cookbook's 4 and runs the parents'
+  recompute (`recomputeParentsOf`): `(4, true)`. Three more of the gate's own,
+  one per path's own parameter (a match write's stamp; the resolving call's
+  missing set; a missing set with no stamp), and the round re-run whole with
+  the verifier's two as o14 and o15: TWENTY-ONE die by a value (o14 `(2,
+  false)` for `(2, true)`; o15 `(6, per_serving, null)` for `(1, per_batch,
+  batch)`; the missing-set-and-no-stamp one `(4, false)` for `(4, true)` in
+  P4). Its LOW and the text verifier's, the same one: the Decision-log bullet
+  named nine and four of sixteen mutants — it now names every group. ROUND 4
+  (wf_aed85077-95f: two agents; 340,979 tokens), the delta: the code verifier
+  re-derived the new assertions by hand, re-ran the twenty-one (each killed by
+  a value), checked every call of the compute and its parameters against the
+  code, and ran fourteen neighbours of its own — eleven killed by a value, one
+  equivalent (the upsert keeping the larger flag) and TWO SURVIVED the whole
+  server suite, one MED: the flag dropped at the default when the compute's
+  `unavailable` is set or its `kept` is not empty — a re-match during a USDA
+  detail outage. PINNED BY HAND: a new test P3 (k) — the PUT's 2 on
+  pumpkin-bread, then the food cache emptied and every food detail failing
+  (SYNTHESIZED and stated), a re-match: `(2, true)`. THE FAMILY CLOSED BY
+  PARAMETER: with three more of the gate's own, a mutant conjoining EACH of the
+  compute's eight path parameters with a count at the default — `freshMatch`,
+  `hashed`, `missing` (alone, and with no stamp), `unavailable`, `kept`,
+  `standIns`, `ending`, `references` — dies by a value, and the round re-run
+  whole: TWENTY-SIX die by a value (the two of this round `(2, false)` for `(2,
+  true)` in P3 (k)). Its LOW and the text verifier's two, one wording: the
+  limit said the expression read "no parameter of the compute" (it reads the
+  request basis) and the Decision-log bullet said the mark "outlives every
+  compute a person reaches"; both now say what is pinned. ROUND 5
+  (wf_75b93037-90e: two agents; 389,202 tokens), the delta: the text verifier
+  PASSED, nothing at LOW or above; the code verifier re-derived P3 (k) by hand,
+  re-ran the twenty-six (each killed by a value), found every clause of the
+  limit true as worded, and ran seven neighbours of its own of another kind —
+  four killed by a value and THREE SURVIVED the whole server and salt_shared
+  suites: two NOTES (`yieldUnitOf` choosing the unit by the word list's order —
+  the stated two-unit-token gap; the chain asking the flagged stored basis
+  before the request basis — no route passes one) and one MED: rule U's
+  per-batch arm naming ONE pizza as it names one loaf ("MAKES ONE 12-INCH
+  PIZZA" reads `pizza` for `batch`; the corpus prints no yield of exactly one
+  pizza, baguette or jar, a person's servings edit can). PINNED BY HAND in P3
+  (h): three texts of that shape (SYNTHESIZED and stated), each `batch`; and
+  with ONE MUTANT PER UNIT WORD of that arm (pizza, the verifier's; baguette,
+  jar, cup and pound, the gate's — the cup and pound ones die at P1's count of
+  the corpus's own one-cup and one-pound section yields, 609 and 676 for 677)
+  the round re-run whole: THIRTY-ONE die by a value. Its note: the gate's three
+  on `standIns`, `ending` and `references` repeat three neighbours round 4 had
+  run and killed. FOUND ON THE WAY, not this batch's (its note, measured again
+  by the gate): a person's servings edit with an ASCII fraction reads as a
+  whole count — "MAKES 3 1/2 CUPS" is 3, so its label would read "Per cup ·
+  makes 3 1/2 cups" over a third of the batch — as the hyphen range and the
+  decimal of STATED CONSEQUENCES do; no corpus servings text prints an ASCII
+  fraction (the backlog). ROUND 6 (wf_625ac0af-2c7: two agents; 400,220
+  tokens), the delta: the text verifier PASSED again; the code verifier
+  re-derived the new expectation by hand, re-ran the thirty-one (each killed by
+  a value), re-measured the ASCII-fraction reading and ran six neighbours of
+  its own of another kind — two killed by a value and FOUR SURVIVED, three a
+  MED, each on a real recipe's text: the GET asking rule U with the yield
+  CLAUSE alone (grilled-tomato-and-cheese-pizza, "MAKES FOUR 9-INCH PIZZAS,
+  SERVING 4 TO 6", would read `pizza` at its 4 servings — 1 of the 1,342 stored
+  bodies); the GET sending `yield_words` only beside a unit (119 stored bodies
+  would lose their words; no label string moves); and `yieldUnitOf` stripping a
+  trailing `.` or `)` from a token (the-best-gluten-free-pizza's flour-blend
+  section, "MAKES 42 OUNCES (ABOUT 9⅓ CUPS)", would name a cup). The fourth, a
+  note: the app guessing `batch` for an older server's per-batch body. ALL FOUR
+  PINNED BY HAND: P4 computes grilled-tomato-and-cheese-pizza and reads its GET
+  `(4, per_serving, null, four 9-inch pizzas)`; salt_shared's table gains the
+  flour-blend text (no unit, count 42); the app's test gains an older server's
+  per-batch body (SYNTHESIZED and stated) that reads the plain serving label;
+  and, the gate's own addition, P3 (i) reads its STALE body before the
+  recompute — `(stale, 1, batch, 2½ to 3 cups)`: both keys on a stale body.
+  With two of the gate's own on a stale body the round re-run whole:
+  THIRTY-SEVEN die by a value. Of its other notes, three taken: P3 (h)'s
+  comment says "section yields", the test header's list is in order and the
+  Decision-log bullet says which survivors it counts. ROUND 7 (wf_b2f88bc0-311:
+  two agents; 377,268 tokens), the delta: the code verifier PASSED, nothing at
+  LOW or above — the four pins re-derived by hand, the thirty-seven re-run
+  (each killed by a value), and six neighbours of its own of another kind, each
+  first run through the gate's probe as its oracle: five killed by a value and
+  one survivor that moves no line of the probe and that no corpus text reaches
+  (`wholeYieldCount` refusing a DOZEN yield; the corpus's one, "MAKES 2 DOZEN
+  2-INCH BROWNIES", names no unit), a note. The text verifier's two LOW, each
+  corrected: which of round 6's notes were taken, above; and the commit
+  message's "two rows in salt_shared's table" (a row in each of two tables).
+  THE LIMIT, RULED AND STATED: the flag's write is ONE expression,
+  `servingBasis != null || (stored?.basisSet ?? false)`, reading no parameter
+  of the compute but the request basis and nothing of the recipe's rows or
+  totals; a person's count equal to the default is pinned through
+  `_computePass` (a re-match, with every food cached and under a detail
+  outage), through `recomputeTotalsResolving`'s first call as
+  `applyMatchOverride` (a Confirm) and `recomputeParentsOf` make it, and
+  through the plain call the tests make; that function's second call (after a
+  missing food is fetched) and `applyRecipeToOthers` and
+  `applyDecisionToOthers`, which make the parents' call (the second with
+  `unavailable` too), carry no pin of their own; and no pin varies the state of
+  the recipe's rows (a partial total, a held row) — the pins compute
+  pumpkin-bread, chunky-guacamole, rich-chocolate-bundt-cake,
+  classic-banana-bread and chraime on the recorded answers, as they are. Of the
+  batch's four others: `g5-before-serves` is o5, now killed; `yieldUnitOf`
+  returning the LAST unit word stays stated — of the 260 distinct servings
+  texts of the corpus YAML (1,575 lines, recipes and subsections) one yield
+  clause holds two bare unit tokens, both "cups"; the size row's `b < 0` stays
+  unreachable and the `!` in `wholeYieldCount` dies by a throw alone. THE
+  DEPLOY NOTE'S CHECK, PREVIEWED (the gate's live_preview.dart on a `.backup`
+  copy of the stopped live database; the live file's md5 is the same before the
+  copy and after the run): migration 022 → 023 keeps the 1,342 rows — no row
+  differs in any of its 14 columns — and reads `basis_set` 0 on each; NO stored
+  basis differs from the old default (no person-set count is there to lose) and
+  exactly the nine differ from v128's. CORRECTED IN THIS DOCUMENT: the PUT's
+  paragraph said a basis is a person's from "this PUT, or a compute's request
+  basis" — no route passes a request basis (`recomputeTotals`'s `servingBasis`
+  is passed by tests alone, on the base and on the tip: `grep -rn
+  'servingBasis:' apps/server/lib apps/server/routes apps/server/bin` gives 3
+  hits, the row decode, the upsert and the rebase); the paragraph now says so.
+  And the block's R2 (b), (c) wrote the flag's expression as `servingBasis !=
+  null || stored.basisSet`; it now reads as the code does, `servingBasis !=
+  null || (stored?.basisSet ?? false)`. SUITES at the gated tree (run whole
+  after the last change to a lib or test file): server +4,023 ~4 (the base's
+  +4,008 ~4 plus the 14 tests of nutrition_v128_test.dart and the populated
+  upgrade from version 22), salt_shared +300 (+265 plus 35), app +694 (+685
+  plus 10, less the moved table); analyzers clean; `dart format` changes none
+  of the 23 changed or new Dart files; the changed or new test files load
+  without the corpus (server +31 ~191 on the nine files, salt_shared +106 ~2,
+  app +55 ~2 on four files); after the last docs edit the docs-reading files
+  re-run: server +1,022 ~1, salt_shared +116, app +83.
 
 **Matcher v127 (batch M110 — the review card of a meat the recipe cooks and
 then discards; matcherVersion unchanged (111): no stored row, rec, section,

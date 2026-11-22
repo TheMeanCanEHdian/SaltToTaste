@@ -2187,8 +2187,8 @@ class SaltDatabase {
     final rows = _prepared(
       'SELECT recipe_id, serving_basis, calories_per_serving, nutrients, '
       'total_grams, matched_count, total_count, status, ingredients_hash, '
-      'computed_at, layout_seq, totals, computing FROM recipe_nutrition '
-      'WHERE recipe_id = ?',
+      'computed_at, layout_seq, totals, computing, basis_set '
+      'FROM recipe_nutrition WHERE recipe_id = ?',
     ).select([recipeId]);
     return rows.isEmpty ? null : RecipeNutritionRow.fromRow(rows.first);
   }
@@ -2319,6 +2319,7 @@ class SaltDatabase {
   void upsertRecipeNutrition({
     required String recipeId,
     required int servingBasis,
+    required bool basisSet,
     required double? caloriesPerServing,
     required String nutrientsJson,
     required double totalGrams,
@@ -2341,10 +2342,11 @@ class SaltDatabase {
       'INSERT INTO recipe_nutrition (recipe_id, serving_basis, '
       'calories_per_serving, nutrients, total_grams, matched_count, '
       'total_count, status, ingredients_hash, computed_at, layout_seq, '
-      'totals) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'totals, basis_set) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT(recipe_id) DO UPDATE SET '
       'serving_basis = excluded.serving_basis, '
+      'basis_set = excluded.basis_set, '
       'calories_per_serving = excluded.calories_per_serving, '
       'nutrients = excluded.nutrients, '
       'total_grams = excluded.total_grams, '
@@ -2367,6 +2369,7 @@ class SaltDatabase {
       _utcNowIso(),
       layoutSeq,
       totalsJson,
+      basisSet,
       ending,
     ]);
   });
@@ -2458,7 +2461,7 @@ class SaltDatabase {
     required String totalsJson,
   }) {
     _prepared(
-      'UPDATE recipe_nutrition SET serving_basis = ?, '
+      'UPDATE recipe_nutrition SET serving_basis = ?, basis_set = 1, '
       'calories_per_serving = ?, nutrients = ?, totals = ?, '
       'computed_at = ? WHERE recipe_id = ?',
     ).execute([
@@ -3790,6 +3793,7 @@ class RecipeNutritionRow {
     this.layoutSeq,
     this.totalsJson,
     this.computing = 0,
+    this.basisSet = false,
   });
 
   /// Decodes a database row.
@@ -3807,6 +3811,7 @@ class RecipeNutritionRow {
     layoutSeq: row['layout_seq'] as int?,
     totalsJson: row['totals'] as String?,
     computing: row['computing'] as int,
+    basisSet: row['basis_set'] == 1,
   );
 
   /// How many writers hold an in-progress mark ([SaltDatabase
@@ -3819,6 +3824,11 @@ class RecipeNutritionRow {
 
   /// Per-serving divisor used for the stored values.
   final int? servingBasis;
+
+  /// Whether a person set [servingBasis] (migration 023, v128): the
+  /// serving-basis PUT or a request basis. An unset basis follows the
+  /// cookbook's default on every compute.
+  final bool basisSet;
 
   /// Denormalized kcal per serving (search filter/ordering).
   final double? caloriesPerServing;

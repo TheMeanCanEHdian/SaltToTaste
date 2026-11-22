@@ -99,6 +99,13 @@ Map<String, Object?> nutritionBody(
       row.servingBasis ?? 1,
       servings: recipe.servings,
     ),
+    // v128 (YL1, the yield label): the unit the basis counts (rule U) and
+    // the cookbook's yield words, from the same recipe read.
+    'basis_unit': basisUnitOf(
+      row.servingBasis ?? 1,
+      servings: recipe.servings,
+    ),
+    'yield_words': yieldWordsOf(recipe.servings),
     'calories_per_serving': row.caloriesPerServing,
     'per_serving': jsonDecode(row.nutrientsJson),
     'total_grams': row.totalGrams,

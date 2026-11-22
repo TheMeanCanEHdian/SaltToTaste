@@ -84,6 +84,9 @@ class _SodaBreadLabel extends NutritionRepository {
         'status': 'complete',
         'serving_basis': 1,
         'basis_kind': 'per_batch',
+        // v128 (YL1): the GET's unit and words for "MAKES 1 LOAF".
+        'basis_unit': 'loaf',
+        'yield_words': '1 loaf',
         'calories_per_serving': 2469.89,
         'total_grams': 1042.5,
         'matched_count': 8,
@@ -290,17 +293,14 @@ void main() {
         nutrition: _SodaBreadLabel(),
         size: size,
       );
+      // RE-PIN (YL1 batch, v128): rule W — was the 'per batch' tag and
+      // 'The recipe says "MAKES 1 LOAF", so one serving is the whole loaf.'
       await tester.scrollUntilVisible(
-        find.text('per batch'),
+        find.text('Per loaf'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(
-        find.text(
-          'The recipe says "MAKES 1 LOAF", so one serving is the whole loaf.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('The recipe makes 1 loaf.'), findsOneWidget);
     }, skip: skipIfNoCorpus != null);
   }
 }

@@ -494,7 +494,8 @@ void main() {
     // The group's last test: it edits the stored gazpacho.
     test('B1a: the serves are hashed — "SERVES 4" written over SERVES 8 TO '
         "10 stales gazpacho's stamp, and its recompute counts |10 × 4 under "
-        'the stored basis 8, 17.88 g (closer 1, verify1 D1: unhashed, the '
+        'the edited basis 4 (v128: the stored basis 8, no person set, '
+        'follows the serves), 17.88 g (closer 1, verify1 D1: unhashed, the '
         'stamp read fresh while the recompute moved the row; mutant: the '
         '`serves` term dropped); a recipe whose steps print no "each '
         'portion|serving|bowl" hashes a serves edit as before (mutant: the '
@@ -529,15 +530,20 @@ void main() {
         'from step 2: about 1 teaspoon × 4 portions (no amount on the line) · '
         'nutrients of "Oil, olive, salad or cooking"',
       );
-      // The batch's 4 teaspoons over the stored basis 8 (the label serving
-      // an eighth of the batch): 107.86 kcal, was 127.63.
+      // The batch's 4 teaspoons over the label's basis: until v128 the
+      // stored basis 8 (an eighth of the batch: 107.86 kcal, was 127.63);
+      // since v128 (YL1) the edited SERVES 4, since no person set the 8 —
+      // a quarter of the batch.
       final label = db.nutritionFor(id)!;
       expect(
         (label.servingBasis, label.caloriesPerServing?.toStringAsFixed(2)),
         // RE-PIN (M86 batch, v90, 958: 2258590 red bell pepper, 2346406
         // cucumber): was 107.86.
         // RE-PIN (M106 batch, v119): classic-gazpacho|0 680.39 → 598.74 g (× 0.88, AH-102 item 2541) — was '104.30'.
-        (8, '102.46'),
+        // RE-PIN (YL1 batch, v128): a stored basis no person set follows
+        // the edited SERVES 4 at the recompute (migration 023's flag 0) —
+        // was (8, '102.46').
+        (4, '204.93'),
       );
       expect(
         nutritionIsFresh(db, db.recipeByIdOrSlug(id)!.recipe, label),

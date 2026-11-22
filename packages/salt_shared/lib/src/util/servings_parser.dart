@@ -118,6 +118,62 @@ Serves? parseYieldCount(String? text) {
   return _makesClause(normalized);
 }
 
+/// The yield units a nutrition label may count by (YL1, the approved
+/// per-loaf label): the singular the label prints → the plural the cookbook
+/// prints. Not 'quart': "MAKES ABOUT 1 QUART" is a batch.
+const Map<String, String> yieldUnitWords = {
+  'loaf': 'loaves',
+  'pizza': 'pizzas',
+  'baguette': 'baguettes',
+  'cup': 'cups',
+  'jar': 'jars',
+  'pound': 'pounds',
+};
+
+/// The yield clause of [servings]: the text up to its first `,` or `;`,
+/// trimmed; null unless it starts with `MAKES ` in any case.
+String? yieldClauseOf(String? servings) {
+  final clause = (servings ?? '').split(RegExp('[,;]')).first.trim();
+  return clause.toUpperCase().startsWith('MAKES ') ? clause : null;
+}
+
+/// The cookbook's yield words — the clause less `MAKES`, lower-cased
+/// ("MAKES ABOUT 2 POUNDS (4 CUPS)" → "about 2 pounds (4 cups)"); null
+/// without a clause.
+String? yieldWordsOf(String? servings) =>
+    yieldClauseOf(servings)?.substring(6).trim().toLowerCase();
+
+/// The unit the yield clause names: its first whitespace token equal to a
+/// [yieldUnitWords] key or value, as the key ("FOUR 1-CUP JARS" → jar);
+/// null when none.
+String? yieldUnitOf(String? servings) {
+  final clause = yieldClauseOf(servings)?.toLowerCase();
+  if (clause == null) return null;
+  for (final token in clause.split(RegExp(r'\s+'))) {
+    for (final MapEntry(:key, :value) in yieldUnitWords.entries) {
+      if (token == key || token == value) return key;
+    }
+  }
+  return null;
+}
+
+/// The yield's count when it is ONE whole number: [parseYieldCount]'s
+/// MAKES match with no range and no vulgar fraction in its count
+/// ("MAKES 2 LOAVES" 2, "MAKES ENOUGH FOR ONE 9-INCH PIE" 1); null for
+/// "MAKES 1½ CUPS", "MAKES 2½ TO 3 CUPS", "MAKES 1 TO 16 EGGS", and for a
+/// count word that is no number ("MAKES A LOAF").
+int? wholeYieldCount(String? servings) {
+  final normalized = _normalize(servings);
+  if (normalized == null) return null;
+  final match = _makesRe.firstMatch(normalized);
+  if (match == null ||
+      match.group(2) != null ||
+      RegExp('[$_fractionChars]').hasMatch(match.group(1)!)) {
+    return null;
+  }
+  return parseYieldCount(servings)?.min;
+}
+
 /// Trims and upper-cases [text]; null for null/blank.
 String? _normalize(String? text) {
   if (text == null) return null;

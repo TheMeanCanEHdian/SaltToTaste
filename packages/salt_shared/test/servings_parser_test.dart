@@ -647,4 +647,113 @@ void main() {
       expect(watch.elapsedMilliseconds, lessThan(1000));
     });
   });
+
+  // v128 (batch YL1, the yield label): the clause, the cookbook's words, the
+  // unit and the whole count the label reads. Every text is a verbatim
+  // corpus servings value unless its comment says synthesized.
+  group('v128 YL1 the yield helpers', () {
+    for (final (servings, words) in [
+      // MOVED from apps/app nutrition_label_collapse_test.dart's
+      // perBatchYieldLine table (its ten servings texts).
+      ('MAKES 1 LOAF', '1 loaf'),
+      ('MAKES ONE 9-INCH LOAF', 'one 9-inch loaf'),
+      // Only the yield, up to its first comma.
+      (
+        'MAKES ABOUT ¼ CUP, ENOUGH TO DRESS 8 TO 10 CUPS LIGHTLY PACKED '
+            'GREENS',
+        'about ¼ cup',
+      ),
+      ('MAKES ENOUGH FOR ONE 9-INCH PIE', 'enough for one 9-inch pie'),
+      // The first clause ends at a semicolon too.
+      ('MAKES ABOUT 1½ CUPS; ENOUGH FOR 3 CUPS ICED COFFEE', 'about 1½ cups'),
+      ('MAKES 1 TO 16 EGGS', '1 to 16 eggs'),
+      // Synthesized (stated exception): the corpus writes these yields in
+      // capitals; an editor-typed one is read the same way, and a trailing
+      // parenthetical is kept as the cookbook printed it.
+      ('Makes 1 loaf', '1 loaf'),
+      ('MAKES 1 LOAF (ABOUT 2 POUNDS)', '1 loaf (about 2 pounds)'),
+      // No yield (Latin Flan), or a serves count.
+      (null, null),
+      ('SERVES 4', null),
+      // The owner gate's pin (2026-11-22): a yield printed in parentheses
+      // AFTER a serves count is no yield clause — the clause must START
+      // with MAKES (0805 fougasse; the corpus prints 21 such texts).
+      ('SERVES 8 (MAKES 2 LOAVES)', null),
+      // Added: the corpus's one mixed-case MAKES (0745 blueberry-pancakes).
+      (
+        'Makes about sixteen 4-inch pancakes; serves 4 to 6',
+        'about sixteen 4-inch pancakes',
+      ),
+      ('MAKES ABOUT 2 POUNDS (4 CUPS)', 'about 2 pounds (4 cups)'),
+    ]) {
+      test('yieldWordsOf("$servings") is "$words"', () {
+        expect(yieldWordsOf(servings), words);
+        expect(yieldClauseOf(servings)?.substring(6).toLowerCase(), words);
+      });
+    }
+
+    test('yieldClauseOf: up to the first comma or semicolon, trimmed', () {
+      expect(
+        yieldClauseOf('MAKES FOUR 9-INCH PIZZAS, SERVING 4 TO 6'),
+        'MAKES FOUR 9-INCH PIZZAS',
+      );
+      expect(
+        yieldClauseOf('MAKES ABOUT 1¾ CUPS BASE; ENOUGH FOR 7 QUARTS BROTH'),
+        'MAKES ABOUT 1¾ CUPS BASE',
+      );
+      expect(yieldClauseOf('SERVES 4 TO 6'), isNull);
+      // Synthesized (stated exception, a person's edit with a stray leading
+      // space; the corpus prints none): the clause is trimmed before its
+      // MAKES test.
+      expect(yieldClauseOf(' MAKES 1 LOAF'), 'MAKES 1 LOAF');
+    });
+
+    for (final (servings, unit, whole) in [
+      ('MAKES 1 LOAF', 'loaf', 1),
+      ('MAKES 2 LOAVES', 'loaf', 2),
+      ('MAKES TWO 9-INCH PIZZAS', 'pizza', 2),
+      ('MAKES FOUR 15-INCH-LONG BAGUETTES', 'baguette', 4),
+      ('MAKES ABOUT 9 CUPS', 'cup', 9),
+      // '1-cup' is no word of the list; 'jars' is.
+      ('MAKES FOUR 1-CUP JARS', 'jar', 4),
+      ('MAKES ABOUT 2 POUNDS (4 CUPS)', 'pound', 2),
+      // The owner gate's pin (2026-11-22, hand-edit verifier round 6): a
+      // unit word inside a parenthesis is no bare token — "CUPS)" is not
+      // "CUPS" (0393 the-best-gluten-free-pizza's flour-blend section).
+      ('MAKES 42 OUNCES (ABOUT 9⅓ CUPS)', null, 42),
+      // Not a whole count: a fraction, a range.
+      ('MAKES ABOUT 1½ POUNDS', 'pound', null),
+      ('MAKES 1½ CUPS', 'cup', null),
+      ('MAKES 2½ TO 3 CUPS', 'cup', null),
+      ('MAKES 1 TO 16 EGGS', null, null),
+      ('MAKES 3 TO 4 WAFFLES', null, null),
+      // 'quart' is no unit word: a quart is a batch.
+      ('MAKES ABOUT 1 QUART', null, 1),
+      ('MAKES ENOUGH FOR ONE 9-INCH PIE', null, 1),
+      ('MAKES 1 OMELET', null, 1),
+      ('MAKES FOUR 9-INCH PIZZAS, SERVING 4 TO 6', 'pizza', 4),
+      ('SERVES 4 TO 6', null, null),
+      (null, null, null),
+      // Synthesized (stated exception, a person's edit; CRITIC F3): a count
+      // word that is no number matches the MAKES pattern with no yield
+      // count — null, never a throw.
+      ('MAKES A LOAF', 'loaf', null),
+    ]) {
+      test('"$servings": unit $unit, whole count $whole', () {
+        expect(yieldUnitOf(servings), unit);
+        expect(wholeYieldCount(servings), whole);
+      });
+    }
+
+    test('yieldUnitWords: the six units, singular to plural', () {
+      expect(yieldUnitWords, {
+        'loaf': 'loaves',
+        'pizza': 'pizzas',
+        'baguette': 'baguettes',
+        'cup': 'cups',
+        'jar': 'jars',
+        'pound': 'pounds',
+      });
+    });
+  });
 }

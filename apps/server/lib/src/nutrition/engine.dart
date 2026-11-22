@@ -19077,13 +19077,14 @@ bool recomputeTotals(
   // better starting basis than the whole batch, and the admin can override.
   // A section key (v44, P3 §3.4) is per batch: it has no serving basis of
   // its own (never its host's serves, never its yield measure's count).
+  // v128 (YL1): the stored basis is read only when a person set it
+  // (`basis_set`, migration 023); any other follows the cookbook's default
+  // ([defaultServingBasisOf]) on every compute.
   var basis = hostOf(recipe.id) != recipe.id
       ? 1
       : servingBasis ??
-            stored?.servingBasis ??
-            now.serves?.min ??
-            parseYieldCount(now.servings)?.min ??
-            1;
+            ((stored?.basisSet ?? false) ? stored!.servingBasis : null) ??
+            defaultServingBasisOf(now);
   if (basis < 1) {
     basis = 1; // Hand-edited YAML can carry serves 0.
   }
@@ -19171,6 +19172,9 @@ bool recomputeTotals(
   db.upsertRecipeNutrition(
     recipeId: recipe.id,
     servingBasis: basis,
+    // A request basis is a person's (the stepper's count); a stored flag
+    // stays set.
+    basisSet: servingBasis != null || (stored?.basisSet ?? false),
     caloriesPerServing: calories,
     nutrientsJson: jsonEncode(perServing),
     totalGrams: double.parse(totalGrams.toStringAsFixed(1)),
@@ -19520,6 +19524,36 @@ String basisKindOf(int basis, {String? servings}) =>
         !_singlePortionYield(servings)
     ? 'per_batch'
     : 'per_serving';
+
+/// Rule G5 (v128, YL1): the cookbook's default basis of [recipe] — its
+/// serves minimum; else the whole batch (1) for a yield of a unit word
+/// ([yieldUnitOf]) whose count is not ONE whole number ("MAKES ABOUT 1½
+/// CUPS": no size anybody chose); else the yield count; else 1.
+int defaultServingBasisOf(Recipe recipe) {
+  final servings = recipe.servings;
+  return recipe.serves?.min ??
+      (yieldUnitOf(servings) != null && wholeYieldCount(servings) == null
+          ? 1
+          : parseYieldCount(servings)?.min) ??
+      1;
+}
+
+/// Rule U (v128, YL1): the unit [basis] counts, for the label's "Per loaf"
+/// / "Per cup": on a per-batch basis ([basisKindOf]) 'loaf' when the yield
+/// is exactly one loaf, else 'batch'; otherwise the yield's unit word when
+/// [basis] equals its whole count and no serves count is printed; else null
+/// (a serving). No person flag: a count a person set reads as a serving
+/// unless it equals the yield's.
+String? basisUnitOf(int basis, {String? servings}) {
+  final unit = yieldUnitOf(servings);
+  final count = wholeYieldCount(servings);
+  if (basisKindOf(basis, servings: servings) == 'per_batch') {
+    return unit == 'loaf' && count == 1 ? 'loaf' : 'batch';
+  }
+  return unit != null && count == basis && parseServings(servings) == null
+      ? unit
+      : null;
+}
 
 /// Yield nouns that are one portion, not a batch: the ruling's list, which
 /// covers every single-portion noun the corpus's MAKES-1 yields show

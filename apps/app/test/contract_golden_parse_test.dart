@@ -367,6 +367,20 @@ void main() {
   });
 
   group('nutrition contract', () {
+    test('v128 (YL1): a section label body parses its unit and its words', () {
+      final raw = golden('nutrition_section_label');
+      final parsed = RecipeNutrition.fromJson(raw);
+      expect(
+        (raw['basis_unit'], raw['yield_words']),
+        ('batch', 'enough for one 9-inch pie'),
+      );
+      expect(
+        (parsed.basisUnit, parsed.yieldWords),
+        ('batch', 'enough for one 9-inch pie'),
+      );
+      expect(parsed.perBatch, isTrue);
+    });
+
     test('the label body parses totals and every nutrient row', () async {
       final raw = golden('nutrition');
       final perServing = raw['per_serving']! as Map<String, dynamic>;
@@ -379,6 +393,11 @@ void main() {
       expect(raw['basis_kind'], 'per_serving');
       expect(parsed.basisKind, raw['basis_kind']);
       expect(parsed.perBatch, isFalse);
+      // v128 (YL1): the two additive keys, null on a serves recipe.
+      expect(raw.containsKey('basis_unit'), isTrue);
+      expect(raw.containsKey('yield_words'), isTrue);
+      expect(parsed.basisUnit, raw['basis_unit']);
+      expect(parsed.yieldWords, raw['yield_words']);
       expect(parsed.caloriesPerServing, raw['calories_per_serving']);
       expect(parsed.totalGrams, raw['total_grams']);
       expect(parsed.matchedCount, raw['matched_count']);

@@ -29,6 +29,8 @@ class RecipeNutrition {
     required this.status,
     this.servingBasis,
     this.basisKind = 'per_serving',
+    this.basisUnit,
+    this.yieldWords,
     this.caloriesPerServing,
     this.perServing = const {},
     this.totalGrams,
@@ -64,6 +66,8 @@ class RecipeNutrition {
       status: json['status'] as String? ?? 'none',
       servingBasis: (json['serving_basis'] as num?)?.toInt(),
       basisKind: json['basis_kind'] as String? ?? 'per_serving',
+      basisUnit: json['basis_unit'] as String?,
+      yieldWords: json['yield_words'] as String?,
       caloriesPerServing: (json['calories_per_serving'] as num?)?.toDouble(),
       perServing: perServing,
       totalGrams: (json['total_grams'] as num?)?.toDouble(),
@@ -156,6 +160,15 @@ class RecipeNutrition {
   /// whole batch (a loaf, a pie); the label says so.
   final String basisKind;
   bool get perBatch => basisKind == 'per_batch';
+
+  /// The unit the basis counts (v128, rule U): `loaf`, `pizza`, `baguette`,
+  /// `cup`, `jar`, `pound` or `batch`; null for a serving (an older server
+  /// sends none: the plain serving label).
+  final String? basisUnit;
+
+  /// The cookbook's yield words ("one 9-inch loaf"), null without a MAKES
+  /// yield.
+  final String? yieldWords;
   final double? caloriesPerServing;
 
   /// Nutrient key → value, in the server's (label) order.

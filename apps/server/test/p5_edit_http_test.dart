@@ -1908,6 +1908,7 @@ void main() {
       db.upsertRecipeNutrition(
         recipeId: computedId,
         servingBasis: 1,
+        basisSet: false,
         caloriesPerServing: null,
         nutrientsJson: '{}',
         totalGrams: 0,
@@ -2022,6 +2023,7 @@ void main() {
           db.upsertRecipeNutrition(
             recipeId: (jsonOf(createdBody)['recipe'] as Map)['id'] as String,
             servingBasis: 1,
+            basisSet: false,
             caloriesPerServing: null,
             nutrientsJson: '{}',
             totalGrams: 0,

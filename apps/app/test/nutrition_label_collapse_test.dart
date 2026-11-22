@@ -56,7 +56,6 @@ void main() {
     RecipeNutrition? nutrition,
     bool isAdmin = false,
     bool startExpanded = true,
-    String? yieldText,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: buildMaterialTheme(buildForuiTheme()),
@@ -74,7 +73,6 @@ void main() {
               child: NutritionPanel(
                 isAdmin: isAdmin,
                 startExpanded: startExpanded,
-                yieldText: yieldText,
               ),
             ),
           ),
@@ -128,124 +126,69 @@ void main() {
     expect(find.text('Full nutrition facts'), findsNothing);
   });
 
-  testWidgets('a per-batch basis says so beside the per-serving header; a '
-      'serves count does not (basis_kind, checkpoint 6)', (tester) async {
+  // RE-PIN (YL1 batch, v128): rule W of the approved per-loaf label — the
+  // 'per batch' tag is removed (the header says it), and the grey line reads
+  // the server's `yield_words`. Was: 'Per serving · serves 1' beside an
+  // outlined 'per batch' tag.
+  testWidgets('a per-batch basis says so in the header; a serves count does '
+      'not (basis_kind + basis_unit, YL1)', (tester) async {
     await pumpPanel(tester);
     expect(find.text('Per serving · serves 15'), findsOneWidget);
     expect(find.textContaining('per batch'), findsNothing);
+    expect(find.textContaining('Per batch'), findsNothing);
 
-    // The same real payload on the basis a MAKES 1 LOAF recipe gets.
+    // The same real payload on the basis Latin Flan gets (no yield: 'batch',
+    // no words).
     await pumpPanel(
       tester,
       nutrition: RecipeNutrition.fromJson({
         'status': 'complete',
         'serving_basis': 1,
         'basis_kind': 'per_batch',
+        'basis_unit': 'batch',
+        'yield_words': null,
         'total_grams': 1066.9,
         'matched_count': 8,
         'total_count': 8,
         'per_serving': jsonDecode(_perServingJson),
       }),
     );
-    // D: an outlined tag beside the header, not header text.
-    expect(find.text('Per serving · serves 1'), findsOneWidget);
-    final tag = find.text('per batch');
-    expect(tag, findsOneWidget);
-    final box = tester.widget<Container>(
-      find.ancestor(of: tag, matching: find.byType(Container)).first,
-    );
-    expect((box.decoration! as BoxDecoration).border, Border.all(width: 1.2));
-    // No yield to name (Latin Flan has none): the tag stands alone.
-    expect(find.textContaining('so one serving is'), findsNothing);
+    expect(find.text('Per batch'), findsOneWidget);
+    expect(find.text('Amount per batch'), findsOneWidget);
+    expect(find.text('1 batch (1067g)'), findsOneWidget);
+    expect(find.text('per batch'), findsNothing);
+    // No yield to name: no grey line.
+    expect(find.textContaining('The recipe makes'), findsNothing);
   });
 
-  testWidgets('under the tag, one line names the yield it came from '
-      '(Challah, "MAKES 1 LOAF")', (tester) async {
-    RecipeNutrition batch(String kind) => RecipeNutrition.fromJson({
-      'status': 'complete',
-      'serving_basis': 1,
-      'basis_kind': kind,
-      'total_grams': 1066.9,
-      'matched_count': 8,
-      'total_count': 8,
-      'per_serving': jsonDecode(_perServingJson),
-    });
-    await pumpPanel(
-      tester,
-      nutrition: batch('per_batch'),
-      yieldText: 'MAKES 1 LOAF',
-    );
-    expect(
-      find.text(
-        'The recipe says "MAKES 1 LOAF", so one serving is the whole loaf.',
-      ),
-      findsOneWidget,
-    );
+  // RE-PIN (YL1 batch, v128): was 'The recipe says "MAKES 1 LOAF", so one
+  // serving is the whole loaf.' under the tag.
+  testWidgets('a per-batch loaf names the yield it came from (Challah, '
+      '"MAKES 1 LOAF")', (tester) async {
+    RecipeNutrition batch(String kind, String? unit, String words) =>
+        RecipeNutrition.fromJson({
+          'status': 'complete',
+          'serving_basis': 1,
+          'basis_kind': kind,
+          'basis_unit': unit,
+          'yield_words': words,
+          'total_grams': 1066.9,
+          'matched_count': 8,
+          'total_count': 8,
+          'per_serving': jsonDecode(_perServingJson),
+        });
+    await pumpPanel(tester, nutrition: batch('per_batch', 'loaf', '1 loaf'));
+    expect(find.text('Per loaf'), findsOneWidget);
+    expect(find.text('The recipe makes 1 loaf.'), findsOneWidget);
     // A per-serving basis of 1 (MAKES 1 OMELET) says nothing of the sort.
-    await pumpPanel(
-      tester,
-      nutrition: batch('per_serving'),
-      yieldText: 'MAKES 1 OMELET',
-    );
-    expect(find.textContaining('so one serving is'), findsNothing);
+    await pumpPanel(tester, nutrition: batch('per_serving', null, '1 omelet'));
+    expect(find.text('Per serving · serves 1'), findsOneWidget);
+    expect(find.textContaining('The recipe makes'), findsNothing);
   });
 
-  test('perBatchYieldLine on the corpus MAKES-1 yields of snapshot 11', () {
-    for (final (servings, line) in [
-      (
-        'MAKES 1 LOAF',
-        'The recipe says "MAKES 1 LOAF", so one serving is the whole loaf.',
-      ),
-      (
-        'MAKES ONE 9-INCH LOAF',
-        'The recipe says "MAKES ONE 9-INCH LOAF", so one serving is the '
-            'whole 9-inch loaf.',
-      ),
-      // Only the yield, up to its first comma; no count of one names no
-      // thing, so the batch is the whole.
-      (
-        'MAKES ABOUT ¼ CUP, ENOUGH TO DRESS 8 TO 10 CUPS LIGHTLY PACKED '
-            'GREENS',
-        'The recipe says "MAKES ABOUT ¼ CUP", so one serving is the whole '
-            'batch.',
-      ),
-      (
-        'MAKES ENOUGH FOR ONE 9-INCH PIE',
-        'The recipe says "MAKES ENOUGH FOR ONE 9-INCH PIE", so one serving '
-            'is the whole batch.',
-      ),
-      // The first clause ends at a semicolon too.
-      (
-        'MAKES ABOUT 1½ CUPS; ENOUGH FOR 3 CUPS ICED COFFEE',
-        'The recipe says "MAKES ABOUT 1½ CUPS", so one serving is the whole '
-            'batch.',
-      ),
-      // A range from one is the midpoint batch, never "the whole to 16
-      // eggs" (S6: per_batch).
-      (
-        'MAKES 1 TO 16 EGGS',
-        'The recipe says "MAKES 1 TO 16 EGGS", so one serving is the whole '
-            'batch.',
-      ),
-      // Synthesized (stated exception): the corpus writes every yield in
-      // capitals; an editor-typed one is read the same way, and a trailing
-      // parenthetical is no part of the thing.
-      (
-        'Makes 1 loaf',
-        'The recipe says "Makes 1 loaf", so one serving is the whole loaf.',
-      ),
-      (
-        'MAKES 1 LOAF (ABOUT 2 POUNDS)',
-        'The recipe says "MAKES 1 LOAF (ABOUT 2 POUNDS)", so one serving is '
-            'the whole loaf.',
-      ),
-      // No yield (Latin Flan), or a serves count at an admin's basis of 1.
-      (null, null),
-      ('SERVES 4', null),
-    ]) {
-      expect(perBatchYieldLine(servings), line, reason: servings);
-    }
-  });
+  // The perBatchYieldLine table (its ten servings texts) MOVED to
+  // packages/salt_shared/test/servings_parser_test.dart as yieldWordsOf rows
+  // (YL1, v128): the words now come from the server.
 
   testWidgets('collapsing folds the detail region shut', (tester) async {
     await pumpPanel(tester);
