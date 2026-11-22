@@ -20091,8 +20091,13 @@ String? _gramBasis(
     if (m52What != null && plus == null && m52!.kept <= 0) {
       return 'discarded in cooking — only $m52What counted';
     }
+    // v127 (M110): a person's 0 g on a line the engine reads as `fatKept`
+    // is "discarded" (read only in that arm).
+    String gone() => recipe != null && fatKeptLine(recipe, line)
+        ? 'discarded'
+        : 'poured away';
     return row.grams! <= 0 && row.status != 'auto'
-        ? 'poured away — counted as 0 g'
+        ? '${gone()} — counted as 0 g'
         : row.grams! <= 0
         ? 'discarded in cooking — counted as 0 g'
         : plus != null && keptToo != null
@@ -21362,6 +21367,16 @@ bool heldMediumLine(Recipe recipe, IngredientLine line) {
           discardedMediaPolicy == DiscardedMediaPolicy.zero);
 }
 
+/// v127 (M110): whether [line] of [recipe] is one the engine reads as
+/// [DiscardedMedium.fatKept] — the medium call [heldMediumLine] reads, whose
+/// two producers are `_strainedOut` and `_discardedByName`. Its readers (the
+/// owner's card, approved 2026-11-21): the matches GET's `fat_kept` key, and
+/// the after-decision "discarded" wording of [gramBasisFor] and
+/// [derivedFor]'s note.
+bool fatKeptLine(Recipe recipe, IngredientLine line) =>
+    discardedMediumOf(recipe, line, normalizeItem(lineItemOf(line))) ==
+    DiscardedMedium.fatKept;
+
 /// v101 closer 1 (D1): the engine's 0 g / no-food RULE row of a line the
 /// compute never matches — a section's own main-recipe part
 /// ([_mainRecipePartNote]), a zero-nutrient flavouring, a continuation
@@ -22288,7 +22303,12 @@ derivedFor(
   final note = gated != null || skipped
       ? null
       : resolves
-      ? '${(grams ?? 0) > 0 ? 'eaten part counted' : 'poured away'} '
+      ? '${(grams ?? 0) > 0
+                ? 'eaten part counted'
+                // v127 (M110): a line the engine reads as `fatKept`.
+                : fatKeptLine(recipe, eaten)
+                ? 'discarded'
+                : 'poured away'} '
             'after your ${edited.status == 'confirmed' ? 'confirm' : 'pick'}'
       : keepsHold
       ? holdNoteOf(recipe, line, outcome.hold)

@@ -84,6 +84,9 @@ const List<String> corpusFreeContractGoldenNames = [
   'nutrition_matches_wb',
   'nutrition_wb',
   'nutrition_matches_staged_share',
+  // Matcher v127 (M110): a held row on a `DiscardedMedium.fatKept` line
+  // carries `fat_kept: true` (Best Chicken Stew's wings).
+  'nutrition_matches_fat_kept',
 ];
 
 /// Goldens that genuinely need the ATK corpus: a real v1 import source (with

@@ -52,8 +52,10 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 th{color:var(--rose);font-size:12px}
 .ask{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:18px}
 .ask b{color:var(--maroon)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:4px 12px;background:var(--neutral-bg);color:var(--ink)}
 </style>
-<meta name="description" content="Three wordings for nutrition rows whose ingredient the steps scrape off, drain away or discard, each shown on a real row; approved by the owner 2026-11-19. A copy delta to the approved nutrition mockups.">
+<meta name="description" content="Three wordings for nutrition rows whose ingredient the steps scrape off, drain away or discard, each shown on a real row; approved by the owner 2026-11-19 and 2026-11-21. A copy delta to the approved nutrition mockups.">
 </head><body>
 
 <div class="wrap">
@@ -120,23 +122,33 @@ th{color:var(--rose);font-size:12px}
 </div>
 <p class="note">Reach: 15 rows in 15 recipes carry the clause. The other 135 salt rows the batch counts read only the shipped first half.</p>
 
-<h2>3 · A meat the recipe simmers and then discards: the review card's reason</h2>
-<p class="note">Held rows show a reason on their review card. Rows like this one borrow the reason written for liquids, which does not describe a chicken wing. The proposal is a reason and a button label of their own. Nothing about how the row is held or counted changes.</p>
+<h2>3 · A meat the recipe simmers and then discards: the review card (corrected)</h2>
+<p class="note"><b>Correction.</b> The version of this section the owner approved showed a “Confirm” button. This card has no Confirm button. It has “Enter edible grams” and “Skip, poured away”, and its reason is followed by a sentence saying what to do. Below is the card as it really is, with every string a row like this shows. The reason approved on 2026-11-19 is unchanged. The owner approved the other four strings on 2026-11-21. Nothing about how the row is held or counted changes.</p>
 
 <div class="card">
-  <div class="recipe"><span>Best Chicken Stew</span><span class="badge held">needs review</span></div>
+  <div class="recipe"><span>Today · Best Chicken Stew</span><span class="badge held">needs review</span></div>
   <div class="raw">1 pound chicken wings, halved at joint</div>
   <div class="meta">matched to <b>Chicken, wing, meat and skin, raw</b> · no amount counted yet</div>
-  <div class="meta"><span class="old">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water)</span></div>
-  <div class="flag"><span class="new-mark">new</span>Cooked in the pot, then discarded — the fat and juices it leaves behind are eaten, and how much is not written</div>
-  <div class="meta">button: <span class="old">Confirm (poured away)</span> → <b>Confirm (discarded)</b></div>
+  <div class="meta">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+  <div class="btns"><span class="btn">Enter edible grams</span><span class="btn">Skip, poured away</span></div>
+</div>
+
+<div class="card">
+  <div class="recipe"><span>Proposed · Best Chicken Stew</span><span class="badge held">needs review</span></div>
+  <div class="raw">1 pound chicken wings, halved at joint</div>
+  <div class="meta">matched to <b>Chicken, wing, meat and skin, raw</b> · no amount counted yet</div>
+  <div class="flag">Cooked in the pot, then discarded — the fat and juices it leaves behind are eaten, and how much is not written. <span class="new-mark">new</span>Held out of the totals: skip it to count none of it, or enter the grams that are eaten; picking another food also finishes it</div>
+  <div class="btns"><span class="btn">Enter edible grams</span><span class="btn"><span class="new-mark">new</span>Skip, discarded</span></div>
 </div>
 <p class="steps">“Discard wings”, after they have simmered in the stew. Seven held rows today are a meat held this way: this wing, two bacon lines, two salt-pork lines, and the ground pork and ground beef of Italian Wedding Soup.</p>
 
-<div class="choices">
-  <div class="choice"><span class="pick">Proposed</span><span><code>Cooked in the pot, then discarded — the fat and juices it leaves behind are eaten, and how much is not written</code></span></div>
-  <div class="choice"><span class="alt">Or</span><span><code>The recipe cooks this for flavor and then discards it — how much of it stays in the dish is not written</code></span></div>
+<div class="card">
+  <div class="recipe"><span>After you decide the row and it counts nothing</span><span class="badge">decided</span></div>
+  <div class="raw">1 pound chicken wings, halved at joint</div>
+  <div class="meta">amount: <span class="old">poured away — counted as 0 g</span> → <b><span class="new-mark">new</span>discarded — counted as 0 g</b></div>
+  <div class="meta">note: <span class="old">poured away after your pick</span> → <b><span class="new-mark">new</span>discarded after your pick</b></div>
 </div>
+<p class="note">These two lines are written when a person confirms or picks a food on such a row. Only the seven meat rows would read “discarded”; oils, brines, soaks and cooking water keep “poured away”.</p>
 
 <h2>The strings, verbatim</h2>
 <div class="tablewrap">
@@ -144,12 +156,16 @@ th{color:var(--rose);font-size:12px}
 <tr><th>Where</th><th>String</th><th>Status</th></tr>
 <tr><td>Row note · scraped off</td><td><code>approximate (scraped off the food — how much clings is not written)</code></td><td>approved 2026-11-19; built in Matcher v122</td></tr>
 <tr><td>Row amount · salt left out</td><td><code>· not counted: {amounts} the steps drain off or discard</code></td><td>approved 2026-11-19; built in Matcher v121</td></tr>
-<tr><td>Review reason · a discarded solid</td><td><code>Cooked in the pot, then discarded — the fat and juices it leaves behind are eaten, and how much is not written</code></td><td>approved 2026-11-19; not built yet</td></tr>
-<tr><td>Review button · a discarded solid</td><td><code>Confirm (discarded)</code></td><td>WITHDRAWN 2026-11-19: this card has no Confirm button (its buttons are “Enter edible grams” and “Skip, poured away”); a corrected card awaits the owner; not built</td></tr>
+<tr><td>Review reason · a discarded meat</td><td><code>Cooked in the pot, then discarded — the fat and juices it leaves behind are eaten, and how much is not written</code></td><td>approved 2026-11-19; built in Matcher v127</td></tr>
+<tr><td>What to do · a discarded meat</td><td><code>Held out of the totals: skip it to count none of it, or enter the grams that are eaten; picking another food also finishes it</code></td><td>approved 2026-11-21; built in Matcher v127</td></tr>
+<tr><td>Skip button · a discarded meat</td><td><code>Skip, discarded</code></td><td>approved 2026-11-21; built in Matcher v127</td></tr>
+<tr><td>Amount after a decision · a discarded meat</td><td><code>discarded — counted as 0 g</code></td><td>approved 2026-11-21; built in Matcher v127</td></tr>
+<tr><td>Note after a decision · a discarded meat</td><td><code>discarded after your confirm</code> / <code>discarded after your pick</code></td><td>approved 2026-11-21; built in Matcher v127</td></tr>
+<tr><td>Withdrawn</td><td><code>Confirm (discarded)</code></td><td>withdrawn 2026-11-19: this card has no Confirm button</td></tr>
 </table>
 </div>
-<p class="note">Unchanged: “approximate (lifted out of its marinade — how much clings is not written)”, “discarded in cooking — counted as 0 g”, the liquid reason and “Confirm (poured away)” for oils, brines, soaks and cooking water.</p>
+<p class="note">Unchanged: “approximate (lifted out of its marinade — how much clings is not written)”, “discarded in cooking — counted as 0 g”, and for oils, brines, soaks and cooking water the liquid reason, “Skip, poured away” and “poured away — counted as 0 g”.</p>
 
-<div class="ask"><b>Approved by the owner, 2026-11-19</b> — all three wordings as proposed. Still owed as separate mockups: “per loaf / per batch” on the label, and the “≥” mark for partial label lines.</div>
+<div class="ask"><b>Approved by the owner</b> — sections 1 and 2 on 2026-11-19, section 3's corrected card on 2026-11-21. Still owed as separate mockups: “per loaf / per batch” on the label, and the “≥” mark for partial label lines.</div>
 </div>
 </body></html>

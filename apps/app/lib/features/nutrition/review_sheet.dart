@@ -849,7 +849,10 @@ class _MatchRowState extends State<_MatchRow> {
           ),
         _Action(
           icon: FLucideIcons.ban,
-          label: heldSkipLabelFor(widget.match.hold),
+          label: heldSkipLabelFor(
+            widget.match.hold,
+            fatKept: widget.match.fatKept,
+          ),
           onPressed: busy
               ? null
               : () => cubit.override(

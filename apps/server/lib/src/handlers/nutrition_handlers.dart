@@ -421,6 +421,12 @@ Future<Map<String, Object?>> matchesBody(
               // v110 X3: the record the hold waits on when it is not the
               // row's own food (a pair's juice); absent otherwise.
               if (_heldOnOther(row)) 'held_on': row.heldOn,
+              // v127 (M110): a held line the engine reads as
+              // `DiscardedMedium.fatKept` ([fatKeptLine]) — the card's own
+              // wording; absent otherwise.
+              if (row.hold == 'discarded_medium' &&
+                  fatKeptLine(recipe, weighed))
+                'fat_kept': true,
               // What a reviewer needs to judge the hold, in words: for a
               // `partial_pour_away` the part of the strained liquid a step
               // keeps ("1 cup defatted cooking liquid"), and a divided

@@ -302,8 +302,13 @@ String? holdReason(
   String? hold, {
   String? note,
   bool second = false,
+  bool fatKept = false,
 }) => switch (hold) {
   'no_nutrients' => 'USDA publishes no calories or macros for this food',
+  // v127 (M110): a meat cooked in the pot and discarded (`fat_kept`).
+  'discarded_medium' when fatKept =>
+    'Cooked in the pot, then discarded — the fat and juices it leaves behind '
+        'are eaten, and how much is not written',
   // A reference marinade, poured away (v41, A5 a): the medium's words.
   'discarded_medium' || 'discarded_recipe' =>
     'Looks like a cooking medium the recipe discards (frying oil, a brine, '
@@ -381,6 +386,7 @@ class WhyLine extends StatelessWidget {
       match.hold,
       note: match.holdNote,
       second: match.heldOn != null,
+      fatKept: match.fatKept,
     );
     final (text, color) = switch (bucket) {
       // Ruling 5: a held medium or shell line says which way out it takes.
@@ -392,8 +398,10 @@ class WhyLine extends StatelessWidget {
       ),
       MatchBucket.check ||
       MatchBucket.noAmount when held != null && isHeldLine(match) => (
-        '$held — held out of the totals. '
-            '${heldFinishes(match.hold!, eatenPart: eatenPartOf(match))}',
+        match.fatKept
+            ? '$held. $fatKeptFinishes'
+            : '$held — held out of the totals. '
+                  '${heldFinishes(match.hold!, eatenPart: eatenPartOf(match))}',
         SaltColors.warnInk,
       ),
       // A person's food with no record (`food_gone`, `food_unavailable`):
@@ -527,10 +535,22 @@ String? carriedNote(String? carriedFrom) => carriedFrom == null
 /// in-shell row alike.
 const String heldSkipLabel = 'Skip, poured away';
 
+/// v127 (M110): what a `fatKept` held line's card says to do ([WhyLine]).
+const String fatKeptFinishes =
+    'Held out of the totals: skip it to count none of it, or enter the grams '
+    'that are eaten; picking another food also finishes it';
+
+/// v127 (M110): a `fatKept` held line's skip.
+const String fatKeptSkipLabel = 'Skip, discarded';
+
 /// [heldSkipLabel] for [hold]: an ambiguous oil's skip answers its own
-/// question ([heldFinishes]).
-String heldSkipLabelFor(String? hold) =>
-    hold == 'ambiguous_medium' ? 'Skip, this is the frying oil' : heldSkipLabel;
+/// question ([heldFinishes]); a `fatKept` line's is [fatKeptSkipLabel].
+String heldSkipLabelFor(String? hold, {bool fatKept = false}) =>
+    hold == 'ambiguous_medium'
+    ? 'Skip, this is the frying oil'
+    : fatKept
+    ? fatKeptSkipLabel
+    : heldSkipLabel;
 
 /// A counted zero below the gate on the review sheet (ruling 9): what it
 /// adds — nothing — with its weak food hidden. An admin can open the

@@ -1,0 +1,258 @@
+[
+  {
+    "corpus_file": "0096-best-chicken-stew.yaml",
+    "recipe": {
+      "title": "Best Chicken Stew",
+      "servings": "SERVES 6 TO 8",
+      "prep_notes": "Mashed anchovy fillets (rinsed and dried before mashing) can be used instead of anchovy paste. Use small red potatoes measuring 1½ inches in diameter.",
+      "ingredients": [
+        {
+          "items": [
+            {
+              "raw": "2 pounds boneless, skinless chicken thighs, halved crosswise and trimmed",
+              "amounts": [
+                {
+                  "measure": "weight",
+                  "quantity": "2",
+                  "unit": "pound",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "boneless, skinless chicken thighs",
+              "prep": "halved crosswise and trimmed"
+            },
+            {
+              "raw": "Kosher salt and pepper",
+              "amounts": [],
+              "item": "Kosher salt and pepper"
+            },
+            {
+              "raw": "3 slices bacon, chopped",
+              "amounts": [
+                {
+                  "measure": "count",
+                  "quantity": "3",
+                  "unit": "slice",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "bacon",
+              "prep": "chopped"
+            },
+            {
+              "raw": "1 pound chicken wings, halved at joint",
+              "amounts": [
+                {
+                  "measure": "weight",
+                  "quantity": "1",
+                  "unit": "pound",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "chicken wings",
+              "prep": "halved at joint"
+            },
+            {
+              "raw": "1 onion, chopped fine",
+              "amounts": [
+                {
+                  "measure": "count",
+                  "quantity": "1",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "onion",
+              "prep": "chopped fine"
+            },
+            {
+              "raw": "1 celery rib, minced",
+              "amounts": [
+                {
+                  "measure": "count",
+                  "quantity": "1",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "celery rib",
+              "prep": "minced"
+            },
+            {
+              "raw": "2 garlic cloves, minced",
+              "amounts": [
+                {
+                  "measure": "count",
+                  "quantity": "2",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "garlic cloves",
+              "prep": "minced"
+            },
+            {
+              "raw": "2 teaspoons anchovy paste",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "2",
+                  "unit": "teaspoon",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "anchovy paste"
+            },
+            {
+              "raw": "1 teaspoon minced fresh thyme",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "1",
+                  "unit": "teaspoon",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "minced fresh thyme"
+            },
+            {
+              "raw": "5 cups chicken broth",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "5",
+                  "unit": "cup",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "chicken broth"
+            },
+            {
+              "raw": "1 cup dry white wine, plus extra for seasoning",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "1",
+                  "unit": "cup",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "dry white wine",
+              "prep": "plus extra for seasoning"
+            },
+            {
+              "raw": "1 tablespoon soy sauce",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "1",
+                  "unit": "tablespoon",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "soy sauce"
+            },
+            {
+              "raw": "3 tablespoons unsalted butter, cut into 3 pieces",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "3",
+                  "unit": "tablespoon",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "unsalted butter",
+              "prep": "cut into 3 pieces"
+            },
+            {
+              "raw": "⅓ cup all-purpose flour",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "1/3",
+                  "unit": "cup",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "all-purpose flour"
+            },
+            {
+              "raw": "1 pound small red potatoes, unpeeled, quartered",
+              "amounts": [
+                {
+                  "measure": "weight",
+                  "quantity": "1",
+                  "unit": "pound",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "small red potatoes",
+              "prep": "unpeeled, quartered"
+            },
+            {
+              "raw": "4 carrots, peeled and cut into ½-inch pieces",
+              "amounts": [
+                {
+                  "measure": "count",
+                  "quantity": "4",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "carrots",
+              "prep": "peeled and cut into 1/2-inch pieces"
+            },
+            {
+              "raw": "2 tablespoons chopped fresh parsley",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "2",
+                  "unit": "tablespoon",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "chopped fresh parsley"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "text": "Adjust oven rack to lower-middle position and heat oven to 325 degrees. Arrange chicken thighs on baking sheet and lightly season both sides with salt and pepper; cover with plastic wrap and set aside."
+        },
+        {
+          "number": 2,
+          "text": "Cook bacon in large Dutch oven over medium-low heat, stirring occasionally, until fat renders and bacon browns, 6 to 8 minutes. Using slotted spoon, transfer bacon to medium bowl. Add chicken wings to pot, increase heat to medium, and cook until well browned on both sides, 10 to 12 minutes; transfer wings to bowl with bacon."
+        },
+        {
+          "number": 3,
+          "text": "Add onion, celery, garlic, anchovy paste, and thyme to fat in pot; cook, stirring occasionally, until dark fond forms on pan bottom, 2 to 4 minutes. Increase heat to high; stir in 1 cup broth, wine, and soy sauce, scraping up any browned bits; and bring to boil. Cook, stirring occasionally, until liquid evaporates and vegetables begin to sizzle again, 12 to 15 minutes. Add butter and stir to melt; sprinkle flour over vegetables and stir to combine. Gradually whisk in remaining 4 cups broth until smooth. Stir in wings and bacon, potatoes, and carrots; bring to simmer. Transfer to oven and cook, uncovered, for 30 minutes, stirring once halfway through cooking."
+        },
+        {
+          "number": 4,
+          "text": "Remove pot from oven. Use wooden spoon to draw gravy up sides of pot and scrape browned fond into stew. Place over high heat, add thighs, and bring to simmer. Return pot to oven, uncovered, and continue to cook, stirring occasionally, until chicken offers no resistance when poked with fork and vegetables are tender, about 45 minutes longer. (Stew can be refrigerated for up to 2 days.)"
+        },
+        {
+          "number": 5,
+          "text": "Discard wings and season stew with up to 2 tablespoons extra wine. Season with salt and pepper to taste, sprinkle with parsley, and serve."
+        }
+      ],
+      "subsections": []
+    }
+  }
+]

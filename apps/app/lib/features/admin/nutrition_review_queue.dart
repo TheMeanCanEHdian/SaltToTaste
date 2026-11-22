@@ -1229,7 +1229,11 @@ class _FixContentState extends State<_FixContent> {
                   mainAxisSize: MainAxisSize.min,
                   onPress: busy ? null : skip,
                   prefix: const Icon(FLucideIcons.ban, size: 14),
-                  child: Text(held ? heldSkipLabelFor(match.hold) : 'Skip'),
+                  child: Text(
+                    held
+                        ? heldSkipLabelFor(match.hold, fatKept: match.fatKept)
+                        : 'Skip',
+                  ),
                 ),
               ],
             ),

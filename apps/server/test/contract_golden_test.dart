@@ -1199,6 +1199,21 @@ void main() {
         '/api/v1/recipes/$beerCan/nutrition/matches',
         headers: harness.auth(adminSession),
       );
+
+      // --- matcher v127 (M110): the `fat_kept` key on the wire ---
+      // One real corpus recipe (test/fixtures/contract-recipes/v127.json):
+      // Best Chicken Stew's "1 pound chicken wings, halved at joint" is
+      // browned in the pot and discarded while the pot's fat stays —
+      // held `discarded_medium` on a `DiscardedMedium.fatKept` line, the
+      // only row of the body carrying `fat_kept: true`.
+      final v127 = recipesOf('v127');
+      final stew = await post('0096-best-chicken-stew.yaml', from: v127);
+      await harness.capture(
+        'nutrition_matches_fat_kept',
+        'GET',
+        '/api/v1/recipes/$stew/nutrition/matches',
+        headers: harness.auth(adminSession),
+      );
     });
 
     tearDownAll(harness.stop);

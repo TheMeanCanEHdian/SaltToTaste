@@ -1525,6 +1525,15 @@ line; every `match` gains three keys, emitted on every row:
   min keeps {f} %)" and its forms on an alcohol row whose cooking keeps
   less than all its ethanol (below, "alcohol cooked off") — the last three
   name a fact and stay on a Confirm (A6); several join with " · ".
+- `fat_kept` — since matcher v127 (M110), `true` only on a row stored
+  `discarded_medium` whose (weighed) line the engine reads as
+  `DiscardedMedium.fatKept` (`fatKeptLine`: cured pork, ground stock meat
+  or a bone-in wing a step cooks in the pot and strains out or discards
+  while no sentence outside a parenthesis skims the pot's fat —
+  `_strainedOut`, `_discardedByName`); absent otherwise (never `false`;
+  absent after any decision, back after a skip and un-skip), never on the
+  queue's rows; an older app ignores it. The app reads it for the card's
+  reason, what-to-do line and skip button (the "Matcher v127" block).
 
 New `gram_source` `recipe` (a reference row: no `fdc_id`, no
 `description`); new holds `choose_recipe`, `nested_recipe` (bucket
@@ -2178,7 +2187,9 @@ the "Matcher v114" block),
 weight × the drained share of the record's own can portion), `"discarded in
 cooking — counted as 0 g"`, `"poured away — counted as 0 g"` (a person's
 confirm or pick of a line counted as discarded with no eaten part — a held
-medium, or one the policy zeroes such as frying oil), `"discarded in cooking — only \"plus 2 teaspoons
+medium, or one the policy zeroes such as frying oil; Changed 2026-11-21,
+v127: `"discarded — counted as 0 g"` on a line the engine reads as
+`DiscardedMedium.fatKept`, the "Matcher v127" block), `"discarded in cooking — only \"plus 2 teaspoons
 table salt\" counted"`, `"discarded in cooking — only the part the recipe
 keeps counted"` (a divided salt's written pot share, a divided aromatic's
 written brine share), `"2/3 cup ≈ 16 crackers · USDA cracker portion"` for
@@ -2356,7 +2367,10 @@ share; 0129 Indoor Pulled Chicken's liquid smoke, its "remaining 1
 teaspoon", 4.73 g) and otherwise writes `grams: 0`, `gram_source:
 discarded` (basis "poured away — counted as 0 g"), `hold` null, `hold_note`
 "eaten part counted after your confirm" or "poured away after your
-confirm"; a pick ALONE (a food, no grams) on a DIVIDED line (an eaten part
+confirm" (Changed 2026-11-21, v127: on a line the engine reads as
+`DiscardedMedium.fatKept` the basis is "discarded — counted as 0 g" and
+the note "discarded after your confirm" / "discarded after your pick", a
+pick of any record included — the "Matcher v127" block); a pick ALONE (a food, no grams) on a DIVIDED line (an eaten part
 the engine knows, whatever the hold) counts that part and resolves the
 hold (`gram_source` `discarded`, `hold` null, `hold_note` "eaten part
 counted after your pick": Shrimp Salad's "¼ cup plus 1 tablespoon juice"
@@ -2647,7 +2661,9 @@ Pulled Chicken): its grams, held until a confirm counts them; and since
 matcher v25, on a person's decision, what RULE A derived for it from the
 recipe as it is: "eaten part counted after your pick" / "… after your
 confirm", "poured away after your pick" / "… after your confirm" (a held
-medium the decision resolved: `hold` null), or the kept hold's own words
+medium the decision resolved: `hold` null; Changed 2026-11-21, v127:
+"discarded after your pick" / "… after your confirm" on a line the engine
+reads as `DiscardedMedium.fatKept`), or the kept hold's own words
 on a pick that keeps it — else `null` (no hold, no decision that resolved
 one). Such a held line sits in the `check` bucket until a person confirms,
 re-picks or skips it — a person's decision resolves the hold by RULE A (a
@@ -5390,6 +5406,329 @@ invariant the dual-fleet review found broken on a non-corpus input:
   2 MB body bounded them before. Every corpus recipe validates.
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
+
+**Matcher v127 (batch M110 — the review card of a meat the recipe cooks and
+then discards; matcherVersion unchanged (111): no stored row, rec, section,
+note, bucket or panel value moves. THE SPEC is the brief
+.claude/diag/2026-11-21/m110/brief.md with its notes and the orchestrator's
+rulings (.claude/diag/2026-11-21/m110/orchestrator_rulings.md Q1–Q6;
+.claude/diag/2026-11-19/m110/orchestrator_rulings.md items 1–5), built on
+the OWNER'S APPROVAL of 2026-11-21 ("Approve all four (Recommended)") of the
+corrected card .claude/diag/2026-11-19/mockups/v122-removed-copy.v3.html
+section 3. One engine helper, one optional key on the matches GET, two
+server strings derived per GET, the app's card strings; no migration, no
+stored column, no hold code, no FDC request. This section cites symbols,
+grep commands and hit counts — never a line number.)**
+
+- **THE FIVE STRINGS (the owner's, verbatim; the v3 strings table, U+2014
+  where a dash is shown), for a line the engine reads as
+  `DiscardedMedium.fatKept` ONLY.** S1 the reason "Cooked in the pot, then
+  discarded — the fat and juices it leaves behind are eaten, and how much
+  is not written"; S2 what to do "Held out of the totals: skip it to count
+  none of it, or enter the grams that are eaten; picking another food also
+  finishes it"; S3 the skip button "Skip, discarded"; S4 the amount after a
+  decision "discarded — counted as 0 g"; S5 the note after a decision
+  "discarded after your confirm" / "discarded after your pick". The card's
+  line is S1 + ". " + S2. WITHDRAWN: "Confirm (discarded)" — the card has no
+  Confirm; nothing builds it.
+- **R1 — THE SIGNAL (`fatKeptLine`, engine.dart, beside `heldMediumLine`;
+  `git grep -c -F "fatKeptLine(" -- apps/server/lib`, summed → 4: its
+  definition, the GET, `_gramBasis`, `derivedFor`).** `fatKeptLine(recipe, line)` is
+  `discardedMediumOf(recipe, line, normalizeItem(lineItemOf(line))) ==
+  DiscardedMedium.fatKept` — the same medium call `heldMediumLine` reads,
+  whose two producers are `_strainedOut` and `_discardedByName`. The matches
+  GET's `match` map gains ONE optional key beside `held_on`: `fat_kept:
+  true` when `row.hold == 'discarded_medium' && fatKeptLine(recipe,
+  weighed)` (the hold test first, so no other row pays the read; the
+  weighed line the GET's `held` reads) — absent on every other row, never
+  `false` (the `held_on` precedent, v110 X3). It is named by its condition:
+  the line is one the engine reads as `DiscardedMedium.fatKept` — not "a
+  meat" and not "a solid" (the garlic and bay rows below are discarded
+  solids and carry none). No `hold_note` changes for a held row (null on
+  the seven), no queue-row field, no salt_shared change (the app parses
+  `IngredientMatch` by hand). `git grep -n -F "'hold_note'" -- apps/server/lib`
+  → 1 (one map; sections' matches go through it).
+- **THE SEVEN ROWS (the replay's rows, all held `discarded_medium`, `auto`,
+  no grams, bucket `check`) and their producers (measured on the base by the
+  fixer's probe, which called the two private producers on every corpus
+  line through a temporary hook, reverted — its fix.md):** best-chicken-stew|3
+  (`_discardedByName`), modern-ham-and-split-pea-soup|6 (`_discardedByName`),
+  french-style-pork-chops-with-apples-and-calvados|3 (`_strainedOut`),
+  milk-braised-pork-loin|3 (`_discardedByName`), new-england-fish-chowder|2
+  (`_discardedByName`), italian-wedding-soup|4 (`_strainedOut`),
+  italian-wedding-soup|5 (`_strainedOut`). THE EIGHTH LINE:
+  0499-huevos-rancheros.yaml§Refried Beans|3 "3 ounces (about 3 slices)
+  bacon, minced" (`_discardedByName`) — a titled section no line routes to,
+  so it holds no row (0 section rows of huevos-rancheros in the replay);
+  built by the condition (Q6, RULED 2026-11-21): the key and S1–S5 reach it
+  if a route ever computes it. The other 58 rows held `discarded_medium`
+  (65 in all) keep every liquid string — among them three solids held WITH
+  a liquid (lentil-salad-with-olives-mint-and-feta|4 garlic, |5 bay leaf;
+  perfect-poached-chicken-breasts|4 garlic), not `fatKept` (stated). The
+  wedding soup's only skim sits inside a parenthesis ("(Broth can be
+  refrigerated … Skim off fat before reheating.)"), which `_fatSkimmed`
+  does not read (stated).
+- **R2 — THE AFTER-DECISION STRINGS (server, derived on every GET, never
+  stored).** `_gramBasis`'s person 0 g arm reads `'${gone()} — counted as 0
+  g'`, the local `gone()` = `recipe != null && fatKeptLine(recipe, line) ?
+  'discarded' : 'poured away'`, called in that arm alone (`line` the
+  weighed line `gramBasisFor` passes; a call with no recipe keeps "poured
+  away"; the closure is the lint-clean form of the one-line interpolation,
+  which tripped `lines_longer_than_80_chars`); `derivedFor`'s note reads `fatKeptLine(recipe,
+  eaten)` in its 0 g arm (`… : fatKeptLine(recipe, eaten) ? 'discarded' :
+  'poured away'} after your …`). The condition is the LINE's medium, so a
+  pick of ANOTHER record on such a line reads S4 / S5 too. Typed grams
+  ("entered by hand", no note) and a skip (no basis, no note) are
+  unchanged. The policy-strained solids (caldo-de-siete-mares|0,
+  chinese-style-barbecued-spareribs|0, hearty-chicken-noodle-soup|1, all
+  `strainedSolid`) keep "poured away — counted as 0 g" and no `hold_note`
+  after a confirm or a pick; every held liquid keeps "poured away after
+  your …". `git grep -c -F "'poured away — counted as 0 g'" -- apps/server/lib`
+  → 0 (was 1); `git grep -n -F "poured away" -- apps/server/lib apps/app/lib
+  packages/salt_shared/lib | wc -l` → 40, as at the base (the basis arm keeps
+  the words inside its ternary).
+- **R3 — THE APP (S1–S3).** `IngredientMatch.fatKept` (default false;
+  `fatKept: match['fat_kept'] == true` — an older server's body reads the
+  liquid copy, an older app ignores the key: either alone tolerates the
+  other). match_fix_panel.dart: `holdReason(…, {bool fatKept = false})`
+  gains the arm `'discarded_medium' when fatKept` (S1) before the shipped
+  `'discarded_medium' || 'discarded_recipe'` arm (unchanged;
+  `discarded_recipe` never reads the flag); `const fatKeptFinishes` (S2) and
+  `WhyLine`'s held arm `match.fatKept ? '$held. $fatKeptFinishes' : <the
+  shipped text>`, its one `holdReason(` call passing `fatKept`; `const
+  fatKeptSkipLabel` (S3) and `heldSkipLabelFor(hold, {bool fatKept =
+  false})` — the ambiguous oil first, then the flag — read with `fatKept:` at
+  both call sites (review_sheet.dart `_actions`' held bar,
+  nutrition_review_queue.dart `_FixPane`'s `Wrap`; `git grep -c
+  "heldSkipLabelFor(" -- apps/app/lib`, summed → 3). `ZeroRow`'s
+  `holdReason(` call is not changed (a ZeroRow needs grams 0; the seven's
+  are null).
+- **R4 — THE BUTTONS (read on the real widgets).** The held solid's sheet bar
+  and queue pane draw "Enter edible grams" and the skip (S3); a "Confirm"
+  only when `hasEatenPlusPart && offers(confirm)` — never on the seven
+  (grams null). There is no Confirm on this card, so "Confirm (discarded)"
+  is withdrawn; the three "Confirm (poured away)" labels (`git grep -c -F
+  "Confirm (poured away)" -- apps/app/lib`, summed → 3) are REFERENCE-line
+  labels and do not move. The guided flow draws no held skip label
+  (unchanged).
+- **NOT CHANGED (ruled):** the admin queue's LIST row (`lineHoldNote`: "line
+  hold (discarded medium): … Skip if it is poured away …") reads the queue
+  body, which carries no key — left as it is (Q1; a new wording there is a
+  mockup first); no hold code, `holdActions`, `mediumHolds`, queue SQL or
+  body, bucket, stored column or matcherVersion.
+- **THE GATE (on SNAPW2, .claude/diag/2026-11-20/pb2a/snap33w2.db, md5
+  49dfe763d284f31d964383b3b063bde8):** the base and the tip replays, each
+  main == `--reverse-parents`, rows / recs / sections / calls / notes and
+  the buckets == the v125 set, calls 0, 0 person rows; `panel_digest.sh
+  --stamp same` base → tip: 0 lines in (2) and (3), PASS. GATE-P (sw5–sw13,
+  each tree on its own replayed database): every line set identical base
+  vs tip (they compare grams and holds; the strings' proof is the pins).
+  THE MOVED SET (the real PUT then the real GET on the fixtures, one line
+  per (row, verb): gram_basis, hold_note, key present): base → tip exactly
+  35 lines — the seven rows' confirm, pick-same and pick-other (21, "poured
+  away" → "discarded" in both), their skip then un-skip (7, key 0 → 1) and
+  their GET rows (7, key 0 → 1); 0 lines of the three strained solids;
+  typed and skip unchanged.
+- **PINS.** apps/server/test/nutrition_v127_test.dart (new — the batch's 10
+  tests; the owner gate adds 2, below): P1
+  the corpus property (every recipe and titled section line: `fatKeptLine`
+  on the weighed line true on exactly the eight, count and SHA-256 of the
+  sorted keys); the weighed line and the line equal on the 5 lines where
+  they differ (M5 / M11 shown); P2 the stew's GET carries the key on
+  position 3 alone, and 0300's and 0052's held salt none; P3 / P4 the person
+  verbs (get, confirm, pick-same, pick-other, typed 77 g, skip, skip and
+  back) on the seven and the three strained solids — the stored row, the
+  GET's basis, note and key (70 entries); the held liquid 0052's confirm and
+  pick keep "poured away"; the RULE C cap. The new contract golden
+  `nutrition_matches_fat_kept` (Best Chicken Stew POSTed from
+  test/fixtures/contract-recipes/v127.json, captured last in the shared
+  `setUpAll`; `corpusFreeContractGoldenNames` 33 → 34; the only fixture file
+  that moves). RE-PINS: nutrition_v117_test.dart's three best-chicken-stew|3
+  entries (confirm, pick-same, pick-other) "poured away — counted as 0 g" →
+  "discarded — counted as 0 g", each `RE-PIN (M110 batch, v127)`; every other
+  string pin passes unchanged. apps/app/test/nutrition_v127_test.dart (new,
+  11 tests): the strings (two synthesized inputs stated: a marinade and an
+  ambiguous oil carrying the flag), the parse over the new golden (position
+  3 alone) and `nutrition_matches_rules` (none), the stew's card on the
+  sheet's list row, the guided flow and the queue pane (S1 + ". " + S2;
+  the bar and the Wrap exactly "Enter edible grams", "Skip, discarded"),
+  the mac salt's liquid card unchanged on the same surfaces, and an older
+  server's body (no key → the liquid copy). No FDC fixture was recorded:
+  every verb on the seven computes on the recorded answers (the search hits
+  carry the records).
+- **MUTANTS (each on a snapshot copy, a literal anchor of count 1, restored
+  by copy + cmp + md5 under a signal trap):** server — 12 killed by a value
+  (the helper `!= null` and `== removedAromatic`; the GET's hold test and
+  helper test dropped; the key `false`; the basis arm forced either way and
+  `recipe == null ||`; the note arm forced either way; one character in S4
+  and in S5), the basis arm's `recipe!` killed by a THROW alone
+  (nutrition_v14a's no-recipe `gramBasisFor`: a null check), and THREE
+  SURVIVE, stated with their reach: the key and the note read on `line`
+  instead of the weighed line (equal on all 5 corpus lines where the two
+  differ, both false) and the note's `fatKeptLine` test moved before the
+  eaten-part test (no `fatKept` line resolves with grams > 0; the P3 / P4
+  person verbs, v25, v26 and v82 all pass under it; its reach is P1's eight
+  lines) — under each the whole-library replay is byte-identical to the
+  v125 set. App — 14 killed by a value (the reason arm dropped and
+  widened to `discarded_recipe`; WhyLine not passing the flag; the ternary
+  forced either way; the skip label ignoring the flag and testing it before
+  the ambiguous oil; each call site not passing it; the parse on
+  `'fat-kept'` and on `== false`; one character in S1, S2, S3) and ONE
+  stated equivalent: `== true` → `!= null`, told apart only by a body
+  carrying `fat_kept: false` or another non-null value, which the server
+  never writes.
+- **COST (RULE C).** The GET's read only on a row stored
+  `discarded_medium`, on the medium `heldMediumLine` already asked
+  (memoised per recipe); the two string reads only on a person-decided 0 g
+  `discarded` row (0 in the replay). The shipped cost files pass with their
+  exact counts unchanged (nutrition_v25_cost +14, nutrition_v26_cost +93,
+  nutrition_v27_cost +11). A synthesized GET of 400 copies of the stew's
+  wing line, every row stored held (stated): the step counts equal the
+  base's exactly (pinned as a map), 412–425 ms base vs 433 ms tip.
+- **SUITES at the batch's return (the gated tree's: the owner-gate bullet;
+  each run whole after the last lib or test change):** server
+  +4,006 ~4 with the corpus (the base's +3,995 ~4 plus the 10 tests of
+  nutrition_v127_test.dart and the new golden's comparison), salt_shared
+  +265 (unchanged: no shared test enumerates the goldens), app +685 (the
+  base's +674 plus the 11 tests of apps/app/test/nutrition_v127_test.dart);
+  `dart analyze` (apps/server, tool/replay included; packages/salt_shared)
+  and `flutter analyze` clean; `dart format` changes none of the changed
+  Dart files; no new `// ignore:` in lib or tool; the changed server test
+  files load without the corpus (nutrition_v127 +1 ~9, nutrition_v117 +44
+  ~34, contract_golden +40 ~10). GATE-P line sets base vs tip: sw5 33,099,
+  sw6 39,028, sw7 1,950, sw8 59,346, sw8r 5,433, sw9 176, sw10 319 (159
+  bare and typed round trips, 0 divergent), sw11 42,044, sw12 45,883, sw13
+  767 — each identical (run before the basis arm took its closure form, a
+  string-only change the sweeps do not read; the replay and the panel
+  digest re-run after it).
+- **DEPLOY NOTE:** no migration, no stored column, no stale sweep — the
+  strings are derived per GET; the app and the server ship together at the
+  chain's one deploy, and either alone tolerates the other.
+- **The owner gate (2026-11-21).** No reference set is written (no stored value
+  moves: the v125 set stays the reference). THE TREE as returned: `git diff
+  539c6ce` is cmp-identical to verifier round 1's saved patch (41,820 B), and
+  no lib or tool file was edited by hand after it. THE REPLAYS, the gate's own,
+  on SNAPW2: G0 from a worktree of 539c6ce and G1 the returned tree — each main
+  == rev and equal to the v125 set in rows, recs, sections, calls (0 bytes),
+  notes and buckets; each panel dump `cmp`-equal to v125_panel.tsv (38,610
+  lines, md5 34be628a110e3b7f339db783dc485608); `panel_digest.sh --stamp same`
+  G0 → G1 0 T and 0 S lines, PASS. THE STRINGS (a script of the gate's own):
+  S1–S5 as the tree's sources write them are byte-equal to the `<code>` cells
+  of the approved v3 table; the v3 Proposed card's line equals S1 + ". " + S2
+  and its two buttons are "Enter edible grams" and "Skip, discarded"; the
+  committed mockup's section 3 differs from v3's in its Correction note alone.
+  A PROBE OF THE GATE'S OWN (.claude/diag/2026-11-21/m110/owner/owner_m110.dart
+  — no kit code, the shipped API alone, so the one file compiles on the base
+  and on the tip; each tree on a `.backup` copy of the gate's own replayed
+  database; a provider that counts and throws: calls 0): (A) THE WHOLE-LIBRARY
+  matches GET — the 1,340 stored ids (1,196 recipes, 144 sections), 14,567
+  items: base → tip exactly 7 lines differ, the seven rows gaining `fat_kept:
+  true`; 65 items held `discarded_medium` on each side; no item's status, hold,
+  grams, gram source, basis or note differs. (B) A Confirm and a pick of the
+  row's own record through the real PUT, each on a fresh clone, on EVERY row
+  held `discarded_medium` or stored `discarded` — 653 rows (65 held, 595 stored
+  `discarded`, 7 both), 1,306 decisions, none refused: base → tip exactly 14
+  lines differ, the seven rows under both verbs, each "poured away — counted as
+  0 g" → "discarded — counted as 0 g" and "poured away after your confirm" / "…
+  pick" → "discarded after your …". On the tip 424 of the 653 confirms' bases
+  and 463 of the picks' still begin "poured away — counted as 0 g" (431 and 470
+  on the base), 51 notes under each verb still read "poured away after your …"
+  (58 on the base), and no row carries the key after a decision. MUTANTS — 12
+  of the gate's own, none a repeat of the batch's 31 or the verifier's 7, each
+  diff read before its result (the nine server ones against nutrition_v127,
+  v117, v14a, v25_decided, v26_rule_a, v82 and contract_golden; the three app
+  ones against the whole app suite). Against the returned tree NINE are killed
+  by a value — the key's two tests joined by OR; the basis reading "discarded"
+  on a pick alone; the note on a confirm alone and on a pick alone; the key's
+  NAME on the wire ("fat-kept": the new golden tells it too); the basis and the
+  note reading "discarded" on ANY held medium line; the app's parse reading the
+  key from the item, not its `match` map; the constructor's default `true`
+  (four tests of nutrition_c1_widgets_test.dart) — and THREE SURVIVED: (s1) the
+  key written on ANY held row whose line reads fatKept, not on the
+  `discarded_medium` hold alone; (s6) `fatKeptLine` asking the medium of the
+  item un-normalized; (a1) the card's own line only where the row has no eaten
+  part. Each one's reach measured: under s1 and under s6 the gate's probe —
+  both files — is byte-identical to the tip's, so no GET item and no decision
+  of the library tells either; a1 needs a `fatKept` row with an eaten part,
+  which no row and no golden holds. TWO PINNED BY HAND. (s1) R1's wire contract
+  — the key ABSENT on every other row — had no pin for a row of a fatKept line
+  stored under another hold: a second probe of the gate's
+  (`owner/hold_probe.out`) stored the stew's wing row under other holds — an
+  `auto` row stored `no_nutrients`, `second_food` or `in_shell` is shown under
+  that hold by the GET while the line still reads fatKept (a decided row's hold
+  is re-derived to none). One test in nutrition_v127_test.dart (P2, "the wing
+  row stored under a food hold reads no key"; a STATED synthesized stored
+  state, v82's idiom — the hold written is `food_unavailable`, a hold the
+  engine itself can store on such a line: hand-edit verifier round 1, below),
+  at which s1 dies by a value ((food_unavailable, true, true) for
+  (food_unavailable, false, true)). It pins the contract, not a card: the app
+  draws the same card with or without the key on such a row (a scratch sheet
+  test of the verifier's). (s6) the gate first STATED it "told apart by no data
+  on disk" (the corpus property P1 passes under it); hand-edit verifier round 1
+  REFUTED that (MED): a line in the cookbook's own print form tells it —
+  0205-smothered-pork-chops' "3 ounces bacon (about 3 slices), cut into ¼-inch
+  pieces" (item "bacon (about 3 slices)": un-normalized, its head noun is
+  "about") in place of 0023's bacon line is held as fatKept, and under s6 its
+  row would lose the key and read the liquid copy. One test ("fatKeptLine reads
+  the item normalized (a printed parenthesis)"; STATED synthesized, v95's idiom
+  — one recipe's real corpus line in another), at which s6 dies by a value
+  ((true, false) for (true, true)). The round re-run WHOLE on the tree with
+  both pins (`owner/mut/all3.out`): ELEVEN die by a value and ONE survives,
+  STATED, told apart by no data on disk — a1. ONE DOCS EDIT BY HAND beside this
+  bullet: in docs/mockups/v121-removed-copy.html's Correction note "The reason
+  you approved is unchanged." reads "The reason approved on 2026-11-19 is
+  unchanged." (the brief ruled two edits of that note; this is the third edit,
+  the note's second second-person phrase). GATE-P was not re-run by the gate:
+  verifier round 1 ran it on the final tree, after the basis arm took its
+  closure form (the line counts above; sw12's 54 divergent on both sides, as
+  the sweeps' README records), and no lib file changed since (the patch
+  identity above). REPORTED TO THE OWNER with this batch: the admin queue's
+  LIST row keeps "Skip if it is poured away" on the seven rows (NOT CHANGED
+  above; a new wording there is a mockup first), and the EIGHTH line draws no
+  card today. SUITES at the gated tree (run whole after the last change to a
+  lib or test file): server +4,008 ~4 (the base's +3,995 ~4 plus the 12 tests
+  of nutrition_v127_test.dart and the new golden's comparison), salt_shared
+  +265, app +685 (the base's +674 plus the 11 tests of
+  apps/app/test/nutrition_v127_test.dart); analyzers clean; `dart format`
+  changes none of the 11 changed or new Dart files; the three changed or new
+  server test files load without the corpus (+85 ~55 together: nutrition_v127
+  +1 ~11, nutrition_v117 +44 ~34, contract_golden +40 ~10). HAND-EDIT VERIFIER
+  ROUND 1 (wf_7b4131da-d59: two agents on claude-opus-5-5; 462,050 tokens). The
+  code verifier re-ran the gate's probe on both trees (the four outputs
+  `cmp`-equal to the gate's) and the twelve mutants (ten killed by a value, s6
+  and a1 surviving, on the tree as it then stood), re-derived the first pin's
+  expected value by hand, and read the compute's hold precedence: the engine
+  never stores `no_nutrients`, `second_food` or `in_shell` on a fatKept line
+  ("the medium wins in `engineOutcome`") but does store an `auto`
+  `food_unavailable` row on one (`unskippedRow`, a row whose food no cache
+  holds) — the pin now writes that hold. It proved with a scratch app test that
+  the queue pane reads the matches GET, never the queue body (the queue body
+  without the key and the GET with it: the meat's card; the reverse: the liquid
+  copy), and ran eight neighbours of its own: two killed by a value (the GET's
+  own `held` boolean in place of the hold test, at the first pin; `bySentence:
+  false`, at P1) and six that "survive and are equivalent or unreachable on
+  every server body". Its findings: ONE MED — s6, above ("Corpus: 0 of 16,510
+  lines differ", "But 932 corpus lines have a different head un-normalized"),
+  now pinned — and two LOW: this bullet and the commit message said the hold
+  test "is what keeps a row … held for its FOOD off the meat's card", which the
+  app shows is false (a `no_nutrients`, `food_unavailable` or `second_food` row
+  draws the identical card with or without the key; only a synthesized
+  `in_shell` row's skip label would change), and the test file's header named
+  one synthesized input. The text verifier found three LOW: that same sentence;
+  "the third second-person phrase" (the third edit, the second such phrase);
+  and the docs-reading run the commit message cited ran before the last docs
+  edit. Each corrected; the docs-reading files re-run after the last docs edit.
+  ROUND 2 (wf_a0c88b75-084: two agents; 333,011 tokens), the delta: PASS from
+  both, nothing at LOW or above. The code verifier re-derived both pins'
+  expected values by hand, found the 0205 line word for word in the corpus,
+  re-ran all twelve mutants on the tree as it stands ("My result lines are
+  identical to owner/mut/all3.out's.") and showed with a scratch test that the
+  GET reads an `auto` row stored `food_unavailable` under that hold, with no
+  key; the text verifier found each close holding and every figure of the new
+  text true. By hand: the two tests and their comments and the test file's
+  header; the mockup's one phrase; in this block the PINS count, the SUITES
+  lead-in and this bullet; the Decision-log bullet — verified by agents before
+  the commit.
 
 **Matcher v126 (batch M111, the engine tightening the v122 owner gate
 scheduled — the rinsed-cure application names the food; the scrape note's
@@ -9440,7 +9779,13 @@ counts — never a line number.)**
   medium, as it already reads for the held cured pork and stock meat (no
   hold note is written for `fatKept`). No app or shared code changed; a
   wording for a discarded bone-in part is the orchestrator's (a mockup
-  first).
+  first). (Changed 2026-11-21, v127: the owner approved one — the reason on
+  2026-11-19, the whole card on 2026-11-21 (the v3 mockup) — built through
+  the matches GET's `fat_kept` key: "Cooked in the pot, then discarded — …",
+  "Skip, discarded", and after a Confirm or a pick "discarded — counted as
+  0 g" / "discarded after your …"; its "Confirm (discarded)" withdrawn, the
+  card has no Confirm. The three entries of best-chicken-stew|3 above are
+  re-pinned; the "Matcher v127" block.)
 - **Pins (apps/server/test/nutrition_v117_test.dart).** The six rows in their
   real recipes on the fixtures: record, description, status, hold, gram
   source, stored confidence, grams, energy, `gramBasisFor` AND the matches

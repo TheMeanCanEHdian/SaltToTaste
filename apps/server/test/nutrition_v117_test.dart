@@ -806,16 +806,19 @@ const Map<String, String> _personStates = {
       'null ¦ 169231 ¦ 0.00 ¦ discarded ¦ null ¦ overridden ¦ poured away — counted as 0 g ¦ E=4923.53',
   '0538-chinese-style-barbecued-spareribs.yaml|0 pick-other':
       'null ¦ 1104647 ¦ 0.00 ¦ discarded ¦ null ¦ overridden ¦ poured away — counted as 0 g ¦ E=4923.53',
+  // RE-PIN (M110 batch, v127): poured away — counted as 0 g → discarded — counted as 0 g (the line is `fatKept`).
   '0096-best-chicken-stew.yaml|3 confirm':
-      'null ¦ 2727568 ¦ 0.00 ¦ discarded ¦ null ¦ confirmed ¦ poured away — counted as 0 g ¦ E=2836.66',
+      'null ¦ 2727568 ¦ 0.00 ¦ discarded ¦ null ¦ confirmed ¦ discarded — counted as 0 g ¦ E=2836.66',
   '0096-best-chicken-stew.yaml|3 typed':
       'null ¦ 2727568 ¦ 77.00 ¦ override ¦ null ¦ overridden ¦ entered by hand ¦ E=2969.87',
   '0096-best-chicken-stew.yaml|3 skip-back':
       'null ¦ 2727568 ¦ - ¦ null ¦ discarded_medium ¦ auto ¦ null ¦ E=2836.66',
+  // RE-PIN (M110 batch, v127): poured away — counted as 0 g → discarded — counted as 0 g (the line is `fatKept`).
   '0096-best-chicken-stew.yaml|3 pick-same':
-      'null ¦ 2727568 ¦ 0.00 ¦ discarded ¦ null ¦ overridden ¦ poured away — counted as 0 g ¦ E=2836.66',
+      'null ¦ 2727568 ¦ 0.00 ¦ discarded ¦ null ¦ overridden ¦ discarded — counted as 0 g ¦ E=2836.66',
+  // RE-PIN (M110 batch, v127): poured away — counted as 0 g → discarded — counted as 0 g (the line is `fatKept`).
   '0096-best-chicken-stew.yaml|3 pick-other':
-      'null ¦ 2646171 ¦ 0.00 ¦ discarded ¦ null ¦ overridden ¦ poured away — counted as 0 g ¦ E=2836.66',
+      'null ¦ 2646171 ¦ 0.00 ¦ discarded ¦ null ¦ overridden ¦ discarded — counted as 0 g ¦ E=2836.66',
   '0002-hearty-chicken-noodle-soup.yaml|1 confirm':
       'null ¦ 171116 ¦ 0.00 ¦ discarded ¦ null ¦ confirmed ¦ poured away — counted as 0 g ¦ E=1354.98',
   '0002-hearty-chicken-noodle-soup.yaml|1 typed':

@@ -247,6 +247,7 @@ class IngredientMatch {
     this.hold,
     this.holdNote,
     this.heldOn,
+    this.fatKept = false,
     this.candidates = const [],
     this.lineAmount,
     this.portions = const [],
@@ -307,6 +308,7 @@ class IngredientMatch {
       hold: match['hold'] as String?,
       holdNote: match['hold_note'] as String?,
       heldOn: (match['held_on'] as num?)?.toInt(),
+      fatKept: match['fat_kept'] == true,
       carriedFrom: match['carried_from'] as String?,
       child: match['child'] is Map<String, dynamic>
           ? RecipeRef.fromJson(match['child'] as Map<String, dynamic>)
@@ -383,6 +385,10 @@ class IngredientMatch {
   /// v110 X3: the record a `food_gone` / `food_unavailable` hold waits on
   /// when it is NOT the row's own food (a pair's juice); null otherwise.
   final int? heldOn;
+
+  /// v127 (M110): a held line the engine reads as `DiscardedMedium.fatKept`
+  /// (the matches GET's `fat_kept`; absent → false, the liquid copy).
+  final bool fatKept;
 
   /// The line's previous text when this is a person's decision an amount
   /// edit carried onto the line, not yet written for it: the totals still
