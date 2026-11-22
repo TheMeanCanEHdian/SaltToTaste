@@ -5391,6 +5391,454 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v126 (batch M111, the engine tightening the v122 owner gate
+scheduled — the rinsed-cure application names the food; the scrape note's
+vessel test is one word-bound list; NO matcherVersion bump: no row moves.
+THE SPEC is the brief .claude/diag/2026-11-20/m111/brief.md (re-based on
+66bd27c, with the orchestrator's rulings
+.claude/diag/2026-11-20/m111/orchestrator_rulings.md Q1–Q13, QA–QD, Q-ANT1–3,
+Q-REP1–2, and its rulings of 2026-11-21 on Q-REP3–5 and OQ1, OQ3–OQ5, each
+the brief's recommendation adopted);
+the censuses .claude/diag/2026-11-20/m111/census/{cure,scrape}/. engine.dart
+alone — `_appliesCure` and its one caller in `_rinsedCureLines`, two new
+helpers, and `_scrapedOffLines`' two vessel tests; no other lib, tool,
+matcher or app line, no migration, no table, no FDC request, no
+ingredient-line grammar, `matcherVersion` 111 unchanged (`git grep -c
+"expect(matcherVersion, 111)" -- apps/server/test`, summed: 26 in 26 files).
+This section cites symbols, grep commands and hit counts — never a line
+number.)**
+
+- **R1 — THE APPLICATION NAMES THE FOOD (`_appliesCure`, `git grep -c
+  "_appliesCure(" -- apps/server/lib/src/nutrition/engine.dart` → 2: its
+  definition and its one call in `_rinsedCureLines`, which now passes the
+  rinse's FOOD set, the sentence's heads (`_namedHeadsAt`), and the sentence
+  directly before in the same step with its heads — the walk's own previous
+  index, `null` at a step's first sentence).** A sentence before the rinse,
+  in a step that has named a FOOD head (the step gate `stepNamesFood`,
+  unchanged), applies a cure only when ONE of its rub or spread words has an
+  OBJECT that names the food — the object test `_namesCureFood` (`-c` → 5):
+  (O1) behind at most ONE determiner of the / each / both / all (`_cureDet`),
+  the FIRST or SECOND word names a FOOD head by the shipped `_names` on one
+  word — a WORD is a run of letters, digits, apostrophes and hyphens
+  (`_cureWordOf` / `_cureNextWord`'s class `[a-z0-9’'-]`, never the shipped
+  `\w+` of `_wordsOf`): 1077|0|3 "spread remaining onion mixture evenly over
+  thighs."; (O2) a part `side` / `sides` (`_curePart`): followed by "of"
+  (`_cureOf`), O1 on the words after it ("rub all sides of the steak pieces
+  evenly with the salt …", steak-tacos 0480|1|1 — the v122 C3 rinse copy
+  stays [0, 3, 4, 5, 8]); BARE behind each / both / all, in ANY arm, by its
+  ANTECEDENT (ANT-part): the food-or-line heads before the part word in its
+  sentence, else those of the sentence directly before in the SAME step,
+  none → refused, admitted only when EVERY one is a FOOD head (ALL) — heads
+  only (`_headWordsOf`, `-c` → 3: each word tried by `_names` against the
+  heads that sentence names; a word is a FOOD head word only when EVERY
+  head it names is a food head — the owner gate's correction, below) —
+  0090|1|1 "rub each side evenly with salt
+  mixture." after "Using metal skewer, poke about 30 holes on each side of
+  brisket." (the true corned rows kept); behind "the" only with "of". THE
+  ARMS, every word of each kind read, each only to its CLAUSE END (the next
+  "," or ";", `_cureClauseEnd`): (S) a `_spreadWord` — its first
+  `_overOrOn` and the object after it (beef-wellington 1129|4|2's "on all
+  sides" is past a comma: not read); (R) a `_rubWord` — (a) its direct
+  object; (b) "with" right after it (`_cureWith`) when EVERY food-or-line
+  head STARTING before the rub word in its sentence (at least one) is a FOOD
+  head (ANT-with; the rub word itself, naming a "rub" line, is AT the word,
+  not before it); (c) its first into / over / on / onto (`_cureRubPrep`) and
+  the object after it. THE NOUN is refused by its object in (a) and (c) (all
+  17 rub-noun census sentences: CURE30–CURE46). `_mixtureWord` is untouched:
+  "Spread remaining onion rub evenly over thighs." applies by its spread's
+  object, and the rub noun in a mixture word still carries the mixture's
+  lines (Q5). FOOD is a set — an object naming any of its heads qualifies;
+  the summer rolls' FOOD {water, shrimp} is left as read (Q1). COST (RULE C):
+  linear per sentence — the clause ends and the over / on / into / onto
+  words are found once per sentence (`allMatches`), each rub or spread word
+  resolved by monotone indexes and `matchAsPrefix` reads (no copy of the
+  sentence's rest; a prep two rub words share is read once); the head words
+  are read once per sentence on first need, the first LINE head's start once,
+  so each antecedent query is O(1); the sentence before at most once. No new
+  memo, no new counter.
+- **R1's RULED LIMITS (it fails CLOSED: a missed application leaves the cure
+  counted, the pre-v122 state), each pinned by a case wanting [] in
+  nutrition_v126_test.dart:** a synonym ("over the meat", "pieces"; nearest
+  barbecued-pulled-pork 0609|0|0 "pat pork dry with paper towels, then
+  massage dry rub into meat."); a pronoun (kansas-city-sticky-ribs 0613,
+  texas-style-barbecued-beef-ribs 0618 "Pat ribs dry with paper towels and rub
+  them evenly with spice mixture."); the food third or later in the object,
+  a digit run counting as a word ("over 2 large thighs"; nearest 0165|1|1);
+  an object past the clause end (grill-roasted-beef-short-ribs 0591|1|1
+  "sprinkle ribs with spice rub, pressing into all sides of ribs.";
+  beef-wellington 1129|4|2; the nearest true application,
+  oven-barbecued-spareribs 0615|0|1 "spread mustard mixture in thin, even
+  layer over both sides of ribs; …", refused by the comma inside "thin,
+  even" — 0615 holds no rinse); a food reached by inside / in / under
+  (roast-salted-turkey 0168|0|1 "then rub 2 tablespoons of the salt evenly
+  inside the cavity of the turkey …", a true salt cure that IS rinsed,
+  refused today by the rinse's "excess" gate — lifting that gate later would
+  still leave it refused here; herbed-roast-turkey 0170|6|0); an adverb
+  between the rub word and "with" ("Pat thighs dry and rub evenly with onion
+  mixture."; nearest 0090|1|1); (ANT)'s fail-CLOSED shapes (Q-ANT2): a line
+  head among those before "rub with" (nearest 0229|1|3 "sprinkle roast with
+  remaining 1½ teaspoons salt and remaining ½ teaspoon pepper, then rub with
+  1 tablespoon oil."), a line head in the sentence before (nearest 0090|1|1),
+  a line named before the food there (nearest 0090|1|0–1), the rub verb
+  naming a "rub" line before the part (nearest 0630|1|2 "holding 1 drumstick
+  by bone end, press lightly into rub on all sides."), a head-less sentence
+  directly before (a pronoun; nearest 0611|0|1 "rub evenly on both sides with
+  salt …" after "pat ribs dry …", where "ribs" names no head of "sparerib"),
+  the food two sentences back, a bare part opening its step; "over all of
+  the thighs" (no corpus sentence of the shape); "the skin", "the top"
+  (perfect-roast-chicken 0134|2|3 "rub the skin with the oil …",
+  horseradish-crusted-beef-tenderloin 0215|4|2 "spread the horseradish paste
+  on the top and sides of the meat …").
+- **R1's FAIL-OPEN LIMITS (a non-cure zeroes a line), each RULED and pinned
+  at the rule's answer — and each a shape v122 zeroes today (THE SUBSET GATE
+  below: R1 opens none):** the food word as a MODIFIER
+  ("Spread the pecans on the turkey platter to cool." → [0]), and as the only
+  head before a bare part ("Toast the bread. Line the thigh tray with foil
+  and rub each side with garlic." → [0]; Q11, Q-REP2); a rub of the food DRY
+  ("Rub the brisket dry with paper towels, then with oil." → [0]; Q11);
+  (ANT) reads heads only, so a non-food object that is no line of the scope
+  — in the part's own sentence, in the sentence before, behind "rub with",
+  or as a pronoun of one (Q-ANT1); the rub NOUN right before "with" ("Pat
+  thighs dry and mix the rub with sugar." → [1]; Q-REP3); and
+  every line a qualifying sentence names, another clause's too ("… Toast the
+  baguette, then rub onion mixture over thighs." → [0, 1]; Q-REP4 — v122
+  C1's own reading, which R1 does not touch). Nearest:
+  0611|0|1, 0630|1|2, 0144|1|2 ("pat chicken dry with paper towels, then rub
+  with …"), 0595|0|3 ("rub steaks evenly on both sides with salt …"); no
+  corpus sentence of any fail-open shape reaches a rinse.
+- **R2 — ONE WORD-BOUND VESSEL LIST (`_scrapedOffLines`' two vessel
+  tests).** (L) `_vesselNouns` (`-c` → 4): bowl, pot, pan, saucepan,
+  skillet, wok, sheet, grate, grill, board, rack, foil, parchment, towel,
+  strainer, counter, side, bottom, rim — today's two lists made word-bound
+  (16) plus the corpus's own scrape tails saucepan (1144 1.0 "bottom of
+  saucepan"), counter (1194 2.6), rim (0939 4.2); each with an optional
+  plural "s" and an END (`_vesselEnd`, `(?:s)?(?![\w-])`) no word character
+  and no hyphen follows ("pan-seared", "potatoes", "pancetta" are no
+  vessel). (O) the object (`_scrapedVessel`, now the list anywhere in it,
+  word-bound): its one corpus gate change, grilled-glazed-pork-tenderloin-
+  roast 0601 0.1 "… scrape flat side lengthwise from end to end", refused by
+  `side` — scoring, nothing removed, no row. (T) the tail (`_vesselTail`,
+  read by `_vesselTailOf` on the shipped tail): anchored, an optional the /
+  both, AT MOST TWO other words (lazily, the FIRST list noun: "off the bottom
+  rack of the oven" reads "bottom"), none of them a word that names a line
+  head of the scope (`_names` over `_headsOf`: "the salmon side" → the note)
+  nor one of into, onto, and, with, to, in, on, then — then a list noun:
+  "the small bowl" (homemade-vanilla-ice-cream 0942 2.1), "small bowl"
+  (raspberry-sorbet 0944 2.1), "the now-empty processor bowl" (0506 1.0) are
+  vessels. (P) the part (`_vesselParts`: side, bottom, rim, rack, sheet — a
+  SUBSET of (L), read off (L)'s match): followed by "of" a vessel unless the
+  words after it are food (`_vesselOfFood`): behind one of the / each, their
+  first or second word names a line head of the scope, or they are again a
+  part + "of" whose rest is (memphis-style-barbecued-spareribs 0614 "Rub 2
+  tablespoons spice rub on each side of each rack of ribs." → food where
+  ribs is a line). R2's ruled limits (it adds or withholds a NOTE only): a
+  food named by a vessel word without "of" that is no line head ("the pot
+  roast" → refused; 0 corpus sentences); three words before the noun ("the
+  large rimmed baking sheet"; 0 corpus tails); two list nouns in a row, the
+  first with no "of" after it ("the bottom rack of ribs" → refused: the
+  lazy reach reads "bottom"; 0 corpus tails); the food third or later after
+  a part's "of", a nested part not right after it among them ("the side of
+  the hot oven rack of ribs" → refused); a food after "of" that is no line
+  of the scope; a
+  determiner other than the / both read as one of the two words (the corpus
+  writes only "the" after off / from); the 20 vessels the list lacks read as
+  food — by name griddle, plate, countertop, baking dish (nearest
+  fruit-hand-pies 1166 0.8 "… mixture from bag).", refused today by its
+  object's length).
+- **R3 — NOT TOUCHED (`grep -c -F` of each in engine.dart, base 66bd27c →
+  tip):** `_cureRinse` 3 → 3, `_rinseNegated` 3 → 3, `contains('excess')` 2
+  → 2, `_fromWord` 2 → 2, `stepNamesFood` 4 → 4, `_rubWord` 3 → 3,
+  `_spreadWord` 3 → 3, `_overOrOn` 3 → 3, `_mixtureWord` 3 → 3,
+  `_mixtureLinesAt` 5 → 5, `#makingStep` 1 → 1, `_setsAside` 5 → 5,
+  `_marinadeMix` 4 → 4, `_pulseWord` 3 → 3, `_mentionLinesOf` 3 → 3,
+  `DiscardedMedium.brineSugar` 5 → 5, `_scrapesOff` 3 → 3, `_scrapeNot` 3 →
+  3, `_scrapedMixture` 3 → 3, `_putsOn` 3 → 3, `_scrapedOffFlag` 3 → 3,
+  `m50FlagOf` 3 → 3, the note wordings "approximate (scraped off the food —
+  how much clings is not written)" 1 → 1 and "discarded in cooking — counted
+  as 0 g" 2 → 2; `_namedHeadsAt` 5 → 10 (its memo unchanged; the walk now
+  reads it for the sentence and the one before). matcher.dart, the app, the
+  tools and the fixtures: no diff.
+- **THE GATE (on SNAPW2, .claude/diag/2026-11-20/pb2a/snap33w2.db, md5
+  49dfe763d284f31d964383b3b063bde8 at the start and the end; against the
+  v125 set .claude/diag/2026-10-09/v125_*):** G0, the base 66bd27c (its own
+  worktree and `dart pub get`), and G1, the tip — each `gate.sh` on fresh
+  copies, main == rev, rows / recs / sections / calls (0 bytes) / notes
+  == the reference, rows differing 0, recs differing 0, buckets == the
+  reference: the tip REPRODUCES v125 BYTE FOR BYTE (no reference set is
+  written). `panel_digest.sh --stamp same` G0 → G1 (no moving key): every
+  sum identical (no `*` line), 0 T and 0 S lines, (3) 0, (3b) 0 / 0, (3c) 0
+  of 1342 — PASS; G1's panel dump 38,610 lines, md5
+  34be628a110e3b7f339db783dc485608, `cmp`-equal to v125_panel.tsv. THE
+  CORPUS SENTENCE CHECK (the kit .claude/diag/2026-11-20/m111/kit, its
+  probe copied into each tree's tool/ and removed after; never committed):
+  `sentence_check.py <tip> --base <base>` PASS — scopes identical (1,878),
+  216 of 216 cases (OG 76, B 18, N 122), 143 of 143 sentences (46 cure, 97
+  scrape), the tip's five probe files byte-identical to the brief's model
+  (`kit/smoke/model`); the base alone FAIL (128), its output identical to
+  `kit/sentence_check.smoke.out` — the 68 N cases and 60 sentences the rules
+  change, each RULED: CURE01 07 18 20 24 25 26 29 (R1-S, an object that is a
+  vessel or surface — 0165|1|1 the bread, 0510|1|4 the noodles among them);
+  CURE03 04 06 (R1-R, "the skin"); CURE09 10 11 (R1-R, inside / in);
+  CURE12–15, CURE30–38, 40–42, 44–46 (R1-R, a rub with no food object, the
+  noun among them); CURE16 21 22 (R1-S, the object names no food); CURE39
+  (the clause end); CURE43 (a synonym); SCR27, SCR46, SCR57 (R2: "now-empty
+  processor bowl", "rims", "counter" — each refused by "excess" first, no
+  row); SCR47, SCR48 (R2: the adjective, 0942 and 0944); 17 SYN rows (S01–S06,
+  S09, S12, S15–S18, S20, S25, S28, S32, S33). The cure rows' real-scope
+  column changes on none. THE SUBSET GATE — "R1 only narrows" (the
+  orchestrator's gate: against the shipped v122 reader M111 opens nothing),
+  tip ⊆ base on six kinds: 109 cure cases, 49 differ; 46 cure census
+  sentences, 38 differ; their real-scope column 46, 0 differ; 1,878 scopes,
+  2 non-empty (0090, 1077), 0 differ; 15,163 wide corpus rinse contexts, 333
+  differ; the 44 break / own cases, 35 differ — 0 admit a position the base
+  does not, so each fail-open limit of R1 is a shape v122 zeroes today.
+  GATE-P (`person_sweeps/run.sh`, 12 shards, NoNet; sw10 alone), each tree
+  on its own replayed SNAPW2 database (`.backup`): sw5 33,111, sw6 39,040,
+  sw7 1,962, sw8 59,358, sw8r 5,445, sw9 188, sw11 42,056, sw12 45,895, sw13
+  779 lines and sw10's one SUMMARY line (159 round trips, bare and typed, 0
+  divergent) — every line set IDENTICAL base vs tip. SUITES at the batch's
+  return (the gated tree's: the owner-gate bullet; run whole after the last
+  change to a lib or test file): server +3,977 ~4 (the
+  base's +3,847 ~4 plus the 130 tests of nutrition_v126_test.dart),
+  salt_shared +265, app +674; analyzers clean; `dart format` changes none of
+  the three changed or new Dart files; nutrition_v126_test.dart and
+  nutrition_v122_test.dart load without the corpus (+123 ~7 — the 123
+  synthesized cases run there — and +24 ~46).
+- **PINS (apps/server/test/nutrition_v126_test.dart, new — the batch's 130
+  tests; the owner gate adds 18, below):** the
+  kit's 122 N cases (N-R1 80, N-R2 42) — the 120 synthesized ones as one
+  table built by the v122 file's `_syn` shape, each its own test, its `want`
+  the expected value and its gate the reason, each commented as a STATED
+  exception (Q-REP5) naming the corpus sentence its wording follows; they
+  need no corpus and run on CI; the two corpus variants
+  (N-R1-bread-corpus: 0165 with "Spread the bread in an even layer" →
+  "Spread the onions …", want [] — the base gives [9]; N-R1-noodles-corpus:
+  0510 with "then spread on large plate to dry" → "then spread mint on large
+  plate to dry", want [] — the base gives [12]), each editing ONE step (the
+  find asserted to hit exactly one); the confit (1077) [0, 1, 2, 3, 4] and
+  the corned beef (0090) [0, 1, 2, 3, 4, 5] whole; THREE cases of the
+  fixer's own (each pinning a mutant the kit's cases left alive, below):
+  "Arrange thighs in dish. Lay the onions on thighs and rub well." → [] ((c)
+  reads the first prep AFTER the rub word), "Scrape dill off the bottom of
+  the side of each rack of ribs." → [0] (the part recursion three deep) and
+  "Scrape dill off the side of the rack of the big smoked ribs." → [] (after
+  a nested "of" the food is still the first or second word); and three cap
+  shapes (RULE C below). The nine fail-OPEN limit cases are pinned at the
+  rule's answer (`cut -f1 kit/cases.tsv | grep -c "fails OPEN"` → 9).
+  UNCHANGED: nutrition_v122_test.dart's corpus property "the rinsed-cure and
+  scraped-off sets over the whole corpus" (its SHA-256s a8068d90… and
+  c1f2e98a…), its five "(owner gate)" tests (76 cases) and the batch's C1 /
+  C3 / C11 synthesized cases (18), and every `expect(matcherVersion, 111)`.
+  RE-PINNED (`grep -rho "RE-PIN (M111 batch" apps/server/test | wc -l` → 2,
+  in nutrition_v122_test.dart alone): the C5 reason strings of 0203 (gains
+  "and R1: the rub noun has no food object") and 0165 ("no application by
+  R1: the spread's object, two rimmed baking sheets, names no food"), each
+  expected value `isEmpty` unchanged. No fixture, golden or app file moves.
+- **MUTANTS (each on a snapshot copy of engine.dart, literal anchors of count
+  1, its applied diff saved and read before its result, restored by copy +
+  `cmp` + md5 from a signal trap, the runner refusing a file whose md5 is
+  not the clean one; run against nutrition_v126_test.dart and
+  nutrition_v122_test.dart on the corpus, and the R1 ones under the kit's
+  sentence check too):** R1, 69 — the object test dropped in (S) (killed by
+  N-R1-bread-syn, N-R1-beside, N-R1-not the rinsed food …); the FOOD set
+  widened to every line head (N-R1-not the rinsed food and 26 more); the
+  spread's and the rub's clause end dropped, "," and ";" each dropped from
+  `_cureClauseEnd` (N-R1-spread clause ends (1129) / at ;, N-R1-rub clause
+  ends); only the first spread / rub read (N-R1-every spread / rub); (a)
+  dropped (OG-C1-rubs, the corpus property: 0090), (a)'s clause bound
+  dropped (N-R1-rub direct object clause ends); (b)'s "with" dropped
+  (OG-C1-rubbed, N-R1-rub with …); (c) dropped (OG-C1-rubbing); each of
+  into, over, on, onto (OG-C1-rubbing, N-R1-rub over / on / onto); the rub
+  arm back to any rub word (N-R1-rub noun (0203) and 32 more); each of the
+  four determiners (N-R1-F1 second word, N-R1-det each / both / all); the
+  reach two → one / three (N-R1-F1 second / third word); the WORD class's
+  digits, hyphen and apostrophes dropped, and `\w+` in its place (N-R1-word
+  digits / hyphen / apostrophe (O1 reach)); bare each / both / all, "the"
+  admitted bare, "the" + part dropped, `sides?` → `side`, the "of" rule
+  dropped (N-R1-part each / both / all, N-R1-part the, bare / of food,
+  N-R1-part of no food); the 25 (ANT) mutants of R6 (ALL → LAST / ANY /
+  FIRST at both sites, the sentence-before heads as the FOOD set, "before
+  the word" dropped, the no-line sentinel 0, a fall-through to the sentence
+  before, the own FOOD test dropped, the own heads as the FOOD set, any
+  earlier sentence, the previous step, before the rub word, the FOOD test
+  dropped, none admitted, the directly-before reach dropped, (ANT-with)
+  reaching the sentence before or without its FOOD test, the antecedent
+  dropped in (a), (c) and (S), `<` → `<=` and `>=` → `>` at the rub word) —
+  each killed by a value at the case R6 names; and the fixer's own: each of
+  the four pointer loops dropped, the word advance, `_cureSpace`, the space
+  of `_cureWith`, `_cureOf` — all killed by a value, the into / over / on /
+  onto pointer only after its pin above. 67 killed by a value; TWO STATED
+  EQUIVALENT, not counted: the "a prep two rub words share is read once"
+  gate and its (S) twin dropped — a cost-only guard (the same object read
+  again gives the same answer), each with every test green and the sentence
+  check PASS, the subset gate holding. Every R1 mutant's sentence-check
+  column is in the fixer's report; none moved the subset gate. THE SUBSET
+  GATE's three check mutants, re-spelled on this engine's symbols (an over /
+  on of a sentence with no rub or spread word; a sprinkle word's and a brush
+  word's first over / on): `sentence_check.py --base` FAILS each — "SUBSET:
+  VIOLATED (112)" (case 1, wide 109, break 2), "(36)" and "(2)", the last two
+  by the wide kind alone. R2, 53 — each of the 19 nouns dropped from (L),
+  each of the 5 part words dropped from (P), the recursion dropped and made
+  one level (two spellings), each determiner dropped and the determiner made
+  required, the anchor dropped, the reach {0,2} → {0,1} / {0,3} / {0,0}, each
+  of the 8 refused words, (T)(i)'s head test dropped, the after-"of" test
+  reverted to "food unless a list noun", its the / each, its reach two → one
+  / three, the END's look-ahead, its hyphen, the plural s, the object on the
+  old list and without its word start — 53 of 53 killed by a value (the
+  one-level recursion only after the two pins above: the kit's nested cases
+  are two parts deep).
+- **COST (RULE C; base 66bd27c vs the batch's return):** the v122 cap shapes
+  "RINSE TRUE"
+  (335 zeroed) and "SCRAPE TRUE" (0), and every shipped exact cap map, pass
+  unchanged (the full suite). NEW in nutrition_v126_test.dart, counts exact,
+  compute and GET within the 10 s backstop: CURE NO FOOD OBJECT (the confit's
+  thighs + 399 pepper lines, 120 steps of 10,000 characters, the filler "rub
+  onion mixture well and spread it on the dish and ") zeroes 0 on the tip
+  and 1 on the base — the base's compute also derives `memo:cutShare`,
+  `memo:panFatLines`, `memo:makingStep`, `memo:mayHoldCoat` 1 and
+  `memo:mixtureLines` 2, which the tip never reaches; CURE OVER THIGHS (the
+  filler "… spread it over thighs and ") zeroes 1 on both, its compute and
+  GET maps equal base and tip; ANT WORD PASS (1 thigh + 399 distinct heads,
+  every rub word's bare part with a LINE antecedent, reader level) zeroes 0
+  on the tip and 25 on the base. The kit's probes, one run each
+  (`kit/m111_cost{,_cap,_ant}.dart`), base → tip: one 10,000-character
+  sentence 297–578 µs on both; the cap shape 23–28 → 25–50 ms (dense "rub "
+  50 ms, the model's k × n 67 ms); the (ANT) shape 66–68 → 205–216 ms.
+- **DEPLOY NOTE:** no migration, no bump, nothing restamps — every corpus
+  scope's two line sets are equal on both trees and G1 reproduces v125 byte
+  for byte, so no stored row differs; the readers ship with the chain's one
+  deploy.
+- **The owner gate (2026-11-21).** No reference set is written (no row moves:
+  the v125 set stays the reference). THE REPLAYS, the gate's own, on SNAPW2: G0
+  from a worktree of 66bd27c and G1 the returned tree — each main == rev and
+  equal to the v125 set in rows, recs, sections, calls (0 bytes), notes and
+  buckets; each panel dump `cmp`-equal to v125_panel.tsv (38,610 lines, md5
+  34be628a110e3b7f339db783dc485608); `panel_digest.sh --stamp same` G0 → G1 0 T
+  and 0 S lines, PASS. THE KIT'S PROBE, re-run on both trees: the tip's five
+  files byte-identical to `kit/smoke/model`, the base's to `kit/smoke/base`;
+  `sentence_check.py <tip> --base <base>` PASS with the six SUBSET counts
+  above; the base alone FAIL (128), its output identical to
+  `kit/sentence_check.smoke.out`. READ BY THE GATE (a script of its own over
+  the two wide files and the corpus YAML): of the 15,163 rinse contexts the
+  base zeroes a line in 381 and the tip in 51 (44 distinct steps), each of the
+  51 the base's set or narrower (3 narrower); the 333 that differ sit in 125
+  distinct steps, 330 of them emptied — a spread or a rub with no food object
+  ("Spread yogurt mixture over serving platter.", 0049) or a ruled fail-CLOSED
+  limit ("Rub the skin with the oil and season with pepper.", 0145). A
+  DIFFERENTIAL TEST OF THE GATE'S OWN (no kit code;
+  .claude/diag/2026-11-20/m111/owner/fuzz): 292,000 randomized recipes —
+  210,000 cure and 82,000 scrape, three seeded sets of 42,000, 160,000 and
+  90,000 built from the rules' own tokens (the rub and spread forms, the preps,
+  determiners, parts, food and line heads, "," and ";", the vessel nouns, reach
+  words and "of" chains; the third set enriched with compound head words, a
+  clause end right after the rub or spread word, without / within, sidewall,
+  and reach words that begin with a refused word) — answered through the public
+  test hooks by three engines: the base, the brief's RULED MODEL
+  (`scratch_rebase2/cand`, engine md5 c77b3aef540f3837af3e18937cf98584) and the
+  returned tip. The tip equals the model on 292,000 of 292,000 — the fixer's
+  linear reader gives the model's answers — no engine throws, and on every cure
+  case the tip's set is a subset of the base's (the two differ on 108,887 of
+  the 210,000 cure cases and on 21,373 of the 82,000 scrape cases). MUTANTS —
+  22 of the gate's own, none a repeat of the batch's 122 or the verifier's 27
+  (bounds, word bounds, anchors, the lazy quantifier, the antecedent pass's
+  word class; each diff read before its result). Against the returned tree FOUR
+  are killed by a value (`_cureRubPrep` without its leading or its trailing
+  word bound — "onion" reads as a prep, [] for [0, 1, 2]; the call site handing
+  the sentence's own heads as the previous sentence's; the after-"of"
+  determiner not cut) and EIGHTEEN SURVIVED the batch's test files. Each
+  survivor's reach measured: under each the whole-library replay is
+  byte-identical to G1 (rows to notes, the panel md5) — no stored row tells
+  one; the kit's probe tells two (the rub arm's clause pointer passing a clause
+  end AT the rub word: CURE39, 0591|1|1 "Sprinkle ribs with spice rub, pressing
+  into all sides of ribs."; the tail's reach class without its hyphen: SCR27,
+  0506 "… scrape any excess dough from now-empty processor bowl and blade.")
+  and the randomized cases sixteen. ONE LIB CORRECTION BY HAND, from two of
+  them: `_headWordsOf` read a word that names BOTH a food head and a line head
+  ("the thigh-onion stack") as a FOOD head word, so ALL admitted where R1's
+  text — EVERY food-or-line head before the word is a FOOD head — refuses: the
+  zeroing reader failed OPEN on a shape no ruling lists. A head word is now a
+  FOOD head word only when every head of its sentence that it names is a food
+  head (one statement; RULED BY THE ORCHESTRATOR under the standing matcher
+  authorization: the reader fails CLOSED, Q3). Measured on the corrected tree:
+  the replay and the panel dump still equal v125's, the digest G0 → it 0 T and
+  0 S; the probe's five files byte-identical to the returned tip's; the SUBSET
+  gate PASS with the same counts; of the 292,000 cases 813 change, all in the
+  third set, each holding a compound of the food and a line, each set narrower
+  (so the corrected tip ⊆ the model ⊆ the base on every cure case); the kit's
+  (ANT) cost shape 215 and 219 ms (205 and 216 before it). PINNED BY HAND — 18
+  synthesized cases (a STATED exception, Q-REP5, each comment naming the corpus
+  sentence its wording follows; the group "v126 (M111) owner gate (synthesized,
+  stated exceptions)"), each `want` derived from R1 / R2's text: R1 — the rub's
+  clause ending AT the rub word (0591's shape) and the spread's; "rub without";
+  "each sidewall"; the direct object ending at ";"; the compound before "rub
+  with" and in the sentence before a bare part (the correction: [] where the
+  batch gave [0, 1] and [1]); a digit glued to the food word ("thighs2" names
+  no head); a bare part in a sentence that names NO head, read by the sentence
+  directly before ([0, 1]: hand-edit verifier round 1's case, below); R2 — "the
+  sides of the bowl of salmon" and "the bowl of salmon" (vessels: "of" is read
+  after a part alone, and the recursion needs a part); "the top rack" ("top" is
+  not the refused "to"); "the bottom rack of ribs" (the lazy reach: a ruled
+  limit, the note withheld); "the now-empty processor bowl" (0506's wording)
+  and "the cook's bowl", straight and curly; "the sides, then pat the rest of
+  salmon dry" (only an "of" right after the part); "the side of the hot oven
+  rack of ribs" (the nested part must come first). On the gated tree (the whole
+  round re-run once after the eighteenth case: `owner/mut2/all2.out`) TWENTY
+  die by a value. NINETEEN at a case written for it: the fourteen survivors a
+  sentence still tells (the fifteenth and the sixteenth were the two the
+  correction closed), the tail's two apostrophes one at a time, the correction
+  reverted ([0, 1] and [1] for []) and reading the FOOD set alone, and
+  hand-edit verifier round 1's neighbour (the reach to the sentence before
+  refused when the sentence names no head: [] for [0, 1]). The twentieth, the
+  correction without its food exemption, at 20 tests — 19 the two files already
+  held and the eighteenth case. One more is told by a THROW alone and is not
+  counted: the own-sentence test without its emptiness guard (the verifier's;
+  the eighteenth case fails on its StateError). THREE SURVIVE, STATED, told
+  apart by no data on disk — under each the replay, the probe and all 292,000
+  cases equal the corrected tip's: the antecedent pass's word class without its
+  hyphen and without its apostrophes (a hyphen or an apostrophe inside a word
+  only joins sub-words `_names` already reads apart, so a difference needs the
+  rub or part word itself glued to a head word) and the bare part's antecedent
+  read before the part's END instead of its start (a difference needs a line
+  whose head is "side"); hand-edit verifier round 1 built such an input for
+  each of the three: "No cookbook prints any of these inputs." SUITES at the
+  gated tree (run whole after the last change to a lib or test file): server
+  +3,995 ~4 (the base's +3,847 ~4 plus the 148 tests of
+  nutrition_v126_test.dart), salt_shared +265, app +674; analyzers clean; `dart
+  format` changes none of the three changed or new Dart files; the two changed
+  or new test files load without the corpus (+165 ~53 together). HAND-EDIT
+  VERIFIER ROUND 1 (wf_90981852-d58: two agents on claude-opus-5-5; 473,689
+  tokens). The code verifier proved the correction only narrows ("no input
+  zeroes more lines"), re-derived the 17 wants by hand, found every quote word
+  for word at its stated index, re-measured the replay, the probe, the SUBSET
+  check and the cost, re-ran both mutant rounds (4 killed and 18 surviving,
+  then 19 killed and 3 surviving) and ran twelve neighbours of its own: two
+  killed by a value; eight that "survive and differ only on typos or contrived
+  words, or are equivalent"; one told by a throw alone; and ONE that a
+  plausible sentence tells and nothing pinned (MED, a gap of the batch's pins:
+  0090's own wording with "the mixture" for "salt mixture") — the eighteenth
+  case above, at which it now dies by a value. The text verifier found two LOW
+  in this bullet and the commit message (the food-exemption mutant's kills are
+  at no gate case; three "recommended" words were dropped, not two), each
+  corrected. ROUND 2 (wf_2e0715bf-6f9: two agents; 291,398 tokens), the delta:
+  both verifiers found ONE LOW, the same — the food-exemption mutant's count
+  was the 17-case tree's (19); on the gated tree it dies at 20 tests, the
+  eighteenth case among them — corrected above from the gate's own whole re-run
+  of the round. The code verifier re-derived the eighteenth want by hand, found
+  it repeats no batch case ("every batch N-R1-part case names a line head in
+  the part's own sentence, after the part") and that the guard mutant "can be
+  told only by a throw, never by a value". FOUND ON THE WAY, not this batch's
+  (the code verifier's note, measured again by the gate): a step that spells a
+  head with a non-ASCII letter names no head — "top with jalapeños" does not
+  name the head 'jalapeno' of "4 jalapeños, sliced thin" (the shipped
+  `_names`), so that line before a bare part is unseen by ALL and the onions
+  are zeroed ([0]), where the same sentence with serranos is refused ([]); the
+  base zeroes the onions in both (and the serranos in the second); the backlog.
+  By hand: the one lib statement and its comment; the 18 cases and their group;
+  in this block the header's rulings clause, the three "recommended" words of
+  the fail-open bullet, the `_headWordsOf` clause of R1, the lazy-reach and
+  nested-part limits of R2, the PINS count, the SUITES and COST lead-ins; this
+  bullet and the Decision-log bullet — verified by agents before the commit.
+
 **Matcher v125 (batch PB2b, prep53 — the panel fill: a same-food record's
 number where a record publishes none; the third label batch; matcherVersion
 110 → 111. THE SPEC is the orchestrator's rulings
@@ -6995,7 +7443,11 @@ and hit counts — never a line number.)**
   `_overOrOn` in the rest of its sentence, two finds, linear — CORRECTED at
   the owner gate, 2026-11-20: the batch stopped the read at the sentence's
   next period, which a period INSIDE a sentence, "1 (14.5-ounce) can", also
-  is) whose step, up to and including it, names a food head; (4) THE LINES —
+  is; SUPERSEDED 2026-11-21, M111 — "Matcher v126" R1: every spread word, its
+  first `_overOrOn` before its clause end ("," or ";") and the object after
+  it naming the food; the rub arm by its object, "with" (ANT-with) or its
+  first into / over / on / onto) whose step, up to and including it, names
+  a food head; (4) THE LINES —
   each application's
   lines (A13's nth mention, `_mentionLinesOf`) plus, where it names
   `_mixtureWord` (`\b(?:mixture|paste|cure|rub)\b`), the mixture's
@@ -7082,7 +7534,9 @@ and hit counts — never a line number.)**
   sentence that SCRAPES or WIPES … off / from (`_scrapesOff`; brush, shake
   and pat are not read), with no "excess" and no scrape down / up or wipe
   out / clean / down (`_scrapeNot`), no vessel in its object
-  (`_scrapedVessel`) nor at the start of its tail (`_vesselTail`); its
+  (`_scrapedVessel`) nor at the start of its tail (`_vesselTail`) —
+  2026-11-21, M111 R2 (L), (O): one word-bound list, `_vesselNouns`, for
+  both; its
   object a mixture word (`_scrapedMixture`: mixture, paste, marinade, cure,
   rub, coating, glaze — the lines `_mixtureLinesAt` carries, set-aside
   sentences excluded) or the lines it names that an earlier sentence put on
@@ -7110,12 +7564,16 @@ and hit counts — never a line number.)**
   negated rinse (miso-marinated-salmon "(do not rinse)": counted, noted by
   C11); the step gate's two near-misses — skillet-barbecued-pork-chops|3–|7
   ("Combine the rub ingredients …" reads the NOUN, and step 2 never names
-  the chops: counted) and
+  the chops: counted; 2026-11-21, M111: refused by R1 as well — the rub noun
+  has no food object) and
   crisp-skin-high-roast-butterflied-turkey-with-sausage-dressing|5–|7
   ("Spread the bread in an even layer on two rimmed baking sheets": the
   dressing counted — CORRECTED at the owner gate, 2026-11-20: no step gate
   holds this one, its step names the turkey; the sentence is read as an
-  application and names no line: see STATED); chinese-pork-dumplings
+  application and names no line: see STATED — 2026-11-21, M111: no
+  application BY R1, the spread's object names no food; pinned with "the
+  onions" in place of "the bread", which the base zeroes as line 9 and R1
+  does not); chinese-pork-dumplings
   ("rubber spatula" … "Rinse
   skillet": the word-bound rub); home-corned-beef-with-vegetables (a brine,
   "Remove brisket from brine, rinse, and pat dry": no rub or spread — its
@@ -7213,7 +7671,11 @@ and hit counts — never a line number.)**
   custard." and raspberry-sorbet's "Scrape frozen base from small bowl into
   large bowl of base.", whose objects name no put-on line) — each measured
   at the owner gate on synthesized sentences, no corpus row moves by one
-  (the property), a later engine batch; a sentence that itself puts a head
+  (the property), a later engine batch — CLOSED 2026-11-21 (M111,
+  "Matcher v126" R2, one word-bound list): "Scrape dill off potatoes." and
+  "… off pancetta." give the note; "… off the grill.", "… the foil.", "… the
+  baking sheet." and "… off the small bowl." give none; the two corpus
+  sentences are refused by the tail, no row; a sentence that itself puts a head
   on and scrapes it reads as not put on. C1's: an application is ANY spread
   … over / on in a step that has named the food, so one that is no cure,
   before the rinse, zeroes the lines it names — "Spread pecans on rimmed
@@ -7229,7 +7691,15 @@ and hit counts — never a line number.)**
   only because "the bread" names no line (measured: with "the onions" in its
   place the reader names the onions' line 9; with the step's opening clause
   removed as well, nothing). A later engine batch, due before any change to
-  how a step names a line. The
+  how a step names a line. CLOSED 2026-11-21 (M111, "Matcher v126" R1: the
+  application names the food — a rub or spread word's object must name the
+  rinsed food): the pecans and the turkey's bread zero nothing, and the
+  summer rolls' noodles neither; R1's own limits are named there, the
+  fail-OPEN ones among them (the food word as a modifier, a rub of the food
+  dry, (ANT)'s non-line object in the part's sentence or the one before,
+  behind "rub with" or as a pronoun, the modifier as the only head before a
+  bare part, the rub noun right before "with", and every line a qualifying
+  sentence names). The
   discarded-SOLID review reason (the mockup's string 3) is a later app
   batch; the button the mockup showed beside it is WITHDRAWN — that card has
   no Confirm button — and a corrected card awaits the owner.
@@ -7446,7 +7916,8 @@ and hit counts — never a line number.)**
   replay under each of the two byte-identical to the tip's; (c) six words of
   `_vesselTail`'s second list that its first list also holds (bowl, pot, pan,
   skillet, sides, bottom), each passing the file and its corpus property, and
-  the replay with the six dropped together byte-identical. Stated, not pinned:
+  the replay with the six dropped together byte-identical (2026-11-21, M111
+  R2: there is ONE list now, so no word is held twice). Stated, not pinned:
   no ruling says what such a sentence reads. Hand-edit verifier round 1's own
   eight neighbours (on the tree before the correction): six killed by a value,
   two survive with the replay byte-identical — the scraped note joined before

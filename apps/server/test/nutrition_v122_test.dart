@@ -582,14 +582,19 @@ void partC() {
     (_miso, 'a negated rinse: "… (do not rinse)"'),
     (
       '0203-skillet-barbecued-pork-chops.yaml',
-      'the step gate: "Combine the rub ingredients" reads the noun; the brine rinse names the food',
+      // RE-PIN (M111 batch, v126): the reason gains R1's refusal (was "the
+      // step gate: … names the food"); the expected value isEmpty unchanged.
+      'the step gate: "Combine the rub ingredients" reads the noun; the brine rinse names the food; and R1: the rub noun has no food object',
     ),
     (
       '0165-crisp-skin-high-roast-butterflied-turkey-with-sausage-dressing.yaml',
       // The owner gate, 2026-11-20: no step gate holds this one — its step
       // begins "While the turkey brines," — the sentence is read as an
       // application and names no line (docs/API.md "Matcher v122", STATED).
-      'an application that names no line: "Spread the bread … on two rimmed baking sheets"',
+      // RE-PIN (M111 batch, v126): no application by R1 (was "an
+      // application that names no line: …"); the expected value isEmpty
+      // unchanged.
+      "no application by R1: the spread's object, two rimmed baking sheets, names no food",
     ),
     (
       '0506-chinese-pork-dumplings.yaml',

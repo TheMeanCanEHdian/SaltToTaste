@@ -3739,7 +3739,17 @@ Set<int> _rinsedCureLines(Recipe recipe) =>
           stepNamesFood =
               stepNamesFood ||
               (_namedHeadsAt(recipe)[(a, b)]?.any(food.contains) ?? false);
-          if (stepNamesFood && _appliesCure(t)) {
+          // v126 (M111 ANT-part): the sentence directly before, in the SAME
+          // step — the walk's own previous index, never a re-scan of the
+          // step; each sentence's heads the shipped [_namedHeadsAt] memo.
+          if (stepNamesFood &&
+              _appliesCure(
+                t,
+                food,
+                _namedHeadsAt(recipe)[(a, b)] ?? const <String>{},
+                b == 0 ? null : sentences[b - 1],
+                b == 0 ? null : _namedHeadsAt(recipe)[(a, b - 1)],
+              )) {
             out.addAll(at[(a, b)] ?? const []);
             if (_mixtureWord.hasMatch(t)) {
               // One add per distinct mixture (its memo's set).
@@ -3777,19 +3787,176 @@ final RegExp _mixtureWord = RegExp(r'\b(?:mixture|paste|cure|rub)\b');
 final RegExp _pulseWord = RegExp(r'\bpulse');
 final RegExp _setsAside = RegExp(r'\bset aside\b|\breserv');
 
-/// Whether [sentence] applies a cure: it rubs ([_rubWord], the word bound
-/// — the shipped [_rub] reads "rubber spatula"), or spreads … over / on
-/// (two finds: the first [_spreadWord], then [_overOrOn] in the rest of the
-/// sentence — the steps are already split into sentences, so a period
-/// inside one, "1 (14.5-ounce) can", does not end the read: the owner
-/// gate's correction of 2026-11-20).
-bool _appliesCure(String sentence) {
-  if (_rubWord.hasMatch(sentence)) {
-    return true;
+/// Whether [sentence] applies a cure TO THE FOOD (v126, M111 R1): one of its
+/// rub or spread words has an OBJECT naming a head of [food] (the rinse's
+/// heads; [_namesCureFood]). Every word of each kind is read, each only to
+/// its CLAUSE END (the next "," or ";"): (S) a [_spreadWord] — the first
+/// [_overOrOn] after it and the object after that; (R) a [_rubWord] — (a)
+/// its direct object; (b) "with" right after it when EVERY food-or-line
+/// head before the rub word in the sentence is a FOOD head (ANT-with, at
+/// least one); (c) the first into / over / on / onto after it and the
+/// object after that. A BARE part (each / both / all side(s)) in any arm is
+/// decided by its ANTECEDENT (ANT-part): the heads before the part word in
+/// the sentence, else those of [prev], the sentence directly before in the
+/// same step (null at its first); none → refused; ALL must be FOOD heads.
+/// [here] / [prevHeads]: the heads each sentence names ([_namedHeadsAt]).
+/// Linear per sentence: the clause ends and the over / on / into / onto
+/// words are found once, each rub or spread word resolved by a forward
+/// read (monotone indexes, no copy of the sentence's rest); the head words
+/// are read once, on first need, so each antecedent query is O(1).
+bool _appliesCure(
+  String sentence,
+  Set<String> food,
+  Set<String> here,
+  String? prev,
+  Set<String>? prevHeads,
+) {
+  List<(int, bool)>? own;
+  int? ownLine;
+  bool? prevFood;
+  bool antecedentIsFood(int at, {required bool reachPrev}) {
+    final hs = own ??= _headWordsOf(sentence, food, here);
+    if (hs.isNotEmpty && hs.first.$1 < at) {
+      // ALL ⇔ no LINE head starts before [at] (its first start, once).
+      ownLine ??= hs
+          .firstWhere((e) => !e.$2, orElse: () => (sentence.length, true))
+          .$1;
+      return ownLine! >= at;
+    }
+    if (!reachPrev || prev == null || prevHeads == null) {
+      return false;
+    }
+    return prevFood ??= () {
+      final p = _headWordsOf(prev, food, prevHeads);
+      return p.isNotEmpty && p.every((e) => e.$2);
+    }();
   }
-  final spread = _spreadWord.firstMatch(sentence);
-  return spread != null && _overOrOn.hasMatch(sentence.substring(spread.end));
+
+  bool bare(int at) => antecedentIsFood(at, reachPrev: true);
+  final ends = [
+    for (final m in _cureClauseEnd.allMatches(sentence)) m.start,
+    sentence.length,
+  ];
+  final rubs = _rubWord.allMatches(sentence).toList();
+  if (rubs.isNotEmpty) {
+    final preps = _cureRubPrep.allMatches(sentence).toList();
+    var e = 0;
+    var p = 0;
+    var tried = -1;
+    for (final rub in rubs) {
+      while (ends[e] < rub.end) {
+        e++;
+      }
+      if (_namesCureFood(sentence, rub.end, food, bare) ||
+          (_cureWith.matchAsPrefix(sentence, rub.end) != null &&
+              antecedentIsFood(rub.start, reachPrev: false))) {
+        return true;
+      }
+      while (p < preps.length && preps[p].start < rub.end) {
+        p++;
+      }
+      // A prep two rub words share (one clause) is read once.
+      if (p < preps.length && preps[p].start < ends[e] && p != tried) {
+        tried = p;
+        if (_namesCureFood(sentence, preps[p].end, food, bare)) {
+          return true;
+        }
+      }
+    }
+  }
+  final spreads = _spreadWord.allMatches(sentence).toList();
+  if (spreads.isNotEmpty) {
+    final ons = _overOrOn.allMatches(sentence).toList();
+    var e = 0;
+    var p = 0;
+    var tried = -1;
+    for (final spread in spreads) {
+      while (ends[e] < spread.end) {
+        e++;
+      }
+      while (p < ons.length && ons[p].start < spread.end) {
+        p++;
+      }
+      if (p < ons.length && ons[p].start < ends[e] && p != tried) {
+        tried = p;
+        if (_namesCureFood(sentence, ons[p].end, food, bare)) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
 }
+
+/// v126 (M111 ANT): each word of [text] that names a head of [named] (the
+/// heads [text] names, [_namedHeadsAt]; none → no pass) — its start, and
+/// whether it is a FOOD head word: EVERY head of [named] it names is one of
+/// [food]. A compound naming the food AND a line ("the thigh-onion stack")
+/// is a LINE head word, so ALL fails closed (the owner gate's correction of
+/// 2026-11-21: the batch read it as the food).
+List<(int, bool)> _headWordsOf(
+  String text,
+  Set<String> food,
+  Set<String> named,
+) => named.isEmpty
+    ? const []
+    : [
+        for (final w in _cureWordOf.allMatches(text))
+          if (named.any((h) => _names(w[0]!, h)))
+            (
+              w.start,
+              named.every((h) => food.contains(h) || !_names(w[0]!, h)),
+            ),
+      ];
+
+/// v126 (M111 R1, the OBJECT TEST): the object of [sentence] at [from]
+/// names the food, read to its clause end (no pattern below crosses a ","
+/// or ";"): (O1) behind at most one of the / each / both / all, its FIRST or
+/// SECOND word ([_cureWordOf]) names a head of [food]; or (O2) a part (side
+/// / sides): followed by "of", O1 on the words after it; BARE behind each /
+/// both / all, only when [bare] (its antecedent, given the part's offset)
+/// holds; behind "the" only with "of".
+bool _namesCureFood(
+  String sentence,
+  int from,
+  Set<String> food,
+  bool Function(int at) bare,
+) {
+  final at = _cureSpace.matchAsPrefix(sentence, from)!.end;
+  final part = _curePart.matchAsPrefix(sentence, at);
+  var start = at;
+  if (part != null) {
+    final of = _cureOf.matchAsPrefix(sentence, part.end);
+    if (of == null) {
+      return part[1] != null && bare(at);
+    }
+    start = of.end;
+  }
+  var word = _cureDet.matchAsPrefix(sentence, start)!.end;
+  for (var k = 0; k < 2; k++) {
+    final w = _cureNextWord.matchAsPrefix(sentence, word);
+    if (w == null) {
+      return false;
+    }
+    if (food.any((h) => _names(w[1]!, h))) {
+      return true;
+    }
+    word = w.end;
+  }
+  return false;
+}
+
+final RegExp _cureWith = RegExp(r'\s*with\b');
+final RegExp _cureRubPrep = RegExp(r'\b(?:into|over|on|onto)\b');
+final RegExp _cureClauseEnd = RegExp('[,;]');
+final RegExp _cureSpace = RegExp(r'\s*');
+final RegExp _cureDet = RegExp(r'(?:(?:the|each|both|all)\s+)?');
+final RegExp _curePart = RegExp(r'(?:(each|both|all)|the)\s+sides?\b');
+final RegExp _cureOf = RegExp(r'\s+of\s+');
+// R1's WORD: letters, digits, apostrophes and hyphens (never `\w+`).
+final RegExp _cureWordOf = RegExp("[a-z0-9’'-]+");
+// The next word inside the clause: the gap holds no "," or ";".
+final RegExp _cureNextWord = RegExp("[^a-z0-9’',;-]*([a-z0-9’'-]+)");
 
 /// v122 (M109 C3, C11): the lines of the mixture a sentence at [at] names
 /// — those the MAKING step's mix sentences name ([_marinadeMix] or
@@ -6774,7 +6941,7 @@ Set<int> _scrapedOffLines(Recipe recipe) =>
               object.isNotEmpty &&
               !_scrapeNot.hasMatch(s) &&
               !_scrapedVessel.hasMatch(object) &&
-              !_vesselTail.hasMatch(s.substring(m.end).trimLeft())) {
+              !_vesselTailOf(s.substring(m.end).trimLeft(), heads)) {
             final here = _namedHeadsAt(recipe)[(i, j)] ?? const <String>{};
             final Set<int> lines;
             if (_scrapedMixture.hasMatch(object)) {
@@ -6814,15 +6981,69 @@ final RegExp _scrapesOff = RegExp(
 final RegExp _scrapeNot = RegExp(
   r'\bexcess\b|\bscrap\w* (?:down|up)\b|\bwip\w* (?:out|clean|down)\b',
 );
-final RegExp _scrapedVessel = RegExp(
-  r'\b(?:bowl|pot|pan|skillet|wok|sheet|grate|grill|board|sides|bottom|rack|'
-  r'foil|parchment|towel)s?\b',
-);
+// v126 (M111 R2 (L)): ONE word-bound vessel list for the object and the
+// tail — each noun with an optional plural "s" and an END no word
+// character and no hyphen follows ("pan-seared", "potatoes" are no vessel).
+const String _vesselNouns =
+    'bowl|pot|pan|saucepan|skillet|wok|sheet|grate|grill|board|rack|foil|'
+    'parchment|towel|strainer|counter|side|bottom|rim';
+const String _vesselEnd = r'(?:s)?(?![\w-])';
+// (O) the object: the list anywhere in it, word-bound.
+final RegExp _scrapedVessel = RegExp('\\b(?:$_vesselNouns)$_vesselEnd');
+// (T) the tail: an optional the / both, then at most two other words (the
+// FIRST list noun, lazily), none of them a refused word, then a list noun.
 final RegExp _vesselTail = RegExp(
-  '^(?:(?:the |both )?(?:bottom|sides?|bowl|strainer|skillet|pan|pot)|'
-  '(?:bowl|pot|pan|skillet|wok|sheet|grate|grill|board|sides|bottom|rack|'
-  r'foil|parchment|towel)s?\b)',
+  r'^(?:(?:the|both)\s+)?'
+  r"((?:(?!(?:into|onto|and|with|to|in|on|then)\b)[a-z’'-]+\s+){0,2}?)"
+  '($_vesselNouns)$_vesselEnd',
 );
+// (P) the part words — a SUBSET of the list, read off its match.
+const Set<String> _vesselParts = {'side', 'bottom', 'rim', 'rack', 'sheet'};
+final RegExp _vesselPart = RegExp('^($_vesselNouns)$_vesselEnd');
+final RegExp _vesselOf = RegExp(r'^\s+of\s+');
+final RegExp _vesselReachWord = RegExp("[a-z’'-]+");
+final RegExp _vesselDet = RegExp(r'^(?:(?:the|each)\s+)?');
+
+/// v126 (M111 R2): the tail starts with a vessel ([_vesselTail]) — no word of
+/// its reach naming a line head of the scope ([heads], `_names`); a part
+/// ([_vesselParts]) followed by "of" is a vessel unless what follows "of"
+/// is food ([_vesselOfFood]).
+bool _vesselTailOf(String tail, List<String?> heads) {
+  final m = _vesselTail.firstMatch(tail);
+  if (m == null) {
+    return false;
+  }
+  for (final w in _vesselReachWord.allMatches(m[1]!)) {
+    if (heads.any((h) => h != null && _names(w[0]!, h))) {
+      return false;
+    }
+  }
+  final of = _vesselParts.contains(m[2])
+      ? _vesselOf.firstMatch(tail.substring(m.end))
+      : null;
+  return of == null || !_vesselOfFood(tail.substring(m.end + of.end), heads);
+}
+
+/// The words after a part's "of" name a line head (its first or second word
+/// behind one the / each), or are again a part + "of" whose rest does — each
+/// "of" of the tail read once.
+bool _vesselOfFood(String rest, List<String?> heads) {
+  final after = rest.substring(_vesselDet.firstMatch(rest)!.end);
+  for (final w in _vesselReachWord.allMatches(after).take(2)) {
+    if (heads.any((h) => h != null && _names(w[0]!, h))) {
+      return true;
+    }
+  }
+  final p = _vesselPart.firstMatch(after);
+  if (p != null && _vesselParts.contains(p[1])) {
+    final of = _vesselOf.firstMatch(after.substring(p.end));
+    if (of != null) {
+      return _vesselOfFood(after.substring(p.end + of.end), heads);
+    }
+  }
+  return false;
+}
+
 final RegExp _scrapedMixture = RegExp(
   r'\b(?:mixture|paste|marinade|cure|rub|coating|glaze)\b',
 );
