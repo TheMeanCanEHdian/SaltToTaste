@@ -5438,6 +5438,377 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v129 (batch M113 — an ASCII fraction, range or decimal is no whole
+count, and a step spells a head with its accent as the ingredient does: two
+robustness rules; matcherVersion unchanged (111): no row, rec, section, note,
+call, bucket or panel value moves on the replay snapshot; no migration, no API
+key, no app code, no FDC request, no golden move. THE SPEC is the brief
+.claude/diag/2026-11-22/m113/brief.md and the orchestrator's rulings
+.claude/diag/2026-11-22/m113/orchestrator_rulings.md (Q1–Q5; Q6 was ruled at
+the owner gate), under the owner's standing matcher authorization of
+2026-10-07. This section cites symbols, never a line number.)**
+
+- **RULE A — salt_shared, `wholeYieldCount` alone (servings_parser.dart;
+  `parseYieldCount`, `yieldUnitOf`, `yieldWordsOf`, `yieldClauseOf`,
+  `parseServings` and `_makesRe` unchanged).** After the three shipped tests,
+  when the count token is digits, the private `_countContinued` is read with
+  `matchAsPrefix` on the trimmed, upper-cased text at the count's end
+  (`match.end` less the DOZEN group): THE PATTERN AS RULED (Q1 + Q2 + Q6),
+  five alternatives — `\s*[-–—]\s*[\d<the 18 vulgar characters>]` (a hyphen,
+  en or em dash, spaced or not, before a digit — a range or a hyphenated mixed
+  number — or, Q6, before a vulgar fraction: "MAKES 2-½ CUPS", what
+  autocorrect makes of "2-1/2"), `\.\d` (a decimal), `\s*/\s*\d` (a bare
+  fraction), `\s+\d+\s*/\s*\d+(?![-\d])` (a mixed number NOT followed by a
+  hyphen) and `\s+[<the 18 vulgar characters>](?!-)` (a space and a vulgar
+  fraction NOT followed by a hyphen). A match is no whole count: null. Its two
+  readers move with it — G5 `defaultServingBasisOf` reads such a unit yield as
+  the whole batch (1) and rule U `basisUnitOf` reads `batch` (the owner's
+  approved group-5 rule, "a yield that is not a whole number reads per batch",
+  now reaching the forms a keyboard types). THE SIZE EXEMPTION (Q2): a
+  fraction that follows a space and is followed DIRECTLY by a hyphen is a
+  SIZE, the corpus's own size form
+  ("FOUR 1-CUP JARS", "TWO 11½-INCH PIZZAS", "80 1½-INCH COOKIES") — "MAKES 4
+  1/2-CUP JARS" keeps 4 (`jar`: four ½-cup jars are four jars), "MAKES 1
+  1/2-POUND LOAF" keeps 1 (`loaf`), "MAKES 2 ½-CUP JARS" 2, "MAKES 24
+  ½-INCH-THICK COOKIES" 24; the `\d` in `(?![-\d])` stops a two-digit
+  denominator giving a digit back to dodge the hyphen ("MAKES 24 1/16-OUNCE
+  TRUFFLES" 24). A count WORD is never read ("MAKES TWO-3 CUPS" 2), nor a mark
+  with no digit or fraction after it ("MAKES 2- CUPS" 2), nor a space and a
+  size that is no fraction ("MAKES 24 2-INCH COOKIES" 24). Q6 has NO size
+  exemption behind a dash ("MAKES 2-½-CUP JARS" null, as "MAKES 4-1/2-CUP
+  JARS": it fails toward the batch label).
+- **RULE A — THE CENSUS (the M113 kit's servings_probe.dart on the base and
+  `--built` on the tip).** 1,197 recipe servings lines in 200 distinct texts
+  and 378 subsection lines in 83 distinct: on all 283 the whole count, G5 and
+  rule U equal old vs new — RULE A fires on none (no corpus servings line
+  prints an ASCII fraction, an en or em dash or a slash after a digit count).
+  The 31 look-alikes (30 distinct texts: a count, then a dash, a slash, a
+  period, a space and a vulgar fraction, or a space and a digit) each keep
+  their count — one a digit count before a size, "MAKES 80 1½-INCH COOKIES";
+  the 116 "MAKES [ABOUT] ¼|½|¾|⅓|⅔ CUP" lines carry the vulgar fraction AS the
+  count token and are untouched. The 2 look-alike shapes the filter misses,
+  each unchanged and pinned in servings_parser_test.dart: a count at the
+  text's end (0675 "MAKES 12"; 0728 and 0730 "MAKES 4") and a parenthesized
+  size (0746 "MAKES 12 (4-INCH) PANCAKES; SERVES 3 TO 4": 12 kept). THE
+  HAND-TYPED TABLE (278 forms, SYNTHESIZED:
+  a person's servings edit): 220 read null (every continuation form × a unit
+  word, a non-unit noun or DOZEN × no prefix / ABOUT / ENOUGH FOR, with a
+  serves clause, in lower case, with a leading space; the Q1 forms — a spaced
+  hyphen, a spaced en dash, the em dash tight and spaced, a spaced slash bare
+  and in a mixed number, a space then each of the 18 vulgar characters), 58
+  keep a count (the size exemptions, the controls, the look-alikes); 184 of
+  them move the whole count against the shipped function, 94 the G5 basis and
+  102 rule U.
+- **RULE A — STATED LIMITS (brief R7, measured on the built tree).** The COMMA
+  decimal ("MAKES 1,5 CUPS": whole 1, G5 1, `batch` on both trees — the clause
+  ends at ","; ruled). A count word with a fraction is never read ("MAKES ONE
+  AND A HALF CUPS", "MAKES ONE 1/2 CUPS" 1, `batch`; "MAKES TWO AND A HALF
+  CUPS", "MAKES TWO 1/2 CUPS" 2, `cup`). A word between ("MAKES 3 AND 1/2
+  CUPS" 3, `cup`). The fraction slash U+2044 ("MAKES 3 1⁄2 CUPS" 3, `cup`). A
+  tilde ("MAKES ~3 CUPS": `_makesRe` does not match — null, G5 1, `batch`, as
+  shipped). "MAKES 2 TO 3 CUPS" is a TO range: null, `batch`, as shipped. An
+  en dash after a fraction is no size form ("MAKES 2 ½–CUP JARS", "MAKES 4
+  1/2–CUP JARS" null, G5 1, `batch`: it fails toward the batch label). A size
+  the pattern does not exempt reads per batch — hyphenless ("MAKES 4 1/2 CUP
+  JARS"), a spaced hyphen ("MAKES 4 1/2 -CUP JARS", "MAKES 2 ½ -CUP JARS"), a
+  hyphenated mixed number ("MAKES 4-1/2-CUP JARS": the dash alternative has no
+  exemption). U+2011 and U+2212 are no dash ("MAKES 2‑3 CUPS", "MAKES 2−3
+  CUPS" 2, `cup`); a U+00A0 (measured) or a TAB is `\s` (refused as a space
+  is); "MAKES 2 1½ POUND LOAVES" 2, `pound`. DOZEN and piece yields keep
+  `parseYieldCount` (G5's last arm): "MAKES 3 1/2 DOZEN COOKIES" G5 3, "MAKES
+  3 ½ COOKIES" 3, "MAKES 2 - 3 COOKIES" 2 — the whole count moves to null, no
+  basis or label moves.
+- **RULE B — engine.dart, the step text accent-folded as an ingredient's head
+  is.** A line's head comes from `normalizeItem` (matcher.dart), which folds
+  the 24 letters of `foldAccents`; the steps were only lower-cased, so
+  "jalapeños" in a step never named the head `jalapeno` (v126's FOUND ON THE
+  WAY). FIVE statements, each `foldAccents(<text>.toLowerCase())` (one
+  character to one: no offset, period or whitespace moves, so `raw` and
+  `lower` split alike): (a) `_StepIndex.lower` — THE RULE: every step of the
+  recipe and, through `sectionRecipeOf`, of every titled subsection (a section
+  reads its own index), so `_Words`, `_names`, `naming` and every step reader
+  read the folded text; (b)–(e), RULED IN (Q3), the four @visibleForTesting
+  mirrors that read a sentence "as the index holds it" —
+  `heatsFatToFryForTest`, `heatsFatsToFryForTest`, `repeatsOfForTest`,
+  `repeatRoundsForTest`. And (f), RULED IN (Q5), THE ONE STEP SLICE A NOTE
+  PRINTS: `_eatenOutsideMedium`'s mention text (`holdNoteOf`'s coating /
+  partial_pour_away note, "<text> is used outside the dredge|braise, eaten",
+  the matches GET's `hold_note`) is cut, at the match's offsets, from the
+  UNFOLDED lower-cased step — the `written` loop records the sentence index
+  and the parse loop keeps a local map of each step's unfolded split (once per
+  step per parse) — so the note prints the cookbook's accents in the lower
+  case the base printed ("2 tablespoons crème fraîche is used outside the
+  dredge, eaten", never "creme fraiche").
+- **RULE B — THE SITES LEFT, and why (the writer's census,
+  .claude/diag/2026-11-22/m113/notes.md §2, §5).** `_yieldOilFlag`'s
+  `contains('towel')` and `_baconKept`'s step text (fixed ASCII words, no
+  head); `_discardedMediumBody`'s raw steps (`steps = index.raw`), read by
+  four fixed-word tests — `stepSays`'s `what` pattern (`_brineStep`,
+  `_rubStep`, `_soakStep`; its `word` reads `index.lower`), `_feedsStarter`
+  (`_remainingStarterDiscard`), `_kept` and `_wheyStep` — and
+  `ingredientsHashOf`'s `_eachServing` test on the step text (these five
+  added at the owner gate: the writer's census left them out; each a
+  case-insensitive pattern of fixed English words, no head);
+  `ingredientsHashOf` also hashes the step texts as written and
+  `_logWindows` compares them by identity (neither matches a word);
+  `_zestPlusFruit`'s and the egg-parts rule's `plus.text.toLowerCase()`
+  (a line's plus part read for fixed ASCII words); `labelScope`'s step label
+  (compared with a group heading lower-cased the same way: both stay — six
+  recipes print an accented step label equal to an accented heading, 0375,
+  0930, 0936, 0939, 1142, 1168; the label folded alone moves no probe line and
+  no replay line, mutant B7: a NOTE); the FTS index (not the engine). The
+  regexes that spell an accent spell both forms (`pur[eé]e`, `saut[eé]\w*`): a
+  folded text still matches. QUOTED STRINGS: every other quoted step text is
+  `raw` (`_rawSentence`, the dip text; its fallback `index.sentence(at)` is
+  reached only when the raw split is shorter, which the fold cannot cause) or
+  digits and units (`_keptInPanBasis`, `_baconKept`); `_eatenPlusPart` reads
+  the line. A hand-typed accented step prints its accents, in the lower case
+  the base already printed.
+- **RULE B — THE REACH.** On the corpus as written (the kit's fold_probe.dart,
+  1,878 scopes, 213,525 answers, base vs tip): 14 namings in 14 scopes move
+  ([] → the sentences: crème fraîche ×5, frisée ×2, jalapeños ×4, sazón ×2,
+  salçası ×1 — `salca` is named because the dotless ı is no word character)
+  and one coating note under a hold the probe forces (0436§Rye Crepes line 3,
+  null → "2 tablespoons crème fraîche is used outside the dredge, eaten"); NO
+  stored value moves (THE GATE). The accent twin (SYNTHESIZED: each word
+  head's first foldable letter accented in the steps): the base loses 14,181
+  answers in 19 reader families, the tip 0; fold(R) (the steps ASCII-folded,
+  case kept): the base 15, the tip 0. The printed notes of the twin keep the
+  twin's spelling (tip vs tip_accent: 0 differing once folded).
+- **THE PINS.** packages/salt_shared/test/servings_parser_test.dart, group
+  "v129 M113 RULE A …" (15 tests, the batch's; the gate's Q6 test makes 16 —
+  the owner-gate bullet): the hand-typed table WHOLE (278 rows,
+  SYNTHESIZED and stated; `wholeYieldCount` and, on the same text, the shipped
+  `parseYieldCount`), the 13 REAL corpus look-alikes by file and text, and the
+  brief's 12 SYNTHESIZED look-alikes with two controls.
+  apps/server/test/nutrition_v129_test.dart (new, 45 tests): eight servings
+  edits through the real recipe PUT then a plain recompute (each SYNTHESIZED
+  and stated; the GET's basis, kind and unit and the stored basis and flag —
+  pumpkin-bread "MAKES 1.5 LOAVES" and "MAKES 1 1/2 LOAVES" (1, per_batch,
+  `batch`; the base `loaf`), chunky-guacamole "MAKES 3 1/2 CUPS" and "MAKES 3
+  ½ CUPS" (1, per_batch, `batch`; the base (3, per_serving, `cup`)), "MAKES
+  2-3 CUPS" and "MAKES 2 - 3 CUPS" (the base (2, per_serving, `cup`)), "MAKES
+  3 1/2 CUPS; SERVES 4 TO 6" (4, per_serving, null) and pumpkin-bread "MAKES 1
+  1/2-POUND LOAF" (1, per_batch, `loaf`) on both trees); the 14 naming cells
+  and four coating notes (0436's accents; 0415's "2 cups marsala", the
+  base's lower case; 0391 line 7 "1 tablespoon oil …" and 0540-sichuan line 16
+  "3 tablespoons vegetable oil …", a mention in a later sentence of its step,
+  the same on both trees — the closer's pin of (f)'s split memo); THE
+  PROPERTY over every corpus scope (fold(R) and the accent twin, 0 and 0
+  answers differ; the base 15 and 14,181); one case per
+  reader family on the accent twin (19); the four mirrors (an accented "óil"
+  in 0053's real sentence; 0198 step 1's accent twin "… coated çhop … the
+  remaining 7 çhops." — the brief's "chóps" reads 7 on the base too and tells
+  no mirror apart); 0442's "Stir in CRÈME FRAÎCHE and mustard." (the case
+  lowered BEFORE the fold). ONE RE-PIN, tagged `RE-PIN (M113 batch, v129)`
+  (RULED Q4, the suite count unchanged): nutrition_v28_rule_c_test.dart
+  I4(a)'s per-head oracle folds as the index does (it lower-cased the steps
+  itself and failed on 0127-coq-au-riesling `fraiche`, [] for [(4, 2)]). No
+  contract golden, no app test moves. v128's P1 corpus property passes
+  unedited (the whole-corpus null case of RULE A).
+- **THE MUTANTS (each on a snapshot copy of the file, restored by copy + cmp +
+  md5 from a signal trap; run against the final test files).** RULE A, 56 on
+  servings_parser.dart: one per alternative (M01–M05), per class inside it
+  (each dash, each optional whitespace, each trailing digit, the period
+  unescaped, each slash, the denominator, the lookahead's hyphen and digit
+  apart and whole, the vulgar lookahead, the class as ½ alone and each of its
+  18 characters out) and per guard (the digits test, the count's end with and
+  without a DOZEN, search for prefix, the arm skipped, the pattern read on the
+  text as typed): 52 KILLED BY A VALUE in the table test (e.g. the mixed
+  lookahead's digit dropped: "MAKES 24 1/16-OUNCE TRUFFLES" null for 24; the
+  count's end not less the DOZEN: "MAKES 3 DOZEN 1/2 OUNCE TRUFFLES" null for
+  36), 4 STATED, each differing on 0 of the 532 distinct texts (corpus and
+  table; the kit's model, re-run): `\s+` as `\s*` in the mixed and the vulgar
+  alternative (the count token is a maximal digit run and a vulgar character
+  after it joins the token, so neither can differ) and the mixed number's
+  numerator and denominator `\d+` as `\d` (told only by a two-digit part
+  nobody types, "MAKES 3 11/16 CUPS": notes). RULE B, 9 on engine.dart, each
+  KILLED BY A VALUE: (a) unfolded (0127 `fraiche` [] for [(4, 2)], 36 tests),
+  (b)–(e) each unfolded (the mirrors' pin: false for true, [false] for [true],
+  null for 7, null at index 6 for 7), (a) with the fold BEFORE the case
+  (0442's capitals [] for [(3, 5)]; the property too: 17 twin answers), (f)
+  reverted to `match[0]` (0436's "creme fraiche" for "crème fraîche") and (f)
+  without its `toLowerCase()` (0415's "2 cups Marsala" for "2 cups marsala");
+  and verifier round 1's (f) memo keyed by the sentence index for the step
+  (a throw alone on the whole suite before the closer's pin; now 0391's "p of
+  dough with  is used …" for "1 tablespoon oil is used …"). Its two others,
+  (f) sliced from sentence 0 and `written` recording sentence 0, throw on
+  nutrition_v129_test.dart and die by a value on the whole suite
+  (nutrition_v24_writepath_test H1) — a NOTE.
+  B7, the site left folded (`labelScope`'s label alone): 0 probe lines in
+  three modes and 0 replay lines — a NOTE. (All of these ran on the tree as
+  built; the gate's Q6 statement changed the first alternative after them —
+  the owner-gate bullet has the mutants run on it.)
+- **THE COST.** One fold pass per step at the index's one `lower` build and
+  (f)'s one split per step per parse; the regex is linear (five alternatives,
+  each a bounded run then one lookahead). The cap tests, each run ALONE at
+  normal priority on the base and on the tip: v25 cost +14 (base 7 s, tip 6 s
+  wall), v27 cost +11 (11 s, 12 s), v26 cost +93 (05:21, 322 s; 06:11, 373 s)
+  — every `ms < backstopMs` (10,000 ms) and every count bound passes on both;
+  no count bound moves (no new reader).
+- **THE GATE on SNAPW2 (.claude/diag/2026-11-20/pb2a/snap33w2.db, md5
+  49dfe763d284f31d964383b3b063bde8 before and after).** The base and the tip
+  each replay both orders byte-identical, calls 0 (0 bytes); rows, recs,
+  sections, calls, notes and buckets equal the v128 set on both (`rows
+  differing: 0`, `recs differing: 0`); the tip's panel dump is the v128 panel
+  (38,610 lines, md5 34be628a110e3b7f339db783dc485608); RULE A alone (the base
+  + RULE A) the same. matcherVersion 111, no stamp moves: NO reference set is
+  written — v128's stays THE reference. The servings probe `--built` exits 0
+  (561 rows: the built `wholeYieldCount` equals the ruled model on every one);
+  the fold probe's three modes reproduce the kit's tip outputs byte for byte
+  (md5 6a618843f9c19f3d3b911cc2a63cf93b, 1865f75b80dd1807ded30a978ad5cdfb,
+  05307062e98f08c9963236d68381d70a), tip vs tip_accent 0 and tip vs tip_fold 0
+  once folded; the mirror probe's two modes reproduce the kit's (78,400
+  answers).
+- **GATE-P (sw5–sw14, each tree on a `.backup` copy of its own replayed
+  database, 12 shards; sw10 and sw14 alone):** every line set IDENTICAL base
+  vs tip — sw5 33,099, sw6 39,028, sw7 1,950, sw8 59,346, sw8r 5,433, sw9 176,
+  sw10 319, sw11 42,044, sw12 45,883, sw13 767, sw14 2,397 lines (2,396
+  combos, failing 0 on both).
+- **SUITES (run whole after the last lib or test change).** Server +4,068 ~4
+  (the base's +4,023 ~4 plus the 45 tests of nutrition_v129_test.dart; the one
+  re-pin is no added test), salt_shared +315 (the base's +300 plus the 15 of
+  the new group), app +694 (unchanged); analyzers clean; `dart format` changes
+  none of the five changed or new Dart files; the changed or new server test
+  files load without the corpus (nutrition_v129_test.dart "All tests skipped",
+  +0 ~45; with nutrition_v28_rule_c_test.dart +1 ~65). (The batch's return;
+  the gate's Q6 test adds one to salt_shared — the owner-gate bullet.)
+- **NO MIGRATION, NO DEPLOY STEP OF ITS OWN.** Both rules are code; the deploy
+  needs `dart_frog build` as every lib change does. No stored value moves on
+  the replay base; a stored basis or unit moves only for a person's servings
+  edit in a form RULE A reads, at its next compute.
+- **The owner gate (2026-11-22 and 2026-11-23).** No reference set is written
+  (no stored value moves: the v128 set stays the reference). THE TREE as
+  returned: `git diff e1f2da2` is cmp-identical to the first 44,643 B of
+  verifier round 2's saved patch and the untracked nutrition_v129_test.dart to
+  its rest; the lib diff's changed lines equal the measured kit patch's. TWO
+  LIB EDITS BY HAND, and every figure below that is the gated tree's is
+  measured on the tree that holds both (the twin's scratch-fold replay, below,
+  ran before Q6 on the base worktree: the twin's servings texts are the
+  cookbook's, and Q6 reads none of them). (1) A doc comment and no statement:
+  `_StepIndex.lower`'s comment said "lower-cased once" and now says the text is
+  accent-folded too. (2) Q6, ONE CHARACTER CLASS, ruled at the gate
+  (orchestrator_rulings.md): `_countContinued`'s dash alternative reads a digit
+  OR a vulgar fraction after the dash. Hand-edit verifier round 1's neighbour
+  named the form ("MAKES 1-½ CUPS" read a whole 1); measured before the ruling,
+  "MAKES 2-½ CUPS" — what autocorrect makes of "2-1/2" — read a whole 2 and the
+  unit `cup` ("Per cup · makes 2-½ cups" over half the batch), where Q1 had
+  ruled the dash and the vulgar fraction each IN: of the four pairs of {a
+  space, a dash} and {a typed a/b, a vulgar character} the batch built three.
+  ONE TEST added by hand to servings_parser_test.dart's v129 group (SYNTHESIZED
+  and stated): 13 forms each no whole count, with `parseYieldCount`'s shipped
+  pair; each of the 18 characters behind a hyphen and behind a spaced en dash;
+  and four forms that keep 2 (a mark with nothing after it, a count word,
+  U+2011, U+2212). THE REPLAYS, the gate's own, on SNAPW2: G0 from a worktree
+  of e1f2da2 and G1 the tree — replayed after each hand edit, the last time
+  after Q6 with the two lib files' md5s printed at its start and the lib diff
+  cmp-equal to the saved gated patch (regate_q6.out) — each main == rev and
+  equal to the v128 set in rows, recs, sections, calls (0 bytes), notes and
+  buckets; each panel dump `cmp`-equal to v128_panel.tsv (38,610 lines, md5
+  34be628a110e3b7f339db783dc485608); `panel_digest.sh --stamp same` G0 → G1 0 T
+  and 0 S lines, PASS. A replay takes about 40 s on either tree: the cap files'
+  longer wall does not show on the library. The kit's servings probe `--built`
+  still exits 0 on its 561 rows, its output cmp-equal to the batch's (its model
+  predates Q6; none of its rows has the form). TWO PROBES OF THE GATE'S OWN (no
+  kit code, the shipped API alone). (A) THE SERVINGS PROBE
+  (.claude/diag/2026-11-22/m113/owner/owner_servings.dart, one file run by the
+  base and by the tip): on the 260 distinct servings texts of the corpus YAML
+  (recipes and subsections, a census of the gate's own) the whole count, the
+  yield count, the serves count, the unit, the words, the default basis, its
+  kind and its unit are the same on the base and on the tip, 260 of 260; on a
+  table of the gate's own, written from the rulings without the kit's (73
+  hand-typed texts, 45 wanting no count and 28 a count; ten of them Q6's, added
+  with that ruling) the tip's whole count is the wanted value on 73 of 73; 41
+  move against the base, each from a count to none, and the 28 that keep a
+  count read the same on both trees. Of the tip's 38 unit yields with no whole
+  count and no serves count every one reads (1, per_batch, `batch`); the base
+  read 28 of them as a serving of the unit ("Per cup · makes 3 1/2 cups" over a
+  third of the batch), one as a loaf ("MAKES 1 1/2 LOAVES") and 9 as the batch
+  already. (B) THE TWIN LIBRARY (owner_twin.dart): a copy of SNAPW2 in which
+  every word of three or more letters a–z of every ingredient item, as
+  `normalizeItem` reads the item, is spelled with an accent wherever a step or
+  a subsection's step writes it (the LAST of its letters a e i o u n c; the
+  kit's twin accents the first), each recipe that changes saved again — 1,176
+  of the 1,198 recipes, 5,393 steps, 38,129 words; the twin was built three
+  times, for three replay sessions, with the same four counts — then replayed
+  by each tree against the v128 set (both orders agree on each). THE BASE
+  differs on 1,102 of the 14,567 rows, in 484 recipes, on 462 recs and 9
+  sections: what the unfolded steps would cost a library that spells its heads
+  with accents. THE TIP (replayed again after Q6: the same TSVs and buckets)
+  differs on 4 rows and 2 recs — salade-lyonnaise's pancetta and oil,
+  sourdough-starter's two flours — on 3 notes that print the twin's own accents
+  (0 once folded) and, following from those four rows, in the buckets
+  (sourdough-starter reads complete for partial). The four are the two readers
+  of FIXED ENGLISH WORDS the batch leaves: `_baconKept` lower-cases its own
+  step text, and `_discardedMediumBody` hands the raw steps to `_feedsStarter`
+  (`_remainingStarterDiscard`, "discard the remaining starter"). With those two
+  scratch-folded in the gate's base worktree (the batch's lib diff plus two
+  statements, restored after) the twin replays to the v128 rows, recs, sections
+  and buckets exactly. RULED AND STATED: a reader of fixed English words is not
+  folded — "pancettá" and "startér" are spellings no cookbook and no keyboard
+  produces; every reader that takes a line's HEAD is, and the twin reaches no
+  other difference on the library. MUTANTS — 27 run on the gated tree, each
+  diff read before its result, each KILLED BY A VALUE (no compile error, no
+  throw alone). Four neighbours of the batch's 56 and 9 and of the two verifier
+  rounds' own: a space and a digit taken as a continuation (pumpkin-bread
+  edited to "MAKES 1 1/2-POUND LOAF" reads `batch` for `loaf`; 0828
+  gingersnaps' "MAKES 80 1½-INCH COOKIES" none for 80); the index's sentences
+  split from the unfolded steps (0436's note, null for its text); the index's
+  raw text folded at construction (the note reads "creme fraiche" for "crème
+  fraîche"); only the first step folded (0127 `fraiche`, [] for [(4, 2)]). The
+  batch's M37 run again — RULE A read ANYWHERE after the count, the same
+  pumpkin-bread value (round 1 found the gate's first mutant byte-identical to
+  it). And 22 on Q6: the class reverted ("MAKES 2-½ CUPS" 2 for none), its
+  digit dropped (chunky-guacamole edited to "MAKES 2-3 CUPS" reads (2,
+  per_serving, `cup`) for (1, per_batch, `batch`)), ½ alone ("MAKES 2—¾ CUPS" 2
+  for none), the space alternative's size exemption given to the dash ("MAKES
+  2-½-CUP JARS" 2 for none) and one per character of the 18, each 2 for none on
+  a text holding its own character. No pin beyond Q6's test was added by hand;
+  the batch's own mutants ran on the tree as built, before Q6. GATE-P's TIP
+  SIDE AGAIN after Q6 (gatep_q6.sh: sw5–sw14, each on a `.backup` copy of the
+  Q6 tree's own replayed database): every line set cmp-equal to the batch's
+  saved tip set, which the batch showed identical to the base's; sw14 2,396
+  combos, failing 0. The cap files pass inside the whole server suite below;
+  their stand-alone timings are the batch's, on the tree as built. HAND-EDIT
+  VERIFIER ROUND 1 (wf_5ab1469c-5d1: two agents on claude-opus-5-5; 452,231
+  tokens), on the tree before Q6: the code verifier re-ran both probes (every
+  output cmp-equal to the gate's), decided the 63 wanted counts of the table as
+  it then stood before reading them (0 disagree), re-ran the five mutants and
+  ran six neighbours of its own with the probes as their oracle — two killed by
+  a value and four that move no probe line, one of them the form Q6 now reads;
+  it found ONE LOW (the gate's first mutant repeats the batch's M37); the text
+  verifier found that LOW again, ONE MED and one more LOW; each is corrected:
+  the Decision-log bullet and the commit message said no cookbook text has
+  either rule's shape, where 14 namings move under RULE B on the cookbook as
+  written (no stored value does); the mutant count; and this block's list of
+  the sites left unfolded, which omitted the fixed-word tests on the raw steps
+  — the twin above found one of them. ROUND 2 (wf_668145cb-22e: two agents;
+  444,852 tokens), on the tree with Q6: the code verifier PASSED, nothing at
+  LOW or above — the four pairs measured on three trees (the base reads each as
+  a whole 2, the tree as built three as none and "2-½" as 2, the gated tree
+  each as none), the ten Q6 rows' wanted counts decided before reading them (10
+  of 10), the servings probe re-run on both trees and the replay re-run
+  (cmp-equal), the twin's replay after Q6 compared with the one before it
+  (equal), every line of the corpus YAML searched for a digit, a dash and a
+  vulgar fraction (0), the 27 mutants re-run, THE BATCH'S 56 RULE A MUTANTS
+  regenerated on the Q6 tree (52 still die by a value; the four stated
+  equivalents still move no probe line), eight neighbours of its own on Q6 —
+  six killed by a value and two that move no probe line (a vulgar fraction
+  behind the slash; the regex's flags) — and sw14 and sw9 re-run (cmp-equal);
+  the text verifier found ONE LOW, corrected: the PINS bullet counted the
+  salt_shared group's tests as 15, where Q6's test makes 16. ROUND 3
+  (wf_3317452a-cac: one agent; 154,415 tokens), that delta's text: ONE LOW,
+  corrected — this bullet's round-2 account said both probes were re-run, where
+  the code verifier re-ran the servings probe and compared the twin's saved
+  replays. SUITES at the gated tree (run whole after the last change to a lib
+  or test file, Q6's): server +4,068 ~4 (the base's +4,023 ~4 plus the 45 tests
+  of nutrition_v129_test.dart), salt_shared +316 (+300 plus the group's 15 and
+  Q6's one), app +694; analyzers clean; `dart format` changes none of the five
+  changed or new Dart files; the changed or new test files load without the
+  corpus (server +1 ~65 on two files, salt_shared +122 ~2); after the last docs
+  edit the docs-reading files re-run: server +1,067 ~1, salt_shared +132, app
+  +83.
+
 **Matcher v128 — Yield label (batch YL1, the per-loaf label the owner
 approved on 2026-11-21 — groups 1–4 "Approve as shown", group 5 "A · Per
 batch" — docs/mockups/per-loaf-label.html, a byte-identical copy of the
@@ -5538,7 +5909,8 @@ This section cites symbols, never a line number.)**
   serving", the search hint "per serving, e.g. calories:<400" and the
   settings text "computed per serving". A person's servings edit with a
   hyphen range or a decimal ("MAKES 2-3 CUPS", "MAKES 1.5 CUPS") reads as
-  the whole count 2 / 1 (no corpus text has either form).
+  the whole count 2 / 1 (no corpus text has either form). (v129, M113: now
+  reads per batch — RULE A)
 - **THE GATE on SNAPW2 (the fixer's G0 = the base, G1 = the tip; each both
   orders byte-identical, calls 0).** Rows, sections, calls, notes and the
   buckets equal the v125 set on both; recs differ on exactly the nine
@@ -5824,7 +6196,8 @@ This section cites symbols, never a line number.)**
   whole count — "MAKES 3 1/2 CUPS" is 3, so its label would read "Per cup ·
   makes 3 1/2 cups" over a third of the batch — as the hyphen range and the
   decimal of STATED CONSEQUENCES do; no corpus servings text prints an ASCII
-  fraction (the backlog). ROUND 6 (wf_625ac0af-2c7: two agents; 400,220
+  fraction (the backlog). (v129, M113: now reads per batch — RULE A)
+  ROUND 6 (wf_625ac0af-2c7: two agents; 400,220
   tokens), the delta: the text verifier PASSED again; the code verifier
   re-derived the new expectation by hand, re-ran the thirty-one (each killed by
   a value), re-measured the ASCII-fraction reading and ran six neighbours of
@@ -6663,6 +7036,7 @@ number.)**
   `_names`), so that line before a bare part is unseen by ALL and the onions
   are zeroed ([0]), where the same sentence with serranos is refused ([]); the
   base zeroes the onions in both (and the serranos in the second); the backlog.
+  (v129, M113: folded — RULE B)
   By hand: the one lib statement and its comment; the 18 cases and their group;
   in this block the header's rulings clause, the three "recommended" words of
   the fail-open bullet, the `_headWordsOf` clause of R1, the lazy-reach and

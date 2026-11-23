@@ -455,10 +455,13 @@ class _StepIndex {
   /// subsection (a stated exception).
   final List<String> raw;
 
-  /// [raw], lower-cased once.
+  /// [raw], lower-cased and accent-folded once (v129, M113 RULE B: a step
+  /// that spells a head with its accent names it as the ingredient does;
+  /// [foldAccents] maps one character to one, so an offset here indexes
+  /// [raw] too).
   late final List<String> lower = () {
     _count('lower');
-    return [for (final step in raw) step.toLowerCase()];
+    return [for (final step in raw) foldAccents(step.toLowerCase())];
   }();
 
   /// The sentences of each step of [lower].
@@ -2223,13 +2226,13 @@ final RegExp _governedAfter = RegExp(
 /// [_Fat.heatsToFry] for the tests: [sentence] as written, [head] a fat.
 @visibleForTesting
 bool heatsFatToFryForTest(String sentence, String head) =>
-    _fats[head]?.heatsToFry(sentence.toLowerCase()) ?? false;
+    _fats[head]?.heatsToFry(foldAccents(sentence.toLowerCase())) ?? false;
 
 /// [_Fat.heatsToFry] of each of [heads] on ONE shared reading of
 /// [sentence], in order — the per-sentence memo's sharing, for the tests.
 @visibleForTesting
 List<bool> heatsFatsToFryForTest(String sentence, List<String> heads) {
-  final s = sentence.toLowerCase();
+  final s = foldAccents(sentence.toLowerCase());
   final r = _HeatReading(s);
   return [for (final h in heads) _fats[h]!.heatsToFry(s, () => r)];
 }
@@ -3427,12 +3430,12 @@ final RegExp _strainsLiquid = RegExp(
         // crumbs the chops are coated in, a sentence after its "shallow
         // dish".
         if (medium != DiscardedMedium.coating || !dredges[i])
-          for (final sentence in sentences)
+          for (final (j, sentence) in sentences.indexed)
             // The head is written in any sentence the mention reads: a
             // substring test first, so the amount run never scans a
             // sentence without it.
             if (sentence.contains(head))
-              if (mention.firstMatch(sentence) case final match?) (i, match),
+              if (mention.firstMatch(sentence) case final match?) (i, j, match),
     ];
   });
   // The mention is THIS line's only when no other line of its ingredient
@@ -3453,7 +3456,12 @@ final RegExp _strainsLiquid = RegExp(
     final parsed =
         <({int step, (String, String?) amount, Amount part, String text})>[];
     final amounts = <(String, String?)>{};
-    for (final (step, match) in written) {
+    // M113 RULE B: the printed text is the mention as the cookbook spells
+    // it, lower-cased as the base printed it — the same offsets of the
+    // unfolded lower-cased sentence ([foldAccents] maps one character to
+    // one and folds no sentence break); each step split once per parse.
+    final unfolded = <int, List<String>>{};
+    for (final (step, j, match) in written) {
       _count('eatenParses');
       final part = parseIngredientLine(
         '${match[1]}$head',
@@ -3464,7 +3472,9 @@ final RegExp _strainsLiquid = RegExp(
           step: step,
           amount: (part.quantity, part.unit),
           part: part,
-          text: match[0]!,
+          text: (unfolded[step] ??= index.raw[step].toLowerCase().split(
+            _sentenceBreak,
+          ))[j].substring(match.start, match.end),
         ));
       }
     }
@@ -14959,7 +14969,7 @@ final RegExp _servedWith = RegExp(r'\bwith\s+(about\s+)?$');
 /// [_repeatsOf]'s N on a step sentence as the index holds it (lower-cased).
 @visibleForTesting
 int? repeatsOfForTest(String sentence) =>
-    _repeatsOf(sentence.toLowerCase())?.$1;
+    _repeatsOf(foldAccents(sentence.toLowerCase()))?.$1;
 
 /// v98 (Run 071/072 P4): the counted repeats of one step's [sentences] —
 /// (sentence, rounds), in sentence order — the rounds each makes beyond the
@@ -15020,7 +15030,7 @@ List<(int, int)> _repeatRoundsIn(List<String> sentences) {
 /// each sentence's rounds, or null.
 @visibleForTesting
 List<int?> repeatRoundsForTest(String step) {
-  final sentences = step.toLowerCase().split(_sentenceBreak);
+  final sentences = foldAccents(step.toLowerCase()).split(_sentenceBreak);
   final rounds = {for (final (j, r) in _repeatRoundsIn(sentences)) j: r};
   return [for (var j = 0; j < sentences.length; j++) rounds[j]];
 }

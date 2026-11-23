@@ -756,4 +756,425 @@ void main() {
       });
     });
   });
+
+  // v129 (batch M113, RULE A): a digit count continued as a hand-typed
+  // fraction, range or decimal is no whole count ("MAKES 3 1/2 CUPS"); a
+  // fraction followed directly by a hyphen is a SIZE and keeps the count
+  // ("MAKES 4 1/2-CUP JARS" is four jars). parseYieldCount is unchanged.
+  group('v129 M113 RULE A a typed fraction, range or decimal', () {
+    // SYNTHESIZED (stated exception, N8): every row of this table is a
+    // person's edit of a servings text — the corpus prints no ASCII fraction,
+    // no en or em dash and no slash in any servings line. The table is the
+    // M113 kit's hand_typed.tsv whole (278 rows); each want is the ruled
+    // model's (kit servings_probe.tip.out, whole_new), and parseYieldCount's
+    // (min, max) is the shipped value on the same text.
+    test('the hand-typed table: wholeYieldCount and parseYieldCount', () {
+      for (final (servings, whole, yieldCount) in <(String, int?, (int, int)?)>[
+        // Each continuation form x a unit word / a non-unit noun / DOZEN x no
+        // prefix / ABOUT / ENOUGH FOR; then the serves clauses and the specials.
+        ('MAKES 3 1/2 CUPS', null, (3, 3)),
+        ('MAKES 3 1/2 LOAVES', null, (3, 3)),
+        ('MAKES 3 1/2 POUNDS', null, (3, 3)),
+        ('MAKES 3 1/2 COOKIES', null, (3, 3)),
+        ('MAKES 3 1/2 DOZEN COOKIES', null, (3, 3)),
+        ('MAKES 3-1/2 CUPS', null, (3, 3)),
+        ('MAKES 3-1/2 LOAVES', null, (3, 3)),
+        ('MAKES 3-1/2 POUNDS', null, (3, 3)),
+        ('MAKES 3-1/2 COOKIES', null, (3, 3)),
+        ('MAKES 3-1/2 DOZEN COOKIES', null, (3, 3)),
+        ('MAKES 3–1/2 CUPS', null, (3, 3)),
+        ('MAKES 3–1/2 LOAVES', null, (3, 3)),
+        ('MAKES 3–1/2 POUNDS', null, (3, 3)),
+        ('MAKES 3–1/2 COOKIES', null, (3, 3)),
+        ('MAKES 3–1/2 DOZEN COOKIES', null, (3, 3)),
+        ('MAKES 2-3 CUPS', null, (2, 2)),
+        ('MAKES 2-3 LOAVES', null, (2, 2)),
+        ('MAKES 2-3 POUNDS', null, (2, 2)),
+        ('MAKES 2-3 COOKIES', null, (2, 2)),
+        ('MAKES 2-3 DOZEN COOKIES', null, (2, 2)),
+        ('MAKES 2–3 CUPS', null, (2, 2)),
+        ('MAKES 2–3 LOAVES', null, (2, 2)),
+        ('MAKES 2–3 POUNDS', null, (2, 2)),
+        ('MAKES 2–3 COOKIES', null, (2, 2)),
+        ('MAKES 2–3 DOZEN COOKIES', null, (2, 2)),
+        ('MAKES 1.5 CUPS', null, (1, 1)),
+        ('MAKES 1.5 LOAVES', null, (1, 1)),
+        ('MAKES 1.5 POUNDS', null, (1, 1)),
+        ('MAKES 1.5 COOKIES', null, (1, 1)),
+        ('MAKES 1.5 DOZEN COOKIES', null, (1, 1)),
+        ('MAKES 1/2 CUPS', null, (1, 1)),
+        ('MAKES 1/2 LOAVES', null, (1, 1)),
+        ('MAKES 1/2 POUNDS', null, (1, 1)),
+        ('MAKES 1/2 COOKIES', null, (1, 1)),
+        ('MAKES 1/2 DOZEN COOKIES', null, (1, 1)),
+        ('MAKES 3 CUPS', 3, (3, 3)),
+        ('MAKES 3 LOAVES', 3, (3, 3)),
+        ('MAKES 3 POUNDS', 3, (3, 3)),
+        ('MAKES 3 COOKIES', 3, (3, 3)),
+        ('MAKES 3 DOZEN COOKIES', 36, (36, 36)),
+        ('MAKES 3½ CUPS', null, (4, 4)),
+        ('MAKES 3½ LOAVES', null, (4, 4)),
+        ('MAKES 3½ POUNDS', null, (4, 4)),
+        ('MAKES 3½ COOKIES', null, (4, 4)),
+        ('MAKES 3½ DOZEN COOKIES', null, (42, 42)),
+        ('MAKES 2 TO 3 CUPS', null, (2, 3)),
+        ('MAKES 2 TO 3 LOAVES', null, (2, 3)),
+        ('MAKES 2 TO 3 POUNDS', null, (2, 3)),
+        ('MAKES 2 TO 3 COOKIES', null, (2, 3)),
+        ('MAKES 2 TO 3 DOZEN COOKIES', null, (24, 36)),
+        ('MAKES ABOUT 3 1/2 CUPS', null, (3, 3)),
+        ('MAKES ABOUT 3 1/2 LOAVES', null, (3, 3)),
+        ('MAKES ABOUT 3 1/2 POUNDS', null, (3, 3)),
+        ('MAKES ABOUT 3 1/2 COOKIES', null, (3, 3)),
+        ('MAKES ABOUT 3 1/2 DOZEN COOKIES', null, (3, 3)),
+        ('MAKES ABOUT 3-1/2 CUPS', null, (3, 3)),
+        ('MAKES ABOUT 3-1/2 LOAVES', null, (3, 3)),
+        ('MAKES ABOUT 3-1/2 POUNDS', null, (3, 3)),
+        ('MAKES ABOUT 3-1/2 COOKIES', null, (3, 3)),
+        ('MAKES ABOUT 3-1/2 DOZEN COOKIES', null, (3, 3)),
+        ('MAKES ABOUT 3–1/2 CUPS', null, (3, 3)),
+        ('MAKES ABOUT 3–1/2 LOAVES', null, (3, 3)),
+        ('MAKES ABOUT 3–1/2 POUNDS', null, (3, 3)),
+        ('MAKES ABOUT 3–1/2 COOKIES', null, (3, 3)),
+        ('MAKES ABOUT 3–1/2 DOZEN COOKIES', null, (3, 3)),
+        ('MAKES ABOUT 2-3 CUPS', null, (2, 2)),
+        ('MAKES ABOUT 2-3 LOAVES', null, (2, 2)),
+        ('MAKES ABOUT 2-3 POUNDS', null, (2, 2)),
+        ('MAKES ABOUT 2-3 COOKIES', null, (2, 2)),
+        ('MAKES ABOUT 2-3 DOZEN COOKIES', null, (2, 2)),
+        ('MAKES ABOUT 2–3 CUPS', null, (2, 2)),
+        ('MAKES ABOUT 2–3 LOAVES', null, (2, 2)),
+        ('MAKES ABOUT 2–3 POUNDS', null, (2, 2)),
+        ('MAKES ABOUT 2–3 COOKIES', null, (2, 2)),
+        ('MAKES ABOUT 2–3 DOZEN COOKIES', null, (2, 2)),
+        ('MAKES ABOUT 1.5 CUPS', null, (1, 1)),
+        ('MAKES ABOUT 1.5 LOAVES', null, (1, 1)),
+        ('MAKES ABOUT 1.5 POUNDS', null, (1, 1)),
+        ('MAKES ABOUT 1.5 COOKIES', null, (1, 1)),
+        ('MAKES ABOUT 1.5 DOZEN COOKIES', null, (1, 1)),
+        ('MAKES ABOUT 1/2 CUPS', null, (1, 1)),
+        ('MAKES ABOUT 1/2 LOAVES', null, (1, 1)),
+        ('MAKES ABOUT 1/2 POUNDS', null, (1, 1)),
+        ('MAKES ABOUT 1/2 COOKIES', null, (1, 1)),
+        ('MAKES ABOUT 1/2 DOZEN COOKIES', null, (1, 1)),
+        ('MAKES ABOUT 3 CUPS', 3, (3, 3)),
+        ('MAKES ABOUT 3 LOAVES', 3, (3, 3)),
+        ('MAKES ABOUT 3 POUNDS', 3, (3, 3)),
+        ('MAKES ABOUT 3 COOKIES', 3, (3, 3)),
+        ('MAKES ABOUT 3 DOZEN COOKIES', 36, (36, 36)),
+        ('MAKES ABOUT 3½ CUPS', null, (4, 4)),
+        ('MAKES ABOUT 3½ LOAVES', null, (4, 4)),
+        ('MAKES ABOUT 3½ POUNDS', null, (4, 4)),
+        ('MAKES ABOUT 3½ COOKIES', null, (4, 4)),
+        ('MAKES ABOUT 3½ DOZEN COOKIES', null, (42, 42)),
+        ('MAKES ABOUT 2 TO 3 CUPS', null, (2, 3)),
+        ('MAKES ABOUT 2 TO 3 LOAVES', null, (2, 3)),
+        ('MAKES ABOUT 2 TO 3 POUNDS', null, (2, 3)),
+        ('MAKES ABOUT 2 TO 3 COOKIES', null, (2, 3)),
+        ('MAKES ABOUT 2 TO 3 DOZEN COOKIES', null, (24, 36)),
+        ('MAKES ENOUGH FOR 3 1/2 CUPS', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3 1/2 LOAVES', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3 1/2 POUNDS', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3 1/2 COOKIES', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3 1/2 DOZEN COOKIES', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3-1/2 CUPS', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3-1/2 LOAVES', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3-1/2 POUNDS', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3-1/2 COOKIES', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3-1/2 DOZEN COOKIES', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3–1/2 CUPS', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3–1/2 LOAVES', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3–1/2 POUNDS', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3–1/2 COOKIES', null, (3, 3)),
+        ('MAKES ENOUGH FOR 3–1/2 DOZEN COOKIES', null, (3, 3)),
+        ('MAKES ENOUGH FOR 2-3 CUPS', null, (2, 2)),
+        ('MAKES ENOUGH FOR 2-3 LOAVES', null, (2, 2)),
+        ('MAKES ENOUGH FOR 2-3 POUNDS', null, (2, 2)),
+        ('MAKES ENOUGH FOR 2-3 COOKIES', null, (2, 2)),
+        ('MAKES ENOUGH FOR 2-3 DOZEN COOKIES', null, (2, 2)),
+        ('MAKES ENOUGH FOR 2–3 CUPS', null, (2, 2)),
+        ('MAKES ENOUGH FOR 2–3 LOAVES', null, (2, 2)),
+        ('MAKES ENOUGH FOR 2–3 POUNDS', null, (2, 2)),
+        ('MAKES ENOUGH FOR 2–3 COOKIES', null, (2, 2)),
+        ('MAKES ENOUGH FOR 2–3 DOZEN COOKIES', null, (2, 2)),
+        ('MAKES ENOUGH FOR 1.5 CUPS', null, (1, 1)),
+        ('MAKES ENOUGH FOR 1.5 LOAVES', null, (1, 1)),
+        ('MAKES ENOUGH FOR 1.5 POUNDS', null, (1, 1)),
+        ('MAKES ENOUGH FOR 1.5 COOKIES', null, (1, 1)),
+        ('MAKES ENOUGH FOR 1.5 DOZEN COOKIES', null, (1, 1)),
+        ('MAKES ENOUGH FOR 1/2 CUPS', null, (1, 1)),
+        ('MAKES ENOUGH FOR 1/2 LOAVES', null, (1, 1)),
+        ('MAKES ENOUGH FOR 1/2 POUNDS', null, (1, 1)),
+        ('MAKES ENOUGH FOR 1/2 COOKIES', null, (1, 1)),
+        ('MAKES ENOUGH FOR 1/2 DOZEN COOKIES', null, (1, 1)),
+        ('MAKES ENOUGH FOR 3 CUPS', 3, (3, 3)),
+        ('MAKES ENOUGH FOR 3 LOAVES', 3, (3, 3)),
+        ('MAKES ENOUGH FOR 3 POUNDS', 3, (3, 3)),
+        ('MAKES ENOUGH FOR 3 COOKIES', 3, (3, 3)),
+        ('MAKES ENOUGH FOR 3 DOZEN COOKIES', 36, (36, 36)),
+        ('MAKES ENOUGH FOR 3½ CUPS', null, (4, 4)),
+        ('MAKES ENOUGH FOR 3½ LOAVES', null, (4, 4)),
+        ('MAKES ENOUGH FOR 3½ POUNDS', null, (4, 4)),
+        ('MAKES ENOUGH FOR 3½ COOKIES', null, (4, 4)),
+        ('MAKES ENOUGH FOR 3½ DOZEN COOKIES', null, (42, 42)),
+        ('MAKES ENOUGH FOR 2 TO 3 CUPS', null, (2, 3)),
+        ('MAKES ENOUGH FOR 2 TO 3 LOAVES', null, (2, 3)),
+        ('MAKES ENOUGH FOR 2 TO 3 POUNDS', null, (2, 3)),
+        ('MAKES ENOUGH FOR 2 TO 3 COOKIES', null, (2, 3)),
+        ('MAKES ENOUGH FOR 2 TO 3 DOZEN COOKIES', null, (24, 36)),
+        ('MAKES 3 1/2 CUPS, SERVING 4', null, (3, 3)),
+        ('MAKES 3 1/2 CUPS; SERVES 4 TO 6', null, (3, 3)),
+        ('makes 3 1/2 cups', null, (3, 3)),
+        ('MAKES 3-1/2 CUPS, SERVING 4', null, (3, 3)),
+        ('MAKES 3-1/2 CUPS; SERVES 4 TO 6', null, (3, 3)),
+        ('makes 3-1/2 cups', null, (3, 3)),
+        ('MAKES 3–1/2 CUPS, SERVING 4', null, (3, 3)),
+        ('MAKES 3–1/2 CUPS; SERVES 4 TO 6', null, (3, 3)),
+        ('makes 3–1/2 cups', null, (3, 3)),
+        ('MAKES 2-3 CUPS, SERVING 4', null, (2, 2)),
+        ('MAKES 2-3 CUPS; SERVES 4 TO 6', null, (2, 2)),
+        ('makes 2-3 cups', null, (2, 2)),
+        ('MAKES 2–3 CUPS, SERVING 4', null, (2, 2)),
+        ('MAKES 2–3 CUPS; SERVES 4 TO 6', null, (2, 2)),
+        ('makes 2–3 cups', null, (2, 2)),
+        ('MAKES 1.5 CUPS, SERVING 4', null, (1, 1)),
+        ('MAKES 1.5 CUPS; SERVES 4 TO 6', null, (1, 1)),
+        ('makes 1.5 cups', null, (1, 1)),
+        ('MAKES 1/2 CUPS, SERVING 4', null, (1, 1)),
+        ('MAKES 1/2 CUPS; SERVES 4 TO 6', null, (1, 1)),
+        ('makes 1/2 cups', null, (1, 1)),
+        ('MAKES 3 CUPS, SERVING 4', 3, (3, 3)),
+        ('MAKES 3 CUPS; SERVES 4 TO 6', 3, (3, 3)),
+        ('makes 3 cups', 3, (3, 3)),
+        ('MAKES 3½ CUPS, SERVING 4', null, (4, 4)),
+        ('MAKES 3½ CUPS; SERVES 4 TO 6', null, (4, 4)),
+        ('makes 3½ cups', null, (4, 4)),
+        ('MAKES 2 TO 3 CUPS, SERVING 4', null, (2, 3)),
+        ('MAKES 2 TO 3 CUPS; SERVES 4 TO 6', null, (2, 3)),
+        ('makes 2 to 3 cups', null, (2, 3)),
+        // The specials.
+        ('MAKES 1 LOAF', 1, (1, 1)),
+        ('MAKES 1.5 LOAVES', null, (1, 1)),
+        ('MAKES 1 1/2 LOAVES', null, (1, 1)),
+        ('MAKES 2 9.5-INCH PIES', 2, (2, 2)),
+        ('MAKES 2 9.5-INCH PIZZAS', 2, (2, 2)),
+        ('MAKES 1 1/2-POUND LOAF', 1, (1, 1)),
+        ('MAKES 1 1½-POUND LOAF', 1, (1, 1)),
+        ('MAKES ONE 1½-POUND LOAF', 1, (1, 1)),
+        ('MAKES ONE 1/2-CUP JAR', 1, (1, 1)),
+        ('MAKES TWO 1/2-CUP JARS', 2, (2, 2)),
+        ('MAKES 4 1/2-CUP JARS', 4, (4, 4)),
+        ('MAKES 4 1-CUP JARS', 4, (4, 4)),
+        ('MAKES 24 2-INCH COOKIES', 24, (24, 24)),
+        ('MAKES 2 9-INCH PIZZAS', 2, (2, 2)),
+        ('MAKES 1 9-INCH LOAF', 1, (1, 1)),
+        ('MAKES 3 1/2 DOZEN COOKIES', null, (3, 3)),
+        ('MAKES 2 - 3 CUPS', null, (2, 2)),
+        ('MAKES 2—3 CUPS', null, (2, 2)),
+        ('MAKES 3 1 / 2 CUPS', null, (3, 3)),
+        ('MAKES 3 ½ CUPS', null, (3, 3)),
+        ('MAKES 2.5 CUPS', null, (2, 2)),
+        ('MAKES 2. CUPS', 2, (2, 2)),
+        ('MAKES 2/ CUPS', 2, (2, 2)),
+        ('MAKES 2- CUPS', 2, (2, 2)),
+        ('MAKES 10-12 CUPS', null, (10, 10)),
+        ('MAKES 2,5 CUPS', 2, (2, 2)),
+        ('MAKES 3 1/2 CUPS (ABOUT 2 POUNDS)', null, (3, 3)),
+        ('MAKES 3 CUPS (1/2 POUND)', 3, (3, 3)),
+        ('MAKES 2 LOAVES, 1.5 POUNDS EACH', 2, (2, 2)),
+        ('MAKES TWO-3 CUPS', 2, (2, 2)),
+        ('MAKES 3 DOZEN 1/2-OUNCE TRUFFLES', 36, (36, 36)),
+        ('MAKES 1/2 CUP', null, (1, 1)),
+        // The forms the orchestrator's Q1 ruling widens RULE A to.
+        ('MAKES 2 -3 CUPS', null, (2, 2)),
+        ('MAKES 2- 3 CUPS', null, (2, 2)),
+        ('MAKES 2 – 3 CUPS', null, (2, 2)),
+        ('MAKES 2 – 3 LOAVES', null, (2, 2)),
+        ('MAKES 2—3 LOAVES', null, (2, 2)),
+        ('MAKES 2 — 3 CUPS', null, (2, 2)),
+        ('MAKES 2 —3 CUPS', null, (2, 2)),
+        ('MAKES 2— 3 CUPS', null, (2, 2)),
+        ('MAKES 3 - 1/2 CUPS', null, (3, 3)),
+        ('MAKES 1 / 2 CUP', null, (1, 1)),
+        ('MAKES 1/ 2 CUP', null, (1, 1)),
+        ('MAKES 1 /2 CUP', null, (1, 1)),
+        ('MAKES 3 1/ 2 CUPS', null, (3, 3)),
+        ('MAKES 3 1 /2 CUPS', null, (3, 3)),
+        ('MAKES 3 ¼ CUPS', null, (3, 3)),
+        ('MAKES 3 ½ LOAVES', null, (3, 3)),
+        ('MAKES 3 ¾ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅓ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅔ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅕ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅖ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅗ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅘ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅙ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅚ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅐ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅛ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅜ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅝ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅞ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅑ CUPS', null, (3, 3)),
+        ('MAKES 3 ⅒ CUPS', null, (3, 3)),
+        ('MAKES 3 ½ COOKIES', null, (3, 3)),
+        ('MAKES 3 ½ DOZEN COOKIES', null, (3, 3)),
+        ('MAKES 2 - 3 COOKIES', null, (2, 2)),
+        ('MAKES 2 - 3 DOZEN COOKIES', null, (2, 2)),
+        ('MAKES ABOUT 2 - 3 CUPS', null, (2, 2)),
+        ('MAKES ABOUT 3 ½ CUPS', null, (3, 3)),
+        ('MAKES ABOUT 3 1 / 2 CUPS', null, (3, 3)),
+        ('MAKES ENOUGH FOR 2 — 3 LOAVES', null, (2, 2)),
+        ('MAKES ENOUGH FOR 3 ½ CUPS', null, (3, 3)),
+        ('MAKES 2 - 3 CUPS, SERVING 4', null, (2, 2)),
+        ('MAKES 3 ½ CUPS; SERVES 4 TO 6', null, (3, 3)),
+        ('MAKES 3 1 / 2 CUPS, SERVING 4', null, (3, 3)),
+        ('makes 2 — 3 cups', null, (2, 2)),
+        ('makes 3 ½ cups', null, (3, 3)),
+        ('MAKES 2 - CUPS', 2, (2, 2)),
+        ('MAKES 2 / CUPS', 2, (2, 2)),
+        // Q2's SIZE EXEMPTIONS: a fraction directly followed by a hyphen is a
+        // size and keeps the count.
+        ('MAKES 2 ½-CUP JARS', 2, (2, 2)),
+        ('MAKES 4 ⅓-CUP JARS', 4, (4, 4)),
+        ('MAKES 1 ½-POUND LOAF', 1, (1, 1)),
+        ('MAKES 24 ½-INCH-THICK COOKIES', 24, (24, 24)),
+        ('MAKES 6 1/2-CUP RAMEKINS', 6, (6, 6)),
+        ('MAKES 2 1 1/2-POUND LOAVES', 2, (2, 2)),
+        ('MAKES 4 1 / 2-CUP JARS', 4, (4, 4)),
+        ('MAKES ABOUT 4 1/2-CUP JARS', 4, (4, 4)),
+        ('MAKES ENOUGH FOR 6 1/2-CUP RAMEKINS', 6, (6, 6)),
+        ('MAKES 3 DOZEN ½-OUNCE TRUFFLES', 36, (36, 36)),
+        ('MAKES 2 DOZEN 1 1/2-INCH COOKIES', 24, (24, 24)),
+        ('MAKES 4 1/2-CUP JARS, SERVING 8', 4, (4, 4)),
+        ('MAKES 4 1/2-CUP JARS; SERVES 8', 4, (4, 4)),
+        ('makes 4 1/2-cup jars', 4, (4, 4)),
+        // The rows that kill the ruled pattern's mutants (kit/rule_a_mutants).
+        ('MAKES 2 12 INCH PIZZAS', 2, (2, 2)),
+        ('MAKES 24 1/16-OUNCE TRUFFLES', 24, (24, 24)),
+        ('MAKES 3 DOZEN 1/2 OUNCE TRUFFLES', 36, (36, 36)),
+        // Leading whitespace: the count's end indexes the TRIMMED text.
+        ('  MAKES 3 1/2 CUPS', null, (3, 3)),
+      ]) {
+        expect(wholeYieldCount(servings), whole, reason: servings);
+        final p = parseYieldCount(servings);
+        expect(p == null ? null : (p.min, p.max), yieldCount, reason: servings);
+      }
+    });
+
+    // Q6 (the owner gate's ruling, 2026-11-23): a dash before a VULGAR
+    // fraction continues the count as a dash before a digit does — "2-½" is
+    // what autocorrect makes of "2-1/2", and read as a whole 2 its label
+    // would say "Per cup · makes 2-½ cups" over half the batch. SYNTHESIZED
+    // (the stated exception above: a person's servings edit). The 18
+    // characters are spelled here, never read from the lib's own list.
+    test('a dash before a vulgar fraction is no whole count', () {
+      for (final (servings, yieldCount) in <(String, (int, int))>[
+        ('MAKES 2-½ CUPS', (2, 2)),
+        ('MAKES 1-½ CUPS', (1, 1)),
+        ('MAKES 2 - ½ CUPS', (2, 2)),
+        ('MAKES 2–½ CUPS', (2, 2)),
+        ('MAKES 2—¾ CUPS', (2, 2)),
+        ('MAKES 2 — ⅓ LOAVES', (2, 2)),
+        ('MAKES 3-½ DOZEN COOKIES', (3, 3)),
+        ('MAKES 3-½ COOKIES', (3, 3)),
+        ('MAKES ABOUT 2-½ CUPS', (2, 2)),
+        ('MAKES ENOUGH FOR 2-½ POUNDS', (2, 2)),
+        ('makes 2-½ cups', (2, 2)),
+        ('MAKES 2-½ CUPS; SERVES 4', (2, 2)),
+        // No size exemption behind a dash, as "MAKES 4-1/2-CUP JARS".
+        ('MAKES 2-½-CUP JARS', (2, 2)),
+      ]) {
+        expect(wholeYieldCount(servings), isNull, reason: servings);
+        final p = parseYieldCount(servings);
+        expect(p == null ? null : (p.min, p.max), yieldCount, reason: servings);
+      }
+      const vulgar = '¼½¾⅓⅔⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒';
+      expect(vulgar.length, 18);
+      for (final c in vulgar.split('')) {
+        expect(wholeYieldCount('MAKES 2-$c CUPS'), isNull, reason: c);
+        expect(wholeYieldCount('MAKES 2 – $c CUPS'), isNull, reason: c);
+      }
+      // What the dash arm still does not read: a mark with nothing after
+      // it, a count WORD, and the two characters that are no dash (U+2011,
+      // U+2212) — each keeps its count.
+      for (final servings in [
+        'MAKES 2- CUPS',
+        'MAKES TWO-½ CUPS',
+        'MAKES 2\u2011½ CUPS',
+        'MAKES 2\u2212½ CUPS',
+      ]) {
+        expect(wholeYieldCount(servings), 2, reason: servings);
+      }
+    });
+
+    // N6, the null case on REAL text: the corpus look-alikes (a count, then a
+    // size, a dash or a parenthesis), each verbatim, each keeping its count.
+    for (final (file, servings, whole) in [
+      ('0828-gingersnaps', 'MAKES 80 1½-INCH COOKIES', 80),
+      ('0382-one-hour-pizza', 'MAKES TWO 11½-INCH PIZZAS', 2),
+      ('0753-classic-banana-bread', 'MAKES ONE 9-INCH LOAF', 1),
+      ('0777-classic-strawberry-jam', 'MAKES FOUR 1-CUP JARS', 4),
+      (
+        '0793-authentic-baguettes-at-home',
+        'MAKES FOUR 15-INCH-LONG BAGUETTES',
+        4,
+      ),
+      ('0845-chewy-brownies', 'MAKES 2 DOZEN 2-INCH BROWNIES', 24),
+      (
+        '0972-basic-double-crust-pie-dough',
+        'MAKES ENOUGH FOR ONE 9-INCH PIE',
+        1,
+      ),
+      ('0751-yeasted-waffles', 'SERVES 4 (MAKES SIX 7-INCH WAFFLES)', 6),
+      ('0861-lemon-pound-cake', 'MAKES ONE 8-INCH LOAF, SERVING 8', 1),
+      // A subsection's servings text (as shipped: TWENTY is the count word).
+      (
+        '0482-tinga-de-pollo-shredded-chicken-tacos',
+        'MAKES ABOUT TWENTY-TWO 5-INCH TORTILLAS',
+        20,
+      ),
+      // The count at the TEXT'S END (0728 and 0730 print "MAKES 4").
+      ('0675-southern-corn-fritters', 'MAKES 12', 12),
+      ('0728-poached-eggs', 'MAKES 4', 4),
+      // A PARENTHESIZED size: no "(" leads a continuation.
+      (
+        '0746-lemon-ricotta-pancakes',
+        'MAKES 12 (4-INCH) PANCAKES; SERVES 3 TO 4',
+        12,
+      ),
+    ]) {
+      test('$file "$servings": whole count $whole', () {
+        expect(wholeYieldCount(servings), whole);
+      });
+    }
+
+    // SYNTHESIZED look-alikes (stated exception, N8: the corpus prints no such
+    // form; each follows the corpus's size form "FOUR 1-CUP JARS").
+    test('synthesized look-alikes keep their count', () {
+      for (final (servings, whole) in [
+        ('MAKES 24 2-INCH COOKIES', 24),
+        ('MAKES 2 9.5-INCH PIES', 2),
+        ('MAKES 2- CUPS', 2),
+        ('MAKES ONE 1/2-CUP JAR', 1),
+        ('MAKES 1 1½-POUND LOAF', 1),
+        ('MAKES 3 CUPS (1/2 POUND)', 3),
+        ('MAKES 2 12 INCH PIZZAS', 2),
+        ('MAKES 24 1/16-OUNCE TRUFFLES', 24),
+        // The count's end is read before DOZEN.
+        ('MAKES 3 DOZEN 1/2 OUNCE TRUFFLES', 36),
+        ('MAKES 2 LOAVES, 1.5 POUNDS EACH', 2),
+        // The digits test: a count WORD is never read.
+        ('MAKES TWO-3 CUPS', 2),
+        // A size (the hyphenless row above tells the DOZEN guard apart).
+        ('MAKES 3 DOZEN 1/2-OUNCE TRUFFLES', 36),
+        // Controls.
+        ('MAKES 3 CUPS', 3),
+        ('MAKES 3 DOZEN COOKIES', 36),
+      ]) {
+        expect(wholeYieldCount(servings), whole, reason: servings);
+      }
+    });
+  });
 }

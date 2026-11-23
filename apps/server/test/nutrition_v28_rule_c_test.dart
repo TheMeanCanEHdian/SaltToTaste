@@ -217,9 +217,12 @@ void main() {
       for (final f in Directory(corpusRecipesDir).listSync()) {
         if (!f.path.endsWith('.yaml')) continue;
         final r = loadCorpusRecipe(f.uri.pathSegments.last);
+        // RE-PIN (M113 batch, v129): the oracle folds the step as the index
+        // now does (RULE B; was `step.text.toLowerCase()`, which named no
+        // accented head — 0127-coq-au-riesling `fraiche` [] for [(4, 2)]).
         final sentences = [
           for (final step in r.steps)
-            step.text.toLowerCase().split(RegExp(r'(?<=\.)\s+')),
+            foldAccents(step.text.toLowerCase()).split(RegExp(r'(?<=\.)\s+')),
         ];
         for (final h in {
           ...wordHeadsForTest(r),

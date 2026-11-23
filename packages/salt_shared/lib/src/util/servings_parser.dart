@@ -171,8 +171,27 @@ int? wholeYieldCount(String? servings) {
       RegExp('[$_fractionChars]').hasMatch(match.group(1)!)) {
     return null;
   }
+  // M113 RULE A: a digit count continued as a typed fraction, range or
+  // decimal ("MAKES 3 1/2 CUPS", "MAKES 2 - 3 CUPS", "MAKES 1.5 CUPS").
+  final countEnd = match.end - (match.group(3)?.length ?? 0);
+  if (RegExp(r'^\d+$').hasMatch(match.group(1)!) &&
+      _countContinued.matchAsPrefix(normalized, countEnd) != null) {
+    return null;
+  }
   return parseYieldCount(servings)?.min;
 }
+
+/// What continues a digit count as a hand-typed fraction, range or decimal
+/// (M113 RULE A), read at the count's end: a dash (any of three, spaced or
+/// not) before a digit or a vulgar fraction ("MAKES 2-½ CUPS", what
+/// autocorrect makes of "2-1/2"), a slash before a digit, a decimal point, a
+/// mixed number, or a space and a vulgar fraction. A fraction that follows a
+/// space and is followed directly by a hyphen is a SIZE ("MAKES 4 1/2-CUP
+/// JARS" is four jars) and continues nothing.
+final RegExp _countContinued = RegExp(
+  '\\s*[-–—]\\s*[\\d$_fractionChars]|\\.\\d|\\s*/\\s*\\d'
+  '|\\s+\\d+\\s*/\\s*\\d+(?![-\\d])|\\s+[$_fractionChars](?!-)',
+);
 
 /// Trims and upper-cases [text]; null for null/blank.
 String? _normalize(String? text) {
