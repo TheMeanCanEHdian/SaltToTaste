@@ -1,0 +1,182 @@
+[
+  {
+    "corpus_file": "0286-shrimp-salad.yaml",
+    "recipe": {
+      "title": "Shrimp Salad",
+      "servings": "SERVES 4",
+      "prep_notes": "This recipe can also be prepared with large shrimp (31 to 40 per pound); the cooking time will be 1 to 2 minutes shorter. The shrimp can be cooked up to 24 hours in advance, but hold off on dressing the salad until ready to serve. The recipe can be easily doubled; cook the shrimp in a 7-quart Dutch oven and increase the cooking time to 12 to 14 minutes. Serve the salad spooned over salad greens or on buttered and grilled buns.",
+      "ingredients": [
+        {
+          "items": [
+            {
+              "raw": "1 pound extra-large shrimp (21 to 25 per pound), peeled and deveined (see this page)",
+              "amounts": [
+                {
+                  "measure": "weight",
+                  "quantity": "1",
+                  "unit": "pound",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "extra-large shrimp (21 to 25 per pound)",
+              "prep": "peeled and deveined (see this page)"
+            },
+            {
+              "raw": "¼ cup plus 1 tablespoon juice from 2 to 3 lemons, spent halves reserved",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "1/4",
+                  "unit": "cup",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "plus 1 tablespoon juice from 2 to 3 lemons",
+              "prep": "spent halves reserved"
+            },
+            {
+              "raw": "5 sprigs fresh parsley plus 1 teaspoon minced fresh parsley leaves",
+              "amounts": [
+                {
+                  "measure": "count",
+                  "quantity": "5",
+                  "unit": "sprig",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "fresh parsley plus 1 teaspoon minced fresh parsley leaves"
+            },
+            {
+              "raw": "3 sprigs fresh tarragon plus 1 teaspoon minced fresh tarragon leaves",
+              "amounts": [
+                {
+                  "measure": "count",
+                  "quantity": "3",
+                  "unit": "sprig",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "fresh tarragon plus 1 teaspoon minced fresh tarragon leaves"
+            },
+            {
+              "raw": "1 teaspoon whole black peppercorns plus ground black pepper",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "1",
+                  "unit": "teaspoon",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "whole black peppercorns plus ground black pepper"
+            },
+            {
+              "raw": "1 tablespoon sugar",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "1",
+                  "unit": "tablespoon",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "sugar"
+            },
+            {
+              "raw": "Table salt",
+              "amounts": [],
+              "item": "Table salt"
+            },
+            {
+              "raw": "¼ cup mayonnaise",
+              "amounts": [
+                {
+                  "measure": "volume",
+                  "quantity": "1/4",
+                  "unit": "cup",
+                  "approximate": false,
+                  "primary": true
+                }
+              ],
+              "item": "mayonnaise"
+            },
+            {
+              "raw": "1 small celery rib, minced (about ⅓ cup)",
+              "amounts": [
+                {
+                  "measure": "count",
+                  "quantity": "1",
+                  "approximate": false,
+                  "primary": true
+                },
+                {
+                  "measure": "volume",
+                  "quantity": "1/3",
+                  "unit": "cup",
+                  "approximate": true,
+                  "primary": false
+                }
+              ],
+              "item": "small celery rib",
+              "prep": "minced"
+            },
+            {
+              "raw": "1 small shallot, minced (about 1 tablespoon)",
+              "amounts": [
+                {
+                  "measure": "count",
+                  "quantity": "1",
+                  "approximate": false,
+                  "primary": true
+                },
+                {
+                  "measure": "volume",
+                  "quantity": "1",
+                  "unit": "tablespoon",
+                  "approximate": true,
+                  "primary": false
+                }
+              ],
+              "item": "small shallot",
+              "prep": "minced"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "text": "Combine the shrimp, ¼ cup of the lemon juice, the reserved lemon halves, parsley sprigs, tarragon sprigs, whole peppercorns, sugar, and 1 teaspoon salt with 2 cups cold water in a medium saucepan. Place the saucepan over medium heat and cook the shrimp, stirring several times, until pink, firm to the touch, and the centers are no longer translucent, 8 to 10 minutes (the water should be just bubbling around the edge of the pan and register 165 degrees on an instant-read thermometer). Remove the pan from the heat, cover, and let the shrimp sit in the broth for 2 minutes."
+        },
+        {
+          "number": 2,
+          "text": "Meanwhile, fill a medium bowl with ice water. Drain the shrimp into a colander and discard the lemon halves, herbs, and spices. Immediately transfer the shrimp to the ice water to stop the cooking and chill thoroughly, about 3 minutes. Remove the shrimp from the ice water and pat dry with paper towels."
+        },
+        {
+          "number": 3,
+          "text": "Whisk together the mayonnaise, celery, shallot, remaining 1 tablespoon lemon juice, the minced parsley, and minced tarragon in a medium bowl. Cut the shrimp in half lengthwise and then each half into thirds; add the shrimp to the mayonnaise mixture and toss to combine. Season with salt and pepper to taste and serve."
+        }
+      ],
+      "subsections": [
+        {
+          "title": "Shrimp Salad with Roasted Red Pepper and Basil",
+          "kind": "variation",
+          "body": "This variation is especially good served over bitter greens.",
+          "kind_needs_review": false
+        },
+        {
+          "title": "Shrimp Salad with Avocado and Orange",
+          "kind": "variation",
+          "body": "Avocado and orange are a refreshing addition to this salad.",
+          "kind_needs_review": false
+        }
+      ]
+    }
+  }
+]

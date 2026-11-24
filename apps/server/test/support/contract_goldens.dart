@@ -87,6 +87,9 @@ const List<String> corpusFreeContractGoldenNames = [
   // Matcher v127 (M110): a held row on a `DiscardedMedium.fatKept` line
   // carries `fat_kept: true` (Best Chicken Stew's wings).
   'nutrition_matches_fat_kept',
+  // Matcher v130 (M112): a held liquid with an eaten part — Shrimp Salad's
+  // lemon juice, held `discarded_medium` at its plus part (Q10, RULED (a)).
+  'nutrition_matches_held_liquid',
 ];
 
 /// Goldens that genuinely need the ATK corpus: a real v1 import source (with

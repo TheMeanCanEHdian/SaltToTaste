@@ -1242,7 +1242,10 @@ void main() {
       // ½ of the line's 12.03 g of table salt (173468).
       final computed = state();
       expect(computed.$1, closeTo(3.0066, 1e-4));
-      expect((computed.$2, computed.$3), ('discarded', 'discarded_medium'));
+      // RE-PIN (M112 batch, v130): the written share's rest is counted
+      // unheld (the owner's ruling of 2026-11-21) — hold null (was
+      // 'discarded_medium'); the un-skip still restores this row.
+      expect((computed.$2, computed.$3), ('discarded', null));
       await applyMatchOverride(db, provider, r, 0, {'skipped': true});
       await applyMatchOverride(db, provider, r, 0, {'skipped': false});
       expect(state(), computed);

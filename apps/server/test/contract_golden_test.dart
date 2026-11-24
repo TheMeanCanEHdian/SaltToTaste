@@ -1214,6 +1214,23 @@ void main() {
         '/api/v1/recipes/$stew/nutrition/matches',
         headers: harness.auth(adminSession),
       );
+
+      // --- matcher v130 (M112): a held liquid with an eaten part ---
+      // One real corpus recipe (test/fixtures/contract-recipes/v130.json):
+      // Shrimp Salad's "¼ cup plus 1 tablespoon juice from 2 to 3 lemons,
+      // spent halves reserved" (position 1) — the poaching liquid's quarter
+      // cup and the dressing's tablespoon — held `discarded_medium` with its
+      // eaten plus part (15.2 g) as its grams: since v130 counted no more on
+      // the rules golden's 0300 salt (a divided SALT line), the only held
+      // liquid with an eaten part a golden carries (Q10, RULED (a)).
+      final v130 = recipesOf('v130');
+      final shrimp = await post('0286-shrimp-salad.yaml', from: v130);
+      await harness.capture(
+        'nutrition_matches_held_liquid',
+        'GET',
+        '/api/v1/recipes/$shrimp/nutrition/matches',
+        headers: harness.auth(adminSession),
+      );
     });
 
     tearDownAll(harness.stop);

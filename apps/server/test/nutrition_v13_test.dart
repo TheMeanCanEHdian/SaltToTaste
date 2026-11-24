@@ -1039,7 +1039,11 @@ void main() {
           picked: true,
         );
         expect(out.grams, closeTo(grams, 0.01), reason: line.raw);
-        expect((out.source, out.hold), ('discarded', 'discarded_medium'));
+        // RE-PIN (M112 batch, v130): the written share's rest is counted
+        // unheld (the owner's ruling of 2026-11-21) — hold null (was
+        // 'discarded_medium'); the grams stand. OQ7, ruled: no step need
+        // write the rest — this excerpt of 0303 (its step 1 alone) unholds.
+        expect((out.source, out.hold), ('discarded', null));
       }
 
       await check(
@@ -1220,7 +1224,10 @@ void main() {
       );
       final (grams, source, hold, basis) = await storedOf(r, 1, 173468);
       expect(grams, closeTo(3.01, 0.01));
-      expect((source, hold), ('discarded', 'discarded_medium'));
+      // RE-PIN (M112 batch, v130): counted unheld — hold null (was
+      // 'discarded_medium'). The basis is read with no recipe (`storedOf`),
+      // so it carries no " · not counted" clause.
+      expect((source, hold), ('discarded', null));
       expect(
         basis,
         'discarded in cooking — only the part the recipe keeps counted',

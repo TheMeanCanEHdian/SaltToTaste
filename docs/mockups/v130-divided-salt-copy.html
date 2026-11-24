@@ -1,0 +1,337 @@
+<title>Divided Salt Wording</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: the question first, then the six rows (today / after, as the review sheet draws them), then the notes and the
+   strings. Same tokens and card look as the approved copy mockups (2026-11-19). */
+:root{
+  --maroon:#960000;--rose:#8c4242;--chip:#f6e4e4;--chip-text:#7d1420;--ink:#23201f;--muted:#6d6763;--line:#e7e2de;
+  --bg:#faf7f4;--panel:#fdfbf9;--ok-bg:#e8f3e4;--ok-ink:#2c5a1e;--warn-bg:#fbefd9;--warn-ink:#7a4b00;--neutral-bg:#efebe8;
+  --old-ink:#8a8480;--on-maroon:#ffffff;--rec-bg:#f6e4e4;
+  --font:'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --maroon:#e88a8a;--rose:#d9a3a3;--chip:#3d2222;--chip-text:#f0c7c7;--ink:#efe9e4;--muted:#b3aaa3;--line:#3a3431;
+  --bg:#1b1817;--panel:#221e1c;--ok-bg:#223320;--ok-ink:#b7e0a8;--warn-bg:#3b2e14;--warn-ink:#f0c98a;--neutral-bg:#2d2825;
+  --old-ink:#8f8680;--on-maroon:#1b1817;--rec-bg:#3d2222;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --maroon:#e88a8a;--rose:#d9a3a3;--chip:#3d2222;--chip-text:#f0c7c7;--ink:#efe9e4;--muted:#b3aaa3;--line:#3a3431;
+  --bg:#1b1817;--panel:#221e1c;--ok-bg:#223320;--ok-ink:#b7e0a8;--warn-bg:#3b2e14;--warn-ink:#f0c98a;--neutral-bg:#2d2825;
+  --old-ink:#8f8680;--on-maroon:#1b1817;--rec-bg:#3d2222;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.5;font-size:14px}
+.wrap{max-width:820px;margin:0 auto;padding-block:32px 72px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;color:var(--maroon);text-wrap:balance}
+.lede{color:var(--muted);max-width:68ch}.lede b{color:var(--ink)}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);font-weight:700;margin-top:26px;text-wrap:balance}
+.note{font-size:13px;color:var(--muted);max-width:72ch}.note b{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.recipe{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:4px 12px;align-items:baseline;flex-wrap:wrap}
+.grp{letter-spacing:0;text-transform:none;font-weight:600}
+.rawline{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.badge{font-size:10.5px;font-weight:700;border-radius:12px;padding:2px 9px;background:var(--neutral-bg);color:var(--muted);white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.badge.held{background:var(--warn-bg);color:var(--warn-ink)}
+.raw{font-size:14px;font-weight:700;min-width:0}
+.why{font-size:12.5px;font-weight:600;color:var(--warn-ink);overflow-wrap:anywhere}
+.meta{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.meta b{color:var(--ink);font-weight:600}
+.src{font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap}
+.basis{font-size:12px;color:var(--muted);font-style:italic;overflow-wrap:anywhere}
+.new-mark{color:var(--maroon);font-weight:800;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-left:6px;font-style:normal;white-space:nowrap}
+.ok-mark{color:var(--ok-ink);font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-left:6px;font-style:normal;white-space:nowrap}
+.hl{background:var(--warn-bg);color:var(--warn-ink);border-radius:4px;padding:0 4px}
+.steps{font-size:12.5px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;max-width:72ch;overflow-wrap:anywhere}
+.label{font-size:12.5px;color:var(--muted);max-width:72ch}.label b{color:var(--ink);font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:4px 12px;background:var(--neutral-bg);color:var(--ink)}
+.btn.primary{background:var(--maroon);border-color:var(--maroon);color:var(--on-maroon)}
+code{font-family:var(--mono);font-size:12px;background:var(--neutral-bg);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.ask{background:var(--panel);border:2px solid var(--maroon);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ask h2{margin-top:0}
+.q{font-size:15px;font-weight:700}
+.opt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.opt.rec{background:var(--rec-bg);border-color:var(--maroon)}
+.opt .k{font-weight:800;color:var(--maroon);font-size:12.5px}
+.opt .k .tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-left:6px}
+.opt p{font-size:13px}
+ul.plain{font-size:13px;color:var(--muted);max-width:72ch;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+ul.plain b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--rose);font-size:12px}
+</style>
+
+<div class="wrap">
+<h1>Counting the dish’s share of a divided salt</h1>
+<p class="note"><b>Updated 2026-11-23</b> (first published 2026-11-21; “today” below means that day): eight brine rows of the next batch added — section 3, and the items marked “Next batch” in section 4. <b>The question and sections 1–2 are unchanged.</b></p>
+<p class="lede">In six recipes the steps split one salt line between something nobody eats — cooking water that is drained, a bed of salt the potatoes bake on, an ice bath under the gelato bowl — and the dish itself. Today each of those rows is held for review and none of its salt reaches the label. You ruled today to count the dish’s share: the row counts the amount the steps put in the food, the rest counts 0, and the row says how much was left out. <b>One correction:</b> I told you no new wording was needed. That is right for the four drained-water rows and wrong for the two salt-bath rows. The approved wording says the steps “drain off or discard” the salt, and in those two recipes no step drains off or discards that salt. They need a wording you have not seen.</p>
+
+<div class="ask">
+  <h2>The question</h2>
+  <p class="q">On the potato and gelato rows, what should the end of the amount line say about the salt that is left out?</p>
+  <p class="note"><b>The same ending will also be used on eight brine rows of the next batch</b>, shown in section 3: salt lines with no amount whose steps soak the food in a brine and then lift the food out of it; no step drains off or discards seven of those brines. One answer covers both, or give a different ending for a brine. Under C, seven of the eight stay as they are today.</p>
+  <div class="opt rec">
+    <span class="k">A<span class="tag">recommended</span></span>
+    <p><code>· not counted: 2½ cups the steps leave out of the food</code> / <code>· not counted: ⅓ cup the steps leave out of the food</code></p>
+    <p class="note">True for both: the steps never put that salt in the food. Same shape as the approved wording.</p>
+  </div>
+  <div class="opt">
+    <span class="k">B</span>
+    <p><code>· not counted: 2½ cups used around the food, never eaten</code> / <code>· not counted: ⅓ cup used around the food, never eaten</code></p>
+    <p class="note">Says where the salt goes. Also true for both.</p>
+  </div>
+  <div class="opt">
+    <span class="k">C · no new wording</span>
+    <p>Build the four drained-water rows only. The potato and gelato rows stay held for review exactly as today, and those two recipes stay partial.</p>
+  </div>
+  <p class="note">Reply in chat with A, B or C, or give your own words. The four drained-water rows are built the same way under every option.</p>
+</div>
+
+<h2>1 · The four drained-water rows: approved wording, nothing to decide</h2>
+<p class="note">The amount line keeps the first half it shows today and gains the approved ending “· not counted: {amounts} the steps drain off or discard”, which is true here: each recipe drains its water. The two approved halves have not been shown together on one line before; every word is approved. The grams counted are the eaten part the card already names today. Rows are drawn as the review sheet draws them; the highlighted part is what is added.</p>
+<div class="card"><div class="recipe"><span>Today · Classic Macaroni and Cheese</span><span class="grp">Needs your attention</span></div>
+<div class="rawline"><span class="raw">1 tablespoon plus 1 teaspoon table salt</span><span class="badge held">check match</span></div>
+<div class="why">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Confirm counts only the eaten part (6.0 g), Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 6.0 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only &quot;plus 1 teaspoon table salt&quot; counted</div>
+<div class="btns"><span class="btn primary">Enter edible grams</span><span class="btn">Confirm</span><span class="btn">Skip, poured away</span></div>
+</div><div class="card"><div class="recipe"><span>After · Classic Macaroni and Cheese</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">1 tablespoon plus 1 teaspoon table salt</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 6.0 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only &quot;plus 1 teaspoon table salt&quot; counted<span class="hl"> · not counted: 1 tablespoon the steps drain off or discard <span class="ok-mark">approved wording</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div>
+</div><div class="steps">Step 2: “Add 1 tablespoon of the salt and the macaroni and stir to separate the noodles.”<br>Step 2: “Cook until tender, drain, and set aside.”<br>Step 3: “Add the flour, mustard, cayenne (if using), and remaining 1 teaspoon salt and whisk well to combine.”</div><p class="label">Label, a serving: Sodium <b>806mg 35%</b> → <b>1194mg 52%</b> · badge “10/11 ingredients matched — review” → “11/11 ingredients matched”.</p>
+<div class="card"><div class="recipe"><span>Today · Stovetop Macaroni and Cheese</span><span class="grp">Needs your attention</span></div>
+<div class="rawline"><span class="raw">2 teaspoons table salt</span><span class="badge held">check match</span></div>
+<div class="why">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Confirm counts only the eaten part (3.0 g), Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 3.0 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only the part the recipe keeps counted</div>
+<div class="btns"><span class="btn primary">Enter edible grams</span><span class="btn">Confirm</span><span class="btn">Skip, poured away</span></div>
+</div><div class="card"><div class="recipe"><span>After · Stovetop Macaroni and Cheese</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">2 teaspoons table salt</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 3.0 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only the part the recipe keeps counted<span class="hl"> · not counted: 1½ teaspoons the steps drain off or discard <span class="ok-mark">approved wording</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div>
+</div><div class="steps">Step 2: “Mix the eggs, 1 cup of the evaporated milk, ½ teaspoon of the salt, the pepper, mustard mixture, and hot sauce in a small bowl; set aside.”<br>Step 3: “Add the remaining 1½ teaspoons salt and the macaroni; cook until almost tender but still a little firm to the bite.”<br>Step 3: “Drain and return to the pan over low heat.”</div><p class="label">Label, a serving: Sodium <b>850mg 37%</b> → <b>1142mg 50%</b> · badge “11/12 ingredients matched — review” → “12/12 ingredients matched”.</p>
+<div class="card"><div class="recipe"><span>Today · Cincinnati Chili</span><span class="grp">Needs your attention</span></div>
+<div class="rawline"><span class="raw">2 teaspoons table salt, plus more to taste</span><span class="badge held">check match</span></div>
+<div class="why">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Confirm counts only the eaten part (6.0 g), Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 6.0 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only the part the recipe keeps counted</div>
+<div class="btns"><span class="btn primary">Enter edible grams</span><span class="btn">Confirm</span><span class="btn">Skip, poured away</span></div>
+</div><div class="card"><div class="recipe"><span>After · Cincinnati Chili</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">2 teaspoons table salt, plus more to taste</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 6.0 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only the part the recipe keeps counted<span class="hl"> · not counted: 1 teaspoon the steps drain off or discard <span class="ok-mark">approved wording</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div>
+</div><div class="steps">Step 1: “Bring 2 quarts water and 1 teaspoon of the salt to a boil in a large saucepan.”<br>Step 1: “As soon as the foam from the meat rises to the top (this takes about 30 seconds) and before the water returns to a boil, drain the meat into a strainer and set it aside.”<br>Step 2: “Stir in the chili powder, oregano, cocoa, cinnamon, cayenne, allspice, black pepper, and the remaining 1 teaspoon salt.”</div><p class="label">Label, a serving: Sodium <b>997mg 43%</b> → <b>1385mg 60%</b> · badge “21/22 ingredients matched — review” → “22/22 ingredients matched”.</p>
+<div class="card"><div class="recipe"><span>Today · Broccoli Salad with Creamy Avocado Dressing</span><span class="grp">Needs your attention</span></div>
+<div class="rawline"><span class="raw">1¼ teaspoons table salt, divided</span><span class="badge held">check match</span></div>
+<div class="why">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Confirm counts only the eaten part (4.5 g), Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 4.5 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only the part the recipe keeps counted</div>
+<div class="btns"><span class="btn primary">Enter edible grams</span><span class="btn">Confirm</span><span class="btn">Skip, poured away</span></div>
+</div><div class="card"><div class="recipe"><span>After · Broccoli Salad with Creamy Avocado Dressing</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">1¼ teaspoons table salt, divided</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 4.5 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only the part the recipe keeps counted<span class="hl"> · not counted: ½ teaspoon the steps drain off or discard <span class="ok-mark">approved wording</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div>
+</div><div class="steps">Step 1: “Bring water and ½ teaspoon salt to boil in large saucepan over high heat.”<br>Step 1: “Drain broccoli well, transfer to ice water, and let sit until just cool, about 2 minutes.”<br>Step 2: “Process avocado, oil, lemon zest and juice, garlic, remaining ¾ teaspoon salt, and pepper in food processor until smooth, about 30 seconds, scraping down sides of bowl as needed.”</div><p class="label">Label, a serving: Sodium <b>64mg 3%</b> → <b>501mg 22%</b> · badge “11/12 ingredients matched — review” → “12/12 ingredients matched”.</p>
+
+<h2>2 · The two salt-bath rows: the question</h2>
+<p class="note">“discarded in cooking” after the grams, and the first half of the amount line, are the wording these two rows already show today; the question is only the highlighted ending. No step drains off or discards this salt (the steps are quoted under each row): the potatoes bake on the bed of salt, the last step only removes clumped salt from the potatoes, and the recipe’s note says the salt may be sifted and reused; the gelato’s ice bath is filled in step 5, sits under the custard bowl, never touches the custard and is not mentioned again. Each row is drawn under option A, under option B, and as it stays under C.</p>
+<div class="card"><div class="recipe"><span>Today · Salt-Baked Potatoes with Roasted Garlic and Rosemary Butter</span><span class="grp">Needs your attention</span></div>
+<div class="rawline"><span class="raw">2½ cups plus ⅛ teaspoon salt</span><span class="badge held">check match</span></div>
+<div class="why">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Confirm counts only the eaten part (0.8 g), Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 0.8 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only &quot;plus ⅛ teaspoon salt&quot; counted</div>
+<div class="btns"><span class="btn primary">Enter edible grams</span><span class="btn">Confirm</span><span class="btn">Skip, poured away</span></div>
+</div><div class="card"><div class="recipe"><span>After · Salt-Baked Potatoes with Roasted Garlic and Rosemary Butter</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">2½ cups plus ⅛ teaspoon salt</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 0.8 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only &quot;plus ⅛ teaspoon salt&quot; counted<span class="hl"> · not counted: 2½ cups the steps leave out of the food <span class="new-mark">new · option A</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div>
+</div><div class="card"><div class="recipe"><span>After · Salt-Baked Potatoes with Roasted Garlic and Rosemary Butter</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">2½ cups plus ⅛ teaspoon salt</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 0.8 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only &quot;plus ⅛ teaspoon salt&quot; counted<span class="hl"> · not counted: 2½ cups used around the food, never eaten <span class="new-mark">new · option B</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div>
+</div><div class="card"><div class="recipe"><span>Under C · unchanged · Salt-Baked Potatoes with Roasted Garlic and Rosemary Butter</span><span class="grp">Needs your attention</span></div>
+<div class="rawline"><span class="raw">2½ cups plus ⅛ teaspoon salt</span><span class="badge held">check match</span></div>
+<div class="why">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Confirm counts only the eaten part (0.8 g), Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 0.8 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only &quot;plus ⅛ teaspoon salt&quot; counted</div>
+<div class="btns"><span class="btn primary">Enter edible grams</span><span class="btn">Confirm</span><span class="btn">Skip, poured away</span></div>
+</div><div class="steps">Step 1: “Spread the salt into an even layer in a 13 by 9-inch baking dish.”<br>Step 1: “Gently nestle the potatoes in the salt, broad side down, leaving space between each potato.”<br>Step 3: “Using a fork, mash the garlic, butter, minced rosemary, and remaining ⅛ teaspoon salt to a smooth paste.”<br>Step 3: “Remove any clumped salt from the potatoes (holding the potatoes with a kitchen mitt if necessary), split lengthwise, top with a portion of the butter and serve immediately.”</div><p class="label">Label, a serving: Sodium <b>10mg 0%</b> → <b>83mg 4%</b> · badge “5/6 ingredients matched — review” → “6/6 ingredients matched”.</p><p class="label">Under C the label stays: Sodium <b>10mg 0%</b> · badge “5/6 ingredients matched — review”.</p>
+<div class="card"><div class="recipe"><span>Today · Pistachio Gelato</span><span class="grp">Needs your attention</span></div>
+<div class="rawline"><span class="raw">⅓ cup plus ¼ teaspoon table salt, divided</span><span class="badge held">check match</span></div>
+<div class="why">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Confirm counts only the eaten part (1.5 g), Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 1.5 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only &quot;plus ¼ teaspoon table salt&quot; counted</div>
+<div class="btns"><span class="btn primary">Enter edible grams</span><span class="btn">Confirm</span><span class="btn">Skip, poured away</span></div>
+</div><div class="card"><div class="recipe"><span>After · Pistachio Gelato</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">⅓ cup plus ¼ teaspoon table salt, divided</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 1.5 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only &quot;plus ¼ teaspoon table salt&quot; counted<span class="hl"> · not counted: ⅓ cup the steps leave out of the food <span class="new-mark">new · option A</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div>
+</div><div class="card"><div class="recipe"><span>After · Pistachio Gelato</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">⅓ cup plus ¼ teaspoon table salt, divided</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 1.5 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only &quot;plus ¼ teaspoon table salt&quot; counted<span class="hl"> · not counted: ⅓ cup used around the food, never eaten <span class="new-mark">new · option B</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div>
+</div><div class="card"><div class="recipe"><span>Under C · unchanged · Pistachio Gelato</span><span class="grp">Needs your attention</span></div>
+<div class="rawline"><span class="raw">⅓ cup plus ¼ teaspoon table salt, divided</span><span class="badge held">check match</span></div>
+<div class="why">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Confirm counts only the eaten part (1.5 g), Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 1.5 g · discarded in cooking</div>
+<div class="basis">amount: discarded in cooking — only &quot;plus ¼ teaspoon table salt&quot; counted</div>
+<div class="btns"><span class="btn primary">Enter edible grams</span><span class="btn">Confirm</span><span class="btn">Skip, poured away</span></div>
+</div><div class="steps">Step 1: “Combine 3½ cups milk, sugar, cream, corn syrup, and ¼ teaspoon salt together in large saucepan.”<br>Step 5: “Fill large bowl with 6 cups ice, ½ cup water, and remaining ⅓ cup salt.”<br>Step 5: “Set bowl with custard over ice bath and let chill, stirring frequently, until custard registers 40 degrees, about 1½ hours.”</div><p class="label">Label, a serving: Sodium <b>475mg 21%</b> → <b>1058mg 46%</b> · badge “7/8 ingredients matched — review” → “8/8 ingredients matched”. This recipe’s serving is the whole batch (“Makes about 1 quart”).</p><p class="label">Under C the label stays: Sodium <b>475mg 21%</b> · badge “7/8 ingredients matched — review”.</p>
+
+<h2>3 · The same question on eight brine rows (the next batch)</h2>
+<p class="note">These eight salt lines print no amount (“Kosher salt and pepper”, “Salt”, “Salt and pepper”, “Table salt and ground black pepper”). Today each is the app’s “Seasoning to taste” row, counted as zero, so none of the salt the steps print reaches the label. The next batch counts the salt the steps put in the food, worded as 150 salt rows already are (“from step 2: ½ teaspoon (no amount on the line)”), and names the brine it leaves out with the ending you choose above. The approved ending would say the steps “drain off or discard” the brine; they lift the food out of it instead (“Remove salmon from brine and pat dry with paper towels.”). A brine also seasons the food, and no step says how much of its salt ends up in the food; the next batch counts none of the brine. So on a brine, option B’s “never eaten” says more than the recipe does: a reason to prefer A there, or to give a brine its own ending (for example “· not counted: ½ cup in the brine the food is lifted out of”). The sesame-crusted salmon also drains one cup of its brine, the cup its seeds soak in, and lifts the fillets out of the rest; the ending follows what the salt is, a brine, so under A or B it reads the brine ending too. Section 5’s “Brine salts: unchanged” is about salt lines that print their own brine amount (for example “1 cup plus 2 teaspoons table salt”, counted today with no ending); these eight print no amount. Each row is drawn as the review sheet draws it today, then under options A and B; the highlighted part is the ending. The steps that matter are quoted under each row. The figures are measured on a trial run of the next batch over the whole cookbook; nothing of it is built.</p>
+<div class="card"><div class="recipe"><span>Today · Barbecued Baby Back Ribs</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">Seasoning to taste — no measurable amount · counts as zero</div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option A · Barbecued Baby Back Ribs</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 4.5 g · volume estimate</div>
+<div class="basis">amount: from step 2: ¾ teaspoon (no amount on the line)<span class="hl"> · not counted: ½ cup the steps leave out of the food <span class="new-mark">new · option A</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option B · Barbecued Baby Back Ribs</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 4.5 g · volume estimate</div>
+<div class="basis">amount: from step 2: ¾ teaspoon (no amount on the line)<span class="hl"> · not counted: ½ cup used around the food, never eaten <span class="new-mark">new · option B</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><p class="note"><b>Under C:</b> this row stays exactly as the Today card: with no new ending the next batch leaves this line as it is today, so none of this recipe’s step salt reaches the label.</p><div class="steps">Step 1: “Dissolve ½ cup salt and granulated sugar in 4 quarts cold water in a large bowl or container.”<br>Step 1: “Remove ribs from brine and pat dry with paper towels.”<br>Step 2: “Combine paprika, cumin, chili powder, brown sugar, white pepper, ¾ teaspoon salt, ¾ teaspoon pepper, oregano, and cayenne in a small bowl.”<br>Step 2: “Rub each rack with 1 tablespoon of spice rub and refrigerate for 30 minutes.”</div><p class="label">Label, a serving (measured on a trial run of the next batch over the whole cookbook): Sodium <b>290mg 13%</b> → <b>727mg 32%</b> (290.37 → 727.37 mg). Under C: stays 290mg 13%.</p>
+<div class="card"><div class="recipe"><span>Today · Best Roast Chicken with Root Vegetables</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">Seasoning to taste — no measurable amount · counts as zero</div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option A · Best Roast Chicken with Root Vegetables</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 6.0 g · volume estimate</div>
+<div class="basis">amount: from step 7: 1 teaspoon (no amount on the line)<span class="hl"> · not counted: ½ cup the steps leave out of the food <span class="new-mark">new · option A</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option B · Best Roast Chicken with Root Vegetables</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 6.0 g · volume estimate</div>
+<div class="basis">amount: from step 7: 1 teaspoon (no amount on the line)<span class="hl"> · not counted: ½ cup used around the food, never eaten <span class="new-mark">new · option B</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><p class="note"><b>Under C:</b> this row stays exactly as the Today card: with no new ending the next batch leaves this line as it is today, so none of this recipe’s step salt reaches the label.</p><div class="steps">Step 1: “Dissolve ½ cup salt and sugar in 2 quarts cold water in large container.”<br>Step 3: “Remove chicken from brine and pat dry with paper towels.”<br>Step 7: “Sprinkle vegetables with thyme, 1 teaspoon salt, and ½ teaspoon pepper and toss to coat.”</div><p class="label">Label, a serving (measured on a trial run of the next batch over the whole cookbook): Sodium <b>246mg 11%</b> → <b>828mg 36%</b> (245.69 → 828.35 mg). Under C: stays 246mg 11%.</p>
+<div class="card"><div class="recipe"><span>Today · Chicken with 40 Cloves of Garlic</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Table salt and ground black pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">Seasoning to taste — no measurable amount · counts as zero</div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option A · Chicken with 40 Cloves of Garlic</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Table salt and ground black pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 3.0 g · volume estimate</div>
+<div class="basis">amount: from step 2: ½ teaspoon (no amount on the line)<span class="hl"> · not counted: ¼ cup the steps leave out of the food <span class="new-mark">new · option A</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option B · Chicken with 40 Cloves of Garlic</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Table salt and ground black pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 3.0 g · volume estimate</div>
+<div class="basis">amount: from step 2: ½ teaspoon (no amount on the line)<span class="hl"> · not counted: ¼ cup used around the food, never eaten <span class="new-mark">new · option B</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><p class="note"><b>Under C:</b> this row stays exactly as the Today card: with no new ending the next batch leaves this line as it is today, so none of this recipe’s step salt reaches the label.</p><div class="steps">Step 1: “Dissolve ¼ cup salt in 2 quarts cold water in a large container; submerge the chicken in the brine, cover with plastic wrap, and refrigerate for 30 minutes.”<br>Step 1: “Remove the chicken from the brine, rinse, and pat dry with paper towels.”<br>Step 2: “Meanwhile, combine the garlic, shallots, 2 teaspoons of the olive oil, ½ teaspoon salt, and ¼ teaspoon pepper in a 9-inch pie plate; cover tightly with foil and roast until softened and beginning to brown, about 30 minutes, shaking the pan once halfway through cooking.”</div><p class="label">Label, a serving (measured on a trial run of the next batch over the whole cookbook): Sodium <b>159mg 7%</b> → <b>450mg 20%</b> (158.75 → 450.08 mg). Under C: stays 159mg 7%.</p>
+<div class="card"><div class="recipe"><span>Today · Garlicky Shrimp, Tomato, and White Bean Stew</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">Seasoning to taste — no measurable amount · counts as zero</div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option A · Garlicky Shrimp, Tomato, and White Bean Stew</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 1.5 g · volume estimate</div>
+<div class="basis">amount: from step 3: ¼ teaspoon (no amount on the line)<span class="hl"> · not counted: 1 tablespoon the steps leave out of the food <span class="new-mark">new · option A</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option B · Garlicky Shrimp, Tomato, and White Bean Stew</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 1.5 g · volume estimate</div>
+<div class="basis">amount: from step 3: ¼ teaspoon (no amount on the line)<span class="hl"> · not counted: 1 tablespoon used around the food, never eaten <span class="new-mark">new · option B</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><p class="note"><b>Under C:</b> this row stays exactly as the Today card: with no new ending the next batch leaves this line as it is today, so none of this recipe’s step salt reaches the label.</p><div class="steps">Step 1: “Dissolve sugar and 1 tablespoon salt in 1 quart cold water in large container.”<br>Step 1: “Remove shrimp from brine and pat dry with paper towels.”<br>Step 3: “Heat 2 tablespoons oil, onion, garlic, anchovies, pepper flakes, ¼ teaspoon salt, and ⅛ teaspoon pepper in now-empty skillet over medium-low heat.”</div><p class="label">Label, a serving (measured on a trial run of the next batch over the whole cookbook): Sodium <b>534mg 23%</b> → <b>680mg 30%</b> (533.96 → 679.62 mg). Under C: stays 534mg 23%.</p>
+<div class="card"><div class="recipe"><span>Today · Grilled Shrimp and Vegetable Kebabs</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">Seasoning to taste — no measurable amount · counts as zero</div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option A · Grilled Shrimp and Vegetable Kebabs</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 1.5 g · volume estimate</div>
+<div class="basis">amount: from steps 2, 3: ⅛ teaspoon + ⅛ teaspoon (no amount on the line)<span class="hl"> · not counted: 2 tablespoons the steps leave out of the food <span class="new-mark">new · option A</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option B · Grilled Shrimp and Vegetable Kebabs</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 1.5 g · volume estimate</div>
+<div class="basis">amount: from steps 2, 3: ⅛ teaspoon + ⅛ teaspoon (no amount on the line)<span class="hl"> · not counted: 2 tablespoons used around the food, never eaten <span class="new-mark">new · option B</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><p class="note"><b>Under C:</b> this row stays exactly as the Today card: with no new ending the next batch leaves this line as it is today, so none of this recipe’s step salt reaches the label.</p><div class="steps">Step 1: “Dissolve 2 tablespoons salt and sugar in 1 quart cold water in large container.”<br>Step 1: “Remove shrimp from brine and pat dry with paper towels.”<br>Step 2: “Spread half of bell peppers skin side down in even layer on plate and sprinkle with ⅛ teaspoon salt.”<br>Step 3: “Spread mushrooms in even layer on plate and sprinkle with ⅛ teaspoon salt.”</div><p class="label">Label, a serving (measured on a trial run of the next batch over the whole cookbook): Sodium <b>512mg 22%</b> → <b>658mg 29%</b> (512.30 → 657.96 mg). Under C: stays 512mg 22%.</p>
+<div class="card"><div class="recipe"><span>Today · Herb-Crusted Salmon</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">Seasoning to taste — no measurable amount · counts as zero</div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option A · Herb-Crusted Salmon</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 0.8 g · volume estimate</div>
+<div class="basis">amount: from step 2: ⅛ teaspoon (no amount on the line)<span class="hl"> · not counted: 5 tablespoons the steps leave out of the food <span class="new-mark">new · option A</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option B · Herb-Crusted Salmon</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 0.8 g · volume estimate</div>
+<div class="basis">amount: from step 2: ⅛ teaspoon (no amount on the line)<span class="hl"> · not counted: 5 tablespoons used around the food, never eaten <span class="new-mark">new · option B</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><p class="note"><b>Under C:</b> this row stays exactly as the Today card: with no new ending the next batch leaves this line as it is today, so none of this recipe’s step salt reaches the label.</p><div class="steps">Step 1: “Dissolve 5 tablespoons salt in 2 quarts water in large container.”<br>Step 1: “Remove salmon from brine, pat dry, and set aside.”<br>Step 2: “Add panko and ⅛ teaspoon salt and season with pepper; cook, stirring frequently, until panko is golden brown, 4 to 5 minutes.”</div><p class="label">Label, a serving (measured on a trial run of the next batch over the whole cookbook): Sodium <b>244mg 11%</b> → <b>316mg 14%</b> (243.50 → 316.33 mg). Under C: stays 244mg 11%.</p>
+<div class="card"><div class="recipe"><span>Today · Pan-Seared Brined Salmon</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Kosher salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">Seasoning to taste — no measurable amount · counts as zero</div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option A · Pan-Seared Brined Salmon</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Kosher salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 2.2 g · volume estimate</div>
+<div class="basis">amount: from step 2: ½ teaspoon + ¼ teaspoon (no amount on the line)<span class="hl"> · not counted: ½ cup the steps leave out of the food <span class="new-mark">new · option A</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option B · Pan-Seared Brined Salmon</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Kosher salt and pepper</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 2.2 g · volume estimate</div>
+<div class="basis">amount: from step 2: ½ teaspoon + ¼ teaspoon (no amount on the line)<span class="hl"> · not counted: ½ cup used around the food, never eaten <span class="new-mark">new · option B</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><p class="note"><b>Under C:</b> this row stays exactly as the Today card: with no new ending the next batch leaves this line as it is today, so none of this recipe’s step salt reaches the label.</p><div class="steps">Step 1: “Dissolve ½ cup salt in 2 quarts cold water in large container.”<br>Step 1: “Remove salmon from brine and pat dry with paper towels.”<br>Step 2: “Sprinkle bottom of 12-inch nonstick skillet evenly with ½ teaspoon salt and ½ teaspoon pepper.”<br>Step 2: “Place fillets, skin side down, in skillet and sprinkle tops of fillets with ¼ teaspoon salt and ¼ teaspoon pepper.”</div><p class="label">Label, a serving (measured on a trial run of the next batch over the whole cookbook): Sodium <b>125mg 5%</b> → <b>343mg 15%</b> (125.02 → 343.03 mg). Under C: stays 125mg 5%.</p>
+<div class="card"><div class="recipe"><span>Today · Sesame-Crusted Salmon with Lemon and Ginger</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt</span><span class="badge ok">counted</span></div>
+<div class="meta">Seasoning to taste — no measurable amount · counts as zero</div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option A · Sesame-Crusted Salmon with Lemon and Ginger</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 0.8 g · volume estimate</div>
+<div class="basis">amount: from step 3: ⅛ teaspoon (no amount on the line)<span class="hl"> · not counted: 5 tablespoons the steps leave out of the food <span class="new-mark">new · option A</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><div class="card"><div class="recipe"><span>After · option B · Sesame-Crusted Salmon with Lemon and Ginger</span><span class="grp">Counted — looks good</span></div>
+<div class="rawline"><span class="raw">Salt</span><span class="badge ok">counted</span></div>
+<div class="meta">matched to <b>Salt, table</b> <span class="src">SR Legacy</span> · 0.8 g · volume estimate</div>
+<div class="basis">amount: from step 3: ⅛ teaspoon (no amount on the line)<span class="hl"> · not counted: 5 tablespoons used around the food, never eaten <span class="new-mark">new · option B</span></span></div>
+<div class="btns"><span class="btn">Adjust…</span><span class="btn">Skip</span></div></div><p class="note"><b>Under C:</b> this row still changes, with the approved ending, because a later step drains part of its brine: the cup the seeds soak in (step 2, “Drain seeds …”, below). The fillets are lifted out of the rest, so that ending is true of the cup only: <code>amount: from step 3: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons the steps drain off or discard</code></p><div class="steps">Step 1: “Dissolve 5 tablespoons salt in 2 quarts water.”<br>Step 1: “Transfer 1 cup brine to bowl, stir in sesame seeds, and let stand at room temperature for 5 minutes.”<br>Step 2: “Drain seeds and place in 12-inch nonstick skillet.”<br>Step 2: “Remove fillets from brine and pat dry.”<br>Step 3: “Transfer scallion-zest mixture to bowl and stir in lemon juice, tahini, ginger, cayenne, and ⅛ teaspoon salt.”</div><p class="label">Label, a serving (measured on a trial run of the next batch over the whole cookbook): Sodium <b>141mg 6%</b> → <b>214mg 9%</b> (140.87 → 213.71 mg). Under C: the same, it changes under every option.</p>
+
+<h2>4 · Also changing: told, not asked</h2>
+<ul class="plain">
+  <li><b>A few minerals move by a hair.</b> Salt also carries traces of calcium, iron, potassium and magnesium: calcium +5.23 mg, iron +0.07 mg, potassium +1.74 mg and magnesium +0.22 mg across the library (sodium +8,448.53 mg). On the label that shows as Stovetop Macaroni and Cheese: iron 3.8 → 3.9 mg; Pistachio Gelato: calcium 1674 → 1675 mg. The serving weight on the label gains 2 g on Pistachio Gelato; 1 g on Classic Macaroni and Cheese, Stovetop Macaroni and Cheese, Cincinnati Chili, Broccoli Salad with Creamy Avocado Dressing; nothing on Salt-Baked Potatoes with Roasted Garlic and Rosemary Butter (the salt now weighs in).</li>
+  <li><b>Calories do not move.</b> Table salt has none.</li>
+  <li><b>One note goes away.</b> After a person confirms or picks a food on one of these rows, the note “eaten part counted after your confirm” (or “… after your pick”) no longer shows: nothing is held, so there is nothing for it to resolve.</li>
+  <li><b>Applying a food to other lines now reaches these rows.</b> When a person picks a food for table salt on another recipe and presses “Apply to … lines”, five of the six rows now take that food too, and a food applied the same way from a plain “salt” line reaches the potato row. Each still counts only the dish’s share, weighed on the new food.</li>
+  <li><b>The six recipes become complete</b> (four under option C), and their rows leave the review queue.</li>
+  <li><b>These figures are modelled</b> from today’s stored rows. Nothing is built yet.</li>
+  <li><b>Next batch: it counts step salt on 36 rows in all.</b> 28 of them leave out no brine and end with the approved “· not counted: … the steps drain off or discard”, as 15 rows already do; they are not drawn here. On 26 of those the salt left out is cooking water the steps drain; the other 2 also leave out salt that is eaten (two items below). The other 8 are section 3. Under option C the next batch changes 29 rows: the seven brine rows the steps never drain stay as today.</li>
+  <li><b>Next batch: the ribs count their rub’s salt whole.</b> Barbecued Baby Back Ribs counts the rub’s ¾ teaspoon (4.5 g) whole, but step 2 rubs each of the 2 racks with 1 tablespoon (“Rub each rack with 1 tablespoon of spice rub and refrigerate for 30 minutes.”) of a rub whose printed parts make 4 tablespoons: half the rub is used, and the steps never say what becomes of the rest. Under A or B its label reads 727mg sodium a serving, too high; today it reads 290mg, too low; under C it stays as today.</li>
+  <li><b>Next batch, Pasta alla Norcina: the ending names an amount the steps do not drain.</b> Its row will read <code>amount: from step 5: ⅛ teaspoon (no amount on the line) · not counted: 1⅛ teaspoons + 2 tablespoons the steps drain off or discard</code>, but the 1⅛ teaspoons is eaten (step 1: “Dissolve 1⅛ teaspoons salt and baking soda in water in medium bowl.”). A known limit of how the app reads the steps: the row counts only the ⅛ teaspoon of step 5, so the label still leaves the 1⅛ teaspoons out.</li>
+  <li><b>Next batch, Shepherd’s Pie: the ending names an amount the steps do not drain.</b> Its row will read <code>amount: from step 3: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon + 1 tablespoon the steps drain off or discard</code>, but the 1 teaspoon is eaten (step 1: “Toss beef with 2 tablespoons water, 1 teaspoon salt, ¼ teaspoon pepper, and baking soda in bowl until thoroughly combined.”). A known limit of how the app reads the steps: the row counts only the ½ teaspoon of step 3, so the label still leaves the 1 teaspoon out.</li>
+  <li><b>Next batch: one label gains a line.</b> Pan-Seared Brined Salmon’s label gains “Trans Fat 0.0g” under A or B: table salt’s record publishes trans fat as zero, and no food it counted before published any. Under C it does not.</li>
+  <li><b>Next batch: what else the eight labels show.</b> Table salt carries traces of calcium, iron and potassium. Under A or B the label shows that as iron 3.6 → 3.7 mg on Barbecued Baby Back Ribs; 3.5 → 3.6 mg on Garlicky Shrimp, Tomato, and White Bean Stew; the calcium and potassium lines read the same. The serving size gains 1 g on Barbecued Baby Back Ribs (303 → 304 g), Best Roast Chicken with Root Vegetables (557 → 558 g), Grilled Shrimp and Vegetable Kebabs (462 → 463 g), Pan-Seared Brined Salmon (198 → 199 g). Under C none of these move (each is one of the seven). Calories do not move, and each label’s “… ingredients matched” count stays the same.</li>
+</ul>
+
+<h2>5 · What does not change</h2>
+<ul class="plain">
+  <li>The 22 other held salt lines whose steps write no amount for the dish, for example the pasta-water salt in Foolproof Spaghetti Carbonara and the salt in Grilled Cauliflower: still held for review.</li>
+  <li>The lemon juice in Shrimp Salad, divided the same way: still held. Your ruling is about salt.</li>
+  <li>Brine salts: unchanged, and they get no ending.</li>
+  <li>The 15 rows that already end “· not counted: … the steps drain off or discard”: unchanged.</li>
+  <li>How much each row counts: the dish’s share, to the gram the card shows today; the salt in the water, bed or bath counts 0 g.</li>
+</ul>
+
+<h2>The strings, verbatim</h2>
+<table>
+<tr><th style="width:26%">Where</th><th>String</th><th style="width:28%">Status</th></tr>
+<tr><td>Amount line · drained water</td><td><code>· not counted: {amounts} the steps drain off or discard</code></td><td>approved 2026-11-19; shipped in v121; now on 4 more rows</td></tr>
+<tr><td>Amount line · salt bed or ice bath, A</td><td><code>· not counted: {amounts} the steps leave out of the food</code></td><td>new · recommended</td></tr>
+<tr><td>Amount line · salt bed or ice bath, B</td><td><code>· not counted: {amounts} used around the food, never eaten</code></td><td>new</td></tr>
+<tr><td>Note after a decision, on these six</td><td><code>eaten part counted after your confirm</code> / <code>… pick</code></td><td>no longer shown</td></tr>
+<tr><td>Unchanged</td><td><code>discarded in cooking — only "…" counted</code>, <code>discarded in cooking — only the part the recipe keeps counted</code>, <code>discarded in cooking</code></td><td>shipped</td></tr>
+<tr><td>Amount line · Barbecued Baby Back Ribs (next batch)</td><td><code>A: from step 2: ¾ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food</code><br><code>B: from step 2: ¾ teaspoon (no amount on the line) · not counted: ½ cup used around the food, never eaten</code></td><td>new · under C not shown</td></tr>
+<tr><td>Amount line · Best Roast Chicken with Root Vegetables (next batch)</td><td><code>A: from step 7: 1 teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food</code><br><code>B: from step 7: 1 teaspoon (no amount on the line) · not counted: ½ cup used around the food, never eaten</code></td><td>new · under C not shown</td></tr>
+<tr><td>Amount line · Chicken with 40 Cloves of Garlic (next batch)</td><td><code>A: from step 2: ½ teaspoon (no amount on the line) · not counted: ¼ cup the steps leave out of the food</code><br><code>B: from step 2: ½ teaspoon (no amount on the line) · not counted: ¼ cup used around the food, never eaten</code></td><td>new · under C not shown</td></tr>
+<tr><td>Amount line · Garlicky Shrimp, Tomato, and White Bean Stew (next batch)</td><td><code>A: from step 3: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps leave out of the food</code><br><code>B: from step 3: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon used around the food, never eaten</code></td><td>new · under C not shown</td></tr>
+<tr><td>Amount line · Grilled Shrimp and Vegetable Kebabs (next batch)</td><td><code>A: from steps 2, 3: ⅛ teaspoon + ⅛ teaspoon (no amount on the line) · not counted: 2 tablespoons the steps leave out of the food</code><br><code>B: from steps 2, 3: ⅛ teaspoon + ⅛ teaspoon (no amount on the line) · not counted: 2 tablespoons used around the food, never eaten</code></td><td>new · under C not shown</td></tr>
+<tr><td>Amount line · Herb-Crusted Salmon (next batch)</td><td><code>A: from step 2: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons the steps leave out of the food</code><br><code>B: from step 2: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons used around the food, never eaten</code></td><td>new · under C not shown</td></tr>
+<tr><td>Amount line · Pan-Seared Brined Salmon (next batch)</td><td><code>A: from step 2: ½ teaspoon + ¼ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food</code><br><code>B: from step 2: ½ teaspoon + ¼ teaspoon (no amount on the line) · not counted: ½ cup used around the food, never eaten</code></td><td>new · under C not shown</td></tr>
+<tr><td>Amount line · Sesame-Crusted Salmon with Lemon and Ginger (next batch)</td><td><code>A: from step 3: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons the steps leave out of the food</code><br><code>B: from step 3: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons used around the food, never eaten</code></td><td>new · under C it reads the approved ending</td></tr>
+</table>
+
+<div class="ask"><p><b>One answer needed:</b> A, B or C for the potato and gelato rows. Nothing is built until you answer.</p></div>
+<p class="note">That answer also covers the eight brine rows of section 3, unless you give a different ending for a brine.</p>
+</div>

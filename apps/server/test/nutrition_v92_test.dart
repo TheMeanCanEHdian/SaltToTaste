@@ -144,7 +144,8 @@ void main() {
     // RE-PIN (PB1 batch, v123): matcherVersion 109 (was 108).
     // RE-PIN (PB2a batch, v124): matcherVersion 110 (was 109).
     // RE-PIN (PB2b batch, v125): matcherVersion 111 (was 110).
-    expect(matcherVersion, 111);
+    // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
+    expect(matcherVersion, 112);
   });
 
   group('clause (1): the counted repeat on real sentences', skip: skipIfNoCorpus, () {

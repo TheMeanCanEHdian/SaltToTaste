@@ -1569,9 +1569,19 @@ void main() {
       ]) {
         final (_, medium, row) = lineOf(recipe, raw);
         expect(medium, kind, reason: raw);
-        expect(row.hold, 'discarded_medium', reason: raw);
+        // RE-PIN (M112 batch, v130): a salt bath's divided salt with an
+        // eaten plus part is counted unheld (the owner's ruling of
+        // 2026-11-21) — hold null on the potatoes and the gelato (was
+        // 'discarded_medium'); the cauliflower's, with no eaten part, stays
+        // held.
+        expect(
+          row.hold,
+          raw.contains(' plus ') ? null : 'discarded_medium',
+          reason: raw,
+        );
         if (raw.contains(' plus ')) {
-          // Its "plus" part a step eats is its grams, held with it (v11): the
+          // Its "plus" part a step eats is its grams (v11; counted since
+          // v130): the
           // potatoes' "remaining ⅛ teaspoon salt" in the butter, the
           // gelato's ¼ teaspoon in the custard.
           expect(row.gramSource, 'discarded', reason: raw);

@@ -90,8 +90,9 @@ Map<Object?, Object?> _matchAt(Map<String, Object?> body, int position) =>
     ((body['items']! as List)[position] as Map)['match']! as Map;
 
 void main() {
-  test('matcherVersion 111 (unchanged: nothing stored moves)', () {
-    expect(matcherVersion, 111);
+  test('matcherVersion 112 (v127 itself moved nothing stored)', () {
+    // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
+    expect(matcherVersion, 112);
   });
   group('v127 (M110: the fatKept card)', skip: skipIfNoCorpus, () {
     property();
@@ -201,8 +202,9 @@ void normalized() {
 }
 
 /// P2: the key on the real matches GET — the stew's position 3 alone; a held
-/// liquid with an eaten part (0300's salt, the golden's held row) and one
-/// without (0052's salt) carry none.
+/// liquid with an eaten part (0286's lemon juice since v130; 0300's salt, the
+/// golden's held row until v129, now counted) and one without (0052's salt)
+/// carry none.
 void getKey() {
   test('P2: best-chicken-stew reads fat_kept on position 3 alone', () async {
     final (db, r) = await _computed(_stew);
@@ -219,13 +221,30 @@ void getKey() {
       'discarded_medium',
     );
   });
-  for (final (file, raw, grams) in [
+  // RE-PIN (M112 batch, v130): 0300's divided salt is counted unheld (the
+  // owner's ruling of 2026-11-21) — (null, '6.01') (was ('discarded_medium',
+  // '6.01')), still no key; the held liquid WITH an eaten part is now
+  // 0286's lemon juice (Q10, RULED (a)), held at its plus part.
+  for (final (file, raw, hold, grams) in [
     (
       '0300-classic-macaroni-and-cheese.yaml',
       '1 tablespoon plus 1 teaspoon table salt',
+      null,
       '6.01',
     ),
-    ('0052-sesame-lemon-cucumber-salad.yaml', '1 tablespoon table salt', '-'),
+    (
+      '0286-shrimp-salad.yaml',
+      '¼ cup plus 1 tablespoon juice from 2 to 3 lemons, spent halves '
+          'reserved',
+      'discarded_medium',
+      '15.23',
+    ),
+    (
+      '0052-sesame-lemon-cucumber-salad.yaml',
+      '1 tablespoon table salt',
+      'discarded_medium',
+      '-',
+    ),
   ]) {
     test('P2: a held liquid reads no key ($file "$raw")', () async {
       final db = a.pathDb().$1;
@@ -234,7 +253,7 @@ void getKey() {
       final m = _matchAt(await matchesBody(db, _fx, r), 0);
       expect(
         (m['hold'], (m['grams'] as num?)?.toStringAsFixed(2) ?? '-'),
-        ('discarded_medium', grams),
+        (hold, grams),
       );
       expect(m.containsKey('fat_kept'), isFalse);
     });

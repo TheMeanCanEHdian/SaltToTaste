@@ -449,7 +449,11 @@ void main() {
       );
       await matchAndCompute(db, FixtureProvider(), r);
       final row = rowAt(db);
-      expect((row.hold, row.gramSource), ('discarded_medium', 'discarded'));
+      // RE-PIN (M112 batch, v130): its head is `salt`, so the divided-salt
+      // rule counts the eaten plus part unheld — hold null (was
+      // 'discarded_medium'); the grams are the kept part's, so the point
+      // stands: the teaspoon weighed as coarse sea salt.
+      expect((row.hold, row.gramSource), (null, 'discarded'));
       expect(row.grams, closeTo(3.55, 0.01));
     });
 

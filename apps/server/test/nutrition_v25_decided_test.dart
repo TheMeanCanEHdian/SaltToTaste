@@ -480,18 +480,24 @@ void main() {
       expect(shape(rowOf(db, r, 0)), shape(confirmed));
     });
 
-    for (final (file, raw, grams, note) in [
+    // RE-PIN (M112 batch, v130): 0300's divided salt is counted unheld
+    // before the pick (the owner's ruling of 2026-11-21) — its hold before
+    // null (was 'discarded_medium') and its note null after (was "eaten
+    // part counted after your pick": no hold resolves).
+    for (final (file, raw, grams, note, before) in [
       (
         '0052-sesame-lemon-cucumber-salad.yaml',
         '1 tablespoon table salt',
         0.0,
         'poured away after your pick',
+        'discarded_medium',
       ),
       (
         '0300-classic-macaroni-and-cheese.yaml',
         '1 tablespoon plus 1 teaspoon table salt',
         6.01,
-        'eaten part counted after your pick',
+        null,
+        null,
       ),
     ]) {
       test('critic 2: a pick on a `discarded_medium` line ("$raw") resolves '
@@ -502,7 +508,7 @@ void main() {
         final provider = FixtureProvider(pending: pendingSearches);
         final r = oneLine(file, raw);
         await editAndCompute(db, provider, r);
-        expect(rowOf(db, r, 0).hold, 'discarded_medium');
+        expect(rowOf(db, r, 0).hold, before);
         await applyMatchOverride(db, provider, r, 0, {
           'raw': raw,
           'fdc_id': 173468,

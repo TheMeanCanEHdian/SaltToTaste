@@ -58,6 +58,9 @@
 // (12) no golden credits a section group, so FinishesSplit is pumped
 //     with the real Satay Glaze item at lines 2, finishes 1, over rows of
 //     SYNTHESIZED (5)'s body.
+// (13) since v130 the review golden's first item is the oysters group (it
+//     finishes the rules sample), so the queue pins serve a copy with the
+//     real Satay Glaze item moved first (`_satayFirst`).
 // Negative path: the line_moved 409 envelope is synthesized
 // (nutrition_cubit_apply_test's envelope).
 import 'dart:convert';
@@ -157,6 +160,26 @@ void _size(WidgetTester tester) {
 /// A deep copy of golden [name] (the file is left as shipped).
 Map<String, dynamic> _copy(String name) =>
     jsonDecode(jsonEncode(golden(name))) as Map<String, dynamic>;
+
+/// [queue]'s real Satay Glaze item, found by its section — RE-PIN (M112
+/// batch, v130): since v130 the oysters group sorts first in
+/// nutrition_review_section (it finishes the rules sample), so the Satay
+/// line is no longer the queue's first item.
+Map<String, dynamic> _satay(Map<String, dynamic> queue) =>
+    (queue['items']! as List).cast<Map<String, dynamic>>().singleWhere(
+      (i) => i['section'] == 'Satay Glaze',
+    );
+
+/// [queue] (a [_copy]) with its Satay Glaze item moved first — SYNTHESIZED
+/// (13): the queue pane opens the queue's first row, the Satay line until
+/// v130 (RE-PIN (M112 batch, v130)).
+Map<String, dynamic> _satayFirst(Map<String, dynamic> queue) {
+  final satay = _satay(queue);
+  (queue['items']! as List)
+    ..remove(satay)
+    ..insert(0, satay);
+  return queue;
+}
 
 /// [body]'s item at [position].
 Map<String, dynamic> _item(Map<String, dynamic> body, int position) =>
@@ -779,9 +802,7 @@ void main() {
 
   test("a section line's queue key is not its host line's", () {
     // SYNTHESIZED (6): the same item with no section.
-    final item =
-        (golden('nutrition_review_section')['items']! as List).first
-            as Map<String, dynamic>;
+    final item = _satay(golden('nutrition_review_section'));
     final section = NutritionReviewLine.fromJson(item);
     final own = NutritionReviewLine.fromJson({...item, 'section': null});
     expect(section.key, isNot(own.key));
@@ -797,7 +818,9 @@ void main() {
     final section = _copy('nutrition_section_matches');
     _item(section, 1)['raw'] = '1 tablespoon red curry paste';
     final routes = _Routes({
-      '/api/v1/admin/nutrition_review': golden('nutrition_review_section'),
+      '/api/v1/admin/nutrition_review': _satayFirst(
+        _copy('nutrition_review_section'),
+      ),
       '${_matches(host)}?section=Satay%20Glaze': section,
     }, put: section);
     await t.pumpWidget(
@@ -855,7 +878,7 @@ void main() {
       void Function(Map<String, dynamic> row) edit,
     ) async {
       _size(t);
-      final queue = _copy('nutrition_review_section');
+      final queue = _satayFirst(_copy('nutrition_review_section'));
       ((queue['items']! as List).first as Map<String, dynamic>)['bucket'] =
           bucket;
       final section = _copy('nutrition_section_matches');
@@ -917,9 +940,7 @@ void main() {
 
     testWidgets('a credited section group: the section still waits', (t) async {
       // SYNTHESIZED (12): a section group of two lines finishing one recipe.
-      final item =
-          (golden('nutrition_review_section')['items']! as List).first
-              as Map<String, dynamic>;
+      final item = _satay(golden('nutrition_review_section'));
       final section = _copy('nutrition_section_matches');
       IngredientMatch row(int position) =>
           IngredientMatch.fromJson(_item(section, position));

@@ -67,6 +67,17 @@ IngredientMatch rulesLine(int position) => [
     IngredientMatch.fromJson(item as Map<String, dynamic>),
 ].singleWhere((m) => m.position == position);
 
+/// The held-liquid golden's position 1 (matcher v130, Q10 RULED (a)): Shrimp
+/// Salad's (0286) lemon juice, held `discarded_medium` with its eaten "plus"
+/// part (15.2 g) as its grams — the held liquid with an eaten part since the
+/// rules golden's pasta-water salt (10) is counted unheld.
+IngredientMatch heldLiquidLine() => IngredientMatch.fromJson(_heldLiquidItem());
+
+Map<String, dynamic> _heldLiquidItem() =>
+    (golden('nutrition_matches_held_liquid')['items'] as List)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((m) => m['position'] == 1);
+
 /// The butter sticks (12) as matcher v13 stored them — Classic Yellow
 /// Layer Cake (0884) pos 13 in sweep snapshot 12: grams null, its "stick"
 /// portion unread. Matcher v14 reads the portion, so the rules golden
@@ -913,35 +924,35 @@ void main() {
       },
     });
     expect(zeroGuessOf(unnamed), isFalse);
-    // Synthesized (no snapshot holds a decided held row): the pasta water's
-    // salt once a person confirmed its eaten part. It keeps its hold
+    // Synthesized (no snapshot holds a decided held row): the held liquid
+    // (the pasta water's salt until v130, the lemon juice since) once a
+    // person confirmed its eaten part. It keeps its hold
     // (matcher v16), and the line is still held whatever its status —
     // Run 048 H1: an amount edit re-attached a decided held medium, and a
     // status-keyed isHeldLine dropped its "Skip, poured away" card.
+    // RE-PIN (M112 batch, v130): the rules golden's salt (10) is counted
+    // unheld — isHeldLine false (was true); the held liquid with an eaten
+    // part these pins read is the held-liquid golden's lemon juice (Q10,
+    // RULED (a)).
     final confirmedSalt = IngredientMatch.fromJson({
-      'position': 10,
-      'raw': '1 tablespoon plus 1 teaspoon table salt',
+      'position': 1,
+      'raw': _heldLiquidItem()['raw'],
       'match': {
-        ...(golden('nutrition_matches_rules')['items'] as List)
-                .cast<Map<String, dynamic>>()
-                .singleWhere((m) => m['position'] == 10)['match']
-            as Map<String, dynamic>,
+        ...(_heldLiquidItem()['match'] as Map<String, dynamic>),
         'status': 'confirmed',
       },
     });
-    expect(isHeldLine(rulesLine(10)), isTrue);
+    expect(isHeldLine(rulesLine(10)), isFalse);
+    expect(isHeldLine(heldLiquidLine()), isTrue);
     expect(isHeldLine(confirmedSalt), isTrue);
     // Whatever the status (Run 049 A2): a pick on it (an amount edit
     // re-attaches a picked held medium held, matcher v16) and a skip.
     for (final status in ['overridden', 'skipped']) {
       final decided = IngredientMatch.fromJson({
-        'position': 10,
-        'raw': '1 tablespoon plus 1 teaspoon table salt',
+        'position': 1,
+        'raw': _heldLiquidItem()['raw'],
         'match': {
-          ...(golden('nutrition_matches_rules')['items'] as List)
-                  .cast<Map<String, dynamic>>()
-                  .singleWhere((m) => m['position'] == 10)['match']
-              as Map<String, dynamic>,
+          ...(_heldLiquidItem()['match'] as Map<String, dynamic>),
           'status': status,
         },
       });
@@ -1465,9 +1476,12 @@ void main() {
       expect(field.focusNode.hasFocus, isTrue);
     });
 
-    testWidgets("the pasta water's salt (0300) offers Confirm: its grams are "
-        'the eaten "plus" part', (tester) async {
-      final cubit = await openSheet(tester, [rulesLine(10)]);
+    // RE-PIN (M112 batch, v130): re-pointed from the rules golden's pasta
+    // water salt (10, counted unheld since v130) to the held-liquid golden's
+    // lemon juice (Q10, RULED (a)).
+    testWidgets("the poaching liquid's lemon juice (0286) offers Confirm: its "
+        'grams are the eaten "plus" part', (tester) async {
+      final cubit = await openSheet(tester, [heldLiquidLine()]);
       expect(find.text('Confirm'), findsOneWidget);
       expect(find.text('Skip, poured away'), findsOneWidget);
       expect(
@@ -1501,8 +1515,11 @@ void main() {
 
   test('an eaten "plus" part is a HELD medium\'s alone: never an in-shell '
       'row, never a zeroed medium the engine counts itself', () {
-    // The pasta water's salt (0300): held, its "plus 1 teaspoon" eaten.
-    expect(hasEatenPlusPart(rulesLine(10)), isTrue);
+    // RE-PIN (M112 batch, v130): the pasta water's salt (0300) is counted
+    // unheld since v130 — false (was true); the held liquid with an eaten
+    // "plus" part is the lemon juice (0286, Q10 RULED (a)).
+    expect(hasEatenPlusPart(rulesLine(10)), isFalse);
+    expect(hasEatenPlusPart(heldLiquidLine()), isTrue);
     // The mussels, held in the shell: no confirm counts a shell weight.
     expect(hasEatenPlusPart(rulesLine(6)), isFalse);
     // Pork Schnitzel (0233) pos 3 on snapshot 11: frying oil under the

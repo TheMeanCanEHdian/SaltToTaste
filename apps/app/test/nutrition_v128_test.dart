@@ -480,16 +480,18 @@ _contract = [
     '1 batch (0g)',
     'Amount per batch',
   ),
+  // RE-PIN (M112 batch, v130): its divided salt's ¼ teaspoon is counted
+  // since v130, so the batch is 1669.6 g (was 1668.1, '1 batch (1668g)').
   (
     'pistachio-gelato',
     1,
     'per_batch',
     'batch',
     'about 1 quart',
-    1668.1,
+    1669.6,
     'Per batch',
     'The recipe makes about 1 quart.',
-    '1 batch (1668g)',
+    '1 batch (1670g)',
     'Amount per batch',
   ),
   (

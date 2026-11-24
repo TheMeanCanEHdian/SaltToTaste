@@ -514,12 +514,16 @@ void main() {
           contains('× 0.61 edible (USDA ready-to-cook yield)'),
           contains('nutrients of "Cabbage, chinese (pe-tsai), raw"'),
           // Matcher v11: napa grams entered by hand, and the pasta water's
-          // held salt whose eaten "plus" part is its grams.
+          // salt whose eaten "plus" part is its grams.
           equals(
             'entered by hand · nutrients of "Cabbage, chinese (pe-tsai), raw"',
           ),
+          // RE-PIN (M112 batch, v130): counted unheld, its basis gains v121's
+          // clause (was 'discarded in cooking — only "plus 1 teaspoon table
+          // salt" counted').
           equals(
-            'discarded in cooking — only "plus 1 teaspoon table salt" counted',
+            'discarded in cooking — only "plus 1 teaspoon table salt" counted'
+            ' · not counted: 1 tablespoon the steps drain off or discard',
           ),
         ]),
       );
@@ -527,11 +531,20 @@ void main() {
         for (final line in parsed)
           if (line.hold != null) line.hold!: holdReason(line.hold),
       };
-      expect(held.keys, {'in_shell', 'discarded_medium'});
+      // RE-PIN (M112 batch, v130): the salt is counted, so the rules golden
+      // holds `in_shell` alone (was {'in_shell', 'discarded_medium'}); the
+      // held liquid is the held-liquid golden's lemon juice (Q10, RULED (a)).
+      expect(held.keys, {'in_shell'});
       // No golden line carries it since v14: the reason is read directly.
       expect(holdReason('cured_for_fresh'), contains('a preserved record'));
       expect(held['in_shell'], contains('Bought in the shell'));
-      expect(held['discarded_medium'], contains('drained cooking water'));
+      final liquid = [
+        for (final item
+            in golden('nutrition_matches_held_liquid')['items'] as List)
+          IngredientMatch.fromJson(item as Map<String, dynamic>),
+      ].singleWhere((m) => m.position == 1);
+      expect(liquid.hold, 'discarded_medium');
+      expect(holdReason(liquid.hold), contains('drained cooking water'));
     });
 
     // Run 054 S5/O6: the server's real answer after a pick alone on 0799's
@@ -1120,7 +1133,9 @@ void main() {
       final queue = await RecipeRepository(
         dio: goldenDio(golden('nutrition_review_section')),
       ).getNutritionReview(page: 1);
-      final satay = queue.items.first;
+      // RE-PIN (M112 batch, v130): found by its section — the oysters group
+      // sorts first since v130 (it finishes the rules sample).
+      final satay = queue.items.singleWhere((i) => i.section == 'Satay Glaze');
       expect(
         (satay.recipe.slug, satay.recipe.title, satay.section, satay.position),
         (
@@ -1133,9 +1148,14 @@ void main() {
       // RE-PIN (M47 batch, v49 Q23 (a)): the golden is captured over every
       // flagged bucket since the Satay line went No match (was the Check
       // bucket alone: 3 other lines); its 5 other lines carry no section.
+      // RE-PIN (M112 batch, v130): 4 other lines (was 5: the 0300 salt left
+      // the queue), every other line but the Satay one.
       expect(
-        [for (final i in queue.items.skip(1)) i.section],
-        [null, null, null, null, null],
+        [
+          for (final i in queue.items)
+            if (!identical(i, satay)) i.section,
+        ],
+        [null, null, null, null],
       );
     });
 

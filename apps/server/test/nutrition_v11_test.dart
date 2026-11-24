@@ -416,9 +416,14 @@ void main() {
       expect(mediumOf(r, 0), DiscardedMedium.cookingWater);
       await matchAndCompute(db, provider, r);
       var row = rowOf(db, 'r1');
-      expect((row.hold, row.gramSource), ('discarded_medium', 'discarded'));
+      // RE-PIN (M112 batch, v130): the owner's ruling of 2026-11-21 counts a
+      // divided salt's written share unheld — hold null (was
+      // 'discarded_medium'), bucket counted (was check); the grams stand.
+      expect((row.hold, row.gramSource), (null, 'discarded'));
       expect(row.grams, closeTo(6.01, 0.01));
-      expect(bucketOf(row), MatchBucket.check);
+      expect(bucketOf(row), MatchBucket.counted);
+      // Read with no recipe: no clause (the GET's, with its recipe, adds
+      // " · not counted: 1 tablespoon the steps drain off or discard").
       expect(
         gramBasisFor(db, nutritionLines(r).single, row),
         'discarded in cooking — only "plus 1 teaspoon table salt" counted',

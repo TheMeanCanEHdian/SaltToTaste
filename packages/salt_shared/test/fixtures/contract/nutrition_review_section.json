@@ -1,7 +1,7 @@
 {
-  "total": 6,
-  "groups": 6,
-  "finishable": 0,
+  "total": 5,
+  "groups": 5,
+  "finishable": 1,
   "open_recipes": 4,
   "buckets": [
     {
@@ -19,8 +19,8 @@
     {
       "id": "check",
       "label": "Low confidence",
-      "count": 3,
-      "groups": 3
+      "count": 2,
+      "groups": 2
     },
     {
       "id": "choose_recipe",
@@ -36,6 +36,46 @@
     }
   ],
   "items": [
+    {
+      "recipe": {
+        "id": "manual-<date>-nutrition-rules-sample",
+        "slug": "nutrition-rules-sample",
+        "title": "Nutrition rules sample"
+      },
+      "section": null,
+      "position": 6,
+      "raw": "1 pound oysters, scrubbed",
+      "bucket": "check",
+      "finishes": 1,
+      "match": {
+        "fdc_id": 2706351,
+        "description": "Oysters, raw",
+        "data_type": "Survey (FNDDS)",
+        "confidence": 0.91,
+        "grams": 453.592,
+        "gram_source": "weight",
+        "status": "auto",
+        "hold": "in_shell",
+        "child": null
+      },
+      "item_key": "oyster",
+      "item": "oysters",
+      "lines": 1,
+      "recipes": 1,
+      "decided": false,
+      "finishes_recipes": [
+        {
+          "id": "manual-<date>-nutrition-rules-sample",
+          "title": "Nutrition rules sample"
+        }
+      ],
+      "last_open": 1,
+      "grams": {
+        "min": 453.592,
+        "max": 453.592,
+        "missing": 0
+      }
+    },
     {
       "recipe": {
         "id": "manual-<date>-grilled-glazed-pork-tenderloin-roast",
@@ -59,41 +99,6 @@
         "min": null,
         "max": null,
         "missing": 1
-      }
-    },
-    {
-      "recipe": {
-        "id": "manual-<date>-nutrition-rules-sample",
-        "slug": "nutrition-rules-sample",
-        "title": "Nutrition rules sample"
-      },
-      "section": null,
-      "position": 6,
-      "raw": "1 pound oysters, scrubbed",
-      "bucket": "check",
-      "finishes": 0,
-      "match": {
-        "fdc_id": 2706351,
-        "description": "Oysters, raw",
-        "data_type": "Survey (FNDDS)",
-        "confidence": 0.91,
-        "grams": 453.592,
-        "gram_source": "weight",
-        "status": "auto",
-        "hold": "in_shell",
-        "child": null
-      },
-      "item_key": "oyster",
-      "item": "oysters",
-      "lines": 1,
-      "recipes": 1,
-      "decided": false,
-      "finishes_recipes": [],
-      "last_open": 0,
-      "grams": {
-        "min": 453.592,
-        "max": 453.592,
-        "missing": 0
       }
     },
     {
@@ -174,41 +179,6 @@
       "grams": {
         "min": 0.0,
         "max": 0.0,
-        "missing": 0
-      }
-    },
-    {
-      "recipe": {
-        "id": "manual-<date>-nutrition-rules-sample",
-        "slug": "nutrition-rules-sample",
-        "title": "Nutrition rules sample"
-      },
-      "section": null,
-      "position": 10,
-      "raw": "1 tablespoon plus 1 teaspoon table salt",
-      "bucket": "check",
-      "finishes": 0,
-      "match": {
-        "fdc_id": 173468,
-        "description": "Salt, table",
-        "data_type": "SR Legacy",
-        "confidence": 1.0,
-        "grams": 6.0132824,
-        "gram_source": "discarded",
-        "status": "auto",
-        "hold": "discarded_medium",
-        "child": null
-      },
-      "item_key": "table salt",
-      "item": "plus 1 teaspoon table salt",
-      "lines": 1,
-      "recipes": 1,
-      "decided": false,
-      "finishes_recipes": [],
-      "last_open": 0,
-      "grams": {
-        "min": 6.0132824,
-        "max": 6.0132824,
         "missing": 0
       }
     },

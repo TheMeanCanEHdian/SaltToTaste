@@ -504,7 +504,9 @@ const _kibbehHash =
     // the stamp has no rule term: the tip with 109 put back gives d61f5390).
     // RE-PIN (PB2b batch, v125): matcherVersion 111 alone (was c2f4593c…;
     // the stamp has no table term: the tip with 110 put back gives c2f4593c).
-    '54a07615595cb40bc9ad09309913076c9789d9294864c671fb7cd8892a2d8d2f';
+    // RE-PIN (M112 batch, v130): matcherVersion 112 alone (was 54a07615…;
+    // the tip with 111 put back gives 54a07615).
+    'bfe1761c2b2a54646cc90d7816ad3b2096ba896f7a13793d3bde85a8bb76097c';
 
 /// U7 (LOW; Sonnet S1): `defatsSentence` had no negation guard — 0492's
 /// "(do not skim the fat from the liquid)" counted as skimming, so a person

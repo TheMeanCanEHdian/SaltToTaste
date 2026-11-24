@@ -2,9 +2,10 @@
 // then discards — the server's `fat_kept` key read for the owner's three
 // app strings (approved 2026-11-21, the v3 card): the reason, what to do,
 // and the skip button. Real rows: Best Chicken Stew's wings (position 3 of
-// the golden nutrition_matches_fat_kept) and Classic Macaroni and Cheese's
-// pasta-water salt (position 10 of nutrition_matches_rules, a held liquid
-// with an eaten part). The queue body around the pane's row is the shape
+// the golden nutrition_matches_fat_kept) and Shrimp Salad's lemon juice
+// (position 1 of nutrition_matches_held_liquid, a held liquid with an eaten
+// part; until v130 Classic Macaroni and Cheese's pasta-water salt, position
+// 10 of nutrition_matches_rules). The queue body around the pane's row is the shape
 // nutrition_review_c1_test.dart builds (STATED: no golden holds a queue row
 // of this line); two synthesized inputs of (a) are STATED at their asserts.
 // _Cubit overrides a method literally named `override`.
@@ -216,19 +217,23 @@ const _stew = (
   'atk-tv-2023-0096-best-chicken-stew',
   'Best Chicken Stew',
 );
+// RE-PIN (M112 batch, v130): the held liquid with an eaten part is the
+// held-liquid golden's lemon juice (Q10, RULED (a)) — was the rules golden's
+// position 10, 0300's pasta-water salt, counted unheld since v130.
 const _mac = (
-  'nutrition_matches_rules',
-  10,
-  'classic-macaroni-and-cheese',
-  'atk-tv-2023-0300-classic-macaroni-and-cheese',
-  'Classic Macaroni and Cheese',
+  'nutrition_matches_held_liquid',
+  1,
+  'shrimp-salad',
+  'atk-tv-2023-0286-shrimp-salad',
+  'Shrimp Salad',
 );
 
-/// The mac salt's card line, measured on the base app (539c6ce) and
-/// unchanged: a held liquid with an eaten part (fmtAmount(6.0132824) "6.0").
+/// The held liquid's card line: a held liquid with an eaten part
+/// (fmtAmount(15.230404) "15", measured; the mac salt read "6.0 g" until
+/// v130).
 const _macWhy =
     '$_liquid — held out of the totals. Confirm counts only the eaten part '
-    '(6.0 g), Skip if it is poured away, or enter the grams that are eaten; '
+    '(15 g), Skip if it is poured away, or enter the grams that are eaten; '
     'picking another food also finishes it';
 
 void main() {

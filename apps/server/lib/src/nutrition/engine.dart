@@ -194,7 +194,10 @@ enum DiscardedMedium {
   /// bath, a dunk (Salt-Baked Potatoes, a gelato's ice bath) and the sugar
   /// dunked with it; salt tossed with a vegetable and rinsed off, and baking
   /// soda a food is rinsed of ([_rinsedSalt], R2); a dip the food drips
-  /// back into, a pickle drained off ([_drainedAway]). Always review.
+  /// back into, a pickle drained off ([_drainedAway]). Always review — but
+  /// a salt line whose dish's share is an eaten plus part is counted at that
+  /// part, unheld, since v130 ([_dividedSaltPrint]; the owner's ruling of
+  /// 2026-11-21).
   saltBath,
 
   /// A soak: "for soaking", or 4+ cups of buttermilk a step brines or soaks
@@ -215,7 +218,9 @@ enum DiscardedMedium {
   /// sugar as well (New York Bagels, 0810) — a divided line's WRITTEN share
   /// is held with the rest as its grams, and a brine the food then poaches
   /// in holds its co-solutes ([_brineCoSolute]) — the user's ruling R2,
-  /// 2026-09-28.
+  /// 2026-09-28; since v130 (the owner's ruling of 2026-11-21) a divided SALT
+  /// line's eaten rest or plus part is counted, unheld, the pot's share 0 g
+  /// ([_dividedSaltPrint]).
   cookingWater,
 
   /// A sourdough starter's feeding flour (the user's ruling Q1, 2026-10-01):
@@ -7973,9 +7978,15 @@ String _ownSalt(String normalized) {
       : partial != null && resolved != null
       ? _partialKept(partial, resolved, food)
       : null;
+  // v130 (M112, the owner's ruling of 2026-11-21): a salt line divided
+  // between cooking water, a salt bed or an ice bath and the dish counts
+  // the dish's written share, unheld ([_dividedSaltPrint]).
   if (medium != null &&
-      medium.followsPolicy &&
-      discardedMediaPolicy == DiscardedMediaPolicy.zero) {
+      (medium.followsPolicy &&
+              discardedMediaPolicy == DiscardedMediaPolicy.zero ||
+          kept != null &&
+              kept.grams > 0 &&
+              _dividedSaltPrint(recipe, line, normalized, medium) != null)) {
     return (
       grams: kept?.grams ?? 0,
       source: GramSource.discarded.name,
@@ -7992,11 +8003,13 @@ String _ownSalt(String normalized) {
     );
   }
   // A HELD medium's eaten part is its grams too, held with the line: a
-  // confirm counts that part, never the water's (0300 Classic Macaroni and
-  // Cheese: "1 tablespoon plus 1 teaspoon table salt", 1 tablespoon in the
-  // drained pasta water, "remaining 1 teaspoon salt" in the roux — v10 held
-  // all 24 g, a confirm would count them; v11, Opus). How much of the water's
-  // part the food keeps nothing says, so the line stays held for a person.
+  // confirm counts that part, never the medium's. How much of the medium's
+  // part the food keeps nothing says, so the line stays held for a person —
+  // but a divided SALT line of cooking water, a salt bed or an ice bath is
+  // counted above since v130 (0300 Classic Macaroni and Cheese: "1
+  // tablespoon plus 1 teaspoon table salt", 1 tablespoon in the drained
+  // pasta water, "remaining 1 teaspoon salt" in the roux, counts the
+  // teaspoon; v10 held all 24 g, v11–v129 held the teaspoon).
   // A held medium with no eaten part written stores NO grams — never the
   // whole poured-away line (checkpoint 8: 35 of 41 held rows carried it,
   // 8,366 g, and a confirm counted it; the user's ruling, 2026-09-28): a
@@ -14332,13 +14345,62 @@ GramResolution? _weighPrints(
         ' (${left.isEmpty ? '' : 'the ${_namedPrints(left, left.length)} '
                   'base left; '}no amount on the line)'
         // v121 (M108 Q5): the prints the steps lose ([_lostSaltPrint]).
-        '${lost.isEmpty ? '' : ' · not counted: '
-                  '${_namedPrints(lost, lost.length)} '
-                  'the steps drain off or discard'}',
+        '${lost.isEmpty ? '' : _notCounted(lost, .cookingWater)}',
   );
   _amountlessWeighed[read] = true;
   return read;
 }
+
+/// v130 (M112, the owner's ruling of 2026-11-21): the printed amount of the
+/// medium's share of a SALT line divided between [DiscardedMedium.cookingWater]
+/// or a [DiscardedMedium.saltBath] and the dish, or null. Non-null only when
+/// the dish's share is one the engine reads as written: an eaten plus part
+/// that IS the line's plus part ([_eatenPlusPart]) — the print is the first
+/// part's ([_plusLead]) — or, for cooking water alone, a written pot share
+/// ([_drainedMention]) — the print is that share. [engineOutcome] counts
+/// such a line's eaten share unheld; [_gramBasis] names the print
+/// ([_notCounted]). Reads the line and the steps alone, so both get one
+/// answer.
+String? _dividedSaltPrint(
+  Recipe recipe,
+  IngredientLine line,
+  String normalized,
+  DiscardedMedium? medium,
+) {
+  if (medium != DiscardedMedium.cookingWater &&
+          medium != DiscardedMedium.saltBath ||
+      headNounOf(normalized) != 'salt') {
+    return null;
+  }
+  final eaten = _eatenPlusPart(recipe, line, 'salt');
+  if (eaten != null) {
+    return eaten.text == plusPartOf(line.raw)?.text
+        ? _plusLead(line.raw)
+        : null;
+  }
+  return medium == DiscardedMedium.cookingWater
+      ? _drainedMention(recipe, line)?.share
+      : null;
+}
+
+/// The tail of [_notCounted] for drained cooking water (v121's clause,
+/// approved 2026-11-19).
+const String _drainedTail = 'the steps drain off or discard';
+
+/// The tail of [_notCounted] for a share the steps never put in the food
+/// (option A of the divided-salt wording page, approved 2026-11-23).
+const String _leftOutTail = 'the steps leave out of the food';
+
+/// " · not counted: {amounts} {tail}" — the amounts of a line the steps
+/// leave uncounted, the tail by their [medium]: a salt bed or an ice bath
+/// [_leftOutTail], any other [_drainedTail]. Its callers: [_weighPrints]
+/// (the prints [_lostSaltPrint] names, always cooking water) and
+/// [_gramBasis] (a [_dividedSaltPrint], the line's medium). No caller passes
+/// a brine: the next batch's brine rows (P9b) pass [DiscardedMedium.brine]
+/// and widen the left-out arm to it.
+String _notCounted(Iterable<String> amounts, DiscardedMedium medium) =>
+    ' · not counted: ${_namedPrints(amounts, amounts.length)} '
+    '${medium == DiscardedMedium.saltBath ? _leftOutTail : _drainedTail}';
 
 /// The first 8 of [n] printed [amounts] joined, then "+ … (n in all)": a
 /// step full of prints is summed whole, its basis stays a line, not the
@@ -20165,7 +20227,20 @@ String? _gramBasis(
     // v74 (M77): counted grams on a sibling's nutrients name it here too,
     // as a weighed line's do (a poured-off oil's kept part on 748608).
     final said = discardedBasis();
-    return row.grams! > 0 ? '$said$nutrientsOf' : said;
+    // v130 (M112): a divided salt's medium share, not counted.
+    final medium = recipe == null || row.grams! <= 0
+        ? null
+        : discardedMediumOf(recipe, line, normalizeItem(lineItemOf(line)));
+    final leftOut = medium == null
+        ? null
+        : _dividedSaltPrint(
+            recipe!,
+            line,
+            normalizeItem(lineItemOf(line)),
+            medium,
+          );
+    final clause = leftOut == null ? '' : _notCounted([leftOut], medium!);
+    return row.grams! > 0 ? '$said$clause$nutrientsOf' : said;
   }
   if (row.gramSource == GramSource.unmeasured.name &&
       row.fdcId == null &&
@@ -21219,7 +21294,9 @@ Map<String, int> _decidedByRaw(Iterable<IngredientMatchRow> rows) {
 /// on the bought record of [_shellRecords]), and a line that is a held
 /// medium, matched or not, read from its recipe now ([_heldMediumNow]: an
 /// unmatched salt bath or pot salt, a dredge on a stale recipe whose row
-/// has no hold yet — never an M52 plan row, `discarded` with no hold; a
+/// has no hold yet — never an M52 plan row, `discarded` with no hold, nor,
+/// since v130, a divided salt's counted row ([_dividedSaltPrint]: 0300's
+/// pasta-water salt, `discarded` with no hold, is reached on 'table salt'); a
 /// brine and its sugar are zeroed, never held — R3). No decision on the key
 /// moves those
 /// (checkpoint 5 review: the offer counted 43 rule rows and the apply
@@ -21399,7 +21476,11 @@ bool _heldMediumNow(SaltDatabase db, IngredientMatchRow row, ReachMemo memo) {
 
 /// Whether [line] of [recipe] is a discarded medium the engine HOLDS for a
 /// person (`discarded_medium`, [discardedMediumOf]) — not one the policy
-/// zeroes. Read from the line and the steps, whatever the row stores.
+/// zeroes. Read from the line and the steps, whatever the row stores: still
+/// true for a divided salt line the engine counts unheld since v130
+/// ([_dividedSaltPrint]) — its line amount is the medium's (a plus line)
+/// or the whole line a step divides (a share line), never the dish's
+/// share, so no fill.
 bool heldMediumLine(Recipe recipe, IngredientLine line) {
   final medium = discardedMediumOf(
     recipe,

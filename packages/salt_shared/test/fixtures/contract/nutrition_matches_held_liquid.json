@@ -1,0 +1,860 @@
+{
+  "items": [
+    {
+      "position": 0,
+      "raw": "1 pound extra-large shrimp (21 to 25 per pound), peeled and deveined (see this page)",
+      "item": "extra-large shrimp (21 to 25 per pound)",
+      "line_amount": "1 pound",
+      "kcal_per_100g": 85.0,
+      "portions": [],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "shrimp raw",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 175179,
+        "description": "Crustaceans, shrimp, raw",
+        "data_type": "SR Legacy",
+        "confidence": 0.9533333333333334,
+        "grams": 453.592,
+        "gram_source": "weight",
+        "gram_basis": "from 1 pound",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 175179,
+          "description": "Crustaceans, shrimp, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.9533333333333334
+        },
+        {
+          "fdc_id": 2684443,
+          "description": "Crustaceans, shrimp, farm raised, raw",
+          "data_type": "Foundation",
+          "confidence": 0.95
+        },
+        {
+          "fdc_id": 174210,
+          "description": "Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture)",
+          "data_type": "SR Legacy",
+          "confidence": 0.8563636363636364
+        }
+      ]
+    },
+    {
+      "position": 1,
+      "raw": "¼ cup plus 1 tablespoon juice from 2 to 3 lemons, spent halves reserved",
+      "item": "plus 1 tablespoon juice from 2 to 3 lemons",
+      "line_amount": "1/4 cup",
+      "kcal_per_100g": 22.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "wedge yields",
+          "grams": 5.9,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "lemon yields",
+          "grams": 48.0,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "cup",
+          "grams": 244.0,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "fl oz",
+          "grams": 30.5,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "lemon juice",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 167747,
+        "description": "Lemon juice, raw",
+        "data_type": "SR Legacy",
+        "confidence": 0.9533333333333334,
+        "grams": 15.230404,
+        "gram_source": "discarded",
+        "gram_basis": "discarded in cooking — only \"plus 1 tablespoon juice from 2 to 3 lemons\" counted",
+        "status": "auto",
+        "hold": "discarded_medium",
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 167747,
+          "description": "Lemon juice, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.9533333333333334
+        },
+        {
+          "fdc_id": 2709181,
+          "description": "Lemon juice, 100%, freshly squeezed",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 172821,
+          "description": "Cookies, ladyfingers, without lemon juice and rind",
+          "data_type": "SR Legacy",
+          "confidence": 0.8666666666666667
+        },
+        {
+          "fdc_id": 2709180,
+          "description": "Lemon juice, 100%, NS as to form",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8471428571428572
+        },
+        {
+          "fdc_id": 2709182,
+          "description": "Lemon juice, 100%, canned or bottled",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.81
+        },
+        {
+          "fdc_id": 174959,
+          "description": "Cookies, ladyfingers, with lemon juice and rind",
+          "data_type": "SR Legacy",
+          "confidence": 0.5666666666666667
+        },
+        {
+          "fdc_id": 167748,
+          "description": "Lemon juice from concentrate, canned or bottled",
+          "data_type": "SR Legacy",
+          "confidence": 0.5566666666666666
+        },
+        {
+          "fdc_id": 167802,
+          "description": "Lemon juice from concentrate, bottled, REAL LEMON",
+          "data_type": "SR Legacy",
+          "confidence": 0.21666666666666667
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "raw": "5 sprigs fresh parsley plus 1 teaspoon minced fresh parsley leaves",
+      "item": "fresh parsley plus 1 teaspoon minced fresh parsley leaves",
+      "line_amount": "5 sprig",
+      "kcal_per_100g": 36.0,
+      "portions": [
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 sprig",
+          "grams": 1.0,
+          "fill": 5.0
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "Quantity not specified",
+          "grams": 4.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 cup",
+          "grams": 60.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "parsley",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 2709796,
+        "description": "Parsley, raw",
+        "data_type": "Survey (FNDDS)",
+        "confidence": 0.91,
+        "grams": 6.250000845351412,
+        "gram_source": "piece",
+        "gram_basis": "5 sprig · USDA portion + 1 teaspoon minced fresh parsley leaves",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 2709796,
+          "description": "Parsley, raw",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.91
+        },
+        {
+          "fdc_id": 170416,
+          "description": "Parsley, fresh",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 170486,
+          "description": "Parsley, freeze-dried",
+          "data_type": "SR Legacy",
+          "confidence": 0.8066666666666666
+        },
+        {
+          "fdc_id": 170930,
+          "description": "Spices, parsley, dried",
+          "data_type": "SR Legacy",
+          "confidence": 0.8066666666666666
+        },
+        {
+          "fdc_id": 2709782,
+          "description": "Cilantro, raw",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.0
+        },
+        {
+          "fdc_id": 2709131,
+          "description": "Tabbouleh",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.0
+        },
+        {
+          "fdc_id": 170921,
+          "description": "Spices, coriander leaf, dried",
+          "data_type": "SR Legacy",
+          "confidence": 0.0
+        },
+        {
+          "fdc_id": 169997,
+          "description": "Coriander (cilantro) leaves, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "position": 3,
+      "raw": "3 sprigs fresh tarragon plus 1 teaspoon minced fresh tarragon leaves",
+      "item": "fresh tarragon plus 1 teaspoon minced fresh tarragon leaves",
+      "line_amount": "3 sprig",
+      "kcal_per_100g": 295.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tsp, ground",
+          "grams": 1.6,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tbsp, leaves",
+          "grams": 1.8,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tsp, leaves",
+          "grams": 0.6,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tbsp, ground",
+          "grams": 4.8,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "tarragon",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 170937,
+        "description": "Spices, tarragon, dried",
+        "data_type": "SR Legacy",
+        "confidence": 0.8066666666666666,
+        "grams": 0.19999999999999998,
+        "gram_source": "portion",
+        "gram_basis": "3 sprig — a sprig is not measured, counted as 0 g + 1 teaspoon minced fresh tarragon leaves × ⅓ (a fresh volume on the dried record) · approximate (dried herb record for a fresh herb)",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 170937,
+          "description": "Spices, tarragon, dried",
+          "data_type": "SR Legacy",
+          "confidence": 0.8066666666666666
+        }
+      ]
+    },
+    {
+      "position": 4,
+      "raw": "1 teaspoon whole black peppercorns plus ground black pepper",
+      "item": "whole black peppercorns plus ground black pepper",
+      "line_amount": "1 teaspoon",
+      "kcal_per_100g": 251.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tbsp, ground",
+          "grams": 6.9,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "dash",
+          "grams": 0.1,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tsp, ground",
+          "grams": 2.3,
+          "fill": 2.3
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tsp, whole",
+          "grams": 2.9,
+          "fill": 2.9
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "whole black peppercorns ground black pepper",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 170931,
+        "description": "Spices, pepper, black",
+        "data_type": "SR Legacy",
+        "confidence": 0.5083333333333334,
+        "grams": 2.9080627999999997,
+        "gram_source": "density",
+        "gram_basis": "1 teaspoon ≈ 5 mL",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 170931,
+          "description": "Spices, pepper, black",
+          "data_type": "SR Legacy",
+          "confidence": 0.5083333333333334
+        },
+        {
+          "fdc_id": 2710825,
+          "description": "Rice, black, unenriched, raw",
+          "data_type": "Foundation",
+          "confidence": 5.551115123125783e-17
+        },
+        {
+          "fdc_id": 2710672,
+          "description": "Black Russian",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.0
+        },
+        {
+          "fdc_id": 2707764,
+          "description": "Bread, black",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.0
+        },
+        {
+          "fdc_id": 2710090,
+          "description": "Olives, black",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.0
+        },
+        {
+          "fdc_id": 2707395,
+          "description": "Black bean salad",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.0
+        },
+        {
+          "fdc_id": 2707404,
+          "description": "Black bean sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.0
+        },
+        {
+          "fdc_id": 2707366,
+          "description": "Black beans with meat",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "position": 5,
+      "raw": "1 tablespoon sugar",
+      "item": "sugar",
+      "line_amount": "1 tablespoon",
+      "kcal_per_100g": 385.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": "teaspoon",
+          "description": null,
+          "grams": 4.0,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": "cup",
+          "description": null,
+          "grams": 188.0,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": "racc",
+          "description": null,
+          "grams": 8.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "sugar",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 746784,
+        "description": "Sugars, granulated",
+        "data_type": "Foundation",
+        "confidence": 0.95,
+        "grams": null,
+        "gram_source": null,
+        "gram_basis": null,
+        "status": "auto",
+        "hold": "discarded_medium",
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 746784,
+          "description": "Sugars, granulated",
+          "data_type": "Foundation",
+          "confidence": 0.95
+        },
+        {
+          "fdc_id": 170674,
+          "description": "Sugar, turbinado",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 169655,
+          "description": "Sugars, granulated",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 169658,
+          "description": "Sugars, maple",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 2710261,
+          "description": "Sugar, cinnamon",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.89
+        },
+        {
+          "fdc_id": 2710257,
+          "description": "Sugar, NFS",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.89
+        },
+        {
+          "fdc_id": 168833,
+          "description": "Sugars, brown",
+          "data_type": "SR Legacy",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2710260,
+          "description": "Sugar, brown",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.86
+        }
+      ]
+    },
+    {
+      "position": 6,
+      "raw": "Table salt",
+      "item": "Table salt",
+      "line_amount": null,
+      "kcal_per_100g": null,
+      "portions": [],
+      "others": 11,
+      "others_lines": 11,
+      "candidates_query": "table salt",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": null,
+        "description": "Seasoning to taste — no measurable amount",
+        "data_type": null,
+        "confidence": 1.0,
+        "grams": null,
+        "gram_source": null,
+        "gram_basis": null,
+        "status": "confirmed",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 173468,
+          "description": "Salt, table",
+          "data_type": "SR Legacy",
+          "confidence": 1.0
+        },
+        {
+          "fdc_id": 746775,
+          "description": "Salt, table, iodized",
+          "data_type": "Foundation",
+          "confidence": 0.9833333333333333
+        }
+      ]
+    },
+    {
+      "position": 7,
+      "raw": "¼ cup mayonnaise",
+      "item": "mayonnaise",
+      "line_amount": "1/4 cup",
+      "kcal_per_100g": 680.0,
+      "portions": [
+        {
+          "amount": null,
+          "unit": null,
+          "description": "Guideline amount on large sandwich",
+          "grams": 28.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 cup",
+          "grams": 220.0,
+          "fill": 55.0
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 packet",
+          "grams": 12.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "Quantity not specified",
+          "grams": 9.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 tablespoon",
+          "grams": 13.8,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "Guideline amount in salad",
+          "grams": 28.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 dipping-size container",
+          "grams": 28.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "Guideline amount on regular sandwich",
+          "grams": 14.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "mayonnaise",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 2710204,
+        "description": "Mayonnaise, regular",
+        "data_type": "Survey (FNDDS)",
+        "confidence": 0.91,
+        "grams": 55.0,
+        "gram_source": "portion",
+        "gram_basis": "1/4 cup · USDA portion",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 2758986,
+          "description": "Mayonnaise, Regular",
+          "data_type": "Foundation",
+          "confidence": 0.97
+        },
+        {
+          "fdc_id": 2710204,
+          "description": "Mayonnaise, regular",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.91
+        },
+        {
+          "fdc_id": 2710235,
+          "description": "Mayonnaise, fat free",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8566666666666667
+        },
+        {
+          "fdc_id": 167695,
+          "description": "Mayonnaise, made with tofu",
+          "data_type": "SR Legacy",
+          "confidence": 0.8500000000000001
+        },
+        {
+          "fdc_id": 2710220,
+          "description": "Mayonnaise, light",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8300000000000001
+        },
+        {
+          "fdc_id": 2707182,
+          "description": "Egg salad, made with mayonnaise",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.53
+        },
+        {
+          "fdc_id": 2709543,
+          "description": "Potato salad, made with mayonnaise",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.53
+        },
+        {
+          "fdc_id": 2706828,
+          "description": "Tuna salad, made with mayonnaise",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.53
+        }
+      ]
+    },
+    {
+      "position": 8,
+      "raw": "1 small celery rib, minced (about ⅓ cup)",
+      "item": "small celery rib",
+      "line_amount": "1/3 cup",
+      "kcal_per_100g": 14.83215875,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": "racc",
+          "description": null,
+          "grams": 85.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "celery rib",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 2346405,
+        "description": "Celery, raw",
+        "data_type": "Foundation",
+        "confidence": 0.97,
+        "grams": 33.666666666666664,
+        "gram_source": "portion",
+        "gram_basis": "1/3 cup · USDA portion of \"Celery, raw\"",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 2346405,
+          "description": "Celery, raw",
+          "data_type": "Foundation",
+          "confidence": 0.97
+        },
+        {
+          "fdc_id": 169988,
+          "description": "Celery, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.92
+        },
+        {
+          "fdc_id": 2709778,
+          "description": "Celery, raw",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.91
+        },
+        {
+          "fdc_id": 2710072,
+          "description": "Celery, pickled",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.89
+        },
+        {
+          "fdc_id": 170920,
+          "description": "Spices, celery seed",
+          "data_type": "SR Legacy",
+          "confidence": 0.8666666666666667
+        },
+        {
+          "fdc_id": 171540,
+          "description": "Soup, cream of celery, canned, condensed",
+          "data_type": "SR Legacy",
+          "confidence": 0.7733333333333334
+        },
+        {
+          "fdc_id": 169342,
+          "description": "Celery, cooked, boiled, drained, with salt",
+          "data_type": "SR Legacy",
+          "confidence": 0.7733333333333334
+        },
+        {
+          "fdc_id": 169989,
+          "description": "Celery, cooked, boiled, drained, without salt",
+          "data_type": "SR Legacy",
+          "confidence": 0.7733333333333334
+        }
+      ]
+    },
+    {
+      "position": 9,
+      "raw": "1 small shallot, minced (about 1 tablespoon)",
+      "item": "small shallot",
+      "line_amount": "1 tablespoon",
+      "kcal_per_100g": 72.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tbsp chopped",
+          "grams": 10.0,
+          "fill": 10.0
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "shallot",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 170499,
+        "description": "Shallots, raw",
+        "data_type": "SR Legacy",
+        "confidence": 0.92,
+        "grams": 10.0,
+        "gram_source": "portion",
+        "gram_basis": "1 tablespoon · USDA portion",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 170499,
+          "description": "Shallots, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.92
+        },
+        {
+          "fdc_id": 2727586,
+          "description": "Shallots, bulb, peeled, root removed, raw",
+          "data_type": "Foundation",
+          "confidence": 0.9033333333333333
+        },
+        {
+          "fdc_id": 170082,
+          "description": "Shallots, freeze-dried",
+          "data_type": "SR Legacy",
+          "confidence": 0.8066666666666666
+        }
+      ]
+    }
+  ]
+}

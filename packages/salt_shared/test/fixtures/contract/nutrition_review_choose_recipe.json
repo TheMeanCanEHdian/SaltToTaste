@@ -1,7 +1,7 @@
 {
-  "total": 5,
-  "groups": 5,
-  "finishable": 0,
+  "total": 4,
+  "groups": 4,
+  "finishable": 1,
   "open_recipes": 3,
   "buckets": [
     {
@@ -19,8 +19,8 @@
     {
       "id": "check",
       "label": "Low confidence",
-      "count": 3,
-      "groups": 3
+      "count": 2,
+      "groups": 2
     },
     {
       "id": "choose_recipe",
