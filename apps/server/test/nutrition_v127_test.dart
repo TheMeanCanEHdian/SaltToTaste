@@ -92,7 +92,8 @@ Map<Object?, Object?> _matchAt(Map<String, Object?> body, int position) =>
 void main() {
   test('matcherVersion 112 (v127 itself moved nothing stored)', () {
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
-    expect(matcherVersion, 112);
+    // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
+    expect(matcherVersion, 113);
   });
   group('v127 (M110: the fatKept card)', skip: skipIfNoCorpus, () {
     property();

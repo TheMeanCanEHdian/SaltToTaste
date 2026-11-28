@@ -95,7 +95,8 @@ String _g(double? x) => x?.toStringAsFixed(4) ?? '-';
 
 void main() {
   test('matcherVersion 112', () {
-    expect(matcherVersion, 112);
+    // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
+    expect(matcherVersion, 113);
   });
   group(
     'v130 (M112: a divided salt counts its written share)',

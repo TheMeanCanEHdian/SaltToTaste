@@ -683,7 +683,10 @@ void main() {
         expect(food.dataType, isNot('Survey (FNDDS)'), reason: f[0]);
         expect(food.description, f[3], reason: f[0]);
       }
-      expect((entries, hits), (128, 48));
+      // RE-PIN (P9b batch, v131): the batch's fixtures record the detail of
+      // 2512380 (Rice, brown, long grain, unenriched, raw — a hit only until
+      // then): (128, 48) → (129, 47).
+      expect((entries, hits), (129, 47));
     });
 
     test('THE NARROWED BRAISE PIN: each of the 9 braisedKept / dryHeatKept '

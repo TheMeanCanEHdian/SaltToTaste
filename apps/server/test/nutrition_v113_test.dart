@@ -687,7 +687,8 @@ void keys() {
     // RE-PIN (PB2a batch, v124): matcherVersion 110 (was 109).
     // RE-PIN (PB2b batch, v125): matcherVersion 111 (was 110).
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
-    expect(matcherVersion, 112);
+    // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
+    expect(matcherVersion, 113);
   });
 
   test('every new key is a rank-as item; the unprinted numbers read their '

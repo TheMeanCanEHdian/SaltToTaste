@@ -455,7 +455,9 @@ void main() {
           // the stamp has no table term: the tip with 110 put back gives af4903c8).
           // RE-PIN (M112 batch, v130): matcherVersion 112 alone (was 96502211…;
           // the tip with 111 put back gives 96502211).
-          'b9307527adb0cbe6067bf04b833ab95edc1217922c785b587344ba25b341c6c7',
+          // RE-PIN (P9b batch, v131): matcherVersion 113 alone (was b9307527…;
+          // the base 8e86d7a, at 112, gives b9307527).
+          '424d0ca9c4f81fc974fcda3b9fcc77aa3c572ba24b98cf7cf1c3520b5a48ef2c',
         );
         // lemon's moved off its v46 stamp (the fold) — once, on deploy.
         expect(

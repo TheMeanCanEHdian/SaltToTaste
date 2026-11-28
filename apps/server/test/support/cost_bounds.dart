@@ -396,6 +396,11 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
     'memo:drainedLater': sentences,
     'memo:parted': 2 * sentences,
     'memo:sugarBeside': sentences,
+    // v131 (P9b): a seasoning salt print's medium (`_printedSaltMedium`),
+    // once per line and distinct amount — at most one amount per sentence
+    // on the distinct-amount cap shape (nutrition_v131_test.dart), never
+    // once per print.
+    'memo:printedSaltMedium': sentences,
     // v103 (Run 075 S5, U7): a skin sentence's facts (`_skinFactsOf`), once
     // per index and skin sentence — never per item.
     'skinSentenceFacts': sentences,

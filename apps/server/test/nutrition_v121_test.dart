@@ -170,7 +170,8 @@ void main() {
     // RE-PIN (PB2a batch, v124): matcherVersion 110 (was 109).
     // RE-PIN (PB2b batch, v125): matcherVersion 111 (was 110).
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
-    expect(matcherVersion, 112);
+    // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
+    expect(matcherVersion, 113);
   });
   group('v121 (M108: measured step salt)', skip: skipIfNoCorpus, () {
     arms();
@@ -575,10 +576,14 @@ void property() {
         }
       }
       food.sort();
-      expect((food.length, other), (149, 413));
+      // RE-PIN (P9b batch, v131): 36 more main lines measured — the lines
+      // whose prints a medium takes beside a kept one — was (149, 413).
+      expect((food.length, other), (185, 377));
       expect(
         sha256.convert(utf8.encode(food.join('\n'))).toString(),
-        '9b74984b01bb5d865b00bd0ead6fcb5e8473d5f3246e2208c772669f56744ba2',
+        // RE-PIN (P9b batch, v131): the list's hash with the 36 (was
+        // 9b74984b…).
+        '0f5aa98a0423d29491bb60c3bdd08de0a292f58654a2b49f7645869acfbcca16',
       );
     },
     timeout: const Timeout(Duration(minutes: 3)),
@@ -603,6 +608,12 @@ String _fill(String sentence) => List.filled(
 /// reader, once per index) on TRUE's compute and GET and QUIET's GET, and
 /// memo:scrapedOff 1 (the scraped-off flag) on TRUE's GET; QUIET's compute
 /// unchanged; no other family moves.
+/// RE-PIN (P9b batch, v131): + memo:printedSaltMedium 1 on TRUE's compute
+/// and GET (a print's medium, once per line and amount); TRUE's GET now
+/// asks the medium the compute asks — + ends 120, hits 360, lineMentions
+/// 2 → 4, memo:firstOwn 4, memo:firstShare 1, memo:parted 48000,
+/// memo:shares 1, mentionVisits 192000 (the compute's own figures); QUIET
+/// unchanged.
 void caps() {
   group('RULE C, measured step salt at the caps', skip: skipIfNoCorpus, () {
     for (final (shape, sentence, row, compute, get) in [
@@ -610,8 +621,8 @@ void caps() {
         'TRUE',
         'Stir in ½ teaspoon salt. ',
         '173468 auto 144318.78',
-        '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":4,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:firstOwn":4,"memo:firstShare":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:shares":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
-        '{"allSentences":1,"carriedReads":1,"cheese":1,"heads":1,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:scrapedOff":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
+        '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":4,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:firstOwn":4,"memo:firstShare":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printedSaltMedium":1,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:shares":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
+        '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":4,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:firstOwn":4,"memo:firstShare":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printedSaltMedium":1,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:scrapedOff":1,"memo:shares":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
       ),
       (
         'QUIET',

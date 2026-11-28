@@ -5442,6 +5442,1359 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v131 (batch P9b — a step salt line counts its prints no medium
+takes; matcherVersion 112 → 113: an amount-less seasoning salt line whose
+steps print at least one amount that no medium takes and the steps do not
+lose counts those prints on 173468 "Salt, table", and a print a medium takes
+is dropped and named like a lost one; 36 rows in 36 recipes move on the
+replay snapshot, sodium and four minerals only — no energy figure moves;
+engine.dart and matcher.dart; no migration, no table, no app code, no FDC
+request (nine searches and one detail of the batch's recipes recorded from
+the snapshot into the fixtures). THE SPEC is the brief
+.claude/diag/2026-11-23/p9b/brief/brief.md and the orchestrator's rulings
+.claude/diag/2026-11-23/p9b/orchestrator_rulings.md (R1–R9) and
+.claude/diag/2026-11-23/p9b/brief/orchestrator_rulings_brief.md (Q1–Q4).
+This section cites symbols, never a line number.)**
+
+- **THE ORCHESTRATOR'S RULINGS ON THE PREP (R1–R9, 2026-11-23, under the
+  owner's standing matcher authorization of 2026-10-07).** R1 the design is
+  V1, per print: a seasoning salt print a medium takes is dropped and named
+  like a lost one, and the line counts when one print is kept; R2
+  barbecued-baby-back-ribs|0's rub print counted whole, STATED (below); R4
+  the two rows whose clause names an eaten print ship, STATED; R5 gap (i)
+  (the 12 eaten prints the steps lose) NOT built; R6 the person path ships
+  as V1 has it, pinned through the real PUT, every GATE-P line that differs
+  explained; R7 the order and the bump 112 → 113; R8 the unstamped sections
+  out of scope; R9 no shipped over-count. On the brief (2026-11-24): Q1 = A
+  (the two-media line built as measured and STATED, below), Q2 = not this
+  batch (a pick's null grams, FOUND ON THE WAY below), Q3 = accept (the
+  stored `totals` key order, below), Q4 = synthesized pins (R6 (g)).
+- **THE OWNER'S ANSWER OF 2026-11-23 (item 6 of
+  .claude/diag/2026-11-21/prep54/owner_rulings.md), word for word: "go with
+  your recommendations"** — to the divided-salt wording page, version 2
+  (docs/mockups/v130-divided-salt-copy.html), option A. On the eight BRINE
+  rows of this batch the amount line ends `· not counted: {amounts} the
+  steps leave out of the food`, the tail chosen by the DROPPED PRINT'S
+  MEDIUM: a brine print takes v130's `_leftOutTail`, a print lost to drained
+  cooking water keeps `_drainedTail`, and a print both lost and taken by a
+  brine (sesame-crusted-salmon-with-lemon-and-ginger|0's "5 tablespoons"):
+  THE MEDIUM WINS, the brine tail.
+- **THE RULE, in the words of its conditions (engine.dart).**
+  (C1) A seasoning salt print is DROPPED to the medium that takes it, read
+  only on a counted print (`p.times > 0`): `_printedSaltMedium(recipe, line,
+  amount, salt)` = `discardedMediumOf` of `_printedSaltLine` (the line as if
+  it printed the amount), memoised once per (position, amount),
+  `memo:printedSaltMedium` — best-roast-chicken-with-root-vegetables|1's
+  "½ cup" (step 1's brine). (C2) ELSE it is dropped to drained cooking water
+  when the steps lose it (`_lostSaltPrint`, M108's arms (a)–(e), unchanged)
+  — shepherds-pie|2's "1 teaspoon". (C3) The medium is asked first, so it
+  wins over a loss (sesame's brine print). (C4) Else the print is KEPT and
+  weighed by `_weighPrints` as before. (C5) The line is measured
+  (`measuredStepSalt`) when at least one COUNTED print is kept (`p.times > 0` —
+  the owner gate, below: a print a counted repeat leaves, `times` 0, is named
+  "base left", never weighed, and measures nothing), no coat station or bowl
+  batter holds it (`_dipsOf`, `_batterInBowl`) and the LINE's own medium is
+  null — asked of the salt it names and, since the owner gate (H3, below), of
+  its whole item too, as the compute asks it; the whole-line `prints.every(…)`
+  medium refusal is DELETED (it is (C1), per print, now); a line whose every
+  print is dropped
+  stays the 0 g rule row (grilled-lemon-chicken-with-rosemary|2, its one
+  print a brine). (C6) `stepAmountGrams` drops every (C1)/(C2) print from the
+  weighing for every salty line (`_seasoningSaltAt`) — the engine row's and a
+  person's decision's grams (`lineGrams`) — answers null when no COUNTED print
+  is left (the owner gate, below), and hands `_weighPrints` the dropped prints
+  WITH their media; `_weighPrints` names them through `_notCounted`, ONE CALL
+  PER ENDING (`_tailOf` of each dropped print's medium — the owner gate, below:
+  the batch built one call per distinct medium) in the order of each ending's
+  first dropped print. (C7) `_tailOf`'s left-out arm reads `{saltBath, brine}`;
+  every other medium keeps the drained tail; `_gramBasis`'s v130 call passes
+  `_tailOf(medium!)` and reads as before (M112's six rows byte for byte).
+- **THE SITES (`git grep -c` over apps/server/lib, engine.dart alone):**
+  `_droppedSaltPrint` 8 lines (new: its definition, its three calls in
+  `stepAmountGrams` and `measuredStepSalt`, doc references);
+  `_printedSaltMedium` 4 (new: definition, its call, doc references);
+  `printedSaltMedium` 6 (the memo key among them); `stepAmountGrams(` 2;
+  `_weighPrints(` 2 (its optional `lost` is now `List<({String amount,
+  DiscardedMedium medium})>`); `_notCounted(` 3 (the definition and its two
+  callers; since the owner gate it takes the ENDING,
+  `_notCounted(amounts, tail)`); `_tailOf(` 4 (the owner gate's: its definition
+  — the medium's ending, a `switch` whose arms are
+  `DiscardedMedium.saltBath || DiscardedMedium.brine => _leftOutTail` and
+  `_ => _drainedTail` — its two reads in `_weighPrints` and `_gramBasis`'s
+  `_notCounted([leftOut], _tailOf(medium!))`); `measuredStepSalt(` 3;
+  `prints.every(` 0 (8e86d7a: 1). matcher.dart
+  `const int matcherVersion = 113;`. No change to `_lostSaltPrint`,
+  `discardedMediumOf`, `_printedSaltLine` (its doc comment only),
+  `heldMediumLine`, `engineOutcome`; `_gramBasis` in that one argument alone;
+  no new string.
+- **THE 36 ROWS (G1 on SNAPW2; each `confirmed` rule row → `auto` on 173468,
+  source `density`, grams the kept prints' sum; the basis as the rows TSV and
+  the GET's `gram_basis` carry it — the eight brine rows byte-equal to the
+  approved page's option-A "After" line and found verbatim in the page, the
+  28 others v121's shipped shape):**
+  - barbecued-baby-back-ribs|0 (4.51 g, the approved page): `from step 2: ¾ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food`
+  - barley-salad-with-pomegranate-pistachios-and-feta|1 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - best-roast-chicken-with-root-vegetables|1 (6.01 g, the approved page): `from step 7: 1 teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food`
+  - best-vegetarian-chili|0 (7.52 g): `from step 4: 1¼ teaspoons (no amount on the line) · not counted: 3 tablespoons the steps drain off or discard`
+  - campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto|5 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - campanelle-with-asparagus-basil-and-balsamic-glaze|0 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - chicken-with-40-cloves-of-garlic|0 (3.01 g, the approved page): `from step 2: ½ teaspoon (no amount on the line) · not counted: ¼ cup the steps leave out of the food`
+  - chorizo-and-potato-tacos|1 (4.51 g): `from step 2: ¾ teaspoon (no amount on the line) · not counted: 1 teaspoon the steps drain off or discard`
+  - classic-green-bean-casserole|5 (6.01 g): `from step 4: 1 teaspoon (no amount on the line) · not counted: 2 tablespoons the steps drain off or discard`
+  - crispy-roasted-potatoes|1 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - farfalle-with-pesto|5 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - farfalle-with-tomatoes-olives-and-feta|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - fettuccine-with-slow-simmered-bolognese-sauce|5 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - french-mashed-potatoes-with-cheese-and-garlic-aligot|1 (9.02 g): `from step 2: 1½ teaspoons (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - fried-brown-rice-with-pork-and-shrimp|1 (4.51 g): `from steps 2, 3: ½ teaspoon + ¼ teaspoon (no amount on the line) · not counted: 2 teaspoons the steps drain off or discard`
+  - garlicky-shrimp-pasta|3 (1.50 g): `from step 1: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - garlicky-shrimp-tomato-and-white-bean-stew|1 (1.50 g, the approved page): `from step 3: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps leave out of the food`
+  - grilled-shrimp-and-vegetable-kebabs|0 (1.50 g, the approved page): `from steps 2, 3: ⅛ teaspoon + ⅛ teaspoon (no amount on the line) · not counted: 2 tablespoons the steps leave out of the food`
+  - herb-crusted-salmon|0 (0.75 g, the approved page): `from step 2: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons the steps leave out of the food`
+  - orecchiette-with-broccoli-rabe-and-sausage|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - our-favorite-chili|0 (9.02 g): `from steps 3, 5: ½ teaspoon + 1 teaspoon (no amount on the line) · not counted: 3 tablespoons the steps drain off or discard`
+  - pan-seared-brined-salmon|0 (2.25 g, the approved page): `from step 2: ½ teaspoon + ¼ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food`
+  - pasta-alla-norcina|0 (0.37 g): `from step 5: ⅛ teaspoon (no amount on the line) · not counted: 1⅛ teaspoons + 2 tablespoons the steps drain off or discard`
+  - pasta-caprese|4 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - pasta-with-garlic-and-oil|0 (7.52 g): `from steps 2, 3: ½ teaspoon + ¾ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - pasta-with-sauteed-mushrooms-and-thyme|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - pasta-with-streamlined-bolognese-sauce|12 (1.50 g): `from step 4: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - penne-alla-vodka-penne-with-vodka-sauce|6 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - penne-arrabbiata|8 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - rice-salad-with-oranges-olives-and-almonds|1 (6.01 g): `from step 3: 1 teaspoon (no amount on the line) · not counted: 1½ teaspoons the steps drain off or discard`
+  - sausage-meatballs-and-spaghetti|18 (1.50 g): `from step 6: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - sesame-crusted-salmon-with-lemon-and-ginger|0 (0.75 g, the approved page): `from step 3: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons the steps leave out of the food`
+  - shepherds-pie|2 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon + 1 tablespoon the steps drain off or discard`
+  - spaghetti-al-limone-spaghetti-with-lemon-and-olive-oil|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - tagliatelle-with-prosciutto-and-peas|3 (1.50 g): `from step 1: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - turkey-tetrazzini|7 (3.01 g): `from step 4: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+- **WHAT IT REFUSES, each as before:** a line whose every print is dropped
+  — the 17 main rule rows of the person path below, each the `confirmed` 0 g
+  rule row; the 12 EATEN prints the steps lose (gap (i), 67.2262 g:
+  vietnamese-beef-pho|9, shepherds-pie|2's "1 teaspoon",
+  chinese-pork-dumplings|3, linguine-allo-scoglio-linguine-with-seafood|12,
+  pasta-alla-norcina|0's "1⅛ teaspoons", mushroom-bisque|3,
+  panzanella-italian-bread-salad|2, apple-strudel|5,
+  braised-new-mexicostyle-pork-in-red-chile-sauce-carne-adovada|1,
+  pinto-beanbeet-burgers|0, mujaddara-rice-and-lentils-with-crispy-onions|5,
+  pasta-with-pesto-potatoes-and-green-beans|3 — never counted); a coat
+  station or a bowl batter (chicken-katsu-crispy-pan-fried-chicken-cutlets|2,
+  almond-crusted-chicken-with-wilted-spinach-salad|1); the line's own medium
+  (v121's synthesized "Table salt, for brining").
+- **WHAT STAYS:** `discardedMediumOf` and every medium answer (asked of the
+  same synthetic `_printedSaltLine`, now once per amount); `_lostSaltPrint`
+  and its tables; v121's 15 clause rows byte for byte (their dropped prints
+  carry no medium: drained cooking water by default); M112's six rows
+  (`_gramBasis`'s `_notCounted([leftOut], _tailOf(medium!))`, the same
+  tails);
+  indoor-pulled-pork-with-sweet-and-tangy-barbecue-sauce|0 (a brine's
+  printed plus part, `_gramBasis`'s plus arm: no clause); every hold, every
+  energy figure (173468 publishes 208 = 0.0), every serving basis,
+  `basis_set`, `basis_unit` and `yield_words`.
+- **THE STATED ROWS.** (R2) barbecued-baby-back-ribs|0 counts its rub print
+  "¾ teaspoon" whole (4.51 g; the rub is partly used: its label 290.37 →
+  727.37 mg sodium a serving, about 509 of it eaten) — a rub-share reader is
+  the YAML restructure's. (R4) pasta-alla-norcina|0 ("1⅛ teaspoons") and
+  shepherds-pie|2 ("1 teaspoon") name an eaten print in their clause (lost
+  by arm (a)); both strings are drawn on the approved page, section 4.
+- **THE PERSON PATH, as MEASURED (the real PUT on a replayed copy, calls
+  0).** A PICK of any record on an amount-less step-measured row stores
+  grams NULL (`overridden`, no source, the GET's basis null) and the recipe
+  reads `partial` — on 8e86d7a too, on v121's 15 rows as on the 36 (FOUND ON
+  THE WAY, below); what weighs is a Confirm, an un-skip or a recompute after
+  one, through `lineGrams` → `stepAmountGrams`. So the rule's move on the 17
+  rule rows is ONE path — a pick then a Confirm (of 748608 or of 173468): on
+  15 of them 8e86d7a weighs the DROPPED print (`confirmed <record> <g>
+  density`) where v131 stores `confirmed <record> 0.0000 unmeasured`, "no
+  amount on the line — counted as 0 g" (a shipped string): 12 a medium the
+  steps take, a latent over-count removed (indoor-pulled-chicken|5 6.0133 g,
+  sauteed-pork-cutlets-with-mustard-cider-sauce|0 18.0399,
+  red-winebraised-pork-chops|0 54.1197, milk-braised-pork-loin|0 72.1593,
+  pan-seared-salmon-steaks|0 72.1593, classic-chicken-salad|0 36.0798,
+  pork-chops-with-vinegar-and-sweet-peppers|1 144.3187,
+  grilled-glazed-pork-tenderloin-roast|1 54.1197,
+  grilled-stuffed-chicken-breasts-with-prosciutto-and-fontina|1 72.1593,
+  grilled-chicken-souvlaki|7 36.0798, grilled-lemon-chicken-with-rosemary|2
+  216.4780, orecchiette-with-broccoli-rabe-and-sausage-2|5 18.0399), and the
+  three false `cookingWater` print media — eaten prints a person now loses,
+  STATED: pinto-beanbeet-burgers|0 9.0199 g,
+  pasta-with-pesto-potatoes-and-green-beans|3 21.0465,
+  mujaddara-rice-and-lentils-with-crispy-onions|5 6.0133.
+  crunchy-baked-pork-chops|0 and thick-cut-sweet-potato-fries|1 read the same
+  on every path. On the 36 every path is THE CLASS TABLE's (PINS, below).
+- **THE TWO-ENDING SHAPE AND ITS SIBLING (Q1, ruled A by the orchestrator and
+  refined at the owner gate, below; STATED, unreachable on the cookbook).** A
+  line whose dropped prints carry both endings reads one clause per ENDING, in
+  the order of each ending's first dropped print — e.g. "… (no amount on the
+  line) · not counted: 1 tablespoon the steps drain off or discard · not
+  counted: ½ cup + ¼ cup the steps leave out of the food"
+  (nutrition_v131_test.dart (g1), SYNTHESIZED) — two approved clauses on one
+  line, a shape no shipped row shows: 0 of the 53 lines weighed with a clause
+  (`kit/tails.py` on the tip's census), 0 person paths (the 17 rule rows build
+  no basis). Two media that share an ending share its clause ((g6),
+  SYNTHESIZED: a brine and a salted, rinsed vegetable — `brine` and `saltBath`
+  — read "· not counted: ½ cup + 2 tablespoons the steps leave out of the
+  food"; as the batch returned it, one clause per MEDIUM, that ending came
+  twice). Its sibling: a print dropped to a medium that is neither a brine, a
+  salt bath nor cooking water (partialPourAway, cheeseMilk, soak,
+  starterDiscard, coating, ambiguousMedium) beside a kept one reads v121's
+  drained tail — a SHIPPED composition; on the corpus the one such print
+  (indoor-pulled-chicken|5, partialPourAway) has no kept print beside it — and,
+  by hand-edit verifier round 1's hunter, none can: a salt print reaches three
+  of those media alone (partialPourAway, cheeseMilk, starterDiscard), each read
+  whatever the amount, so every counted print of the line goes with it (its
+  6,255 variants of corpus recipes: 153 drop a print to one, every print
+  dropped in each). The two-ending line was drawn for the owner on 2026-11-24,
+  for information (.claude/diag/2026-11-24/p9b_two_media/mockup.html: "one
+  ending per reason"); both are told with this batch's report and before the
+  deploy.
+- **FOUND ON THE WAY, not this batch's (Q2).** A person's PICK on an
+  amount-less step-measured line stores grams NULL and the recipe reads
+  `partial` until a Confirm or an un-skip weighs it; a recompute does not
+  (pre-existing at 8e86d7a; its reach: v121's selector counts 149 such main
+  lines at 8e86d7a, 185 after this batch). No hunk in the PUT's pick arm or
+  the compute's decided arm; the class table pins today's behaviour, each
+  such cell tagged `Q2: today's pick`, so the fix batch re-pins by tag.
+- **THE GATE on SNAPW2 (the replay snapshot, md5 49dfe763…) against the
+  v130 set:** G0 the base 8e86d7a, both orders byte-identical, calls 0,
+  equal to the v130 set in rows, recs, sections, calls, notes and buckets;
+  its panel dump 38,610 lines, md5 6a41971c1ccd48c40e7ab06a5406ee09. G1 the
+  tip, both orders byte-identical, calls 0: sections, calls, notes and
+  buckets equal; rows exactly 36 lines, each in cols 4, 5, 7, 8, 9, 12 and
+  13 alone (fdc '' → 173468, description → "Salt, table", grams, source →
+  `density`, status `confirmed` → `auto`, the basis, col 13 `rule` → `food`);
+  recs exactly 36 lines, in col 10 (total grams) alone; the panel digest
+  (`panel_digest.sh --stamp bumped`, sodium calcium iron magnesium potassium
+  trans): 181 totals lines (five keys × 36 ids, and `trans` APPEARING, 0.0,
+  on atk-tv-2023-0256-pan-seared-brined-salmon — 173468 publishes 605 = 0.0)
+  and 146 per-serving lines (sodium 36, calcium 36, potassium 35, magnesium
+  25, iron 13, trans 1), every one on the 36 ids; library sodium
+  4,315,010.8145 → 4,363,806.0814 mg (+48,795.2669), calcium +30.2154, iron
+  +0.4155, magnesium +1.2590, potassium +10.0718; every moved totals value =
+  the row's stored grams × 173468's cached number ÷ 100 (a model of the
+  fixer's own: 181 of 181, within 1.4e-12); (3) 36 ids by `total_grams`
+  alone (every other column 0; the totals and nutrients JSON equal BY VALUE
+  outside the six keys on 1,342 of 1,342); the stamp 1,342 of 1,342 (the
+  bump). Q3, THE KEY ORDER: the stored `totals` text differs in key order on
+  9 ids in the whole stored sequence (8 the same keys in another order —
+  our-favorite-chili, rice-salad-with-oranges-olives-and-almonds,
+  herb-crusted-salmon, sesame-crusted-salmon-with-lemon-and-ginger,
+  pasta-alla-norcina, garlicky-shrimp-tomato-and-white-bean-stew,
+  best-vegetarian-chili, grilled-shrimp-and-vegetable-kebabs — and
+  pan-seared-brined-salmon with `trans` added) and on 4 when the six moving
+  keys are removed (our-favorite-chili,
+  garlicky-shrimp-tomato-and-white-bean-stew, best-vegetarian-chili,
+  grilled-shrimp-and-vegetable-kebabs): a dump compare reads values, never
+  the JSON text. G1's panel dump: 38,611 lines, md5
+  07697b91fee29d3574c9eb6a2503f6a3 (180 lines changed, 1 added vs v130's).
+  The census of every amount-less seasoning salt line (600; the prep's
+  census_dump.dart on the tip, cmp-equal to the brief's): 36 rows move, 41 prints newly counted
+  (125.8973 g), 0 lost prints counted, 0 prints no longer counted, the sum
+  rule 0 mismatches on 254 scope rows; 53 lines weighed with a clause, 45
+  with the drained tail and 8 with the left-out tail, 0 with two.
+- **THE LABEL, sodium a serving (the eight brine rows' figures are the
+  approved page's; serving weight before → after):**
+  barbecued-baby-back-ribs 290.37 → 727.37 mg (303 → 304 g),
+  best-roast-chicken-with-root-vegetables 245.69 → 828.35 (557 → 558),
+  chicken-with-40-cloves-of-garlic 158.75 → 450.08 (358),
+  garlicky-shrimp-tomato-and-white-bean-stew 533.96 → 679.62 (370),
+  grilled-shrimp-and-vegetable-kebabs 512.30 → 657.96 (462 → 463),
+  herb-crusted-salmon 243.50 → 316.33 (227), pan-seared-brined-salmon 125.02
+  → 343.03 (198 → 199), sesame-crusted-salmon-with-lemon-and-ginger 140.87 →
+  213.71 (240); across the 36 the median rise +291.33 mg a serving (min
+  +24.23, max +728.32).
+- **PINS — apps/server/test/nutrition_v131_test.dart** (new; real corpus
+  recipes on the recorded fixtures — nine searches and one detail the
+  batch's recipes ask, recorded from a SNAPW2 copy with
+  `tool/record_fdc_fixtures.dart --from-db`; corpus-backed groups skip
+  without SALT_CORPUS_DIR): (a) the 36 by slug and position — the row, its
+  basis byte for byte, the recipe's status and counts as on 8e86d7a, its
+  total grams the base's plus the row's; (b) the conditions on named rows —
+  (C1) best-roast-chicken-with-root-vegetables|1, (C2) shepherds-pie|2,
+  (C3) sesame-crusted-salmon-with-lemon-and-ginger|0, (C5) the 17 rule rows
+  and grilled-lemon-chicken-with-rosemary|2, (C7) v121's 15 rows byte for
+  byte; (c) THE PROPERTY over every amount-less seasoning
+  salt line of the corpus (main recipes and subsections, the public readers
+  alone: a print a medium takes is never kept and is named under its
+  medium's tail, every print kept or named, the sum rule as mL × the salt's
+  density, at most one clause a line — 600 lines, 201 measured, 203
+  weighed, 53 with a clause, 8 of them left out, 71 every print dropped, 38
+  medium prints); (d) THE WHOLE PANEL on the 36 (every totals key but energy
+  modelled from the rows, the panel-fill table as data, the key sets equal;
+  kcal a serving equal to the base's); (e) the 17 rule rows' pick then
+  Confirm of 748608 and of 173468, and a recompute; (f) THE CLASS TABLE —
+  (i) the thirteen paths (v130's twelve and pick173468-confirm) on each of
+  the 36, every step and a recompute read against the table's rule; (j) a
+  Confirm, a pick and a skip on hearty-minestrone|0,
+  classic-macaroni-and-cheese|2, pistachio-gelato|5 and
+  indoor-pulled-pork-with-sweet-and-tangy-barbecue-sauce|0; (k) a pick of
+  746775 and of 748608 applied to all from each key's source onto every
+  moved row, and from a moved row of each key; (l) both review queues; (g)
+  THE SYNTHESIZED SHAPES (each said so): (g1) two media, the drained print
+  first, two amounts under the brine; (g2) a counted repeat leaving a brine
+  print "base left"; (g2b) a counted repeat leaving a lost print, dropped;
+  (g4) a brine print by weight, weighed by the line's own salt word; and eleven
+  of the owner gate's (below) — (g5) a counted repeat whose print a brine
+  takes, its base print left: not measured, the weigher null; (g5b) the same
+  repeat adding an amount no medium takes: measured, the base print named;
+  (g5c) (g5)'s shape on pan-seared-brined-salmon with step 2 re-typed, through
+  the compute (the rule row) and a pick then a Confirm (0 g, "no amount on the
+  line — counted as 0 g"); (g5d) the repeat's counted print lost by the steps:
+  not measured, the weigher null, the rule row through the compute; (g6) two
+  media under ONE ending with a drained print between them: one clause per
+  ending; (g7) one amount dropped twice under one ending: named once per print;
+  (g8) nine prints under one ending: the clause cut at eight, the count per
+  print; (g9) a "Salt and pepper" line whose pepper the brine takes: not
+  measured, the rule row through the compute, a pick then a Confirm (0 g,
+  "poured away — counted as 0 g"); (g10) a "Salt and pepper for brining" line,
+  whose salt reads a brine by the line's own words — drained cooking water
+  under a title that poaches: the salt's own ask refuses it, alone and beside
+  each of five media the whole item reads (ten answer pairs; a sixth medium, a
+  kept cooking liquid, is (g12)'s) — not measured, the rule row through nine
+  sequences of a person's decisions; (g11) a "Salt and pepper" line whose
+  pepper drained cooking water, a salt bath, cheese milk or a brine takes, or
+  whose own words say "for soaking": not measured, the rule row through the
+  same nine sequences; (g12) from the census of the medium reader (the owner
+  gate, round 6): a ONE-food salt line both asks read alike (a brine, cooking
+  water, a salt bath, cheese milk, a kept cooking liquid), a purpose-tail line
+  whose whole item reads a brine (beside the salt's none, cooking water and
+  cheese milk) and a two-food line's kept cooking liquid — ten shapes, each not
+  measured, the rule row through the same nine sequences (a pick on a kept
+  liquid's line HELD `partial_pour_away`) — and four shapes whose every print
+  drops: the weigher null, the rule row, a pick then a Confirm's 0 g; and the
+  RULE C cap shape with distinct amounts (SYNTHESIZED;
+  `memo:printedSaltMedium` = the 40,319 sentences; `lineMentions` 2 a
+  distinct amount, pinned exactly and STATED — above the bounds file's
+  `2 * lines`, which counts the recipe's own lines). THE CLASS TABLE'S
+  INDEPENDENT CHECK: `kit/class_table.py` (its weights derived from the kept
+  teaspoons and the fixture portion, never learned) on the fixer's own walk
+  of the tip (the shipped API on a `.backup` of G1, the kit's walk plus
+  pick173468-confirm): 36 rows, 468 paths, 20,880 cells, 0 differing (the
+  base walk, which must fail: 1,188 of 1,440); and on the TEST's own model
+  cells, exported in the walk's format: 19,440 cells, 42 differing — all the
+  recipe-status cell of chicken-with-40-cloves-of-garlic, `partial` from the
+  start on the fixtures (a line no fixture answers), `complete` on the
+  snapshot.
+- **RE-PINS, each tagged `RE-PIN (P9b batch, v131)`:** `matcherVersion`
+  112 → 113 in the 28 test files that pinned 112 (nutrition_seasoning_ci_test
+  and 27 nutrition_vNN files); the stamp-hash literals of
+  nutrition_v101_test U3 (`bfe1761c…` → `c1f5b1a5…`) and nutrition_v83_test
+  F5c (`14e56da6…` → `64721a8e…`), the bump alone; nutrition_v121_test R12
+  `(149, 413)` → `(185, 377)` and its list hash (`9b74984b…` →
+  `0f5aa98a…`: the 36 more main lines measured); nutrition_v121_test's TRUE
+  cap counts (+ `memo:printedSaltMedium` 1 on the compute and the GET; the
+  GET now asks the medium the compute asks: + ends 120, hits 360,
+  lineMentions 2 → 4, memo:firstOwn 4, memo:firstShare 1, memo:parted
+  48,000, memo:shares 1, mentionVisits 192,000 — the compute's own figures;
+  QUIET unchanged); nutrition_v87_test 0335-farfalle-with-pesto
+  `(complete, 701.02, 658.70)` → `(complete, 701.02, 661.70)` (its |5 row
+  counts 3.01 g); test/support/cost_bounds.dart gains
+  `'memo:printedSaltMedium': sentences` (a new family — the brief measured
+  the cap tests of v26 and v82 failing "unpinned family" without it). Found
+  by the full suite beyond the brief's list: two more stamp-hash literals
+  of the bump alone — nutrition_seasoning_ci_test's staleness hash
+  (`0e5ab8bc…` → `47b6b2e5…`) and nutrition_v47_resolver_test F2
+  (`b9307527…` → `424d0ca9…`) — and two counts of the recorded fixtures
+  (the detail of 2512380 "Rice, brown, long grain, unenriched, raw", a
+  search hit until now): nutrition_sweep_audit_test compared 565 → 566,
+  differ 430 → 431; nutrition_v125_test's table keys (128, 48) → (129, 47).
+  No contract golden moves (regenerated with UPDATE_CONTRACT_GOLDENS=1: 43
+  goldens, 0 changed by JSON value, byte-identical); no app test file
+  changes.
+- **MUTANTS (one per condition, operand and loop exit; each diff read
+  before its result; restored by snapshot copy from a signal trap): 35 run
+  on nutrition_v131_test.dart** — M1–M33 (the brief's twenty and the
+  critic's thirteen) and two of the fixer's own (the media set read as a
+  list; `measuredStepSalt`'s `any` as `every`). KILLED BY A VALUE: 28 there,
+  among them M6 at (g2), M23 at (g2b), M16, M19, M24 and M25 at (g1), M15 at
+  (j)'s pistachio-gelato|5, M9 at (c), and the person-path mutants M1, M3,
+  M4, M13, M29, M30 and M31 at (e) (P1: 11 to 15 rule rows each); M8 by
+  nutrition_v121_test's synthesized "Table salt, for brining" pin and M20 by
+  nutrition_v85_test / v92 (B1a's gazpacho oil). STATED EQUIVALENTS, each
+  SHOWN (A7: the whole-library replay on SNAPW2 under the mutant — rows,
+  recs, sections, calls, notes and buckets `cmp`-equal to G1, the panel
+  digest T 0 S 0 — and the walk of 76 rows × 13 paths, 4,104 lines,
+  `cmp`-equal to the tip's): M21 and M22 (a non-water medium's tail: no
+  print reaches it, (C7)), M27 (v121's `_seasoningSaltAt` guard re-spelled,
+  pre-existing), M12 and M26 (the memo key without the position, or keyed
+  by the salt word: a print's medium is a function of the synthetic line's
+  TEXT and the recipe — `_positionOf` finds that line by value — so the key
+  (salt, amount) is its exact determinant, and two read salt lines of one
+  scope are refused by guard (i); the (g3) wording tried, two headed groups
+  each with a salt line and a brine in one, reads no print: Q4's FALLBACK).
+  THE SALT WORD given to the medium's read (verifier round 1's V1 and V2,
+  which survived nutrition_v131, v121, v130 and v85 tests; closer 1 stated
+  them, verifier round 2 refuted V2): V2, `stepAmountGrams`' salt as
+  'salt', DIES BY A VALUE at (g4) (SYNTHESIZED: no corpus step prints a
+  salt by weight — every "ounces … salt" of the corpus is salt pork; the
+  wording 0143's step 1 with a weight, one salt line): the word reaches
+  `_mediumMl`'s `densityOf` on a print by weight, kosher salt's "1½
+  ounces" is above the brine's 44 ml and table salt's is not, so the tip
+  weighs 1.499993579 g with ` · not counted: 1½ ounces the steps leave out
+  of the food` and the mutant 44.024243579 g with no clause — as do
+  verifier round 2's V4 (both operands of `_printedSaltMedium`'s memo body
+  'salt') and V5 (its word argument alone). STATED, SHOWN the same way as
+  the survivors above: V1, `_printedSaltMedium`'s synthetic line written
+  with 'salt' for the line's salt word (its replay, digest and walk equal
+  to the tip's, and it survives the 176 tests of nutrition_v131 with
+  (g4)). Read, not measured: the word V1 changes reaches only the
+  synthetic line's own text, which the salt arms of `discardedMediumOf`
+  read by the head `salt` every salt word shares; the density of a print
+  by weight is read from the word passed beside the line, which V1 leaves.
+- **COST (RULE C).** `_printedSaltMedium` answers once per (position,
+  amount), never once per print; `_droppedSaltPrint` reads it and
+  `_lostSaltPrint`'s tables. v121's TRUE cap: the compute +
+  `memo:printedSaltMedium` 1 alone; its GET the re-pinned counts above. The
+  DISTINCT-AMOUNT cap (SYNTHESIZED, pinned exactly): 40,319 prints,
+  `memo:printedSaltMedium` 40,319, `lineMentions` 80,640 (2 a distinct
+  amount and the line's own 2 — above `2 * lines` in the bounds file, which
+  counts the recipe's own lines; STATED, not widened), every other family
+  within its bound; the compute about 2.6 s and the GET about 2.3 s, under
+  the 10 s backstop (8e86d7a: the same shape is the rule row, 0.8 s — its
+  first medium print refused the line).
+- **GATE-P (sw5–sw14 and sw8r; each tree on a `.backup` of its own
+  replayed database — the base 8e86d7a's G0, the tip's G1 — 12 shards,
+  NoNet, calls 0; every sweep classed by
+  `kit/gatep_classify.py` base vs tip against the 36 and the 17 rule rows and
+  the five keys; each sweep's sets kept under
+  .claude/diag/2026-11-23/p9b/build/gatep/{base,tip}/<sw>/):** sw5 (33,111
+  lines a side), sw6 (39,040), sw7 (1,962), sw8 (59,358), sw8r (5,445), sw9
+  (188), sw10 (its SUMMARY "census=159 roundtrip=159 divergent=0 typed
+  roundtrip=159 typed divergent=0" both, sw10.tsv 319 lines `cmp`-equal),
+  sw11 (42,056 lines; its 200 DIV lines the same set on both trees, all
+  `calls-only` — real 0, inherit 0, other 0), sw13 (779) and sw14 (2,397,
+  its basis, kind, unit and kcal lines): 0 differing blocks each. sw12 (the
+  decision's reach vs the compute's decided arm; 11,616 blocks and 45,895
+  lines a side): 38 differing blocks, ALL EXPLAINED by a listed row — the
+  16 moved rows of 'table salt' and the 3 of 'salt' under the two combos of
+  each key's source (garlic-and-olive-oil-mashed-potatoes|2,
+  tuscan-style-beef-stew|1; `own` 173468 and `other` 746775): on 8e86d7a the
+  `confirmed` rule row is a decision the reach leaves, on v131 the apply
+  writes what the compute writes; 0 K blocks, 0 unexplained, the SUMMARY
+  lines equal; `kit/gatep_lvalues.py` on the tip's sw12: 76 moved-row tokens,
+  each `auto` at the rule's grams (0 mismatching; the base's, which must
+  fail, 76 of 76). sw12 was run twice (before and after a doc-comment edit
+  of engine.dart): the two tip sets equal line for line.
+- **SUITES at the gated tree (run whole after the last change to a lib or test
+  file — (g12), of round 6, the owner gate's last pin):** server +4,303 ~4 (the
+  base's +4,116 ~4 plus the 187 tests of nutrition_v131_test.dart: the batch's
+  176 and the owner gate's eleven), salt_shared +316, app +694; analyzers
+  clean; `dart format` changes none of the 37 changed or new Dart files; the 34
+  changed or new server test files load without the corpus (+198 ~772, 0 failed
+  to load); after the last docs edit the docs-reading files re-run: server
+  +1,209 ~1 (the 27 server test files that name `docs/` or `API.md`),
+  salt_shared +8, app +83. (The batch's own runs, on the tree as returned:
+  server +4,292 ~4, corpusless +188 ~771, docs-readers +1,198 ~1.)
+- **DEPLOY NOTE (written, not run).** The rule is code: no live step of its
+  own. matcherVersion 113 stales every stored recipe; the chain's ONE deploy
+  (confirmed with the owner first) recomputes all 1,342 — no migration, no
+  table. After it the 36 recipes read their rows on 173468 (each `complete`
+  before and after); a decided row on one of the 17 rule rows a person picked
+  and then Confirmed keeps its stored grams until the sweep's compute, whose
+  decided arm re-weighs it under the rule — none exists (no users; the replay
+  holds 0 decisions). The stored `totals` JSON of nine recipes is re-written
+  in another key order (Q3): a dump compare at deploy reads values, never
+  the JSON text.
+- **The owner gate (2026-11-25 to 2026-11-28).** THE REFERENCE SET IS NOW
+  v131's — the gate's own replay of the gated tree:
+  `.claude/diag/2026-10-09/v131_{rows,recs,sections,calls,notes}.tsv`,
+  `v131_bucket.out` and `v131_panel.tsv` (38,611 lines, md5
+  07697b91fee29d3574c9eb6a2503f6a3). THE TREE as returned: `git diff 8e86d7a`
+  is cmp-identical to verifier round 4's saved patch (170,606 B: 40 changed
+  paths; the one new file by md5). THREE HAND EDITS OF engine.dart followed —
+  two defects the gate found (H1, H2) and one its hand-edit verifiers found
+  (H3), each on a shape no cookbook prints — and eleven pins. (H1) A THROW. As
+  returned, a line whose only KEPT print was one a counted repeat leaves
+  (`times` 0: named "base left", never weighed), while the repeat's counted
+  print went to a medium, read `measuredStepSalt` true and threw in
+  `_weighPrints` (`source!`, "Null check operator used on a null value") — the
+  recipe's whole compute with it (pan-seared-brined-salmon with step 2 re-typed
+  as such a repeat), and, where the line's own medium keeps the compute on the
+  rule row (the same recipe with its salt line typed "Table salt"), a person's
+  pick of a record; 8e86d7a does not throw on the shape (its whole-line refusal
+  kept the rule row). Two guards: `measuredStepSalt` asks a COUNTED print
+  (`p.times > 0 && _droppedSaltPrint(…) == null`), and `stepAmountGrams`
+  answers null when no counted print is left (`!prints.any((p) => p.times > 0)`
+  for `prints.isEmpty`) — the line stays the 0 g seasoning rule row, and a pick
+  then a Confirm counts 0 g under the shipped "no amount on the line — counted
+  as 0 g". THE SIBLING SHAPE — the repeat's counted print LOST by the steps
+  (its sentence names water a later step drains), no medium taking it — throws
+  on 8e86d7a too, in the weigher and in the recipe's compute (found by
+  hand-edit verifier round 1's hunter; the weigher measured again by the gate
+  on 8e86d7a, on the tree before H3 and on the gated tree, owner/h3/; the
+  compute, beside a line whose search is recorded, on 8e86d7a — it throws — and
+  on the gated tree — the rule row — owner/r3work/paths_base.log and
+  paths_tip.log, and pinned, (g5d)): the same two guards close it. (H2) AN
+  ENDING TWICE. As returned `_weighPrints` wrote one clause per distinct
+  MEDIUM, so a brine and a salt bath — two media, one ending — read "· not
+  counted: ½ cup the steps leave out of the food · not counted: 2 tablespoons
+  the steps leave out of the food", with the drained clause between them when a
+  lost print stood between. Now `_tailOf(medium)` holds the medium's ending
+  (the returned `_notCounted`'s switch, arm for arm),
+  `_notCounted(amounts, tail)` takes the ending, `_weighPrints` writes ONE
+  CLAUSE PER ENDING in the order of each ending's first dropped print, and
+  `_gramBasis`'s v130 call passes `_tailOf(medium!)` — what the owner was shown
+  on 2026-11-24 ("one ending per reason"). (H3) A MEASURED LINE THE COMPUTE
+  ZEROED (hand-edit verifier round 1's hunter, a MED). `measuredStepSalt` asked
+  the line's own medium of the SALT it names; the compute (`engineOutcome`)
+  asks it of the line's whole item, and "Salt and pepper" heads at `pepper` — a
+  brine's co-solute when the brine takes the pepper too ("Dissolve ½ cup salt,
+  ¼ cup sugar, and 1 tablespoon pepper in 2 quarts cold water …"). Before this
+  edit such a line, newly measured by the batch, landed on 173468 and was
+  zeroed — `auto`, 0 g `discarded`, "discarded in cooking — counted as 0 g" —
+  while its steps put ½ teaspoon on the chicken; 8e86d7a kept the rule row
+  there, and stored that same zeroed row where the brine prints no amount for
+  its salt. ONE CONJUNCT: `measuredStepSalt` asks the whole item too
+  (`discardedMediumOf(recipe, line, normalized) == null`), so a line the
+  compute would zero or hold as a medium stays the 0 g seasoning rule row — on
+  both shapes, and WHATEVER THE MEDIUM that takes the second food (hand-edit
+  verifier round 2, below: where the pepper goes into drained cooking water, a
+  salt bath or cheese milk, 8e86d7a measured the line and stored `auto` on
+  173468 at 0 g `unmeasured`, "no amount on the line — counted as 0 g" — held
+  `discarded_medium` after a skip and an un-skip, typed grams accepted; now the
+  rule row, typed grams refused (422) until a food is picked; and, round 3,
+  below: where the line's own words say "for soaking" its whole item reads a
+  soak, and 8e86d7a stored `auto` on 173468 at 0 g `discarded`, "discarded in
+  cooking — counted as 0 g", typed grams accepted — the rule row now, in the
+  same way). IT ONLY NARROWS, measured: the whole-library replay on the tree
+  with H3 equals the v131 set and the tree before it — every TSV, the buckets
+  and the panel dump by cmp, the digest 0 and 0; the gate's probe (the matches
+  GET, the nutrition GET, the 10,640 sequences) is cmp-identical to the run
+  before it (`computed_at` aside); of the gate's fuzz's 300,000 cells 243 move,
+  each `measured` true → false with every other field equal (the weigher is not
+  touched), each a salt-and-pepper line whose salt reads no medium and whose
+  whole item reads `brine` (the 243 rebuilt and asked: fuzz/h3/cells243.out) —
+  175 of them lines the batch newly measured, 68 lines 8e86d7a measures too;
+  and the hunter's own two harnesses, run again by the gate with the hunter's
+  invocations (h3/hunt_run.sh, h3/hunt_cmp.out): its fuzz (339,479 cells) moves
+  on 857, each `measured` true → false and nothing else, none flagged by its
+  checks, 0 throws; its database fuzz (2,120 re-typed recipes × four decision
+  sequences) reads 8,436 of its 8,480 sequences identical and 44 — its eleven
+  salt-and-pepper variants — now the rule row through the compute, and its
+  check that a measured line is counted at the weigher's grams fails on 4
+  sequences where it failed on 48 (the 4: the coat-plan variant, below).
+  STATED: the ½ teaspoon such a line puts on the food is not counted, as on
+  8e86d7a (the backlog: a seasoning salt line's medium asked of its salt at
+  every reader); and a measured line that M52's coat plan holds is held
+  `coating` with no grams, as a measured line is on 8e86d7a (round 2's code
+  verifier: a dredge that takes the pepper beside a kept print reads the same
+  on 8e86d7a, on the tree before H3 and on the gated tree; the hunter's
+  crunchy-baked-pork-chops with re-typed steps is the rule row on 8e86d7a — the
+  batch newly measures it, and so newly holds it) — a hold asks a person. The
+  diff against the returned engine: 23 lines removed and 47 added, comments
+  included (13 and 19 of code). THE PINS, nutrition_v131_test.dart (each
+  SYNTHESIZED and said so: no salt print of the corpus has `times` 0, no line
+  drops prints to two media, no stored clause names an amount twice or more
+  than two amounts, and every measured row of the corpus is counted, unheld):
+  (g5) (g2)'s repeat with the brine's own "¼ cup" as the amount each chop adds,
+  on a "Salt and pepper" line whose own medium is none — not measured, the
+  weigher null; (g5b) the same repeat adding "¼ teaspoon": measured, 4.5099618
+  g, "from step 2: ¼ teaspoon × 3 (the ½ teaspoon base left; no amount on the
+  line) · not counted: ¼ cup the steps leave out of the food"; (g5c)
+  pan-seared-brined-salmon with step 2 re-typed as that repeat adding the
+  brine's "½ cup", through the compute (the `confirmed` rule row), a pick of
+  173468 (`overridden`, no grams — Q2: today's pick) and a Confirm (`confirmed`
+  173468, 0 g `unmeasured`, the shipped words), again after a recompute; (g5d)
+  the repeat's counted print lost by the steps, its base print left: not
+  measured, the weigher null, and beside a line whose search is recorded the
+  rule row through the compute; (g6) a brine, a print the steps lose and a
+  salted, rinsed vegetable: "from step 4: ½ teaspoon (no amount on the line) ·
+  not counted: ½ cup + 2 tablespoons the steps leave out of the food · not
+  counted: 1 teaspoon the steps drain off or discard"; (g7) one amount dropped
+  twice under one ending is named once per PRINT — "· not counted: 1 tablespoon
+  + 1 tablespoon the steps drain off or discard", and "· not counted: ½ cup + ½
+  cup the steps leave out of the food" before a drained clause; (g8) nine
+  prints under one ending, one amount twice: the clause names the first eight
+  and counts all nine — "… + 3 tablespoons + … (9 in all) the steps leave out
+  of the food"; (g9) H3's two shapes: not measured, and through the compute the
+  rule row, a pick of 173468 (`overridden`, no grams) and a Confirm
+  (`confirmed` 173468, 0 g `discarded`, the shipped "poured away — counted as 0
+  g"), again after a recompute; (g10) THE SALT'S OWN ASK — a "Salt and pepper
+  for brining" line, three shapes (the brine's salt printed, kosher, and bare):
+  its salt reads a brine by the line's own words, its whole item no medium —
+  not measured, the weigher the kept ½ teaspoon, and NINE SEQUENCES of a
+  person's decisions through the real PUT, the stored row and the GET read
+  after every step and after a recompute against a model written from the rules
+  (`_decided`): the rule row through the compute, a Confirm, a skip and an
+  un-skip; typed grams refused (422); a pick with no grams (Q2), then a Confirm
+  at the kept print's grams under the line's basis (3.0066412 g on 173468,
+  1.499993579 g under the kosher spelling; 3.05 g by 746775's portion), typed
+  grams the person's from then on — and thirteen shapes more of that line
+  (rounds 4 and 5, below): under a title that poaches, where the same words
+  read DRAINED COOKING WATER of the salt (the reader's other answer) and the
+  whole item no medium (not measured; the same walk, the brine's ½ cup named
+  under the drained ending), and twelve pairs in which BOTH asks give a medium
+  beside a kept print — the salt a brine or, under the poaching title, cooking
+  water; the whole item a salt bath, cheese milk, cooking water, a brine or a
+  soak (a line that says both purposes), its brine by either of its two
+  readers: the co-solute's (cooking water under the poaching title) and the
+  rinsed cure's, by position, which reads no title — so each of those TEN
+  ANSWER PAIRS is built, each not measured and walked as its whole item's
+  medium is; (g11) H3 ON EACH MEDIUM THE WHOLE ITEM READS while the salt reads
+  none — seven shapes: a "Salt and pepper" line whose pepper a medium takes
+  (drained cooking water, two spellings; a salt bath; cheese milk; (g9)'s two
+  brines) and a line whose own words say "for soaking" (a soak; round 3, below)
+  — the salt reads no medium, the whole item the medium, not measured, and the
+  same nine sequences (where the medium is a held one a pick lands 0 g
+  `discarded`, "poured away after your pick"; a Confirm "poured away — counted
+  as 0 g"; on a brine or a soak a pick stores no grams and a Confirm 0 g
+  `discarded`). Those five are the media round 3's two verifiers found the
+  whole item to read where the salt reads none (below); (g12) THE CENSUS'S
+  PAIRS (round 6, below) — a ONE-food salt line, a purpose-tail line and a kept
+  cooking liquid: ten shapes, each not measured and the rule row through the
+  same nine sequences, and four shapes whose every print drops (the weigher
+  null; the rule row, a pick, a Confirm's 0 g). Also by hand there: the
+  header's count of (g) shapes, (g1)'s name and comment (one clause per
+  ENDING), (g6)'s comment and one comment's slug written in full (verifier
+  round 4's carried note). THE REPLAYS, the gate's own, on SNAPW2: G0 from a
+  worktree of 8e86d7a equals the v130 set and panel byte for byte; G1 the tree
+  as returned, both orders identical, calls 0, differs from it on exactly 36
+  rows (cols 4, 5, 7, 8, 9, 12 and 13) and 36 recs (col 10), equals it in
+  sections, calls, notes and buckets, and is cmp-equal to the fixer's saved G1
+  and panel and to verifier round 4's G1; the digest (`--stamp bumped`, the six
+  keys): 181 totals and 146 per-serving lines. Replayed AGAIN on the tree with
+  H1 and H2, and once more with H3: every TSV, the buckets and the panel dump
+  cmp-equal to the returned tree's (the digest `--stamp same`: 0 and 0) — the
+  hand edits move no stored value. A MODEL OF THE GATE'S OWN
+  (.claude/diag/2026-11-23/p9b/owner/compare_p9b.py; no kit code). THE 36 READ
+  BY HAND FIRST (hand_audit_36.txt: each row's salt sentences from the corpus
+  YAML beside its basis): every dropped amount goes into drained water or a
+  brine but the two STATED rows', every counted amount into the food. Then by
+  script: each of the 36 moves in cols 4, 5, 7, 8, 9, 12 and 13 alone, from the
+  `confirmed` rule row to `auto` on 173468 by `density`, unheld, with ONE
+  clause; its grams are its counted amounts × the salt word's density on
+  grams.dart's unit table (table salt 1.22, kosher 0.60865 g/mL: 125.8973 g in
+  all); 28 carry the drained ending and 8 the left-out one, those eight
+  byte-equal to the approved page's option-A lines; each rec moves in col 10
+  alone, by the row's grams within 0.1 g; and over the STORED totals of all
+  1,342 ids, unrounded, exactly 180 values move — five keys on the 36 ids —
+  each the row's stored grams × 173468's cached number ÷ 100 (the largest
+  deviation 1.4e-12), one key appears (`trans` 0.0 on pan-seared-brined-salmon:
+  a number table salt publishes as 0) and none goes; library sodium
+  +48,795.2670 mg. A PROBE OF THE GATE'S OWN (owner_p9b.dart: the shipped API
+  alone, the one file run by the base, by the tree as returned and by the gated
+  tree, each on a copy of its own replayed database, calls 0). (A) The
+  whole-library matches GET, 1,340 ids and 14,567 items: exactly the 36 items
+  differ base → tip. (N) The whole-library nutrition GET, 1,340 bodies
+  (`computed_at` aside): exactly the 36 differ, in `total_grams` and
+  `per_serving` alone (sodium 36, calcium 36, potassium 35, magnesium 25, iron
+  14, trans 1) — no calorie figure, status or matched count — and the eight
+  brine recipes' sodium a serving are the approved page's label figures (290.37
+  → 727.37 … 140.87 → 213.71 mg). (B) THE PERSON PATHS: sixteen sequences of
+  decisions through the real PUT — six of one step (a Confirm, a pick of
+  173468, of 748608 and of 746775, a skip, typed grams) and ten of two or three
+  (a skip then an un-skip, alone and after a Confirm, after a pick of 173468,
+  after a pick of 746775 and after typed grams; a Confirm after each of the
+  three picks and after typed grams; a pick of 173430 then one of 173468) —
+  each on a fresh clone, read after the last PUT and after a recompute, on
+  EVERY amount-less salt row and every salt row held or discarded as a medium —
+  665 rows × 16 = 10,640 sequences a tree, no error; the API's own 422 ("Pick a
+  matching food first, then set the grams.": typed grams on a row with no
+  record) refuses 1,101 on the base and 993 on the tip (the 36 rows now carry a
+  record). 409 lines differ base → tip: 348 on the 36 rows (a Confirm, a skip,
+  typed grams and an un-skip on each; a pick then a Confirm on the eight brine
+  rows alone — on the 28 others the base's weigher already left the lost print
+  out; a pick alone reads the same on both trees: `overridden`, no grams, Q2);
+  45 on the 15 rule rows, a pick then a Confirm (of 173468, 748608 or 746775)
+  alone — the base weighs the dropped print
+  (grilled-lemon-chicken-with-rosemary|2 216.4780 g), the tip stores 0 g
+  `unmeasured` under the shipped words; and 16 on turkey-tetrazzini|2 ("Pinch
+  table salt", another salt row of a moved recipe), in the RECIPE's sodium a
+  serving alone. On the 611 other rows no line differs. The probe on the GATED
+  tree: its matches GET and its 10,640 sequences cmp-identical to the returned
+  tree's, its nutrition GET the same on all 1,340 ids (`computed_at` aside),
+  before H3 and after it. THE PROBE AGAINST A WALK THE GATE DID NOT WRITE
+  (table_check.py, the batch's saved walk of the tip): on the 75 rows and 10
+  sequences both hold, 17,184 cells — status, record, grams, source, hold,
+  basis, note, fills, the recipe's status, counts and sodium, after the last
+  decision and after the recompute — 0 differ, and the 34 sequences the walk
+  shows refused are refused in the probe too. A FUZZ OF THE GATE'S OWN
+  (fuzz/zz_owner_fuzz_test.dart: seeded; an amount-less salt line over one to
+  five steps drawn from 28 sentences and three repeat pairs in the cookbook's
+  wording — brines, pasta water, kept seasoning, counted repeats, served
+  portions, drained, rinsed and bedded salt; the public readers alone, so one
+  file runs on every tree; three seeds of 100,000 recipes, 300,000 salt-line
+  cells). 8e86d7a: 0 throws (so the sibling shape above, on which it throws, is
+  not among this fuzz's cells; the hunter's fuzz draws it). The tree as
+  returned: 2,559 throws, every one (H1)'s. The tree with H1 and H2: 0 throws,
+  and on every cell a measured line weighs, no ending comes twice, the grams
+  are the counted amounts' sum on the unit table, every counted print is kept
+  or named under its medium's ending, and no print a medium takes is kept
+  (fuzz/analyze.py; 84 cells whose list is cut at eight prints are not checked
+  for the sum and the naming). Against returned: 297,407 cells identical, the
+  2,559 now unmeasured with a null weigher, 34 differing by the clause grouping
+  alone. Against 8e86d7a (fuzz/vs_base.py): 250,941 identical; of the others,
+  no line the base measures reads another cell, the grams never exceed the
+  base's, and every line measured on that tree alone (27,974) names a print a
+  medium takes. With H3: the 243 cells above move and no other (0 throws; the
+  same invariants hold; 68 of the 243 are lines the base measures — the one way
+  a line the base measures now reads another cell). GATE-P was not run again
+  (about nine hours on this machine): the hand edits move no stored row and no
+  person path on a stored row — the replay and the probe above. SIXTY-ONE
+  MUTANTS OF THE GATE'S OWN (mut/gen.py, exact anchors; each applied in the
+  gate's scratch worktree, never on the main checkout; each diff read before
+  its result; run against nutrition_v131_test.dart, a survivor again against
+  nutrition_v121_test, nutrition_v130_test, nutrition_v85_test and
+  nutrition_v92_test; the round run whole eight times — on 2026-11-25 after the
+  first pins and on 2026-11-26 on the tree with H1 and H2 (25 mutants, the same
+  25 result lines), on 2026-11-26 on the tree with H3 and eight pins (32:
+  mut/round3.out), on 2026-11-26 on the tree with the ten pins (38:
+  mut/round4.out), on 2026-11-27 on the tree with (g11)'s soak shape (39:
+  mut/round5.out), on 2026-11-27 on the tree with (g10)'s eleven shapes (42:
+  mut/round6.out), on 2026-11-27 on the tree with (g10)'s two rinsed-cure
+  shapes (53: mut/round7.out) and on 2026-11-27 on the tree as gated, with
+  (g12) (61: mut/round8.out, the kill sites in mut/sites8.out and
+  mut/gsites8.out; of the 53 of the round before 39 read the same result — the
+  same failing tests, the two survivors surviving — and fourteen fail one test
+  more, (g12))): six on the batch's rule and its seams with the hand edits (O1,
+  O3, O3r, O5, O9, O14), seven on the two guards (hA, hB, hC, hD, hF, hG, hH),
+  three on the clause grouping (hT1, hT2, hT3), nine of the batch's clause
+  mutants re-spelled on the edited code (M14r, M15r, M16r, M17r, M19r, M21r,
+  M24r, M25r, F1r: the statements they were written on no longer read as
+  quoted), the three clause neighbours of round 1's code verifier (hV2, hV3,
+  hV4), twenty-nine on the two medium asks that end `measuredStepSalt` (hM1,
+  hM2, hM3, hM5, hN1 to hN6, written after round 2's code verifier, hN7, the
+  mutant round 3's two verifiers each wrote, hN8 to hN10, written after round 4
+  — hN8 the hunter's mutant byte for byte — hN11 and ten hP, written after
+  round 5: hN11 the hunter's mutant and each hP the code verifier's, byte for
+  byte — and four hP more, written after round 6 and the census: one for each
+  answer pair the census added) and four on the printed line's medium ask
+  (hKst, hKbr, hKcm, hKppa: a print that ONE medium takes — a starter's
+  discard, a brine, cheese milk, a kept cooking liquid — kept). FIFTY-SEVEN DIE
+  BY A VALUE: the measured gate asking the medium alone (O1: (g5d) and the
+  corpus property (c)); the endings sorted, drained first (O3: (g6), (g7)) and
+  left-out first (O3r: (g1)); the weigher dropping only what a medium takes
+  (O9: 27 tests); the weigher falling back, when nothing counted is left, to
+  the prints the steps do not lose (O14: 20); guard 1 reverted (hA: (g5) and
+  (g5d), `Expected: false`, `Actual: <true>`, and (g5c), where the compute
+  stores `auto` on 173468 at 0 g `unmeasured` for the rule row); guard 2
+  refusing whenever a base print is kept (hC: (g5b), null for 4.5099618 g — and
+  (g2), there by a throw); guard 1 and guard 2 each asking a MULTIPLIED print
+  (hD: 97 tests; hF: 104, its log 99 `Expected:` lines and 5 throws); guard 1
+  without the dropped test (hG: 20); one clause per medium (hT1) and a clause
+  listing its first medium's amounts alone (hT2), each at (g6); `_gramBasis`'s
+  call always drained (hT3: (j) on pistachio-gelato|5); eight of the nine
+  re-spelled (M14r 31 tests, M15r 2, M16r 3, M17r 31, M19r 3, M24r 3, M25r 1,
+  F1r 14); a clause naming each DISTINCT amount once (hV2: (g7) and (g8)), the
+  eight-print cut counted by distinct amounts (hV3: (g8)) and no cut at all
+  (hV4: (g8)); the twenty-nine on the two asks, each `Expected: false`,
+  `Actual: <true>` — H3 reverted (hM1), H3 asked with `coatOnly: true` (hM2)
+  and with `bySentence: false` (hM3), each at (g9), (g11) and (g12); the salt's
+  own ask removed, H3's whole-item ask alone (hM5: (g10) — it survived the
+  round of 32, mut/round3.out, and round 2's verifiers told it apart); H3
+  refusing a policy medium only (hN1) and a brine only (hN2), and H3 letting
+  cooking water (hN3), a salt bath (hN4) and cheese milk (hN5) through, each at
+  (g11); H3 letting a brine through (hN6: (g9), (g11) and (g12)); H3 letting a
+  soak through (hN7: (g11), at its soak shape — on the tree before that shape
+  round 3's two verifiers each measured it surviving the file); the salt's own
+  ask letting cooking water through (hN8: (g10), at its poaching-title shape —
+  on the tree before that shape round 4's hunter measured it surviving the file
+  and five more); the two asks joined by `==`, so a line is measured when both
+  give a medium (hN9), and the two answers compared, so a line is measured when
+  both give the same medium (hN10), each at (g4) — a one-food salt line a brine
+  takes, its two asks one ask — at (g10) and at (g12); one answer pair let
+  through — hN11, cooking water beside a brine, and the fourteen hP: the ten of
+  round 5 each at (g10), hPbr_br, a brine beside a brine, at (g4) too, and
+  hN11, hPbr_br, hPcw_cw and hPcw_br at (g12) too, where a one-food line builds
+  their pair again; the four of the census each at (g12) (hPppa_ppa, hPsb_sb,
+  hPcm_cm, hPcm_br). Under each of the fifteen the gate's walk of twenty-seven
+  shapes — (g10)'s thirteen, (g12)'s ten pair shapes and its four never-kept
+  ones (mut/pairs8_reach.txt) — reads the line measured on its own pair's shape
+  or shapes and moves no other: hN11 and hPcw_br on the titled rinsed-cure
+  shape and on (g12)'s purpose tail beside a pot, hPppa_ppa on (g12)'s three
+  kept-liquid shapes. The four on the printed line's medium ask die at (g12),
+  each `Expected: null`, `Actual: <Instance of 'GramResolution'>` — the weigher
+  keeps the roast's print on a shape where every print drops: a starter's
+  discard (hKst: in the walk the weigher's line alone moves), a brine (hKbr: 55
+  tests; in the walk two lines move, the weigher's — on the rinsed-salt shape
+  it keeps the roast's print, and on (g10)'s co-solute brine shape it weighs
+  the brine's own ½ cup too, 147.3253212 g for 3.0066412 g), cheese milk (hKcm:
+  the weigher's line and eight cells at and after a Confirm, which store the
+  print's weight for 0 g) and a kept cooking liquid (hKppa: 4 tests — (g12);
+  (C5) and (c) on indoor-pulled-chicken|5, each `Expected: false`,
+  `Actual: <true>`; and (e), a pick then a Confirm on that line, the stored row
+  `(confirmed, 748608, density, null)` for
+  `(confirmed, 748608, unmeasured, null)`; its never-kept shape reads MEASURED,
+  31 walk lines). TWO DIE BY THE THROW ALONE, STATED — a revert or a weakening
+  of a crash fix has no other death: guard 2 reverted (hB: (g5), (g5d) and
+  (g5c)) and guard 2 weakened to ask every print the steps read (hH: 23 tests).
+  TWO SURVIVE, each one's reach measured under it on the tree with H3 — its
+  engine.dart the gated tree's byte for byte, the pins since being test code
+  alone (mut/reach3_O5.out, mut/reach3_M21r_hM5.out). M21r (`_tailOf` with
+  cooking water drained and EVERY other medium left out) moves nothing: the
+  whole-library replay equals the v131 set, the digest reads 0 and 0, and the
+  three fuzz seeds and the whole probe are cmp-identical to the gated tree's —
+  none of them holds a print dropped to a medium that is none of cooking water,
+  a salt bath and a brine beside a kept print, a pin of the gate's own could
+  not be built on the two media it tried (partialPourAway on
+  indoor-pulled-chicken, four placements of a kept print; cheeseMilk on a
+  ricotta shape: every salt print of the recipe reads the medium, or none
+  does), and round 1's hunter measured the same on its 6,255 variants of corpus
+  recipes (the two-ending bullet) — STATED, as the batch's M21. O5 (a dropped
+  print named as it is shown, with its × count) moves no stored row (the replay
+  equals the v131 set, the digest 0 and 0) and 13,537 of the 300,000 fuzz
+  recipes, read line by line, each a multiplied dropped print ("1 teaspoon × 3"
+  for "1 teaspoon") — ruled below. RULED AT THE GATE (the orchestrator, under
+  the standing matcher authorization): `lineMentions` on the distinct-amount
+  cap stays pinned exactly and outside `expectBounded` in that one test — each
+  such read is O(the distinct amount lengths), and the exact pin is tighter
+  than any bound; M12, M26, M21, M22 and M27 stay stated (Q4's fallback); a
+  dropped print is named by its printed amount without a repeat's or a
+  serving's count (v121's naming of a lost print; no cookbook print — the
+  backlog); H3 fails closed — the line stays the rule row — and counting what
+  such a line puts on the food is the backlog's; THE SALT'S OWN ASK STAYS
+  beside H3's (round 2): a line that says its salt is for brining stays the
+  rule row — where its whole item reads no medium a person's pick then Confirm
+  on it weighs the kept print, the compute's ask being the whole item's
+  (STATED; the same backlog item). HAND-EDIT VERIFIER ROUND 1 (wf_8d9a6940-4ff:
+  a code verifier, a hunter and a text verifier on claude-opus-5-5, one after
+  the other; 993,533 tokens), on the tree with H1 and H2. The code verifier
+  re-ran G1 on the main checkout (every TSV and the buckets cmp-equal to the
+  gate's and to the v131 set), checked six of the 36 rows against the
+  cookbook's own steps, re-derived the model's figures by scripts of its own
+  (the 36 rows' grams within 4.4e-16 g; the 180 values), re-ran the probe on
+  the main checkout (cmp-equal), reproduced (H1)'s throw on the tree as
+  returned — through the compute, a pick and a recompute — re-ran fuzz seed 1
+  (cmp-equal) and showed that none of the fuzz's invariants is vacuous (each
+  fails on outputs broken on purpose), re-ran the 25 mutants (the same result
+  lines) and ran twelve neighbours of its own, each judged first by the replay
+  and the fuzz: four die by a value, five move no line of that oracle (notes),
+  and THREE move fuzz lines and survived the tests — a clause naming each
+  distinct amount once (ONE MED: nothing pinned that a repeated dropped amount
+  is named once per print; 2,279 of seed 1's cells), and the eight-print cut
+  inside a clause counted by distinct amounts, or not cut at all (two notes).
+  The hunter ran a fuzz of its own (headed groups, a titled subsection, two
+  salt lines in a scope, 18 spellings of the line, real corpus sentences;
+  339,479 cells: 0 throws and 0 flagged on the gated tree) and a database fuzz
+  (8,480 sequences: 0 throws): ONE MED — a measured line the compute then
+  zeroes or holds, 48 of those sequences: (H3)'s shape on 44, a coat-plan hold
+  on 4 — and its notes: 8e86d7a throws on (H1)'s sibling shape, and M21r's arm
+  cannot be reached beside a kept print (the two-ending bullet). The text
+  verifier found FOUR LOW, each corrected (O5's fuzz count, 13,537 read line by
+  line where `diff` had counted 13,540; (g1)'s name and comment missing from
+  the hand-edit list; the Decision-log bullet's "salt steps" and (H1)'s
+  condition; the probe's list of sequences). EACH CLOSED BY HAND: (H3) and its
+  pin (g9); (g7) and (g8), at which the three clause mutants die by a value;
+  (g5d). HAND-EDIT VERIFIER ROUND 2 (wf_e0462aaa-efc: the same three roles, one
+  after the other; 1,037,023 tokens), on the tree with H3 and its pins — the
+  delta. The code verifier found H3 one conjunct with its comments and nothing
+  else, re-ran G1 on the main checkout (every TSV, the buckets and the panel
+  cmp-identical to the gate's and to the v131 set) and the probe
+  (cmp-identical; the nutrition GET the same on 1,340 ids), re-ran the gate's
+  fuzz (three seeds) and the hunter's (two), each cmp-identical, reproduced the
+  243 moved cells by a script of its own (175 + 68) and rebuilt 20 of them (the
+  salt reads no medium, the whole item a brine, the outcome 0 g before H3 too),
+  ran 24 shapes of its own through every person path on three trees (8e86d7a,
+  the tree before H3, the gated tree: H3 moves five), reproduced (g5d)'s throw
+  on 8e86d7a in the weigher and in the compute, read `engineOutcome` arm by arm
+  (no arm stores grams above 0 for an amount-less line whose whole item reads a
+  medium: H3 loses no count), derived the four pins' values by hand, re-ran all
+  32 mutants (each result line equal, the kill sites byte-identical) and ran
+  thirteen neighbours of its own, each judged first by the replay, both fuzzes
+  and its shapes: five die by a value, five move no line anywhere, and THREE
+  survive every test while moving its shapes. TWO MED and TWO LOW. (MED-1) The
+  salt's own ask beside H3 was unpinned, and hM5 IS told apart: a hand-typed
+  "Salt and pepper for brining" line reads a brine of its salt by the line's
+  own words and no medium of its whole item, so under hM5 the compute counts
+  3.0066412 g where the gated tree and 8e86d7a store the rule row — the gate's
+  thirteen shapes built against hM5 (owner/h3/zz_owner_h3b_test.dart,
+  zz_owner_h3c_test.dart) held no such line. (MED-2) H3's refusal of a medium
+  other than a brine was unpinned: a court-bouillon that takes the pepper reads
+  drained cooking water of the whole item, and its three survivors (H3 refusing
+  a policy medium only, a brine only, or letting cooking water through) restore
+  8e86d7a's rows there. (LOW) The coat-plan example's "as on 8e86d7a", and
+  (g9)'s count of stored rows (186, in 185 recipes). The hunter re-ran its two
+  round-1 harnesses (cmp-identical to the gate's runs of them), ran a new fuzz
+  aimed at H3 (220,000 recipes and 310,641 salt-line cells; 32 spellings of the
+  line, a second food put into fourteen media: 0 throws, every measured cell
+  counted at the weigher's grams, unheld; the tree before H3 → the gated tree
+  1,821 cells from measured to the rule row, each 0 g before, and 0 anything
+  else) and the same through the database (3,021 re-typed corpus recipes × four
+  sequences: 0 throws, 560 sequences to the rule row, 0 anything else), rebuilt
+  the 251 cells on which 8e86d7a throws (0 throws, none measured) and found ONE
+  MED, the code verifier's first (2,233 of its cells move under hM5, all on its
+  two "for brining" spellings). The text verifier found THREE LOW: the two
+  above and the sibling shape's evidence (owner/h3/ holds the weigher on three
+  trees; its compute walk stopped at an unrecorded search). EACH CLOSED BY
+  HAND, no lib edit: (g10) pins the salt's own ask and hM5 dies there by a
+  value; (g11) pins H3 on the four media the gate built for the whole item
+  (drained cooking water, a salt bath, cheese milk, a brine), and the three
+  survivors, re-spelled hN1, hN2 and hN3, die there by a value, with one mutant
+  more per medium (hN4, hN5, hN6); (g5d) reads the compute beside a recorded
+  line; the three LOW corrected (the comment; the two sentences). HAND-EDIT
+  VERIFIER ROUND 3 (wf_a04d89e5-ca5: the same three roles, one after the other;
+  960,764 tokens), on the tree with the ten pins — the delta, test and text
+  alone. The code verifier found the test's diff exactly the stated hunks, read
+  the walk's model (`_decided`) against the code rule by rule, derived three
+  shapes × nine sequences by hand before running anything, walked nine shapes ×
+  nine sequences through the real PUT with a harness of its own (369 cells: on
+  the gated tree its walk, a model of its own and the gate's saved walk agree
+  on 369 of 369; on 8e86d7a its walk equals the gate's saved walk on 369 of
+  369), showed that no read of the walk is vacuous (four of its neighbours each
+  fail (g10) or (g11) by a value), re-ran the whole round of 38 (its result
+  lines, kill sites and counts equal to the gate's, the elapsed times aside)
+  and ran eighteen neighbours of its own, each judged first by the replay, the
+  gate's fuzz, its walk and 27 class shapes of its own (the person-step ones by
+  the gate's probe too): eleven die by a value, six survive and move no line of
+  that oracle (notes), and ONE survives while moving a shape — ONE MED: H3's
+  refusal of a whole-item SOAK was unpinned. A "Salt and pepper for soaking"
+  line reads a soak of its whole item by the line's own words
+  (`raw.contains('for soaking')`, read after the salt and sugar block, which a
+  head `salt` returns from first) and no medium of its salt; 8e86d7a measured
+  it and stored `auto` on 173468 at 0 g `discarded`; H3 letting a soak through
+  restores that row and survived the round's test files. It found every other
+  medium unreachable through the whole-item ask while the salt reads none, and
+  the salt's own ask load-bearing through the raw "for brining" reader alone,
+  whose brine answer (g10) pinned (its other answer: round 4, below). The
+  hunter ran a census of the two asks (220,000 fuzzed recipes, 201,445
+  salt-line cells, 0 throws: wherever the two asks differ the line is not
+  measured; where the salt reads none the whole item reads a brine, a soak,
+  cheese milk, a salt bath or cooking water, and no other medium), 3,410 seeded
+  sequences of one to six PUTs over the nine pinned shapes, two soak shapes and
+  330 fuzzed refused lines (0 throws, 0 held rows, no row a recompute moves, no
+  refusal but the API's two 422s; against 8e86d7a 694 sequences differ by H3,
+  17 by the batch's rule and none by anything else), apply-to-all from and onto
+  the refused lines and both review queues (0 lines reached on the gated tree;
+  the two queues list the same items on both trees in all 30 states) and round
+  2's lost-repeat cells beside recorded lines (220: 0 throws, each the rule row
+  through the compute; 8e86d7a throws on all 220) — ONE MED, the code
+  verifier's (5,202 census cells; its own mutant survived), and five notes,
+  among them that typed grams on a confirmed or a skipped row keep the row's
+  status, which the walk's model does not cover (its nine sequences type on the
+  rule row and on a picked row alone: now said in the model's comment). The
+  text verifier found that MED in the pins' wording ("every medium") and THREE
+  LOW (a reference to thirteen shapes whose description was gone; (g10)'s
+  "three spellings" and its kosher figure; (g11)'s comment on the salt bath's
+  sentence). EACH CLOSED BY HAND, no lib edit: (g11) gains a seventh shape,
+  "Salt and pepper for soaking" beside a soak (its salt reads no medium, its
+  whole item a soak; not measured; the rule row through the nine sequences, the
+  gate's walk of it on both trees in owner/r4work/), at which H3 letting a soak
+  through (hN7, the verifiers' mutant byte for byte) dies by a value; the pins'
+  wording names the media; the three LOW corrected. HAND-EDIT VERIFIER ROUND 4
+  (wf_ebde14f5-503: the same three roles, one after the other; 957,068 tokens),
+  on the tree with (g11)'s soak shape — the delta, test and text alone. The
+  code verifier PASSED, nothing at LOW or above: it found the test's diff
+  exactly the stated hunks and the model's rename a pure rename, derived the
+  soak shape's every cell by hand before running anything, walked it and two
+  more soak shapes (a kosher spelling with a comma; the same line with no soak
+  step) with a harness of its own on both trees (41 of 41 comparable cells
+  equal to the gate's saved walk, on each shape and each tree), walked the
+  model's limit (seven walks, each as the limit says), read every `return` of
+  `discardedMediumOf` and `_discardedMediumBody` (where the salt reads none the
+  whole item reaches a soak, cheese milk, a brine, cooking water and a salt
+  bath, each pinned with a mutant of its own, and no other medium), re-ran the
+  whole round of 39 (its result lines equal to the gate's, the elapsed times
+  aside; the kill sites cmp-equal) and ran twenty neighbours of its own and a
+  comment-only control, each judged first by the replay, the gate's fuzz and a
+  walk of 25 shapes: nineteen die by a value — seventeen in
+  nutrition_v131_test.dart, each at (g11), and two, on the soak reader's raw
+  test, in nutrition_v7_test.dart — and one survives, H3 asked of a two-food
+  line alone, which moves one contrived spelling (a note; its result file
+  mut/nb.out lists the nineteen, its summary counts eighteen). The hunter
+  FAILED the gate on ONE MED and ONE LOW. It re-ran round 3's census (seed 1:
+  cmp-equal), read every medium reader an amount-less seasoning line reaches
+  and built on purpose the cells where the two asks can differ (20,700 shapes,
+  24,840 salt-line cells, 0 throws). (MED) The salt's own ask has a SECOND
+  answer, which no test read: in a recipe whose title poaches, a line's "for
+  brining" reads drained cooking water, not a brine (`_poached`), and the
+  salt's ask letting cooking water through survived nutrition_v131_test.dart
+  and five other files while moving 105 of those cells — and a corpus recipe
+  with one line re-typed
+  (poached-fish-fillets-with-crispy-artichokes-and-sherry-tomato-vinaigrette|10
+  as "Kosher salt and pepper, for brining": the rule row on the gated tree and
+  on 8e86d7a; under the mutant `auto` on 173468 at 2.2499904 g). (LOW) The
+  walk's model was wrong on cells its stated limit did not exclude: grams typed
+  on a row picked to 748608 carry its "nutrients of" note (13 of the 77 cells
+  on which its 280 seeded soak sequences disagree with the model; the other 64
+  are the limit's). Its notes, among them: lines BOTH asks give a medium exist
+  with a kept print — round 3's census drew none — and every single-ask mutant
+  that moves one also moves a pinned class. The text verifier found FOUR LOW:
+  the round-3 code verifier's class shapes are 27 (its report's own 26 a
+  miscount); "survived every test" said of a mutant run against the round's
+  files; the "(g10) pins" clause, true of one of the reader's two answers (the
+  MED's text side); and the model's limit (the hunter's LOW). EACH CLOSED BY
+  HAND, no lib edit: (g10) gains eleven shapes — the "for brining" line under a
+  title that poaches (its salt reads drained cooking water, its whole item no
+  medium: not measured, the rule row through the nine sequences, the brine's ½
+  cup named under the drained ending), and ten pairs in which both asks give a
+  medium beside a kept print (the salt a brine or, under the poaching title,
+  cooking water; the whole item a salt bath, cheese milk, cooking water, the
+  co-solute's medium or a soak: nine of the ten answer pairs — round 5, below),
+  each walked as its whole item's medium is; the gate's walk of the eleven on
+  both trees is in owner/r5work/ (on 8e86d7a each is the rule row through the
+  compute too; the two trees' stored rows differ on the first shape's four
+  pick-then-Confirm sequences alone — the batch's rule: the brine's ½ cup is no
+  longer weighed — and the weigher's own reading on that shape and on the two
+  co-solute pairs, 3.0066412 g for 147.3253212 g). Three mutants more, the
+  salt's ask letting cooking water through (hN8, the hunter's mutant byte for
+  byte) and the two asks taken together (hN9, hN10): each dies by a value,
+  `Expected: false`, `Actual: <true>` — hN8 at (g10), on its poaching-title
+  shape; hN9 and hN10 at (g4) and at (g10) — and, walked through the eleven
+  shapes (mut/hN8.pairs.txt, mut/hN9.pairs.txt and mut/hN10.pairs.txt against
+  mut/pairs_tip.txt), hN8 measures the first alone, hN9 each of the ten pairs
+  and hN10 the three pairs whose two asks give the same medium. The model's
+  limit names the record (173468) and says what a row picked to 748608 reads;
+  (g11)'s comment says the soak row was not held on 8e86d7a (the text
+  verifier's note); the four LOW corrected. HAND-EDIT VERIFIER ROUND 5
+  (wf_8142fe7f-c6e: the same three roles, one after the other; 915,473 tokens),
+  on the tree with (g10)'s eleven shapes — the delta, test and text alone. EACH
+  OF THE THREE FAILED the gate on ONE MED, the same one: the pair table was not
+  closed. The whole item's brine has TWO readers — the co-solute's
+  (`_brineCoSolute`, which a poaching title turns to cooking water, as it turns
+  the salt's) and the rinsed cure's (`discardedMediumOf`'s `_rinsedCureLines`,
+  by position, which reads no title) — so under a title that poaches, a "for
+  brining" line whose pepper the steps rub on the food and rinse off reads
+  COOKING WATER of its salt and a BRINE of its whole item, beside a kept print:
+  an answer pair no shape built, and a mutant letting exactly that pair through
+  survived for each of the two verifiers that wrote one (the code verifier's
+  against nutrition_v131_test.dart and the four other files, the hunter's
+  against nutrition_v131_test.dart). Each found such a line not measured and
+  the rule row through the compute on the gated tree and on 8e86d7a, the same
+  on the two trees through every decision it walked, and under its mutant a
+  measured row the compute zeroes (`auto` on 173468 at 0 g `discarded`,
+  "discarded in cooking — counted as 0 g"): the class H3 refuses. The code
+  verifier found the test's diff exactly the stated hunks and the five step
+  texts moved to the group's scope a pure refactor, derived the eleven shapes
+  by hand before running anything and walked them through the real PUT with a
+  harness of its own (462 cells on the gated tree, none differing from its
+  model; 451 cells in common with the gate's saved walk on each tree, none
+  differing), read the pair table by code path, re-ran the whole round of 42
+  (its result lines equal to the gate's, the timestamps aside; the kill sites
+  byte-equal) and ran seventeen neighbours of its own, each judged first by the
+  replay, the gate's fuzz and a walk of 35 shapes: fourteen die by a value,
+  each at (g10) — nine of them each letting ONE answer pair through — two
+  survive and are equivalent by the conjunction (notes), and one survives, the
+  MED's. The hunter found its round-4 build to stand (20,700 shapes, 0 throws;
+  cmp-equal to round 4's), ran eighteen mutants against
+  nutrition_v131_test.dart (seventeen die by a value — round 4's survivor at
+  the poaching-title shape; the eighteenth is the MED's), put each recipe-level
+  switch on four spellings of the line across nine step contexts (360 cells a
+  tree, 0 throws on either tree) and walked twenty inputs through 800 seeded
+  sequences of one to six PUTs on the gated tree (0 throws, 0 held rows, no row
+  a recompute moves, every compute the rule row); ONE LOW — the walk model's
+  limit left out a Confirm on a row picked to a record outside its weight
+  table, which the tree accepts (on 173430 the kept print, by density). Notes,
+  among them: a cure word in the title or a step turns off every medium reader
+  of a salt (`_kept`), so a "for brining" line there is measured and its
+  brine's ½ cup counted, the same on 8e86d7a (the backlog); a plain "Salt and
+  pepper" whose pepper is in a rinsed rub reads a brine on both asks, the rule
+  row on both trees (the backlog); a title that poaches is read per scope, a
+  section's own and never its host's. The text verifier found that MED in the
+  texts ("the ten pairs", "beside each medium of the whole item") and THREE
+  LOW: the commit message's "a survivor of the round before", said of a mutant
+  that survived the round of 32 alone; the model's limit (the hunter's LOW);
+  and "two more soak spellings", of which one is a shape with no soak step.
+  EACH CLOSED BY HAND, no lib edit: (g10) gains two shapes, the same line
+  beside a cure of pepper the steps rub on the chicken and rinse off — without
+  the title (the salt a brine; the whole item a brine, by position) and under
+  the poaching title (the salt cooking water; the whole item a brine) — each
+  not measured, the rule row through the nine sequences, walked as a brine is;
+  the gate's walk of the two on both trees is in owner/r6work/ (the two trees
+  read the same on every line of both: the steps print no salt but the kept ½
+  teaspoon). (g10)'s thirteen shapes of rounds 4 and 5 are the poaching-title
+  shape and twelve pairs, and the twelve build each of the TEN ANSWER PAIRS —
+  the salt's brine or cooking water beside the whole item's salt bath, cheese
+  milk, cooking water, brine or soak (cooking water beside cooking water twice,
+  by a poach and by the co-solute under the title; a brine beside a brine
+  twice, by the co-solute and by the rinsed cure). Eleven mutants more — the
+  hunter's, byte for byte (hN11), and one per answer pair, the code verifier's
+  form byte for byte (hPbr_sb to hPcw_so, each letting that ONE pair through):
+  each dies by a value at (g10) — the brine-beside-a-brine one at (g4) too —
+  and under each the gate's walk of the thirteen shapes (mut/pairs7_reach.txt)
+  reads the line measured on its own pair's shape or shapes and moves no other
+  shape: the hunter's and the code verifier's cooking-water-beside-a-brine one
+  on the titled rinsed-cure shape alone. The model's limit names the Confirm
+  (measured by the gate on the poaching-title shape, owner/r6work/: `confirmed`
+  on 173430 at 3.0066412 g `density`); the comment over the shared step texts
+  points at (g9)'s comment too (the text verifier's note); the three LOW
+  corrected. HAND-EDIT VERIFIER ROUND 6 (wf_aeaff4f1-dd8: the same three roles,
+  one after the other; 906,901 tokens), on the tree with (g10)'s thirteen
+  shapes — the delta, test and text alone. THE HUNTER PASSED, nothing at LOW or
+  above: it found its round-5 finding closed (its mutant dies by a value at the
+  titled rinsed-cure row), re-ran its switch table (360 cells a tree, 0 throws;
+  cmp-equal to round 5's), ran eighteen mutants against
+  nutrition_v131_test.dart (eighteen die by a value), put four titles, seven
+  step switches, six forms of the recipe, ten step contexts and four spellings
+  of the two-food line together (6,720 cells, each read and then computed on a
+  fresh database: 0 throws on either tree; of 260 measured lines none not
+  counted at the weigher's grams, unheld; of 6,460 refused lines none not the
+  rule row) and walked 32 inputs through 1,280 seeded sequences of one to six
+  PUTs (0 throws, no row a recompute moves; on (g10)'s thirteen shapes and two
+  twins of its own no cell inside the model's limit differing) — and noted, in
+  that product, ONE answer pair beside a kept print that the test does not
+  build: a kept cooking liquid on both asks (320 cells). THE CODE VERIFIER AND
+  THE TEXT VERIFIER EACH FAILED the gate on that pair, ONE MED, and on ONE LOW.
+  The MED: `keptLiquidOf` reads the LINE — its own item, whichever salt is
+  asked — before every salt reader of `_discardedMediumBody`, so a pour-away's
+  or a braise's opener that names the pepper gives BOTH asks `partialPourAway`
+  while a counted print is kept (0488's "Remove ¼ cup liquid from the saucepan
+  and set aside; discard the remaining liquid." with the pepper in its opener):
+  an eleventh answer pair, built by no shape, and the code verifier's mutant
+  letting that one pair through survived nutrition_v131_test.dart and the four
+  other files and moved 135 lines of its walk (the line measured, then the
+  compute's 0 g "no amount on the line — counted as 0 g", held
+  `partial_pour_away` after a skip and an un-skip). The two trees read such a
+  line the same: not measured, the rule row, and a pick stores a HELD row —
+  `overridden`, no grams, `partial_pour_away`, its note the kept liquid — a
+  walk none of the model's three kinds had. The LOW: the model's limit did not
+  exclude the app's two combined writes (a pick, or a Confirm, sent together
+  with grams), which the model reads as one verb. The code verifier found the
+  test's diff exactly the stated hunks, derived (g10)'s two rinsed-cure shapes
+  by hand before running anything and walked them through the real PUT (82
+  cells equal to the gate's saved walk on each tree, the two trees the same),
+  showed neither row vacuous (three neighbours of its own each die by a value
+  at one), read the pair table by answer and built second routes to built pairs
+  (a brine beside a brine and a brine beside a soak by the position reader:
+  each walks as its pair's shapes and its pair's mutant measures it — the tail
+  sees the answer pair alone), read the corpus's 274 amount-less salt lines
+  whose steps print an amount (three read a medium, each on both asks, none
+  beside a kept print), re-ran the whole round of 53 (its result lines equal to
+  the gate's, the times aside; the kill sites cmp-equal) and ran ten neighbours
+  of its own: seven die by a value, one moves a reader 8e86d7a already had and
+  dies in nutrition_v122_test and nutrition_v126_test, one is equivalent, and
+  one survives, the MED's. The text verifier found round 5's three LOW and its
+  note closed and every sentence of the round-5 account true, and the MED in
+  the PINS list, the test's (g10) comment, the Decision-log bullet and the
+  commit message, each claiming more than two answers of the salt beside five
+  media. NOT CLOSED BY A SEVENTH HAND ENUMERATION — six rounds had each found
+  one more pair or reader: the gate ran A CENSUS of the medium reader
+  (wf_4df8ba03-b10: seven agents on claude-opus-5-5 — six analysts in parallel,
+  five on a group of the reader's arms each and one working from the cookbook,
+  then a critic; 1,722,615 tokens) and AN ATTACK ON IT (wf_c1326f01-a00: five
+  finders in parallel, one lens each; 1,295,310 tokens), on a scratch worktree
+  of the gated tree, no repo file edited, no mutant run. THE CENSUS mapped
+  every `return` of `_discardedMediumBody` and of `discardedMediumOf`, for both
+  asks and both families of line — TWO-food ("Salt and pepper": the whole item
+  heads at pepper) and ONE-food ("Salt", "Table salt for …": both asks head at
+  salt — a family no enumeration had swept) — as reached beside a kept print,
+  reached with no kept print, or unreachable, each cell measured or read in the
+  code (the critic re-measured 347 shapes in one harness, every new class an
+  analyst reported among them: 23 of 23 kept-print shapes and 7 of 7 never-kept
+  ones reproduced; the corpus analyst read the 16,510 ingredient lines of the
+  1,198 recipes and grafted an amount-less salt line into 63 real scopes, 3,024
+  cells). ITS RULE: a print is kept beside an answer only where the reader
+  reads what the PRINTED line (`_printedSaltLine`, a line of no recipe) lacks —
+  the line's own words ("for brining"), its position (the rinsed cure's), its
+  second food, the bare mentions the line owns (`_ownsOf`: the recipe's one
+  salt-headed line's and, in drained water, those of the one salt line that no
+  step names with its amount and no volume makes a medium) or being the first
+  line of its head (`_firstOfItsHead`). ITS TABLE: TWENTY-ONE answer pairs with
+  a medium beside a kept print. On a two-food line eighteen — the salt's brine
+  or cooking water alone; the whole item's cooking water, salt bath, cheese
+  milk, brine or soak alone; the ten pairs of those; a kept cooking liquid on
+  both asks. On a one-food line the two asks read alike — a brine, cooking
+  water, a salt bath, cheese milk or a kept cooking liquid on both — but under
+  a PURPOSE TAIL whose last two words a brine's dissolve sentence names
+  (`_dissolvedWithBrineSalt` reads `_ownSalt(normalized)`: "Table salt for the
+  chicken" beside 0452's "… submerge the chicken in the brine …"), where the
+  whole item reads a brine beside the salt's none, cooking water or cheese
+  milk: three pairs no two-food line reaches (a salt bath on both asks, cheese
+  milk on both, cheese milk beside a brine). FOUR of the twenty-one were built
+  by no shape: round 6's and those three. NEVER BESIDE A KEPT PRINT, the reader
+  being the recipe's so that the printed line reads it too: a starter's
+  discard; a cure of salt rubbed on and rinsed off (`_rinsedCure`); and, in a
+  recipe with no salt-headed line, the two-food salt's cheese milk and a kept
+  liquid whose opener names the salt. UNREACHABLE on these lines: a coating
+  (its readers ask the head), frying oil, an ambiguous oil, a brine's sugar, a
+  strained solid, a removed aromatic, a kept fat and a partial use (another
+  head, or a reader that returns on a line with no amount), and a soak on a
+  salt-headed line (the salt branch returns first). THE ATTACK found no pair
+  outside the twenty-one: on purpose tails and every reader of the normalized
+  item (1,254 typed lines, 842 of them seasoning salt lines, whose whole item
+  heads at salt, pepper or — under the typo "Table alt" — `alt` and nothing
+  else; 5,760 cells of spellings, tails, contexts and titles, and 1,440 of
+  punctuation); on recipes with several salt lines, headed groups and titled
+  sections (43 shapes); on the prints (180 shapes: sizes from ⅛ teaspoon to 1
+  cup, pot shares, repeats, a print inside the trigger's own sentence); on the
+  recipe-level switches in combination, the one-food family above all (8,792
+  cells, each computed: no measured line not counted at the weigher's grams, no
+  refused line not the rule row); and on the walks (thirteen shapes through 44
+  sequences on each tree, 4,784 cells: the test's nine sequences fit their kind
+  on every shape, the fourth kind below among them). It corrected three
+  sentences of the census: a two-food line whose opener names the salt DOES
+  keep its print once another headed group lists a salt-headed line (the
+  printed line is then not the first of its head) — it then reads a kept liquid
+  on both asks, a pair of the table; `_kept` stops the salt branch's readers
+  alone, the position reader being asked whenever the body answers none; and
+  the two trees do not walk every refused shape alike — on a never-kept shape
+  whose whole item reads no medium a person's pick then Confirm stores 0 g,
+  `unmeasured`, "no amount on the line — counted as 0 g", where 8e86d7a weighed
+  the roast's print (154 of the 972 walked cells both trees refuse; THE PERSON
+  PATH above states the class on the corpus's rule rows — here the dropped
+  print is an eaten one, the backlog's). EACH CLOSED BY HAND, no lib edit. A
+  new test, (g12): ten shapes, each not measured and the rule row through the
+  nine sequences — the one-food line's five pairs (the line's own "for
+  brining", plain and under the poaching title; a salt tossed in a colander and
+  rinsed off, 0052's wording; cheese milk, (g11)'s curdle with 0380's own "Heat
+  milk and salt"; a kept liquid, 0488's wording with the salt in its opener),
+  the purpose tail's three (the whole item a brine beside the salt's none, its
+  cooking water — 0322's pot with a bare "salt" — and its cheese milk; a
+  CHICKEN and a BRINE group, the steps labelled) and the two-food line's kept
+  liquid, plain and before the line's own "for brining" — and four shapes of
+  the never-kept cells (a starter; salt rubbed on and rinsed off; the two-food
+  salt's cheese milk; the two-food line's salt-named kept liquid): both asks as
+  the table has them, the roast's print read and dropped, the weigher null, the
+  rule row through the compute, a pick with no grams (HELD `starter_discard` on
+  the starter's line) and a Confirm's 0 g — the whole item's medium's, or
+  `unmeasured`, "no amount on the line — counted as 0 g", where it reads none.
+  The walk model gains A FOURTH KIND, a kept cooking liquid: a pick stores
+  `overridden`, no grams, the row and the GET held `partial_pour_away`, the
+  note the kept part ("¼ cup liquid"; on a one-food line "¼ cup liquid; ½
+  teaspoon salt is used outside the braise, eaten", the shipped wording), a
+  skip of that row unheld, every other cell a held medium's. The gate's walk of
+  the fourteen on both trees is in owner/r7work/: the two trees read the same
+  on every line of nine of the ten pair shapes; the tenth, the purpose tail
+  beside no other answer, 8e86d7a MEASURED and zeroed (H3's class, ruled
+  above); on the four never-kept shapes 8e86d7a's weigher kept the roast's
+  print, and on the two whose whole item reads none its Confirm stored that
+  weight. THE MODEL'S LIMIT now names one verb a PUT (the app also sends a pick
+  or a Confirm together with grams: the tree stores both, the grams "entered by
+  hand") and no `confirmed: false` (a no-op on the tree — the attack's one
+  sequence that differed inside the old limit); (g10)'s comment says FIVE media
+  of the whole item, the sixth being (g12)'s; the PINS list, the Decision-log
+  bullet and the commit message name the census's table. Eight mutants more —
+  one for each of the four pairs (the P-form), and four that keep a print one
+  medium takes: each dies by a value at (g12) — the four pair mutants
+  `Expected: false`, `Actual: <true>`, the four others `Expected: null` where
+  the weigher answers — and fourteen of the 53 of the round before fail (g12)
+  too (mut/round8.out, mut/gsites8.out). NOTES FOR THE BACKLOG, each on a
+  hand-typed shape no cookbook prints, each told to the owner with this batch:
+  beside a third, kept print, a print that a pot's smaller written share
+  captures, or that shares its amount with a pot print, is named as drained on
+  a MEASURED row (the corpus's three such recipes drop every print: rule rows,
+  R5); a step that writes an amount before "salt pork" is read as a salt print
+  and named in the clause; the printed line borrows the position of a recipe
+  line equal to it; a comma before a purpose tail cuts the tail (the line is
+  then measured); a print spelled with another salt word ("½ teaspoon kosher
+  salt" under a "Salt" line) or written "remaining ½ teaspoon salt" is no
+  print; and a large print can be read by its size and dropped — of the two
+  shapes the attack measured, a print of 3 tablespoons beside a step that says
+  brine and salt reads a brine, and a print of ¼ cup in a recipe with no rub
+  step a salt bath. HAND-EDIT VERIFIER ROUND 7 (wf_65f7a946-948: the same three
+  roles, one after the other; 1,089,113 tokens), on the tree with (g12) — the
+  delta, test and text alone. THE CODE VERIFIER PASSED, nothing at LOW or
+  above, one NOTE. It found the test's diff exactly the listed items and no
+  hold in any cell the three older walk kinds produce (559 cells of (g10)'s
+  thirteen shapes, 0 with a hold); derived (g12)'s fourteen shapes by hand
+  before running the file — both asks, why the printed line does or does not
+  read the medium, the weigher's step, the walk kind: its derivation agrees
+  with the test's tables on all fourteen — and walked them with a harness of
+  its own (cmp-equal to the gate's saved walk, 1,188 lines, on each tree;
+  8e86d7a against the gated tree by shape: nine of the ten pair shapes 0 lines,
+  the purpose tail beside no other answer 23, the four never-kept shapes 1, 1,
+  9 and 9); ran every sequence of one to three single-verb PUTs of eight verbs
+  against the test's own model on six shapes of the four kinds (3,504
+  sequences, 13,536 cells: 0 throws, 0 mismatches inside the limit, every one
+  outside it of a kind the limit names) and on three second routes to built
+  pairs (1,752 sequences: 0 mismatches inside the limit); crossed 11 spellings
+  of the line, 257 combinations of step contexts (none, 16 alone and every
+  ordered pair of two), 4 forms of the groups and 3 titles (33,924 cells, 0
+  throws: every pair beside a kept print one of the twenty-one or none on both
+  asks — NO TWENTY-SECOND PAIR — and a line measured exactly where a print is
+  kept and both asks read none); walked an apply-to-all onto and from each of
+  the fourteen shapes on both trees (a pick applied to all from a recipe whose
+  line has the shape's own text reaches none of the fourteen rule rows on the
+  gated tree, 28 of 28; the two trees differ on the purpose tail beside no
+  other answer alone); re-ran the whole round of 61 in a worktree of its own
+  (its result lines equal to the gate's, the times aside; the kill sites
+  cmp-equal; the fourteen that gained (g12) the fourteen named) and the
+  nineteen reach walks (the gate's exactly); found O5 and M21r standing (M21r
+  moves no line of its walk and none of its 33,924 cells); and ran thirteen
+  neighbours of its own, each judged first by its walk and its cross. TWELVE
+  DIE BY A VALUE, nine of them at (g12) — a break of each reader (g12) rests
+  on: `_firstOfItsHead`, `ownsBare`, `_ownSalt`, the purpose tail's ask,
+  `keptLiquidOf` (asked by the ask's own head; asked after the salt branch),
+  the held pick on a kept liquid's line and on a starter's, and a kept liquid
+  on both asks let through for a line whose whole item is not its salt. ONE
+  SURVIVES, its NOTE: cooking water on both asks let through for a line whose
+  whole item is its salt (`salt == normalized`). A plain "Salt" beside a pot of
+  water with a bare "salt" (0322's wording), a print kept elsewhere, reaches
+  that pair by the drained-pot reader — a second route to a built pair: (g12)
+  builds it on the line's own "for brining" beneath the poaching title, (g10)
+  on two-food lines, and the pair's own mutant, hPcw_cw, dies. The neighbour
+  survives nutrition_v131_test.dart and the four other files and moves no line
+  of the replay, 1,420, 1,487 and 1,543 lines of the gate's fuzz (its three
+  seeds) and 577 cells of the verifier's cross; on the gated tree the route
+  walks as the held kind (584 sequences, 0 mismatches inside the limit). RULED
+  AT THE GATE (the orchestrator, under the standing matcher authorization): the
+  gate pins one shape for each ANSWER PAIR; another reader's route to a built
+  pair is STATED, not pinned — the gate's fuzz tells this one apart, no test
+  does. THE HUNTER PASSED, nothing at LOW or above. It found its round-6 note
+  closed (its product of 6,720 cells cmp-equal to round 6's; no pair beside a
+  kept print left unbuilt); built the one-food family its own way (15,840 cells
+  of titles, step switches, forms of the recipe, contexts and spellings on both
+  trees and 13,860 of ordered pairs of contexts on the gated tree, each read
+  and computed on a fresh database: 0 throws; beside a kept print exactly
+  (g12)'s eight one-food pairs and none on both asks; in the gated tree's
+  29,700 cells no pair outside the twenty-one, no measured line off the
+  weigher's grams and no refused line off the rule row; under the gate's mutant
+  hPsb_sb 288 cells measured and then zeroed by the compute — the check has
+  power); walked 51 shapes — the test's 33 and 18 second routes — through 40
+  seeded sequences each of 13 verbs, `confirmed: false` and the app's three
+  combined writes among them (2,040 sequences a tree; on the gated tree 0
+  throws, no row a recompute moves, the row's hold the GET's in every cell, 0
+  mismatches inside the limit and 1,423 outside it, each a case the limit's
+  sentence excludes; every second route walks as its pair's kind; the only
+  strings the gated tree shows that 8e86d7a does not are the two approved
+  endings, each with and without v130's sibling-nutrients note); walked 82
+  never-kept shapes through 12 sequences on both trees (0 throws; every refused
+  shape the rule row at the compute on the gated tree; the one string of the
+  gated tree alone "no amount on the line — counted as 0 g", on 31 shapes after
+  a pick then a Confirm — the class THE PERSON PATH states); scanned the corpus
+  for the first two backlog notes (no step writes an amount before "salt pork";
+  no measured row has the first note's pot print beside a third, kept print:
+  both hand-typed only); and read the 36 moved rows' clauses against their
+  steps (each stored basis the weigher's; beyond the two stated rows every
+  named print in a brine, 8 rows, or a pot of water the steps drain, 26). FOUND
+  ON THE WAY, not this batch's — two of its notes, each the same on 8e86d7a
+  (the backlog; told to the owner with this batch): a "Salt and pepper" line
+  whose salt a braise's opener names, beside a salt line with an amount in
+  another headed group, is MEASURED and counts the opener's salt whole though a
+  part of that liquid is poured away (a synthesized shape: the printed line
+  reads a kept liquid only as the first line of its head); and
+  cuban-style-black-beans-and-rice|0, a row v130 stored byte for byte the same,
+  names as drained off the 1 teaspoon the beans cook with, where the steps
+  reserve 2½ cups of that cooking liquid and stir it into the rice. THE TEXT
+  VERIFIER FAILED the gate on THREE LOW, wording alone, no code: the census's
+  rule gave the bare mentions to the recipe's one salt-headed line, where
+  `_ownsOf` also gives a drained pot's bare mention to the one salt line no
+  step names with its amount — the route (g12)'s purpose tail beside a pot
+  rests on; the mutant passage gave hKppa's failures at (C5), (c) and (e) one
+  `Expected:` line, which (e) does not read; and the last backlog note said a
+  print of 3 tablespoons or more reads a brine or a salt bath by its size,
+  where each size arm asks more. EACH CORRECTED BY HAND, above. It rebuilt
+  docs/API.md, docs/IMPLEMENTATION.md and the commit message from their sources
+  byte for byte, built the table of twenty-one itself and found each pair
+  built, checked the round-6 account, the census and the attack against their
+  result files, the mutant figures against the round's logs and the suites
+  against theirs, and found no stale figure; on its note, the two sentences
+  (g12) takes from 0052 and 0488 are now called their wording (the test
+  re-spells both). HAND-EDIT VERIFIER ROUND 8 (wf_0996cb0e-f82: one text
+  verifier; 237,755 tokens), the delta, text alone: it FAILED the gate on TWO
+  LOW, wording alone, each corrected by hand, above — the last backlog note as
+  corrected still said more than the code (a title or a step that says
+  dry-brine, cure or salt crust keeps a large print, and under a title that
+  poaches the 3-tablespoon arm answers cooking water: the note now names the
+  two shapes the attack measured and no more), and the round-7 account wrote "0
+  inside the limit" of the three second routes where 0 MISMATCHES were inside
+  it. It found the delta exactly the stated changes (the three texts rebuilt
+  byte for byte from their sources), the two other corrections and the two
+  re-worded sentences true, the figures of the round-7 account equal to the
+  three reports and their saved outputs, both notes found on the way true as
+  worded, no stale figure, and the docs-reading runs started after the docs'
+  last write; on its note, the apply-to-all clause now names the one shape the
+  two trees differ on. HAND-EDIT VERIFIER ROUND 9 (wf_28f00ec2-82e: one text
+  verifier; 180,855 tokens), that delta's text: PASS — nothing at LOW or above,
+  four NOTES. By hand: in engine.dart the two guards, `_tailOf`, the clause
+  grouping, `_notCounted`'s parameter, `_gramBasis`'s argument, H3's conjunct
+  and their comments; in nutrition_v131_test.dart the eleven tests, the step
+  texts (g10), (g11) and (g12) share, the recipe builder with headed groups,
+  the refused-line walk and its model, the compute read in (g5d), the header,
+  (g1)'s name and three comments; in this block (C5), (C6), (C7), THE SITES,
+  WHAT STAYS, the two-ending bullet, the PINS list and the SUITES bullet, and
+  this bullet; one dated note in the v130 block; the Decision-log bullet and
+  the commit message — verified by agents before the commit.
+
 **Matcher v130 (batch M112, prep54 — a divided salt's written share counted;
 matcherVersion 111 → 112: a salt line held as cooking water, a salt bed or an
 ice bath whose dish's share the engine reads as written counts that share,
@@ -5512,7 +6865,10 @@ This section cites symbols, never a line number.)**
   line `_dividedSaltPrint` answers (before the `nutrientsOf` note). NOT BUILT:
   a BRINE arm — the next batch (P9b) passes its dropped brine prints with
   `DiscardedMedium.brine` and widens the left-out arm to `{saltBath, brine}`;
-  no M112 caller passes `brine`.
+  no M112 caller passes `brine`. DATED NOTE (v131, 2026-11-24): built — the
+  brine arm and the eight rows, see Matcher v131; and (its owner gate,
+  2026-11-25) the medium's ending now lives in `_tailOf(medium)`: `_notCounted`
+  takes the ending, and this branch passes `_tailOf(<the line's medium>)`.
 - **THE SIX ROWS (G1 on SNAPW2; each on 173468 "Salt, table", source
   `discarded`, status `auto`; hold `discarded_medium` → none; the basis as the
   GET's `gram_basis` and the rows TSV carry it; each byte-equal to the
@@ -5546,7 +6902,8 @@ This section cites symbols, never a line number.)**
   re-derives the row); every brine's
   divided salt (indoor-pulled-pork-with-sweet-and-tangy-barbecue-sauce|0 keeps
   `discarded in cooking — only "plus 2 teaspoons table salt" counted`, no
-  clause) and the next batch's eight amount-less brine rows; v121's 15 clause
+  clause) and the next batch's eight amount-less brine rows (DATED NOTE (v131,
+  2026-11-24): built — the brine arm and the eight rows, see Matcher v131); v121's 15 clause
   rows, byte for byte; v128's serving basis, `basis_set`, `basis_unit` and
   `yield_words` of the six; every energy figure (173468 publishes 208 = 0.0).
   A CONSEQUENCE, told to the owner (OQ2, OQ4): the six are `discarded` and
@@ -9658,7 +11015,10 @@ counts — never a line number.)**
   reading is not empty, at least one print is not lost (`_lostSaltPrint`), no
   coat station M52 plans holds the line (`_dipsOf`, `_batterInBowl`), and
   `discardedMediumOf` finds no medium for the line nor for any print (asked of
-  `_printedSaltLine`, the line as if it printed the step's amount).
+  `_printedSaltLine`, the line as if it printed the step's amount). DATED NOTE
+  (v131, 2026-11-24): the medium is asked per print since v131; a medium
+  print is dropped and named, the line counted when one print is kept (see
+  Matcher v131).
   `stepAmountGrams` weighs only the prints `_lostSaltPrint` keeps, under the
   salt part (`seasoningSaltOf`: never pepper's density), and names the lost
   ones. Every other amount-less seasoning line stays the rule row; a pepper

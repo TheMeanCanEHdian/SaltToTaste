@@ -14271,20 +14271,27 @@ GramResolution? stepAmountGrams(
 ) {
   final all = _stepReadsOf(recipe, line);
   // M108 rule pass V2: a seasoning salt line's prints the steps lose
-  // ([_lostSaltPrint]) are named in the basis, never weighed.
+  // ([_lostSaltPrint]) are named in the basis, never weighed; v131 (P9b):
+  // so is a print a medium takes, each with its medium
+  // ([_droppedSaltPrint]).
   final position = _positionOf(recipe, line);
-  final salty = position != null && _seasoningSaltAt(recipe)[position];
-  final prints = salty
-      ? [
-          for (final p in all)
-            if (!_lostSaltPrint(recipe, p)) p,
-        ]
-      : all;
+  final salt = position != null && _seasoningSaltAt(recipe)[position]
+      ? seasoningSaltOf(normalized)
+      : null;
   final lost = [
     for (final p in all)
-      if (salty && _lostSaltPrint(recipe, p)) p.amount,
+      if (salt != null)
+        if (_droppedSaltPrint(recipe, line, salt, p) case final medium?)
+          (amount: p.amount, medium: medium),
   ];
-  if (prints.isEmpty) {
+  final prints = [
+    for (final p in all)
+      if (salt == null || _droppedSaltPrint(recipe, line, salt, p) == null) p,
+  ];
+  // v131 (the owner gate): nothing counted is left — every print is dropped,
+  // or the only ones kept are prints a repeat leaves (times 0: named, never
+  // weighed) while its counted print went to a medium.
+  if (!prints.any((p) => p.times > 0)) {
     return null;
   }
   // Key: the line's position and its record (by value: a search hit and
@@ -14300,7 +14307,7 @@ GramResolution? _weighPrints(
   IngredientLine line,
   FdcFood? food,
   String normalized, [
-  List<String> lost = const [],
+  List<({String amount, DiscardedMedium medium})> lost = const [],
 ]) {
   // Each distinct print weighed once (RULE C: a step full of "1
   // tablespoon" prints weighs one).
@@ -14336,6 +14343,10 @@ GramResolution? _weighPrints(
     source ??= g.source;
   }
   final steps = {for (final p in kept) p.step + 1}.toList();
+  // v131 (P9b, the owner gate): the dropped prints' endings ([_tailOf]), in
+  // the order of each one's first dropped print — two media that share an
+  // ending share its clause.
+  final tails = {for (final d in lost) _tailOf(d.medium)};
   final read = GramResolution(
     grams: grams,
     source: source!,
@@ -14344,8 +14355,14 @@ GramResolution? _weighPrints(
         '${_namedPrints(kept.map((p) => p.shown), kept.length)}'
         ' (${left.isEmpty ? '' : 'the ${_namedPrints(left, left.length)} '
                   'base left; '}no amount on the line)'
-        // v121 (M108 Q5): the prints the steps lose ([_lostSaltPrint]).
-        '${lost.isEmpty ? '' : _notCounted(lost, .cookingWater)}',
+        // v121 (M108 Q5): the prints the steps lose ([_lostSaltPrint]);
+        // v131 (P9b): and the prints a medium takes — one clause per ending.
+        '${[
+          for (final tail in tails) _notCounted([
+              for (final d in lost)
+                if (_tailOf(d.medium) == tail) d.amount,
+            ], tail),
+        ].join()}',
   );
   _amountlessWeighed[read] = true;
   return read;
@@ -14391,16 +14408,21 @@ const String _drainedTail = 'the steps drain off or discard';
 /// (option A of the divided-salt wording page, approved 2026-11-23).
 const String _leftOutTail = 'the steps leave out of the food';
 
+/// The ending an uncounted amount takes by the [medium] it went to: a salt
+/// bed, an ice bath or (v131, P9b) a brine [_leftOutTail], any other
+/// [_drainedTail].
+String _tailOf(DiscardedMedium medium) => switch (medium) {
+  DiscardedMedium.saltBath || DiscardedMedium.brine => _leftOutTail,
+  _ => _drainedTail,
+};
+
 /// " · not counted: {amounts} {tail}" — the amounts of a line the steps
-/// leave uncounted, the tail by their [medium]: a salt bed or an ice bath
-/// [_leftOutTail], any other [_drainedTail]. Its callers: [_weighPrints]
-/// (the prints [_lostSaltPrint] names, always cooking water) and
-/// [_gramBasis] (a [_dividedSaltPrint], the line's medium). No caller passes
-/// a brine: the next batch's brine rows (P9b) pass [DiscardedMedium.brine]
-/// and widen the left-out arm to it.
-String _notCounted(Iterable<String> amounts, DiscardedMedium medium) =>
-    ' · not counted: ${_namedPrints(amounts, amounts.length)} '
-    '${medium == DiscardedMedium.saltBath ? _leftOutTail : _drainedTail}';
+/// leave uncounted, under their ending ([_tailOf]). Its callers:
+/// [_weighPrints] (the prints [_droppedSaltPrint] drops, one clause per
+/// ending — a print the steps lose and no medium takes is drained cooking
+/// water) and [_gramBasis] (a [_dividedSaltPrint], the line's medium's).
+String _notCounted(Iterable<String> amounts, String tail) =>
+    ' · not counted: ${_namedPrints(amounts, amounts.length)} $tail';
 
 /// The first 8 of [n] printed [amounts] joined, then "+ … (n in all)": a
 /// step full of prints is summed whole, its basis stays a line, not the
@@ -14502,8 +14524,15 @@ final RegExp _namesSalt = RegExp(r'\bsalt\b(?!\s+pork)');
 /// v121 (M108, prep52 P9 E1): whether an amount-less seasoning [line]
 /// naming salt ([seasoningSaltOf]) is measured by the steps — R-H1's
 /// reading run with the form `salt` ([stepAmountsOf]) is not empty — and
-/// no medium takes it ([discardedMediumOf], asked of the salt it names):
-/// then it is SR 173468 at those grams, never the 0 g seasoning rule row.
+/// no medium takes the line itself ([discardedMediumOf], asked of the salt
+/// it names and — the owner gate, H3 — of its whole item, as the compute
+/// asks it); v131 (P9b): the medium is asked PER PRINT
+/// ([_droppedSaltPrint]) — a print a medium takes is dropped and named,
+/// and the line counts when one COUNTED print is kept (the owner gate: a
+/// print a repeat leaves, times 0, is named, never weighed, and measures
+/// nothing): then the compute lands it on SR 173468 at the kept prints'
+/// grams, never the 0 g seasoning rule row (a row M52's coat plan then
+/// holds stays held, as before v131).
 bool measuredStepSalt(Recipe recipe, IngredientLine line, String normalized) {
   if (line.amounts.isNotEmpty) {
     return false;
@@ -14518,7 +14547,16 @@ bool measuredStepSalt(Recipe recipe, IngredientLine line, String normalized) {
       // M108 rule pass V2: a line every print of which the steps lose
       // ([_lostSaltPrint]) stays the 0 g seasoning rule row; a lost print
       // beside a kept one is named, never weighed ([stepAmountGrams]).
-      _stepReadsOf(recipe, line).any((p) => !_lostSaltPrint(recipe, p)) &&
+      // v131 (P9b): per print — a print a medium takes is dropped like a
+      // lost one ([_droppedSaltPrint]); the line counts when one is kept.
+      _stepReadsOf(
+        recipe,
+        line,
+      ).any(
+        // (the owner gate) a COUNTED print: one a repeat leaves (times 0)
+        // is named, never weighed, and measures nothing.
+        (p) => p.times > 0 && _droppedSaltPrint(recipe, line, salt, p) == null,
+      ) &&
       // closer 1 (verify1 D2): a coat station's dip ([_dipsOf]) or a
       // batter left in the bowl ([_batterInBowl]), both text-only, is a
       // coating medium — M52's plan would share its grams.
@@ -14526,16 +14564,44 @@ bool measuredStepSalt(Recipe recipe, IngredientLine line, String normalized) {
           !(_dipsOf(recipe).containsKey(position) ||
               _batterInBowl(recipe).contains(position))) &&
       discardedMediumOf(recipe, line, salt) == null &&
-      prints.every(
-        (p) =>
-            discardedMediumOf(
-              recipe,
-              _printedSaltLine(line, p.amount, salt),
-              salt,
-            ) ==
-            null,
-      );
+      // v131 (the owner gate, H3): nor the line as the compute asks it
+      // ([engineOutcome]: its whole item — "Salt and pepper" heads at
+      // `pepper`, a brine's co-solute when the brine takes the pepper too):
+      // a line the compute would zero or hold as a medium stays the rule row.
+      discardedMediumOf(recipe, line, normalized) == null;
 }
+
+/// v131 (P9b): the medium a seasoning salt print [p] of [line] is dropped
+/// to, or null when it counts — the medium that takes it, a counted read
+/// ([_printedSaltMedium]), first (the medium wins); else, when the steps
+/// lose it ([_lostSaltPrint]), drained cooking water.
+DiscardedMedium? _droppedSaltPrint(
+  Recipe recipe,
+  IngredientLine line,
+  String salt,
+  _StepRead p,
+) =>
+    (p.times > 0 ? _printedSaltMedium(recipe, line, p.amount, salt) : null) ??
+    (_lostSaltPrint(recipe, p) ? DiscardedMedium.cookingWater : null);
+
+/// RULE C: [discardedMediumOf] of [_printedSaltLine] (the line as if it
+/// printed the amount) once per line and amount
+/// (`memo:printedSaltMedium`), never once per print.
+DiscardedMedium? _printedSaltMedium(
+  Recipe recipe,
+  IngredientLine line,
+  String amount,
+  String salt,
+) =>
+    // Key: position and amount — the synthetic line is one per both.
+    _stepIndexOf(recipe).memo(
+      ('printedSaltMedium', _positionOf(recipe, line), amount),
+      () => discardedMediumOf(
+        recipe,
+        _printedSaltLine(line, amount, salt),
+        salt,
+      ),
+    );
 
 /// M108 rule pass: whether a seasoning salt print [p] goes into something
 /// the dish does not keep whole, read on its own sentence (S), the rest of
@@ -14632,8 +14698,9 @@ final RegExp _saltLeft = RegExp(
 
 /// v121 (closer 1): [line] as if it printed the step's [amount] of [salt]
 /// ("1 tablespoon table salt"), so [discardedMediumOf]'s arms that own a
-/// mention by the written amount a line starts with read the print. One
-/// instance per line and amount (the readers memoise by identity).
+/// mention by the written amount a line starts with read the print — its
+/// one reader is [_printedSaltMedium] (v131, P9b). One instance per line
+/// and amount (the readers memoise by identity).
 IngredientLine _printedSaltLine(
   IngredientLine line,
   String amount,
@@ -20239,7 +20306,9 @@ String? _gramBasis(
             normalizeItem(lineItemOf(line)),
             medium,
           );
-    final clause = leftOut == null ? '' : _notCounted([leftOut], medium!);
+    final clause = leftOut == null
+        ? ''
+        : _notCounted([leftOut], _tailOf(medium!));
     return row.grams! > 0 ? '$said$clause$nutrientsOf' : said;
   }
   if (row.gramSource == GramSource.unmeasured.name &&

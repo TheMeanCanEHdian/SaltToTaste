@@ -1357,8 +1357,13 @@ void main() {
     // 'rutabaga'): compared 562 -> 565, differ 429 -> 430 (2747674's detail
     // differs from its hit in some digit; 323505's and 168454's are equal in
     // every digit; measured).
-    expect(compared, 565);
-    expect(differ, 430);
+    // RE-PIN (P9b batch, v131): its pins recorded from SNAPW2 the detail of
+    // 2512380 (Rice, brown, long grain, unenriched, raw — a hit in
+    // 'long-grain rice' and three more searches): compared 565 -> 566,
+    // differ 430 -> 431 (its detail differs from its hit in some digit;
+    // measured).
+    expect(compared, 566);
+    expect(differ, 431);
   });
 
   group('lazy food details on real corpus recipes', skip: skipIfNoCorpus, () {
