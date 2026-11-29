@@ -213,7 +213,7 @@ const Map<String, String> _synonyms = {
 /// v110: matcher v124 (batch PB2a) — a negative published per-100 g amount
 /// adds 0 to the label's totals (`recomputeTotals` → `add`); carbs alone
 /// moves (the cached 606 / 605 merge is data, not code).
-const int matcherVersion = 113;
+const int matcherVersion = 114;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).

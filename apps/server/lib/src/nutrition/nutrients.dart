@@ -266,6 +266,21 @@ const panelFillKeys = {
   'potassium',
 };
 
+/// The label's 13 drawn lines (v132, batch PB3 — the label-line marks the
+/// owner approved on 2026-11-23, docs/mockups/label-line-marks.html): the
+/// keys the compute keeps a line's six batch sums for (`line_sums`).
+const labelLineKeys = {...panelFillKeys, 'fat', 'carbs', 'protein'};
+
+/// The base of the four lines that have one (v132, PB3; the page: "the fat
+/// for saturated and trans fat, the carbohydrate for fiber and sugars"); every
+/// other label line's base is the counted weight.
+const lineBaseKeys = {
+  'saturated': 'fat',
+  'trans': 'fat',
+  'fiber': 'carbs',
+  'sugars': 'carbs',
+};
+
 /// One line of the generated panel-fill table (`panel_fills.g.dart`): a
 /// same-food record's numbers for the [panelFillKeys] defs a record the
 /// totals read publishes under none of its numbers.

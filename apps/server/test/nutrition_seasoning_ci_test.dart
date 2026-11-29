@@ -115,7 +115,8 @@ void main() {
     // RE-PIN (PB2b batch, v125): matcherVersion 111 (was 110).
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
-    expect(matcherVersion, 113); // RE-PIN (M58 batch, v57): was 55.
+    // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
+    expect(matcherVersion, 114); // RE-PIN (M58 batch, v57): was 55.
     expect(
       ingredientsHashOf(recipe, ResolverMemo(db)),
       // RE-PIN (M59 batch, v58): the hash at matcherVersion 57 (was
@@ -294,7 +295,9 @@ void main() {
       // the tip with 111 put back gives c6c5219f).
       // RE-PIN (P9b batch, v131): matcherVersion 113 alone (was 0e5ab8bc…;
       // the base 8e86d7a, at 112, gives 0e5ab8bc).
-      '47b6b2e5223123de22da3c4d804afbfb8aba815379912447e55e25ae0a666b0c',
+      // RE-PIN (PB3 batch, v132): matcherVersion 114 alone (was 47b6b2e5…;
+      // the base bdb83f0, at 113, gives 47b6b2e5).
+      'd162af142ac1b3690485f232db024fd50d339a44a168f62725bf778f28e369b0',
     );
   });
 

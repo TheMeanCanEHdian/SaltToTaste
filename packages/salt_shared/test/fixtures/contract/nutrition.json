@@ -22,12 +22,15 @@
       "label": "Saturated Fat",
       "amount": 12.98,
       "unit": "g",
-      "dv_percent": 64.9
+      "dv_percent": 64.9,
+      "filled_share": 0.0037
     },
     "trans": {
       "label": "Trans Fat",
       "amount": 0.63,
-      "unit": "g"
+      "unit": "g",
+      "unread_share": 0.0463,
+      "filled_share": 0.9748
     },
     "monounsaturated": {
       "label": "Monounsaturated Fat",
@@ -61,12 +64,14 @@
       "label": "Dietary Fiber",
       "amount": 3.54,
       "unit": "g",
-      "dv_percent": 12.6
+      "dv_percent": 12.6,
+      "filled_share": 0.1577
     },
     "sugars": {
       "label": "Total Sugars",
       "amount": 39.87,
-      "unit": "g"
+      "unit": "g",
+      "filled_share": 0.0178
     },
     "protein": {
       "label": "Protein",

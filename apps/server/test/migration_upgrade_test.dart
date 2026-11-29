@@ -115,6 +115,11 @@ const Map<int, String> _capabilityByVersion = {
   23:
       'recipe_nutrition.basis_set: whether a person set the stored serving '
       'basis (v128, batch YL1, the yield label) — 0 on every existing row',
+  // RE-PIN (PB3 batch, v132): migration 024 (line_sums) — the map ended at 23.
+  24:
+      "recipe_nutrition.line_sums: the compute's six batch sums per label "
+      'line (v132, batch PB3, the label-line marks) — NULL on every existing '
+      'row',
 };
 
 /// Mirror of migration 009: rows captured from the current engine carry
@@ -161,6 +166,11 @@ const int _heldOnVersion = 22;
 
 /// Migration 023 added `recipe_nutrition.basis_set` (v128, batch YL1).
 const int _basisSetVersion = 23;
+
+/// Migration 024 added `recipe_nutrition.line_sums` (v132, batch PB3; NULL
+/// on every existing row at open, the next compute writes it).
+// RE-PIN (PB3 batch, v132): the 024 arm beside 023's.
+const int _lineSumsVersion = 24;
 
 /// The columns migration 018 adds to `ingredient_matches`.
 const Set<String> _compositeColumns = {
@@ -680,6 +690,12 @@ _Seed _seed(
                 .map(
                   (r) => version < _basisSetVersion
                       ? ({...r}..remove('basis_set'))
+                      : r,
+                )
+                // RE-PIN (PB3 batch, v132): 024's line_sums, as 023's above.
+                .map(
+                  (r) => version < _lineSumsVersion
+                      ? ({...r}..remove('line_sums'))
                       : r,
                 ))
           if (table == 'recipe_nutrition' && version < _totalsVersion)
@@ -1418,11 +1434,27 @@ void main() {
                       reason: 'nothing at open fills the totals 015 adds',
                     );
                   }
-                  final want =
+                  // RE-PIN (PB3 batch, v132): 024's line_sums as 015's
+                  // totals — a head capture carries the sums, an upgraded
+                  // database NULL until a compute.
+                  if (entry.key == 'recipe_nutrition' &&
+                      startVersion < _lineSumsVersion) {
+                    expect(
+                      actual.remove('line_sums'),
+                      isNull,
+                      reason: 'nothing at open fills the line sums 024 adds',
+                    );
+                  }
+                  final wantTotals =
                       entry.key == 'recipe_nutrition' &&
                           startVersion < _totalsVersion
                       ? ({...expected[index]}..remove('totals'))
                       : expected[index];
+                  final want =
+                      entry.key == 'recipe_nutrition' &&
+                          startVersion < _lineSumsVersion
+                      ? ({...wantTotals}..remove('line_sums'))
+                      : wantTotals;
                   if (entry.key == 'recipe_nutrition' &&
                       startVersion < _layoutSeqVersion) {
                     expect(

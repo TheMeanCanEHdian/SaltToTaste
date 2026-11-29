@@ -11,6 +11,8 @@ class NutrientValue {
     required this.amount,
     required this.unit,
     this.dvPercent,
+    this.unreadShare = 0,
+    this.filledShare = 0,
   });
 
   final String key;
@@ -21,6 +23,14 @@ class NutrientValue {
   /// % Daily Value, or null when the FDA defines none (total sugars,
   /// trans fat, mono/poly).
   final double? dvPercent;
+
+  /// v132 (batch PB3): the share of the line's base whose ingredients list
+  /// no figure for it (`unread_share`; 0 when absent — an older server).
+  final double unreadShare;
+
+  /// v132 (PB3): the share of the line's amount borrowed from a similar
+  /// food's record (`filled_share`; 0 when absent).
+  final double filledShare;
 }
 
 /// The computed per-serving label for a recipe.
@@ -58,6 +68,8 @@ class RecipeNutrition {
             amount: (value['amount']! as num).toDouble(),
             unit: value['unit'] as String? ?? '',
             dvPercent: (value['dv_percent'] as num?)?.toDouble(),
+            unreadShare: (value['unread_share'] as num?)?.toDouble() ?? 0,
+            filledShare: (value['filled_share'] as num?)?.toDouble() ?? 0,
           );
         }
       }

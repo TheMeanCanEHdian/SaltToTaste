@@ -161,6 +161,30 @@ FdcFood? withPanelFill(FdcFood? record) {
   );
 }
 
+/// Every def by key (v132, batch PB3: the label lines' and their bases').
+final Map<String, NutrientDef> _defsByKey = {
+  for (final def in nutrientDefs) def.key: def,
+};
+
+/// [record]'s first published number of [def]'s `fdcNumbers`, or null.
+double? _firstPublished(FdcFood record, NutrientDef def) {
+  for (final n in def.fdcNumbers) {
+    if (record.nutrientsPer100g[n] case final v?) return v;
+  }
+  return null;
+}
+
+/// v132 (batch PB3): the page's "can't matter" cases — a record that lists no
+/// saturated or trans fat but publishes under 0.5 g of fat per 100 g, or no
+/// fiber or sugars but under 1 g of carbohydrate, read on the record BEFORE
+/// the panel fill ([unfilled]): its missing figure leaves the line no lower.
+bool _cantMatter(String key, FdcFood unfilled) {
+  final base = lineBaseKeys[key];
+  if (base == null) return false;
+  final v = _firstPublished(unfilled, _defsByKey[base]!);
+  return v != null && v < (base == 'fat' ? 0.5 : 1);
+}
+
 /// A cooking medium the recipe throws away, found from the line and the
 /// recipe's steps (audit 1 rank 12, audit 2: 19 counted frying-oil lines of
 /// 400 g or more, 26.6 kg; 25 brine-salt lines; 2 buttermilk soaks; 2 lines
@@ -18973,7 +18997,19 @@ bool recomputeTotals(
   var totalGrams = 0.0;
   var contributing = 0;
   var accounted = 0;
-  void add(FdcFood record, double grams) {
+  // v132 (batch PB3): per label line the six batch sums u, b, f, a, fg, hg
+  // (`line_sums`, migration 024) — u the base no figure reaches, b the base
+  // (the fat for saturated and trans, the carbohydrate for fiber and sugars,
+  // the counted grams otherwise; before the braise and alcohol deductions),
+  // f the borrowed (panel-fill) amount, a the line's amount, fg the borrowed
+  // grams, hg the grams that report the line. Written null when a counted
+  // routed child stored none ([sumsKnown]: fail closed — no share over a base
+  // that lacks the child).
+  final sums = {
+    for (final key in labelLineKeys) key: List<double>.filled(6, 0),
+  };
+  var sumsKnown = true;
+  void add(FdcFood record, double grams, {required FdcFood unfilled}) {
     for (final def in nutrientDefs) {
       for (final number in def.fdcNumbers) {
         final per100 = record.nutrientsPer100g[number];
@@ -18999,6 +19035,29 @@ bool recomputeTotals(
     if (!hasEnergy) {
       totals['energy'] =
           (totals['energy'] ?? 0) + kcalPer100g(record) * grams / 100;
+    }
+    // v132 (PB3): the six sums — the figure from the filled [record], whether
+    // it is borrowed and the base from the record before the fill.
+    for (final key in labelLineKeys) {
+      final def = _defsByKey[key]!;
+      final s = sums[key]!;
+      final base = switch (lineBaseKeys[key]) {
+        null => grams,
+        final p =>
+          max(_firstPublished(unfilled, _defsByKey[p]!) ?? 0, 0) * grams / 100,
+      };
+      s[1] += base;
+      if (_firstPublished(record, def) case final v?) {
+        final amount = max(v, 0) * grams / 100;
+        s[3] += amount;
+        s[5] += grams;
+        if (_firstPublished(unfilled, def) == null) {
+          s[2] += amount;
+          s[4] += grams;
+        }
+      } else if (!_cantMatter(key, unfilled)) {
+        s[0] += base;
+      }
     }
   }
 
@@ -19043,6 +19102,19 @@ bool recomputeTotals(
       }
       for (final MapEntry(:key, :value) in batchTotalsOf(child).entries) {
         totals[key] = (totals[key] ?? 0) + value * share;
+      }
+      // v132 (PB3): the child's six sums × the share, every label line.
+      if (child.lineSumsJson case final json?) {
+        final childSums = jsonDecode(json) as Map<String, dynamic>;
+        for (final key in labelLineKeys) {
+          final c = childSums[key] as Map<String, dynamic>;
+          final s = sums[key]!;
+          for (final (i, f) in const ['u', 'b', 'f', 'a', 'fg', 'hg'].indexed) {
+            s[i] += (c[f] as num) * share;
+          }
+        }
+      } else {
+        sumsKnown = false;
       }
       totalGrams += (child.totalGrams ?? 0) * share;
       contributing += 1;
@@ -19113,17 +19185,18 @@ bool recomputeTotals(
     if (row.parts != null && row.gramSource != GramSource.override.name) {
       final parts = [
         for (final part in partsOf(row.parts))
-          (
-            part: part,
-            record: switch (food(part.fdcId, line: lines[row.position])) {
+          // v132 (PB3): the record before the fill, beside the filled one.
+          for (final unfilled in [
+            switch (food(part.fdcId, line: lines[row.position])) {
               null => null,
-              // v125 (batch PB2b): the panel fill, after the sibling.
-              final own => withPanelFill(switch (nutrientSiblings[part.fdcId]) {
+              final own => switch (nutrientSiblings[part.fdcId]) {
                 null => own,
                 final sibling => food(sibling),
-              }),
+              },
             },
-          ),
+          ])
+            // v125 (batch PB2b): the panel fill, after the sibling.
+            (part: part, unfilled: unfilled, record: withPanelFill(unfilled)),
       ];
       final gone = parts.where((p) => p.record == null).toList();
       if (gone.isNotEmpty) {
@@ -19141,16 +19214,15 @@ bool recomputeTotals(
       contributing += 1;
       totalGrams += grams;
       for (final p in parts) {
-        add(p.record!, p.part.grams);
+        add(p.record!, p.part.grams, unfilled: p.unfilled!);
       }
       continue;
     }
     final own = food(row.fdcId!, line: lines[row.position]);
     final sibling = nutrientSiblings[row.fdcId];
     // v125 (batch PB2b): the panel fill, after the sibling.
-    final record = withPanelFill(
-      sibling == null || own == null ? own : food(sibling),
-    );
+    final unfilled = sibling == null || own == null ? own : food(sibling);
+    final record = withPanelFill(unfilled);
     if (record == null) {
       missing?.add(own == null ? row.fdcId! : sibling!);
       if (_isDecided(row)) {
@@ -19163,7 +19235,7 @@ bool recomputeTotals(
     accounted += 1;
     contributing += 1;
     totalGrams += grams;
-    add(record, grams);
+    add(record, grams, unfilled: unfilled!);
     // Q25 (v54): an alcohol line keeps the share of its ethanol energy its
     // cooking keeps (USDA R6, [alcoholRetentionOf]); its grams, its record
     // and every other nutrient count as they are (design_q25_v2 §1.2).
@@ -19323,6 +19395,19 @@ bool recomputeTotals(
     ingredientsHash: hash,
     layoutSeq: layoutSeq,
     totalsJson: jsonEncode(totals),
+    lineSumsJson: sumsKnown
+        ? jsonEncode({
+            for (final MapEntry(:key, value: s) in sums.entries)
+              key: {
+                'u': s[0],
+                'b': s[1],
+                'f': s[2],
+                'a': s[3],
+                'fg': s[4],
+                'hg': s[5],
+              },
+          })
+        : null,
     underived: underived,
     ending: ending,
   );
@@ -19575,6 +19660,38 @@ Set<int> foodsOf(int? fdcId) => {
   ?fdcId,
   if (nutrientSiblings[fdcId] case final sibling?) sibling,
 };
+
+/// v132 (batch PB3): the GET's `per_serving` with each entry's two shares from
+/// the compute's stored `line_sums` (`{key: {u, b, f, a, fg, hg}}`):
+/// `unread_share` = u / b and `filled_share` = f / a, else fg / hg (a line
+/// whose amount is 0), each rounded to 4 places and written only above 0.
+/// Null sums (a row stored before migration 024, or over a child with none):
+/// [perServing] as it is. No entry is added or removed.
+Map<String, Object?> withLineShares(
+  Map<String, dynamic> perServing,
+  String? lineSumsJson,
+) {
+  if (lineSumsJson == null) return perServing;
+  final sums = jsonDecode(lineSumsJson) as Map<String, dynamic>;
+  double share(num top, num bottom) =>
+      bottom > 0 ? double.parse((top / bottom).toStringAsFixed(4)) : 0;
+  return {
+    for (final MapEntry(:key, :value) in perServing.entries)
+      key: switch (sums[key]) {
+        final Map<String, dynamic> s => {
+          ...value as Map<String, dynamic>,
+          if (share(s['u'] as num, s['b'] as num) case final u when u > 0)
+            'unread_share': u,
+          if ((s['a'] as num) > 0
+                  ? share(s['f'] as num, s['a'] as num)
+                  : share(s['fg'] as num, s['hg'] as num)
+              case final f when f > 0)
+            'filled_share': f,
+        },
+        _ => value,
+      },
+  };
+}
 
 /// The per-serving label of the per-recipe [totals] (nutrient key -> total)
 /// divided by [basis]: each amount to 2 places, its %DV to 1.

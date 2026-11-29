@@ -107,7 +107,11 @@ Map<String, Object?> nutritionBody(
     ),
     'yield_words': yieldWordsOf(recipe.servings),
     'calories_per_serving': row.caloriesPerServing,
-    'per_serving': jsonDecode(row.nutrientsJson),
+    // v132 (batch PB3): each line's two shares from the stored sums.
+    'per_serving': withLineShares(
+      jsonDecode(row.nutrientsJson) as Map<String, dynamic>,
+      row.lineSumsJson,
+    ),
     'total_grams': row.totalGrams,
     'matched_count': row.matchedCount,
     'total_count': row.totalCount,

@@ -657,6 +657,11 @@ ALTER TABLE recipe_nutrition
   ADD COLUMN basis_set INTEGER NOT NULL DEFAULT 0
 ''',
   ],
+  // 024 — v132 (batch PB3, the label-line marks): the compute's six batch
+  // sums per label line (JSON), from which the nutrition GET derives each
+  // line's `unread_share` and `filled_share`. NULL on every existing row: no
+  // mark and no sentence until the row is recomputed.
+  ['ALTER TABLE recipe_nutrition ADD COLUMN line_sums TEXT'],
 ];
 
 /// Migration 019's `host_id`: the recipe a row's `recipe_id` belongs to —

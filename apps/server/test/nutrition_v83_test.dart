@@ -965,7 +965,9 @@ void main() {
         // the tip with 111 put back gives 8e1ebd8e).
         // RE-PIN (P9b batch, v131): matcherVersion 113 alone (was 14e56da6…;
         // the base 8e86d7a, at 112, gives 14e56da6).
-        '64721a8e7aa6cf533d092d3c0f4c4e99dc3d6d9ec2bf8c1e07bf526e4234b512',
+        // RE-PIN (PB3 batch, v132): matcherVersion 114 alone (was 64721a8e…;
+        // the base bdb83f0, at 113, gives 64721a8e).
+        '0ab8bd069efa7a1a495ce7d59076bd90ba85cf696ad79e2bbf1f277e55c4eb9c',
       );
     });
   });

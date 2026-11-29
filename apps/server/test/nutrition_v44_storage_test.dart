@@ -201,9 +201,13 @@ void main() {
                 // RE-PIN (YL1 batch, v128): migration 023's `basis_set` is 0
                 // on every existing row — pinned below, not dumped (was
                 // dumped as absent: no such column).
+                // RE-PIN (PB3 batch, v132): migration 024's `line_sums` is
+                // NULL on every existing row — pinned below, not dumped (was
+                // dumped as absent: no such column).
                 if (column != 'host_id' &&
                     column != 'held_on' &&
-                    column != 'basis_set')
+                    column != 'basis_set' &&
+                    column != 'line_sums')
                   '$column=${row[column]}',
             ].join('|'),
       ];
@@ -238,6 +242,15 @@ void main() {
             .select(
               'SELECT count(*) AS n FROM recipe_nutrition '
               'WHERE basis_set != 0',
+            )
+            .first['n'],
+        0,
+      );
+      expect(
+        after
+            .select(
+              'SELECT count(*) AS n FROM recipe_nutrition '
+              'WHERE line_sums IS NOT NULL',
             )
             .first['n'],
         0,

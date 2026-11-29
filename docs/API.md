@@ -857,7 +857,8 @@ first compute, else:
   "basis_unit": "loaf | pizza | baguette | cup | jar | pound | batch | null",
   "yield_words": "one 9-inch loaf | null",
   "calories_per_serving": 466.2,
-  "per_serving": { "<key>": {"label", "amount", "unit", "dv_percent"?} },
+  "per_serving": { "<key>": {"label", "amount", "unit", "dv_percent"?,
+                              "unread_share"?, "filled_share"?} },
   "total_grams": 1730.5,
   "matched_count": 12,
   "total_count": 13,
@@ -949,6 +950,26 @@ when `basis_unit` is set (drawn whenever `total_grams` and the basis are —
 a 0 g total reads "1 batch (0g)" as "0g" did); the amount heading "Amount
 per {unit}" (else "Amount per serving"). The "per batch" tag and the 'The
 recipe says "…", so one serving is the whole …' line are gone.
+
+Since v132 (batch PB3, the label-line marks; the approved page
+docs/mockups/label-line-marks.html): a `per_serving` entry of one of the
+label's 13 lines (fat, saturated, trans, cholesterol, sodium, carbs, fiber,
+sugars, protein, vitamin_d, calcium, iron, potassium) may carry two keys,
+derived on every GET from the compute's stored batch sums (`line_sums`,
+migration 024; "Matcher v132" below): `unread_share`, the share of the
+line's base — the fat for saturated and trans, the carbohydrate for fiber
+and sugars, the counted grams otherwise — whose ingredients list no figure
+for the line, and `filled_share`, the share of the line's amount borrowed
+from a similar food's record (on a line whose amount is 0, the borrowed
+ingredients' share of the grams that report it). Each to 4 places, present
+only when that rounded value is above 0; absent on every entry of a row
+computed before 024 (until it is recomputed). The recipe body, the
+`?section=` body and the serving-basis PUT's body carry them alike. The
+app marks a line whose `unread_share` is at least 0.25 ("≥" before the
+amount; "not known", no %, where the printed amount is zero) and writes
+"Computed from USDA FoodData Central. Some amounts use a similar food’s
+figures." when any drawn line's `filled_share` is above 0. An older app
+ignores both keys; against an older server the new app draws today's label.
 
 `low_confidence` counts the lines in the `check` bucket: auto-matched lines
 below 0.5 confidence, or held for a `hold` reason (see the matches body),
@@ -5441,6 +5462,686 @@ invariant the dual-fleet review found broken on a non-corpus input:
   2 MB body bounded them before. Every corpus recipe validates.
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
+
+**Matcher v132 — Label line marks (batch PB3 — a label line that ingredients
+with no figure leave too low says so, and a label that borrows a similar
+food's figure says so once; matcherVersion 113 → 114; migration 024 (the
+column `recipe_nutrition.line_sums`); two additive keys on each nutrition-GET
+`per_serving` entry; the app's label; NO stored amount moves — no row, rec,
+section, note, call, bucket or panel value; no FDC request; NOT deployed: one
+deploy at the very end. THE SPEC: the owner's answer of 2026-11-23 ("go with
+your recommendations": 1A, 2A, 3A, 4A, 5A, each as the page words its option
+A) to the label-line marks page, copied byte for byte to
+docs/mockups/label-line-marks.html (md5 075120a6b53ee9632a2a04368797192f);
+the brief .claude/diag/2026-11-28/pb3_rebase/brief.md (rulings R0–R9, Q1–Q7)
+and the orchestrator's re-base rulings
+.claude/diag/2026-11-28/pb3_rebase/orchestrator_rulings_rebase.md (RB1–RB5).
+This section cites symbols, never a line number.)**
+
+- **THE OWNER'S RULING (2026-11-23).** (1A) "≥" on a line when ingredients
+  that list no amount make up a QUARTER or more of the line's base — the fat
+  for saturated and trans fat, the carbohydrate for fiber and sugars, the
+  counted weight for every other line — with the page's "can't matter"
+  exclusions; (2A) no mark for a borrowed figure: ONE sentence under the
+  label where a borrowed figure adds to a line; (3A) a marked line whose
+  printed amount is zero reads "not known" with no %; (4A) "≥" before the
+  amount, one footnote line, a second where a "not known" line appears, a
+  spoken label for screen readers; (5A) the folded label does not change.
+- **THE ORCHESTRATOR'S RULINGS** (2026-11-23, each as the draft
+  recommended; re-stated 2026-11-28): Q1 the spoken unit word, A —
+  "milligrams", "micrograms" (no printed string added; RB3); Q2 the sums
+  live in a column (migration 024); Q3 the base is the counted fat /
+  carbohydrate BEFORE the braise deduction; Q4 4 places, present only when
+  the ROUNDED value is above 0; Q5 a counted routed child with no sums makes
+  the parent's sums NULL (fail closed); Q6 the version bump; Q7 the
+  zero-line fallback of `filled_share` as the page defines it. RB1: the
+  three things that moved on the approved page since it was measured (v130 /
+  v131's salt rows) are DATA, not wording (below).
+- **THE RULE AS ARITHMETIC** (`recomputeTotals`, in its one pass over the
+  stored rows; no new loop over rows, no step read). Per label key of
+  `labelLineKeys` (nutrients.dart: `panelFillKeys` + fat, carbs, protein — the
+  label's 13 drawn lines; never energy, never sugars_added) six batch sums
+  u, b, f, a, fg, hg, from 0. For every `add(R, g, unfilled: O)` — R the
+  record after `withPanelFill`, O the same record before it (the row's food
+  or its `nutrientSiblings` record; at both call sites, the parts arm and the
+  one-record arm) — with v / o the first published number of the def in R /
+  O and P(k) = `lineBaseKeys[k]` (saturated, trans → fat; fiber, sugars →
+  carbs): β = P(k) ? max(first of def(P(k)) in O ?? 0, 0) × g / 100 : g;
+  b += β; if v != null: a += max(v, 0) × g / 100, hg += g, and when o is null
+  also f += the same amount and fg += g; else, unless EXPLAINED, u += β.
+  EXPLAINED (`_cantMatter`, on O): saturated / trans when the record's fat
+  (204, then 298) is published and below 0.5 g per 100 g; fiber / sugars when
+  its carbohydrate (205) is published and below 1 g. A routed row adds, where
+  it adds `batchTotalsOf(child)` × share and only there, each of the child's
+  six sums × share on all 13 keys. The braise and alcohol deductions do not
+  touch the sums.
+- **THE COLUMN** — migration 024 `ALTER TABLE recipe_nutrition ADD COLUMN
+  line_sums TEXT`: `{"<key>": {"u", "b", "f", "a", "fg", "hg"}, …}` for all 13
+  keys, every field written (0.0 included), unrounded. NULL = none (a row
+  stored before 024, or a compute over a counted routed child that stored
+  none — FAIL CLOSED). `upsertRecipeNutrition` writes it (INSERT and ON
+  CONFLICT); the serving-basis PUT (`rebaseRecipeNutrition`) does not: shares
+  are ratios of batch sums, and a serving count moves none.
+- **THE GET** — `nutritionBody`'s `per_serving` through
+  `withLineShares(perServing, lineSumsJson)`: on each entry whose key the sums
+  hold, `unread_share` = u / b (b > 0) and `filled_share` = f / a when a > 0,
+  else fg / hg (hg > 0) — each `toStringAsFixed(4)`, written only when above
+  0; no entry added or removed, the entry's other keys untouched. The recipe
+  body, the `?section=` body and the serving-basis PUT's body all read it.
+- **WHY A VERSION BUMP WITH NO TOTAL MOVING** (Q6): a row stored before the
+  deploy holds NULL sums, so its label shows no mark and no sentence, and by
+  the fail-closed rule every parent of it writes NULL too, until it is
+  recomputed. The stamp (`ingredientsHashOf`, whose payload starts with
+  `matcherVersion`) is the code's one way to make every id stale so the
+  deploy's bulk recompute writes them, children before parents.
+- **THE APP** (nutrition_repository.dart `NutrientValue.unreadShare` /
+  `filledShare`, 0 when absent; nutrition_label.dart `labelLines` — the 13
+  lines' key, name and places, serving `_details()` and the function —
+  `labelMarkCutoff` = 0.25 and the pure `labelMarkStrings(RecipeNutrition)`,
+  which the widget draws): a line is MARKED when `unreadShare >= 0.25`; a
+  marked line whose PRINTED amount is zero ("0" at 0 dp, "0.0" at 1 dp) reads
+  "not known" with no %; another marked line reads "≥" + its printed amount
+  and unit and speaks "{name}, at least {amount} {unit word}" (a `Semantics`
+  label over the name and the amount; the % cell is read as printed); the
+  footnote gains S3 when a "≥" line is drawn and S4 when a "not known" line
+  is (that order); the line under the label is S5 when any drawn line's
+  `filledShare` is above 0, else S6. The folded label is unchanged (the
+  footnotes sit in the fold; the source line under the label as before).
+  THE STRINGS, byte for byte (each found on the approved page):
+  S1 `≥` (U+2265, no space before the amount: "Total Sugars ≥4.1g");
+  S2 `not known` (the % cell blank);
+  S3 `≥ Some ingredients list no amount of this nutrient, so the real amount
+  may be higher.`; S4 `not known: too many ingredients list no amount of this
+  nutrient to give one.`; S5 `Computed from USDA FoodData Central. Some
+  amounts use a similar food’s figures.` (U+2019); S6 `Computed from USDA
+  FoodData Central` (today's); S7 `{name}, at least {printed} {unit word}` —
+  "Total Sugars, at least 4.1 grams"; Q1 as ruled: "Cholesterol, at least
+  101 milligrams", "Vitamin D, at least 0.3 micrograms".
+- **OLDER PAIRS.** An older app ignores both keys (`fromJson` reads named
+  keys only): today's label. An older server sends neither: the new app
+  draws today's label and the plain S6 line.
+- **THE GATE** (the fixer's, on SNAPW2 against the v131 set). G0, a worktree
+  of the base bdb83f0, reproduces the set byte for byte, calls 0; on it the
+  kit's model prints fidelity 1,326 of 1,342 (the 16 braise / dry-heat ids,
+  fat family only) and the page's counts below. G1, the tip, both orders
+  identical, calls 0: rows, recs, sections, calls, notes and buckets
+  BYTE-IDENTICAL to the reference — no stored amount moves; the panel dump
+  38,611 lines, md5 07697b91fee29d3574c9eb6a2503f6a3, cmp-equal to
+  v131_panel.tsv; `panel_digest.sh --stamp bumped` G0 G1 PASS (0 T, 0 S,
+  (3) 0, (3b) 0 / 0, the stamp moved on 1,342 of 1,342 ids). The column: the
+  kit's model reads `line_sums` on G1 (main and reverse order alike) "1342
+  rows read, 0 NULL, 0 values differing from the model". THE GET, every
+  stored id's body on `.backup` copies of G0 and G1: 1,342 bodies, 0
+  differing beyond the share keys; 1,873 `unread_share` and 6,851
+  `filled_share` keys on 1,313 ids, each on a label key, above 0, at most 4
+  places and equal to the model; wall time of the whole-library dump 2.53 s
+  on G0, 2.60 s on G1. THE APP'S REAL `labelMarkStrings` over every G1 body
+  (a scratch test): every line equal to the model's strings, and the page's
+  eight labels byte-equal to the approved page but ONE cell.
+- **THE PAGE'S COUNTS AGAINST THE v131 TIP (RB1, DATA).** Recipes marked
+  634 (the page 633) — trans 618 (617), another line 103 (103), trans alone
+  531 (530); "not known" 349 lines on 323 recipes (348 on 322); "≥" 394 lines
+  on 350 (394 on 350); the sentence on 1,107 recipes (1,107); both footnote
+  lines on 39 (39); sections marked 81 (81). The one line more is
+  pan-seared-brined-salmon's Trans Fat, which v131's salt row (173468
+  publishes trans 0.0) creates at 0.0 and 3A makes "not known"
+  (`unread_share` 1.0). The class the owner's 3A answer sat beside — the
+  trans lines whose figure is borrowed alone, "On 17 recipes … 13 of them
+  read not known" — is 16 / 12: crispy-roasted-potatoes left it (its own
+  salt row now publishes trans), its line still "not known". The one label
+  cell: our-favorite-chili's Sodium reads "928mg" "40%" where the page
+  prints "346mg" "15%" (P9b's salt row our-favorite-chili|0; no mark either
+  side). The page is not edited.
+- **THE EXPECTED-MOVED SET:** no stored amount; the column (every id) and
+  the GET's two keys only. THE GOLDENS: the nine nutrition-GET contract
+  goldens carrying `per_serving` gain only `unread_share` / `filled_share`
+  keys inside `per_serving` entries, 0 changed values (nutrition 5,
+  _choose_recipe 4, _section_label 6, _section_other 11, _section_own 8,
+  _section_prose 11, _served_with 1, _subrecipe 10, _wb 4); the six that
+  equal a replay row carry the model's values; no other golden moves.
+- **GATE-P** (sw5–sw14 with sw8r, each tree on its own replayed database,
+  12 shards, calls 0): every line set identical base vs tip — sw5 33,111,
+  sw6 39,040, sw7 1,962, sw8 59,358, sw8r 5,445, sw9 188, sw10 1 block,
+  sw11 42,056 lines, sw12 45,895 lines, sw13 779, sw14 2,397 (failing 0);
+  the sweeps print totals, grams and holds, not the stamp. A serving-count
+  PUT writes no `line_sums` (pinned), and every decision's write rewrites the
+  sums with the totals.
+- **PINS.** apps/server/test/nutrition_v132_test.dart (new; the batch's 15
+  tests, the owner gate adds 4, below: real
+  corpus recipes on the recorded fixtures, the food cache seeded from every
+  recorded detail): P1 THE PROPERTY — on every stored id of a library of 21
+  recipes and their sections, the stored six sums of all 13 lines equal a
+  model written in the test from the stored rows and records, and every GET
+  entry carries exactly the rule's shares; one line per base by value
+  (garlic-and-olive-oil-mashed-potatoes trans 0.9754, maryland-crab-cakes
+  saturated 0.0424 and vitamin D 0.6453, hearty-minestrone fiber 0.6935,
+  best-ground-beef-chili sugars 0.2818, mushroom-and-leek-galette-with-
+  gorgonzola cholesterol 0.4059); the can't-matter cases and their bounds
+  (classic-cranberry-sauce, kimchi-bokkeumbap-kimchi-fried-rice at exactly
+  0.5 g fat, chicken-fried-steaks, and a SYNTHESIZED 1 g carbohydrate
+  record); FNDDS counted as missing (classic-chicken-noodle-soup trans
+  0.9060); the routed arm (peruvian-roast-chicken-with-garlic-and-lime trans
+  0.6209 through "Spicy Mayonnaise", boiled-potatoes-with-black-olive-
+  tapenade fiber filled 0.8955, nasi-goreng-indonesian-style-fried-rice
+  0.7897, guay-tiew-tom-yum-goong-thai-hot-and-sour-noodle-soup-with-shrimp
+  0.7808) and its fail-closed NULL child
+  (SYNTHESIZED); the serving-count PUT through the real route; four
+  decisions through the real match PUT on paella and a re-match under a
+  detail outage (SYNTHESIZED); migration 024 on a row stored before it
+  (SYNTHESIZED); the braise base (grilled-rack-of-lamb 0.9994), the
+  zero-line fallback (berry-granita 0.1544) and the rounding
+  (one-hour-broiled-chicken-and-pan-sauce); the base's `max(·, 0)`
+  (filipino-chicken-adobo 0.3877). apps/app/test/nutrition_v132_test.dart
+  (new; the batch's 9 tests, the owner gate adds 4 and six more real GET
+  bodies, test/fixtures/nutrition_v132_missing_line.json; over 15 real GET
+  bodies, test/fixtures/
+  nutrition_v132_bodies.json): the page's eight labels, the cutoff, the
+  printed-zero rule, the blank %, the footnotes, the sentence, the spoken
+  label, an older server's body and the folded label.
+  apps/app/test/nutrition_label_collapse_test.dart passes unedited. RE-PINS
+  tagged `RE-PIN (PB3 batch, v132)`: the 29 `matcherVersion` pins, the four
+  stamp-hash literals (each "matcherVersion 114 alone"), the migration count
+  (v101, v103, v128), v128 P5's downgrade (drops `line_sums` too),
+  migration_upgrade_test.dart's 024 entry, dump arm and populated-upgrade
+  arm, nutrition_v44_storage_test.dart's dump (`line_sums` pinned NULL).
+- **MUTANTS** (each on a snapshot copy, restored by copy + md5 from a
+  signal trap): server 53 of 53 die by a value, three stated equivalents
+  each shown by its own whole replay, the model's column check and the
+  whole-library GET equal to G1's (EXPLAINED and β read on the filled
+  record — the fill writes no fat and no carbohydrate; the share guard
+  `> 0` as `>= 0`); app 31 of 31 die by a value (the cutoff, the zero test,
+  the %, each footnote, each unit word, each of S1–S7, the fold).
+- **COST.** No step reader is added (RULE C not reached); per `add` 13 keys
+  × at most 4 map reads; per routed row one JSON decode; per GET one decode
+  of ~1.4 KB. `line_sums` holds about 1.9 MB over the 1,342 ids.
+- **SUITES at the batch's return** (the fixer's, after its last lib and test
+  change; the gated tree's: the owner-gate bullet): server
+  +4,319 ~4 (the base's +4,303 ~4, the 15 tests of nutrition_v132_test.dart
+  and migration_upgrade_test.dart's populated upgrade from version 23),
+  salt_shared +316, app +703 (the base's +694 plus 9); analyzers clean;
+  `dart format` changes none of the 46 changed or new Dart files; the
+  changed or new test files load without the corpus.
+- **DEPLOY NOTE (RB5).** Migration 024 adds `line_sums` NULL on every stored
+  row, so a label shows no mark and no sentence until its row is
+  recomputed; the version bump makes every id stale, and the deploy's bulk
+  recompute writes them, children before parents.
+- **The owner gate (2026-11-28).** NO NEW REFERENCE SET: the tip replays to the
+  v131 set byte for byte, so v131's stays the reference; the tip's stored sums
+  are kept beside it for the next gate (.claude/diag/2026-10-09/v132_sums.tsv:
+  one line per stored id, 1,342 lines, md5 ce35790d6be4e0dcb2aa155e615df525,
+  the same from both replay orders). The returned tree's diff cmp-identical to
+  verifier round 1's saved patch (2,048 lines), and the two new test files by
+  the md5s the fixer reported. HAND EDITS, tests only — no lib file, and the
+  batch's fixture untouched: four tests added to each of the two new test files
+  (the gate's four pins and the four that hand-edit verifier rounds 1 and 2
+  asked for, the last of them widened after rounds 3, 4 and 5, A9 after round 5
+  and the reader both share after round 6, below) and one fixture file beside
+  the batch's, apps/app/test/fixtures/nutrition_v132_missing_line.json (six GET
+  bodies of the tip's replayed database — one for each of the five sets of
+  label lines a body lacks, three stored and two after a person's decision in
+  the gate's probe, and one more that lacks a line beside a marked one — cut as
+  the batch cut its 15). The two replays re-run on the gate's own databases and
+  a worktree of the base: G0 and G1 each equal the v131 set in rows, recs,
+  sections, calls, notes and buckets, both orders identical, calls 0; each
+  panel dump 38,611 lines, md5 07697b91fee29d3574c9eb6a2503f6a3, cmp-equal to
+  v131_panel.tsv; `panel_digest.sh --stamp bumped` G0 G1 PASS (0 T, 0 S, the
+  stamp moved on 1,342 of 1,342 ids). A PROBE OF THE GATE'S OWN (no kit code;
+  the shipped API alone, so it compiles on the base; a provider that throws),
+  each tree on `cp -c` clones of a `.backup` copy of its own replayed database
+  — (A) every stored id's nutrition GET and its stored state, 1,342 ids (1,198
+  recipes, 144 sections); (B) the serving-count paths, every recipe on a fresh
+  clone — a plain recompute, the PUT's rebase at 1 and at the stored count + 1,
+  a plain recompute: 4,792 lines a tree, 0 errors; (C) 11,070 sequences of a
+  person's decisions through `applyMatchOverride` (the match PUT's function),
+  each on a fresh clone, on up to three rows of every id — on its first counted
+  engine row (1,335 ids) a skip, a skip then an un-skip, typed grams, a pick of
+  173468, of 748608 (a record read through its sibling), of 2710180 (FNDDS), of
+  746784 (a record the panel fill reaches) and that pick then a Confirm; on its
+  first held engine row (80) a Confirm, typed grams and a pick of 173468; on
+  its first routed row (75) a skip and a skip then an un-skip: 7 refused on
+  each tree (each a Confirm of a zero row, 422 `zero_row`), 0 errors, and one
+  provider request in all, refused, on each tree. A MODEL OF THE GATE'S OWN
+  (written from THE RULE AS ARITHMETIC and the gate's own reading of
+  `recomputeTotals`' row loop; no line of the kit's, the fixer's or the
+  verifier's models; the record each row counts, before and after the fill,
+  looked up by the probe with functions older than this batch — `knownFood`,
+  `nutrientSiblings`, `withPanelFill`): (M1) the six sums of the 13 lines on
+  every stored id, a routed child's by the model in turn — 104,676 values, 0
+  differing (relative 1e-9; the largest difference 0); (M2) each line's stored
+  `a` equals the stored total on every id but fat and saturated on the 16
+  braise ids; (M3) each GET entry's two shares equal the rule over the STORED
+  sums (4 places, half up on the double's exact value) — 17,336 drawn (id,
+  line) pairs, 1,873 `unread_share` and 6,851 `filled_share` keys on 1,313 ids,
+  none on another key; (M4) the base's body equals the tip's less the share
+  keys on 1,342 of 1,342, and no base body holds one; (M5) on every stored
+  state u ≤ b, f ≤ a and fg ≤ hg, the nine weight-based lines share one base
+  with u + hg = b, the base of saturated and trans is fat's `a` and of fiber
+  and sugars carbohydrate's, and a line is in the stored totals exactly when
+  its hg is above 0. THE SERVING-COUNT PATHS (B): on the tip the stored sums
+  are byte-equal at every step and to the ones the replay stored, the shares
+  the same at every step, and the base's body and totals equal the tip's less
+  the share keys on every line. THE DECISIONS (C): of the 11,710 states read
+  after a sequence (the 11,070 decided ids and 640 recipes routing to one) the
+  requests rewrote 9,829 — 9,377 of a decided id and 452 of a routing recipe:
+  the model equals the stored sums on each, M5 holds, and the sums and the
+  totals moved together in every one (none with one moved and the other
+  byte-equal); the 1,881 others are byte-equal to the stored state in both
+  (1,693 of a decided id, 1,410 of them after a skip then an un-skip; 188 of a
+  routing recipe — 76 where the decided section's own state did not move and
+  112 where the decided id is a RECIPE); a plain recompute after the sequence
+  wrote the same sums on 11,070 of 11,070 and moved no row; no state stored
+  NULL; base against tip, the totals of every state are equal, the bodies equal
+  less the share keys and the same 7 refused. FOUND ON THE WAY, the same on the
+  base and not this batch's: a recipe that routes to another RECIPE is not
+  recomputed by a decision on that recipe (cheesy-nachos-with-guacamole-and-
+  salsa keeps its stored totals, and so its sums, after a skip on
+  chunky-guacamole|0; 98 such states with the child's own changed), where every
+  recipe routing to a decided SECTION whose state changed was rewritten (452 of
+  452). THE APP: the REAL `labelMarkStrings` (a scratch flutter test, not
+  committed) over 12,412 bodies, the 1,342 stored and the 11,070 after a
+  decision — 160,476 drawn lines: each line's amount, %, spoken label, the
+  footnote lines and the line under the label equal the gate's own reading of
+  the page's rule. The approved page read as HTML by a script of the gate's
+  own: the Today and Proposed labels of its eight figures print one % Daily
+  Value footnote, S3 on 5 labels, S4 on 2, S6 under 8 and S5 under 8; each
+  Today label equals the BASE body's strings and each Proposed label the tip's
+  real strings — the line set, every amount and %, the calories, the footnote
+  lines and the line under the label — but our-favorite-chili's Sodium in both
+  columns ("346mg" "15%" on the page, "928mg" "40%" built: RB1). The page's
+  counts on the tip, from the real strings: recipes marked 634 (trans 618,
+  another line 103, trans alone 531), "not known" 349 lines on 323, "≥" 394
+  lines on 350, the sentence on 1,107, both footnote lines on 39; sections
+  marked 81. The spoken unit word over the 12,412 bodies: grams on 3,849 lines,
+  micrograms on 117, milligrams on 54. The label's bundled font (Arimo) and the
+  app's (Open Sans, six files) each hold "≥" (U+2265), "µ" and "’" (their cmap
+  tables read by a script of the gate's own): no mark falls back to a font the
+  app does not ship. THE DEPLOY NOTE, PREVIEWED on a `.backup` copy of the
+  stopped live database (the live file's md5 the same before the copy and after
+  the run): migrations 022 → 024 keep the 1,342 rows, no value in any of the 14
+  columns stored before differs, `basis_set` and `line_sums` are added and
+  `line_sums` is NULL on each; every id's GET then holds no share key and its
+  `per_serving` is the stored `nutrients` verbatim (1,342 of 1,342). MUTANTS:
+  39 of the gate's own in a worktree holding the tree, each diff read before
+  its result (server mutants against nutrition_v132_test.dart and
+  contract_golden_test.dart, app mutants against seven of the app's label test
+  files; one of the 39, the serving-count PUT's rebase also setting `line_sums`
+  to NULL, changes what the fixer's `put_rewrites` changed). ROUND 1, 38
+  against the returned test files: 25 die by a value and THIRTEEN SURVIVED,
+  each one's reach then measured — (a) NINE of the 13 line names altered in
+  `labelLines` (Total Fat, Saturated Fat, Sodium, Total Carbohydrate, Dietary
+  Fiber, Protein, Calcium, Iron, Potassium): no app test read those names as
+  drawn (each of the nine also survived the WHOLE app suite, +703, on the
+  returned test file), and this batch moved the names from the `_row` calls
+  into the table (the table's 13 equal the base's, by the diff); (b) the
+  sentence asked of UNMARKED lines only: on 22 of the 1,342 stored labels (21
+  recipes) every borrowed line is a marked one, and the sentence would go (it
+  survived the whole app suite too); (c) the fail-closed flag set true again by
+  a later child that holds sums: five recipes route two children; (d)
+  `unread_share` written only above 0.0001: two GET entries of the library
+  (classic-guacamole's Trans Fat,
+  espinacas-con-garbanzos-andalusian-spinach-and-chickpeas' Total Sugars), no
+  drawn string; (e) `_cantMatter` true for a record that publishes NO base
+  figure — EQUIVALENT: the base is then 0, so u gains nothing either way (the
+  gate's model under it reproduces all 104,676 stored values and every decision
+  state). FOUR PINS BY HAND, test only. apps/app/test/nutrition_v132_test.dart:
+  "A9 (owner gate)", best-beef-stew pumped — each of the 13 lines found as
+  drawn, its name before its amount as the approved page prints the label
+  ("Total Fat 42.2g" … "Potassium 1728mg"); "A6 (owner gate)",
+  baked-brie-en-croute — its one borrowed line is its Trans Fat, which reads
+  "not known" (`unread_share` 0.9681, `filled_share` 1.0), and the line under
+  the label is S5. apps/server/test/nutrition_v132_test.dart: "P5 (owner
+  gate)", pupusas-with-quick-salsa-and-curtido, which routes two sections,
+  Quick Salsa (row 6) then Curtido (row 7) — with either one's `line_sums` set
+  NULL (SYNTHESIZED, as P5's) the parent's next compute writes NULL and its GET
+  carries no share key, and after the child's recompute the parent's sums are
+  back byte-equal; "Q4 (owner gate)",
+  espinacas-con-garbanzos-andalusian-spinach-and-chickpeas' Total Sugars — u
+  0.0286 g of b 353.44 g, 0.0000809, prints `unread_share` 0.0001 (beside
+  `filled_share` 0.4194). THE ROUND RE-RUN WHOLE on the pinned tree with a 39th
+  (`filled_share` written only above 0.0001: it dies at the batch's P1):
+  THIRTY-EIGHT die by a value and ONE survives, (e), stated. HAND-EDIT VERIFIER
+  ROUND 1 (wf_e6c420f0-897: a code verifier, a hunter and a text verifier on
+  claude-opus-5-5, one after the other; 885,089 tokens). The code verifier
+  found the hand edits the listed ones and nothing else (55 of the 58 returned
+  md5s unchanged), re-derived the four pins' values by hand from the tip's
+  replayed database and the page, re-ran the probe on both trees (all 8 outputs
+  cmp-equal to the gate's) and the model on its outputs (cmp-equal, the
+  equivalent's variant too), re-derived every figure the gate states by scripts
+  and a model of its own (104,676 values and, on the 9,829 rewritten states,
+  766,662 values: 0 differing), found the one provider request the same on both
+  trees (a Confirm on crispy-tempeh-with-sambal-sauce|3, an auto row below the
+  confidence gate whose record no cache holds), re-ran the real strings
+  (cmp-equal) and the 39 mutants (its result lines the gate's; the thirteen
+  survive the returned files), could not refute (e), and ran ELEVEN NEIGHBOURS
+  of its own, the gate's probe and model their oracle: six die by a value,
+  three survive as notes (the stored JSON's key order, which nothing but the
+  reference file's md5 compares; a cast; the table's order, which no drawn
+  string follows) and TWO SURVIVE, each a MED on real data — (f) the routed arm
+  adding a child's sums only when the child is COMPLETE: a person's pick that
+  stores no grams makes a routed section partial on two recipes of the library
+  (10 of the gate's 11,070 sequences; under it the probe moves on exactly those
+  10 lines and thai-green-curry-with-chicken-broccoli-and-mushrooms' Dietary
+  Fiber share reads 0.2882 for 0.2480, a line marked that is not); (g) the
+  spoken label carrying the line's % cell: on
+  mushroom-and-leek-galette-with-gorgonzola "Cholesterol, at least 101
+  milligrams 34%", the % then read twice. The hunter PASSED, nothing at LOW or
+  above — a probe of its own on copies of both replayed databases, every dumped
+  state read by the gate's model: 2,397 seeded sequences of two or three PUTs
+  on two rows of one recipe, 150 apply-to-all PUTs (7,597 recipe rewrites), 80
+  child and parent pairs re-matched in both orders, 444 picks of a recipe that
+  itself routes (each row held `nested_recipe`: no second level forms), 630
+  recipe edits through the real `updateRecipe`, 80 recipes with every row
+  skipped, and the deploy window on a copy of the base's replayed database
+  opened by the tip's code, each with 0 throws and 0 model mismatches; 220,000
+  seeded bodies through the real `labelMarkStrings` (0 throws, 0 invariant
+  breaks) and the widget at four widths. Its six notes, each the base's
+  behaviour or not reachable, among them: a parent computed BEFORE its child
+  stores NULL sums and the child stamp heals it at its next compute (75 of 75
+  in a reversed bulk order; the real order computes children first); at 240,
+  280 and 320 px the label overflows in rows this batch does not touch (the
+  Calories row, the fold toggle, a badge — the backlog). The text verifier
+  checked every figure of the four texts and found ONE LOW (the PINS bullet
+  wrote guay-tiew-tom-yum-goong for the recipe's whole slug) and five notes.
+  EACH CLOSED BY HAND, test and text only: "P5 (owner gate) ROUTED, the child
+  PARTIAL" — a pick of 173468 through the real PUT on row 1 of
+  thai-green-curry-with-chicken-broccoli-and-mushrooms#Green Curry Paste stores
+  no grams, the section reads partial, and its host's stored sums are the
+  test's model's, its unread shares trans 0.9299, fiber 0.2480 and sugars
+  0.2759 (0.9267, 0.2205 and 0.2453 before the pick); "A7 (owner gate)" — each
+  of the nine "≥" lines of the 15 bodies, as drawn, speaks exactly its
+  sentence, the galette's "Cholesterol, at least 101 milligrams" beside its own
+  "34%"; the slug written whole. THE ROUND RE-RUN WHOLE on the tree with the
+  six pins, 44 mutants — the 39, the verifier's two and three more of the
+  gate's own (the routed arm adding a child's sums only when it is NOT
+  complete; the routed arm without the share; the spoken label read from the
+  drawn text): FORTY-THREE die by a value — (f) at the new P5 alone, (g) at the
+  new A7 alone — and ONE survives, (e), stated. HAND-EDIT VERIFIER ROUND 2
+  (wf_75aba5b9-ef1: the same three roles, one after the other; 758,574 tokens),
+  the delta. The code verifier found the delta the two test files and the two
+  docs alone, derived the two new pins' values by hand from the tip's replayed
+  database and the 15 bodies (the tests' literals equal its own; nothing in
+  either synthesized; the new P5 through the real route with `?section=`),
+  re-ran the 44 mutants (its result lines the gate's on all 44) and ran A
+  CENSUS BY STATEMENT of the batch's lib diff — 209 operands under 145
+  statement labels of the eight lib files, 124 of them covered before by a
+  mutant that died by a value or by a shown equivalent; 111 mutants of its own,
+  each diff read before its result: 101 die by a value and TEN SURVIVE — four
+  equivalent (the app's two share defaults, which the one constructor call in
+  lib always passes; the spoken word of a unit no label line carries, every
+  label line's unit in the 12,412 bodies being g, mg or µg), four notes (a part
+  record read through its sibling, where none of the 12 part records of the
+  tip's database has one; three style flags the base's rows pass unchanged) and
+  TWO, each a MED on real data — (h) a record that lists no fat or no
+  carbohydrate adding 1 for 0 to that base: of the 1,150 cached records 35 list
+  no carbohydrate number and 21 of those no fat number either, a person's pick
+  of 746775 "Salt, table, iodized" counts, and under it
+  roasted-bone-in-chicken-breasts' Dietary Fiber and Total Sugars read "not
+  known" after that pick; (i) a line the body does not hold ending the label
+  where it should skip itself: 318 of the 12,412 bodies, 12 of them stored
+  recipe bodies, lack Trans Fat or Saturated Fat before lines they hold, and
+  under it pan-seared-salmon-steaks' label draws two of its twelve lines. The
+  hunter PASSED, nothing at LOW or above, four notes — the routed arm: all 80
+  routed rows (75 parents; 66 section children and 14 recipe children) with the
+  child complete, partial by a pick that stores no grams (78 rows), partial
+  under the confidence gate (SYNTHESIZED), its record gone (two syntheses,
+  neither of which made a child whose record is truly gone), every row skipped,
+  emptied by a recipe edit, with no nutrition row (SYNTHESIZED) and after a
+  child's serving-count rebase, each crossed with the parent's own requests (a
+  plain recompute, a skip, a skip then an un-skip, a re-pick at shares 0.0001,
+  0.5 and 2, a Confirm on another row, a serving-count rebase) in both orders:
+  8,928 sequences and 60,900 states, each read by the gate's model — 0
+  mismatches, 0 throws, 0 share differences, no state in which the GET would
+  mark or unmark a line differently from the rule over the stored sums; base
+  against tip 79,844 records (67,336 + 2,492 + 10,016), 0 differing; a child
+  with a HELD row it could not reach; the label as drawn: the real panel pumped
+  open and folded on all 1,342 stored bodies in each tree (the base's less the
+  share keys), the whole semantics tree and every drawn string compared — the
+  tip differs on 1,278 bodies and only in the source line, the "≥" name nodes,
+  the "not known" name nodes, the % beside each of those (blank where the base
+  drew one) and the two footnote lines; every other node is the base's, every
+  unmarked line and the % cell of each of the 42 "≥" lines that has one among
+  them. The text verifier found ONE LOW (a comment in the server test file
+  counted two of the gate's consts where it heads three) and two notes. EACH
+  CLOSED BY HAND, test and text only: "P2 (owner gate) NO BASE FIGURE" — a pick
+  of 746775 through the real PUT on row 1 of roasted-bone-in-chicken-breasts
+  counts its 9.15 g, Dietary Fiber and Total Sugars keep u 0 and b 0 and no
+  `unread_share`, the stored sums are the test's model's and Total Fat reads
+  `unread_share` 0.0097 (none before the pick); "A10 (owner gate)" —
+  pan-seared-salmon-steaks' stored body holds no Trans Fat (one real body in a
+  fixture file of its own, cut by a script that first reproduces the batch's
+  15-body fixture byte for byte): its twelve other lines in the label's order,
+  each drawn once, and no Trans Fat; the comment's count. THE ROUND RE-RUN
+  WHOLE on the tree with the eight pins, 46 mutants — the 44 and the verifier's
+  two: FORTY-FIVE die by a value — (h) at the new P2 alone, (i) at the new A10
+  alone — and ONE survives, (e), stated. HAND-EDIT VERIFIER ROUND 3
+  (wf_008a4834-fee: the same three roles, one after the other; 668,286 tokens),
+  the delta. The code verifier found the delta the two test files, the new
+  fixture and the two docs alone, derived P2 and A10 by hand (the tests'
+  literals equal its own; nothing in either synthesized; P2 through the real
+  route), rebuilt the fixture's body through the real `nutritionBody` on a
+  `.backup` copy of the tip's replayed database (equal to the stored line, its
+  cut equal to the fixture byte for byte; the same cut reproduces the batch's
+  15), ran P2's PUT in both worktrees (the base stores the same 9.15 g, weighed
+  by the picked record's own teaspoon portion: older than this batch), re-ran
+  the 46 mutants (its result lines the gate's on all 46; the 13 line-name
+  mutants each still die at A9) and ran ELEVEN NEIGHBOURS of the two newly
+  pinned statements: seven die by a value, two are equivalent by arithmetic (a
+  missing base figure read as -1, which the base's `max(·, 0)` makes 0; and (e)
+  again, which P2's record reaches and cannot tell apart), one is a note (the
+  label ending at an absent FIRST line: none of the 12,370 bodies that hold a
+  label line lacks Total Fat) and ONE SURVIVES, a MED on real data — (j) a
+  second absent line in a row ending the label: cold-brew-coffee-concentrate
+  after a person's Confirm, or typed grams, on row 0 holds Total Fat, Dietary
+  Fiber, Protein, Calcium, Iron and Potassium alone, and under it the label
+  draws Total Fat only. The hunter attacked the two classes round 2 opened. A
+  RECORD WITH NO BASE FIGURE, through the real `applyMatchOverride`: 41 records
+  (the 38 the engine reads with no fat number, no carbohydrate number or a
+  negative one, and 3 that get a base figure only through a sibling) picked on
+  140 rows of 129 recipes — 35 recipes whose carbohydrate base is 0 and the two
+  with a plain row whose fat base is 0, all 16 braise recipes, routed section
+  and recipe children with their parents, parts rows, rows counted by the piece
+  and held rows — each pick alone and followed by typed grams, a Confirm, a
+  skip then an un-skip, a pick with grams, a recompute or an apply-to-all:
+  2,299 sequences and 10,704 states on each tree; the gate's model equals the
+  stored sums on 10,320 of them, and the other 384 are states of 14 recipes
+  that route to one of 6 picked recipes, which a decision on that recipe leaves
+  as stored (found on the way, above; the same on the base); nothing throws,
+  base against tip 0 differing records (P2's 9.15 g among them), and no line is
+  marked that 1A with its exclusions and 3A would not mark. A BODY THAT LACKS A
+  LINE: of the 12,412 bodies 360 lack at least one of the 13 lines — 318 lack
+  some (seven lines are ever absent beside lines held) and 42 hold none — and
+  each of them, with 140 SYNTHESIZED ones (five real bodies as they are and
+  with each single line, each adjacent pair, the first and the last, and all 13
+  removed), went through the real panel open and folded on both trees: no
+  throw; 5,360 drawn lines, each held line once and in the label's order and no
+  absent line drawn; no difference from the base outside the approved marks,
+  footnotes and sentence (and, on 88 bodies, a scroll action the longer
+  approved text gives the test's viewport). It found ONE MED, in the gate's own
+  text: the round-2 account said 35 cached records list neither a fat nor a
+  carbohydrate number, a figure copied from round 2's report — measured by the
+  gate since, 35 list no carbohydrate number and 21 of those no fat number
+  either (the account above now says so). The text verifier found the same MED
+  and ONE LOW (the % beside a "not known" line, blank on the tip, was left out
+  of the nodes that differ; the account above now names it). EACH CLOSED BY
+  HAND, test and text only, the lacking-line class by a property over the data
+  and not by a third pin: the gate's fixture now holds one real body for each
+  of the FIVE sets of label lines a body of the 12,412 lacks — Trans Fat (312
+  bodies), Trans Fat and Vitamin D (3), Saturated Fat and Cholesterol (1),
+  seven lines, five of them in a row (2), all 13 (42); three stored bodies and
+  two after a person's decision in the gate's probe; the script that cuts them
+  first asserts that the five are every set — and "A10 (owner gate)" reads on
+  each the held lines in the label's order, each drawn once, and no absent
+  line. THE ROUND RE-RUN WHOLE, 49 mutants — the 46, the verifier's one and two
+  more of the gate's own on the same loop (the line after an absent one skipped
+  too; the third absent line ending the label): FORTY-EIGHT die by a value —
+  (j) and the gate's two at A10 alone — and ONE survives, (e), stated.
+  HAND-EDIT VERIFIER ROUND 4 (wf_5fc7b0e5-94e: a code verifier, then a text
+  verifier; 409,235 tokens), the delta. The code verifier found the delta the
+  app test, the gate's fixture and the two docs alone, counted the absent-line
+  sets of the 12,412 bodies with code of its own (exactly five: 312, 42, 3, 2
+  and 1), cut the five bodies itself (byte for byte the fixture), REBUILT the
+  two decision bodies through `applyMatchOverride` and the real `nutritionBody`
+  on clones of the tip's replayed database (each equal to the gate's saved body
+  and, cut, to its fixture entry; each a request an admin can send to the real
+  match PUT — a skip of row 0 of creamy-mushroom-soup's section Sautéed Wild
+  Mushrooms, a Confirm of row 0 of cold-brew-coffee-concentrate), found A10's
+  part on pan-seared-salmon-steaks not weakened and its table what the fixture
+  holds, re-ran the 49 mutants (its result lines the gate's on all 49),
+  re-measured the cache figure (1,150 records; 35 and 21) and attacked the loop
+  with 22 MUTANTS of its own that keep state or depend on which line is absent:
+  13 die by a value and NINE SURVIVE the whole app suite — four that no body of
+  the 12,412 tells apart (notes: the label ending after ten held lines that
+  follow an absent one; each of the three mark flags RESET by an absent line)
+  and FIVE with real reach, ONE MED — (k) of a body that lacks a line A10 read
+  the lines and nothing else: a mark flag SET by an absent line (a "not known"
+  footnote line on all 360 lacking bodies, a "≥" footnote line on 357, the
+  sentence on 200), the sentence written only when every line is held (160 lose
+  it) and the footnote lines drawn only when no line is absent (3 bodies;
+  chraime#Tabil loses its "≥" footnote line) — the five counts measured again
+  by the gate with its own model of the page's rule. Its note:
+  homemade-ricotta-cheese holds no label line and the panel builds no label row
+  for it on either tree. The text verifier found ONE MED, in the gate's own
+  text once more: the round-3 account said the model equals the stored sums on
+  "the 10,320 states a request rewrote (384 unchanged after a refused
+  request)", the hunter's wording — measured by the gate since, none of the 384
+  follows a refused request: they are states of 14 recipes that route to one of
+  6 picked recipes (the account above now says so). EACH CLOSED BY HAND, test
+  and text only: the fixture gains chraime#Tabil's stored body, which lacks
+  Trans Fat beside a "≥" line (six bodies), and "A10 (owner gate)" now reads on
+  each body ALL that `labelMarkStrings` gives — every held line's amount and %,
+  the spoken sentence, the footnote lines and the line under the label, against
+  a table written from the page's rule by the gate's own model, no line of the
+  app's lib — and the same as drawn: each held line once, each footnote line
+  and the line under the label once, the other line under the label and every
+  absent line never. THE ROUND RE-RUN WHOLE, 54 mutants — the 49 and the
+  verifier's five: FIFTY-THREE die by a value — the five at A10 alone — and ONE
+  survives, (e), stated. HAND-EDIT VERIFIER ROUND 5 (wf_2c28f95e-c44: a code
+  verifier, then a text verifier; 433,532 tokens), the delta. The code verifier
+  found the delta the app test, the gate's fixture and the two docs alone,
+  derived A10's table before reading it, with a script of its own from the
+  page's rule (52 line entries, six footnote lists and six source lines, equal
+  to the test's table on every entry; the gate's generator reads no line of the
+  app's lib), found the sixth body byte for byte the cut of the stored body and
+  the other five round 4's, nothing of round 4's A10 dropped and no assertion
+  vacuous, re-ran the 54 mutants (its result lines the gate's on all 54) and
+  round 4's 22 (18 die by a value now; its four notes still told apart by none
+  of the 12,412 bodies), re-measured the gate's two measurements with code of
+  its own (the 384 states: 14 recipes, 6 picked recipes, none after a refused
+  request, each with a routed row on the picked recipe; the five counts 360,
+  357, 200, 160 and 3) and attacked the class again with 26 NEW MUTANTS: 13 die
+  by a value and THIRTEEN SURVIVE the whole app suite — five that no body of
+  the 12,412 tells apart (the footnote lines' order, a "not known" line's % or
+  its form, and a "≥" line's %: no lacking body has both footnote lines, a "not
+  known" line or a "≥" line with a %), four that change a row's style alone
+  (indent, bold, italic: no app test read a style), two that drop one of the
+  label's two fixed lines (the "% Daily Value*" heading, the note under the
+  rows) on the 318 lacking bodies that draw a label, and TWO, ONE MED — (l) the
+  % cell as DRAWN on a body that lacks a line: A10 read each line's % in the
+  strings and, as drawn, its name and amount alone; on pan-seared-salmon-steaks
+  one mutant draws all twelve % cells blank and another the % of the line after
+  the absent one (each on 318 bodies; the counts measured again by the gate's
+  own model). The text verifier found ONE LOW (the short account of round 3
+  read as 384 recipes, where they are 384 states of 14 recipes; corrected in
+  the Decision-log bullet and the commit message). EACH CLOSED BY HAND, test
+  and text only, the drawing whole: A10 now reads, for every held line of each
+  of the six bodies, the row AS DRAWN — its two texts (the line, then its own %
+  cell), its indent, and the bold and the italic its name is given — and the
+  label's block of texts whole and in order (the heading, each held line and
+  its % cell, the note, the footnote lines; no block on the body that holds no
+  label line); A9 reads the same row facts on the 13 lines of best-beef-stew.
+  THE ROUND RE-RUN WHOLE, 65 mutants — the 54, the verifier's eight with real
+  reach (the MED's two, the two fixed lines, the four styles) and the three
+  style notes of round 2's census: SIXTY-FOUR die by a value — the eight at A10
+  alone, the three at A9 and A10 — and ONE survives, (e), stated. HAND-EDIT
+  VERIFIER ROUND 6 (wf_7fc7584a-9cd: a code verifier, then a text verifier;
+  440,440 tokens), the delta. The code verifier found the delta the app test
+  and the two docs alone, derived the row styles by hand from the base's and
+  the tip's row calls (equal on all 13 lines) and the two fixed lines from the
+  lib's literals, dumped what the real panel draws for the six bodies (inside
+  the block nothing but the expected list; no body draws an "Includes … Added
+  Sugars" row), found the row reader landing on the right row on every held
+  line, the "≥" line under its semantics wrapper among them, re-ran the 65
+  mutants (its result lines the gate's on all 65), round 5's 26 (21 die by a
+  value now; its five notes stand) and round 4's 22 (18; its four notes stand),
+  re-measured the gate's count of round 5's reach with code of its own (318,
+  318 and 318) and ran 21 NEW MUTANTS of a drawn text, the texts' order, a
+  row's cell or its style: 12 die by a value and NINE SURVIVE the whole app
+  suite — one that no body tells apart (the "Includes" row's indent: no body of
+  the 12,412 holds added sugars), three it classed constant paint (the amount
+  drawn bold, the % cell's alignment, a rule's weight) and FIVE, TWO MED — (m)
+  the row reader read bold and italic where the row's argument is written, not
+  as the name is drawn: a name drawn bold through its own span, and "Trans Fat"
+  drawn wholly italic, each passed A9 and A10; (n) round 5's ruling, as the
+  gate wrote it, said these tests read "every text it draws, in order", which
+  is untrue: A10 reads the label's block and the line under the label, and
+  three mutants of texts outside them — the calories figure, the partial lines
+  above the fold, the fold's toggle, each on a body that lacks a line —
+  survived the whole app suite. The text verifier found the same two in the
+  gate's text and ONE LOW (one of round 5's five no-body mutants changes a "not
+  known" line's form, not its %; corrected above). EACH CLOSED BY HAND, test
+  and text only: the row reader now reads every piece of a row's line with its
+  style merged over its parents' — the part of the line drawn bold (the name of
+  a bold row, never its amount) and the part drawn italic ("Trans" alone);
+  round 5's account above now says what its reader read; and the ruling is
+  restated. RULED AT THE GATE: what these tests read of the drawn label, on
+  best-beef-stew's 13 lines and on the six bodies that lack a line, is each
+  row's two cells, its indent and the parts of its line drawn bold and drawn
+  italic; on the six also the label's block of texts in order, from the "%
+  Daily Value*" heading through the footnote lines, and the line under the
+  label. They do not read the texts this batch's diff does not touch — the
+  header, the calories, the partial lines, the fold's toggle — nor the label's
+  constant paint (a colour, a font size, a rule's weight, an alignment, the
+  weight of a % cell); a mutant of those alone is a note. THE ROUND RE-RUN
+  WHOLE, 68 mutants — the 65 and the verifier's three of a row's style (the
+  MED's two and the amount drawn bold): SIXTY-SEVEN die by a value — the MED's
+  two at A9 and A10, the third at A10 alone — and ONE survives, (e), stated.
+  HAND-EDIT VERIFIER ROUND 7 (wf_abc49334-f12: a code verifier, then a text
+  verifier; 424,861 tokens), the delta. The code verifier PASSED, nothing at
+  LOW or above: it read the rewritten reader against the widget (each span's
+  style merged over its parent's, as the label draws it), derived by hand the
+  indent and the bold and italic parts of 65 rows — best-beef-stew's 13 and the
+  52 held rows of the fixture — and found the test's reader and a second reader
+  of its own over the built text equal to its table on 65 of 65, re-ran the 68
+  mutants (its result lines the gate's on all 68), found every clause of the
+  ruling true against the test's code and the diff (its own diff of the label
+  file cmp-identical to the gate's, 13 hunks), re-ran rounds 4, 5 and 6's
+  mutants (each survivor a note under the ruling: a text the tests do not read,
+  constant paint, or a shape no body holds) and ran 22 NEW MUTANTS of the label
+  and of the shares' parsing: 17 die by a value and five survive the whole app
+  suite — three equivalent (two of the shares' parsing: each of the 78,217
+  share values of the 12,412 bodies is a JSON decimal, counted again by the
+  gate; a name re-spelled to itself) and two of a % cell's paint. The text
+  verifier found ONE LOW: the ruling said "the parts of it drawn bold", where
+  the reader reads the row's line and not its % cell, which the label draws
+  bold on every row — corrected above (its line; the weight of a % cell named
+  with the constant paint). No lib, test or fixture file changed after this
+  round. Round 8 (wf_fbd0eced-99a: one text verifier; 149,879 tokens), that
+  delta's text: ONE LOW, wording — the account of round 7 said its 22 new
+  mutants were inside what the ruling says is read, where two of them change a
+  % cell's paint, which the ruling as corrected leaves unread; corrected above.
+  Round 9 (wf_fb49c365-6c9: one text verifier; 136,314 tokens), that delta's
+  text: PASS — nothing at LOW or above, three NOTES. TOLD TO THE OWNER with
+  this batch: RB1's three data moves; Q1's spoken unit words; the two
+  substitute pins (P2's µg line and P4's FNDDS line); and two consequences of
+  2A and 5A as built — on eight recipes the sentence shows where the one
+  borrowed figure sits on a line that reads "not known" (they are inside the
+  page's 1,107), and a folded label still shows the sentence under it (the
+  page's folded drawing leaves out the line under the label). SUITES at the
+  gated tree (run whole after the last change to a lib or test file): server
+  +4,323 ~4 (the batch's +4,319 ~4 plus the gate's four tests), salt_shared
+  +316, app +707 (the batch's +703 plus four); analyzers clean; `dart format`
+  changes none of the 46 changed or new Dart files; the changed or new test
+  files load without the corpus (server +165 ~856, app +13); after the last
+  docs edit the docs-reading files re-run: server +1,228 ~1, salt_shared +8,
+  app +96. By hand: the eight tests with their comments, the six-body fixture
+  file and, in the app test, the table of its bodies' strings, the table of the
+  rows' styles and the reader of a row as drawn, the app test's 13 line names
+  lifted to one const that two tests read, two clauses of the app test file's
+  header and one of the server's, and one comment's count in the server test
+  file; in this block the PINS bullet's two test counts, its fixture clause and
+  one slug, the SUITES lead-in and this bullet; the Decision-log bullet of
+  docs/IMPLEMENTATION.md and the commit message — verified by agents before the
+  commit.
 
 **Matcher v131 (batch P9b — a step salt line counts its prints no medium
 takes; matcherVersion 112 → 113: an amount-less seasoning salt line whose

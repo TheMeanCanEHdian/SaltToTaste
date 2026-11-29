@@ -493,8 +493,9 @@ void u5() {
     final raw = sqlite3.open(config.dbPath);
     addTearDown(raw.dispose);
     // RE-PIN (YL1 batch, v128): migration 023 (basis_set) — was 22.
-    expect(raw.select('PRAGMA user_version').first.columnAt(0), 23);
-    expect(migrations.length, 23);
+    // RE-PIN (PB3 batch, v132): migration 024 (line_sums) — was 23.
+    expect(raw.select('PRAGMA user_version').first.columnAt(0), 24);
+    expect(migrations.length, 24);
     expect(
       raw
           .select('PRAGMA table_info(ingredient_matches)')

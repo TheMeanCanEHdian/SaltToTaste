@@ -71,9 +71,9 @@ class NutritionPanel extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         if (!badgeFirst) ...[badge, const SizedBox(height: 4)],
-        const Text(
-          'Computed from USDA FoodData Central',
-          style: TextStyle(fontSize: 11.5, color: SaltColors.muted),
+        Text(
+          labelMarkStrings(nutrition).source,
+          style: const TextStyle(fontSize: 11.5, color: SaltColors.muted),
         ),
         // The child recipes the totals read (v41), for members too.
         if (includesLine(nutrition) case final includes?)
@@ -581,57 +581,71 @@ class _FdaLabelState extends State<_FdaLabel>
   /// The collapsible region: the %DV heading down through the footnote. Kept
   /// out of [build] so the calories-and-above header stays readable at a
   /// glance and the fold point is unambiguous.
-  List<Widget> _details() => [
-    const _Rule(4),
-    const Align(
-      alignment: Alignment.centerRight,
-      child: Text(
-        '% Daily Value*',
-        style: TextStyle(
-          color: Colors.black,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
+  List<Widget> _details() {
+    // v132 (batch PB3): the line strings, marks and footnotes, once a build.
+    final marks = labelMarkStrings(nutrition);
+    return [
+      const _Rule(4),
+      const Align(
+        alignment: Alignment.centerRight,
+        child: Text(
+          '% Daily Value*',
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
-    ),
-    _row('Total Fat', _n('fat'), bold: true, decimals: 1),
-    _row('Saturated Fat', _n('saturated'), indent: 1, decimals: 1),
-    _row('Trans Fat', _n('trans'), indent: 1, decimals: 1, italicName: true),
-    _row('Cholesterol', _n('cholesterol'), bold: true),
-    _row('Sodium', _n('sodium'), bold: true),
-    _row('Total Carbohydrate', _n('carbs'), bold: true, decimals: 1),
-    _row('Dietary Fiber', _n('fiber'), indent: 1, decimals: 1),
-    _row('Total Sugars', _n('sugars'), indent: 1, decimals: 1),
-    _includesRow(_n('sugars_added')),
-    _row('Protein', _n('protein'), bold: true, decimals: 1),
-    const _Rule(8),
-    _row('Vitamin D', _n('vitamin_d'), decimals: 1),
-    _row('Calcium', _n('calcium')),
-    _row('Iron', _n('iron'), decimals: 1),
-    _row('Potassium', _n('potassium')),
-    const _Rule(4),
-    const Padding(
-      padding: EdgeInsets.only(top: 4),
-      child: Text(
-        '* The % Daily Value tells you how much a nutrient in a '
-        'serving contributes to a daily diet. 2,000 calories a day '
-        'is used for general nutrition advice.',
-        style: TextStyle(color: Colors.black, fontSize: 9.5),
+      _row(marks.lines, 'fat', bold: true),
+      _row(marks.lines, 'saturated', indent: 1),
+      _row(marks.lines, 'trans', indent: 1, italicName: true),
+      _row(marks.lines, 'cholesterol', bold: true),
+      _row(marks.lines, 'sodium', bold: true),
+      _row(marks.lines, 'carbs', bold: true),
+      _row(marks.lines, 'fiber', indent: 1),
+      _row(marks.lines, 'sugars', indent: 1),
+      _includesRow(_n('sugars_added')),
+      _row(marks.lines, 'protein', bold: true),
+      const _Rule(8),
+      _row(marks.lines, 'vitamin_d'),
+      _row(marks.lines, 'calcium'),
+      _row(marks.lines, 'iron'),
+      _row(marks.lines, 'potassium'),
+      const _Rule(4),
+      const Padding(
+        padding: EdgeInsets.only(top: 4),
+        child: Text(
+          '* The % Daily Value tells you how much a nutrient in a '
+          'serving contributes to a daily diet. 2,000 calories a day '
+          'is used for general nutrition advice.',
+          style: TextStyle(color: Colors.black, fontSize: 9.5),
+        ),
       ),
-    ),
-  ];
+      // v132 (batch PB3): the marks' footnote lines (4A), in the fold (5A).
+      for (final line in marks.footnotes)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            line,
+            style: const TextStyle(color: Colors.black, fontSize: 9.5),
+          ),
+        ),
+    ];
+  }
 
   Widget _row(
-    String name,
-    NutrientValue? value, {
+    Map<String, ({String amount, String dv, String? spoken})> marks,
+    String key, {
     bool bold = false,
     bool italicName = false,
     int indent = 0,
-    int decimals = 0,
   }) {
-    if (value == null) {
+    final mark = marks[key];
+    if (mark == null) {
       return const SizedBox.shrink();
     }
+    final name = labelLines.firstWhere((line) => line.key == key).name;
     // The regulation label italicizes only the word "Trans".
     final TextSpan nameSpan;
     if (italicName && name.startsWith('Trans ')) {
@@ -664,7 +678,7 @@ class _FdaLabelState extends State<_FdaLabel>
         children: [
           nameSpan,
           TextSpan(
-            text: ' ${_amount(value, decimals: decimals)}',
+            text: ' ${mark.amount}',
             style: const TextStyle(
               fontWeight: FontWeight.w400,
               fontStyle: FontStyle.normal,
@@ -672,7 +686,8 @@ class _FdaLabelState extends State<_FdaLabel>
           ),
         ],
       ),
-      dv: _dv(value),
+      dv: mark.dv,
+      spoken: mark.spoken,
     );
   }
 
@@ -695,6 +710,7 @@ class _FdaLabelState extends State<_FdaLabel>
     required int indent,
     required TextSpan name,
     required String dv,
+    String? spoken,
   }) {
     return Container(
       padding: EdgeInsets.only(left: indent * 14.0, top: 2, bottom: 2),
@@ -704,7 +720,17 @@ class _FdaLabelState extends State<_FdaLabel>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text.rich(name)),
+          // v132 (PB3, 4A): a "≥" line speaks "{name}, at least {amount}
+          // {unit word}" — the name and the amount, one label.
+          Expanded(
+            child: spoken == null
+                ? Text.rich(name)
+                : Semantics(
+                    label: spoken,
+                    excludeSemantics: true,
+                    child: Text.rich(name),
+                  ),
+          ),
           const SizedBox(width: 8),
           // Fixed right-aligned column so every %DV lines up flush under the
           // "% Daily Value*" heading (the FDA label convention).
@@ -833,5 +859,89 @@ class _Rule extends StatelessWidget {
         ? '${(g / b).round()}g'
         : '1 $u (${(g / b).round()}g)',
     amount: 'Amount per ${u ?? 'serving'}',
+  );
+}
+
+/// The label's 13 nutrient lines in its order (v132, batch PB3): the name
+/// each draws and the places its amount prints to.
+const labelLines = <({String key, String name, int decimals})>[
+  (key: 'fat', name: 'Total Fat', decimals: 1),
+  (key: 'saturated', name: 'Saturated Fat', decimals: 1),
+  (key: 'trans', name: 'Trans Fat', decimals: 1),
+  (key: 'cholesterol', name: 'Cholesterol', decimals: 0),
+  (key: 'sodium', name: 'Sodium', decimals: 0),
+  (key: 'carbs', name: 'Total Carbohydrate', decimals: 1),
+  (key: 'fiber', name: 'Dietary Fiber', decimals: 1),
+  (key: 'sugars', name: 'Total Sugars', decimals: 1),
+  (key: 'protein', name: 'Protein', decimals: 1),
+  (key: 'vitamin_d', name: 'Vitamin D', decimals: 1),
+  (key: 'calcium', name: 'Calcium', decimals: 0),
+  (key: 'iron', name: 'Iron', decimals: 1),
+  (key: 'potassium', name: 'Potassium', decimals: 0),
+];
+
+/// The approved page's cutoff (v132, PB3, 1A: "The cutoff (a quarter) is one
+/// constant"): a line is marked when ingredients that list no amount make up
+/// at least this share of its base (`unread_share`).
+const labelMarkCutoff = 0.25;
+
+/// The spoken unit word of a marked line (4A's "at least 4.1 grams"; mg and
+/// µg as ruled, Q1).
+const _spokenUnits = {'g': 'grams', 'mg': 'milligrams', 'µg': 'micrograms'};
+
+/// The label-line marks the owner approved on 2026-11-23 (v132, batch PB3;
+/// docs/mockups/label-line-marks.html), from the nutrition body alone: per
+/// drawn line its amount text, % text and spoken label (a "≥" line only) —
+/// a marked line that prints zero reads "not known" with no % (3A), another
+/// "≥" before its amount (4A); the footnote lines below the label's own; and
+/// the source line under the label (2A: one sentence when any line borrows a
+/// similar food's figure).
+({
+  Map<String, ({String amount, String dv, String? spoken})> lines,
+  List<String> footnotes,
+  String source,
+})
+labelMarkStrings(RecipeNutrition nutrition) {
+  final lines = <String, ({String amount, String dv, String? spoken})>{};
+  var ge = false;
+  var notKnown = false;
+  var filled = false;
+  for (final (:key, :name, :decimals) in labelLines) {
+    final value = nutrition.perServing[key];
+    if (value == null) continue;
+    final printed = decimals == 0
+        ? value.amount.round().toString()
+        : value.amount.toStringAsFixed(decimals);
+    final unit = value.unit == 'kcal' ? '' : value.unit;
+    final dv = value.dvPercent == null ? '' : '${value.dvPercent!.round()}%';
+    filled = filled || value.filledShare > 0;
+    if (value.unreadShare < labelMarkCutoff) {
+      lines[key] = (amount: '$printed$unit', dv: dv, spoken: null);
+    } else if (double.parse(printed) == 0) {
+      notKnown = true;
+      lines[key] = (amount: 'not known', dv: '', spoken: null);
+    } else {
+      ge = true;
+      lines[key] = (
+        amount: '≥$printed$unit',
+        dv: dv,
+        spoken: '$name, at least $printed ${_spokenUnits[value.unit] ?? unit}',
+      );
+    }
+  }
+  return (
+    lines: lines,
+    footnotes: [
+      if (ge)
+        '≥ Some ingredients list no amount of this nutrient, so the real '
+            'amount may be higher.',
+      if (notKnown)
+        'not known: too many ingredients list no amount of this nutrient '
+            'to give one.',
+    ],
+    source: filled
+        ? 'Computed from USDA FoodData Central. Some amounts use a similar '
+              'food’s figures.'
+        : 'Computed from USDA FoodData Central',
   );
 }

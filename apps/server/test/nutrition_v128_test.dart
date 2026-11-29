@@ -827,14 +827,18 @@ void main() {
     final r = await _computed(db, _pumpkin);
     sqlite3.open(config.dbPath)
       ..execute('ALTER TABLE recipe_nutrition DROP COLUMN basis_set')
+      // RE-PIN (PB3 batch, v132): the downgrade drops 024's line_sums too
+      // (else 024's ADD COLUMN meets it: "duplicate column name").
+      ..execute('ALTER TABLE recipe_nutrition DROP COLUMN line_sums')
       ..execute('PRAGMA user_version = 22')
       ..dispose();
     final again = SaltDatabase.open(config.dbPath);
     addTearDown(again.dispose);
     final raw = sqlite3.open(config.dbPath);
     addTearDown(raw.dispose);
-    expect(migrations, hasLength(23));
-    expect(raw.select('PRAGMA user_version').first.columnAt(0), 23);
+    // RE-PIN (PB3 batch, v132): migration 024 (line_sums) — was 23.
+    expect(migrations, hasLength(24));
+    expect(raw.select('PRAGMA user_version').first.columnAt(0), 24);
     final cols = {
       for (final c in raw.select('PRAGMA table_info(recipe_nutrition)'))
         c['name']: (c['type'], c['notnull'], c['dflt_value']),

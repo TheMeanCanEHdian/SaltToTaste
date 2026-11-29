@@ -22,12 +22,14 @@
       "label": "Saturated Fat",
       "amount": 0.03,
       "unit": "g",
-      "dv_percent": 0.2
+      "dv_percent": 0.2,
+      "filled_share": 0.4298
     },
     "trans": {
       "label": "Trans Fat",
       "amount": 0.0,
-      "unit": "g"
+      "unit": "g",
+      "filled_share": 0.9579
     },
     "monounsaturated": {
       "label": "Monounsaturated Fat",
@@ -43,7 +45,8 @@
       "label": "Cholesterol",
       "amount": 0.0,
       "unit": "mg",
-      "dv_percent": 0.0
+      "dv_percent": 0.0,
+      "filled_share": 0.5575
     },
     "sodium": {
       "label": "Sodium",
@@ -78,7 +81,8 @@
       "label": "Vitamin D",
       "amount": 0.0,
       "unit": "µg",
-      "dv_percent": 0.0
+      "dv_percent": 0.0,
+      "filled_share": 0.5575
     },
     "calcium": {
       "label": "Calcium",

@@ -2187,7 +2187,7 @@ class SaltDatabase {
     final rows = _prepared(
       'SELECT recipe_id, serving_basis, calories_per_serving, nutrients, '
       'total_grams, matched_count, total_count, status, ingredients_hash, '
-      'computed_at, layout_seq, totals, computing, basis_set '
+      'computed_at, layout_seq, totals, computing, basis_set, line_sums '
       'FROM recipe_nutrition WHERE recipe_id = ?',
     ).select([recipeId]);
     return rows.isEmpty ? null : RecipeNutritionRow.fromRow(rows.first);
@@ -2329,6 +2329,7 @@ class SaltDatabase {
     required String ingredientsHash,
     int? layoutSeq,
     String? totalsJson,
+    String? lineSumsJson,
     Iterable<int> underived = const [],
     bool ending = false,
   }) => _inTransaction(() {
@@ -2342,8 +2343,8 @@ class SaltDatabase {
       'INSERT INTO recipe_nutrition (recipe_id, serving_basis, '
       'calories_per_serving, nutrients, total_grams, matched_count, '
       'total_count, status, ingredients_hash, computed_at, layout_seq, '
-      'totals, basis_set) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'totals, basis_set, line_sums) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT(recipe_id) DO UPDATE SET '
       'serving_basis = excluded.serving_basis, '
       'basis_set = excluded.basis_set, '
@@ -2354,7 +2355,7 @@ class SaltDatabase {
       'total_count = excluded.total_count, status = excluded.status, '
       'ingredients_hash = excluded.ingredients_hash, '
       'computed_at = excluded.computed_at, layout_seq = excluded.layout_seq, '
-      'totals = excluded.totals, '
+      'totals = excluded.totals, line_sums = excluded.line_sums, '
       'computing = CASE WHEN ? THEN MAX(computing - 1, 0) ELSE computing END',
     ).execute([
       recipeId,
@@ -2370,6 +2371,7 @@ class SaltDatabase {
       layoutSeq,
       totalsJson,
       basisSet,
+      lineSumsJson,
       ending,
     ]);
   });
@@ -3794,6 +3796,7 @@ class RecipeNutritionRow {
     this.totalsJson,
     this.computing = 0,
     this.basisSet = false,
+    this.lineSumsJson,
   });
 
   /// Decodes a database row.
@@ -3812,6 +3815,7 @@ class RecipeNutritionRow {
     totalsJson: row['totals'] as String?,
     computing: row['computing'] as int,
     basisSet: row['basis_set'] == 1,
+    lineSumsJson: row['line_sums'] as String?,
   );
 
   /// How many writers hold an in-progress mark ([SaltDatabase
@@ -3863,6 +3867,11 @@ class RecipeNutritionRow {
   /// JSON: nutrient key -> the per-recipe total [nutrientsJson] divides by
   /// [servingBasis], unrounded (migration 015); null on a row written before.
   final String? totalsJson;
+
+  /// JSON: label line key -> its six batch sums {u, b, f, a, fg, hg}
+  /// (migration 024, v132); null on a row written before, or over a routed
+  /// child that stored none.
+  final String? lineSumsJson;
 }
 
 /// One tag with its recipe count and chip style.

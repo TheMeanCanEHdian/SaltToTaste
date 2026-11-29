@@ -165,7 +165,8 @@ void keys() {
     // RE-PIN (PB2b batch, v125): matcherVersion 111 (was 110).
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
-    expect(matcherVersion, 113);
+    // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
+    expect(matcherVersion, 114);
   });
 
   test('P2 (S): the kind word on the decision key — any case, the whole '

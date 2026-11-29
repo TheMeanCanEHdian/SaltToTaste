@@ -27,7 +27,8 @@
     "trans": {
       "label": "Trans Fat",
       "amount": 0.01,
-      "unit": "g"
+      "unit": "g",
+      "unread_share": 0.9544
     },
     "monounsaturated": {
       "label": "Monounsaturated Fat",

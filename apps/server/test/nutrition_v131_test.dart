@@ -53,8 +53,9 @@ import 'support/fdc_fixtures.dart';
 final _fx = FixtureProvider(pending: pendingSearches);
 
 void main() {
-  test('matcherVersion 113', () {
-    expect(matcherVersion, 113);
+  test('matcherVersion 114', () {
+    // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
+    expect(matcherVersion, 114);
   });
   synthesized();
   group(

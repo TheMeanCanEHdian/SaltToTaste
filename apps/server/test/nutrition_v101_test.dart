@@ -508,7 +508,9 @@ const _kibbehHash =
     // the tip with 111 put back gives 54a07615).
     // RE-PIN (P9b batch, v131): matcherVersion 113 alone (was bfe1761c…;
     // the base 8e86d7a, at 112, gives bfe1761c).
-    'c1f5b1a52086c4f43216ae263c2b8e285676ec46c2cc2233379a9a800e4f151d';
+    // RE-PIN (PB3 batch, v132): matcherVersion 114 alone (was c1f5b1a5…;
+    // the base bdb83f0, at 113, gives c1f5b1a5).
+    'de700cf975c60fd56d00b28868c3e5373bf5303cbcce3cdbe64972b8321581b2';
 
 /// U7 (LOW; Sonnet S1): `defatsSentence` had no negation guard — 0492's
 /// "(do not skim the fat from the liquid)" counted as skimming, so a person
@@ -1025,8 +1027,9 @@ void person() {
     final raw = sqlite3.open(path);
     // RE-PIN (fix103 batch, v103): migration 022 (U5's held_on) — was 21.
     // RE-PIN (YL1 batch, v128): migration 023 (basis_set) — was 22.
-    expect(migrations, hasLength(23));
-    expect(raw.select('PRAGMA user_version').first.columnAt(0), 23);
+    // RE-PIN (PB3 batch, v132): migration 024 (line_sums) — was 23.
+    expect(migrations, hasLength(24));
+    expect(raw.select('PRAGMA user_version').first.columnAt(0), 24);
     final cols = {
       for (final c in raw.select('PRAGMA table_info(ingredient_decisions)'))
         c['name']: (c['type'], c['notnull'], c['dflt_value']),

@@ -1,0 +1,721 @@
+<title>Label Line Marks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --bg: #faf8f7; --surface: #ffffff; --fg: #231c1b; --muted: #6b5f5d; --line: #e4dcda;
+    --accent: #960000; --accent-soft: #f6e9e8; --ok: #2f6b3a; --chip: #efe9e7; --hl: #fff3c4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #171312; --surface: #211b1a; --fg: #f1eae8; --muted: #b1a4a1; --line: #3a302e;
+      --accent: #e0736f; --accent-soft: #33201f; --ok: #86c592; --chip: #2c2423; --hl: #fff3c4; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #171312; --surface: #211b1a; --fg: #f1eae8; --muted: #b1a4a1; --line: #3a302e;
+    --accent: #e0736f; --accent-soft: #33201f; --ok: #86c592; --chip: #2c2423; --hl: #fff3c4; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: 'Open Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.55; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 22px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
+  h2 { font-size: 18px; margin: 0; text-wrap: balance; }
+  h3 { font-size: 15px; margin: 0; }
+  p { margin: 0; max-width: 72ch; }
+  .lede { color: var(--muted); }
+  .ask { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 16px; border-radius: 4px; display: flex; flex-direction: column; gap: 14px; }
+  .ask > p b { color: var(--accent); }
+  .q { display: flex; flex-direction: column; gap: 8px; }
+  .q h3 { color: var(--accent); }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .kicker { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .count { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 600; margin-left: 6px; vertical-align: 2px; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: var(--chip); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+  figure.pair { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+  figcaption { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  figcaption b { color: var(--fg); }
+  .cols { display: flex; flex-wrap: wrap; gap: 18px; }
+  .cols > div { flex: 1 1 280px; min-width: 0; max-width: 340px; display: flex; flex-direction: column; gap: 6px; }
+  .cap { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+  .cap.prop { color: var(--ok); }
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opt { flex: 1 1 240px; min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .opt.rec { border-color: var(--ok); border-width: 2px; }
+  .opt .tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .opt.rec .tag { color: var(--ok); }
+  .opt .n { font-size: 12.5px; color: var(--muted); }
+  ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; max-width: 72ch; }
+  .foot { color: var(--muted); font-size: 13px; }
+  .scroll { overflow-x: auto; max-width: 100%; }
+  table { border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 190px; }
+  th { font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  tr.rec td { background: var(--accent-soft); font-weight: 600; }
+  details { border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  /* The label: the app's _FdaLabel — black on white in both themes (the regulation label IS the design). */
+  .nf { background: #fff; color: #000; border: 1.5px solid #000; padding: 10px 12px 12px; font-family: 'Arimo', Arial, Helvetica, sans-serif; font-size: 12.5px; line-height: 1.35; }
+  .nf-title { font-size: 26px; font-weight: 700; line-height: 1.05; -webkit-text-stroke: .6px #000; }
+  .nf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .nf-tag { border: 1.2px solid #000; border-radius: 4px; padding: 0 5px; font-size: 10.5px; font-weight: 700; line-height: 1.5; }
+  .nf-why { color: #333; font-size: 11px; margin: 2px 0 3px; }
+  .nf-size { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+  .r8 { height: 8px; background: #000; margin: 4px 0; }
+  .r4 { height: 4px; background: #000; margin: 4px 0; }
+  .nf-amount { font-size: 10.5px; font-weight: 700; }
+  .nf-cal { display: flex; justify-content: space-between; align-items: flex-end; font-weight: 700; }
+  .nf-cal span:first-child { font-size: 21px; -webkit-text-stroke: .4px #000; }
+  .nf-cal span:last-child { font-size: 30px; line-height: 1; -webkit-text-stroke: .5px #000; }
+  .nf-dvh { text-align: right; font-size: 10.5px; font-weight: 700; }
+  .nr { display: flex; align-items: flex-start; gap: 8px; border-top: 1px solid #000; padding: 2px 0; }
+  .nr .nm { flex: 1; min-width: 0; }
+  .nr .nm b { font-weight: 700; }
+  .nr .am { font-weight: 400; }
+  .nr .dv { width: 44px; flex: none; text-align: right; font-weight: 700; }
+  .nr.i1 { padding-left: 14px; }
+  .nr.mk .am { background: var(--hl); }
+  .nf-fn { padding-top: 4px; font-size: 9.5px; }
+  .nf-key { padding-top: 3px; font-size: 9.5px; }
+  .nf-key span { background: var(--hl); }
+  .nf-hint { border-top: 1px solid #000; padding-top: 3px; margin-top: 4px; font-size: 11px; background: var(--hl); }
+  .nf-bar { margin-top: 8px; border-top: 1px solid #000; padding: 6px 0 0; text-align: center; font-size: 11px; font-weight: 700; }
+  .below { font-size: 11.5px; color: var(--muted); }
+  .below .new { background: var(--hl); color: #000; }
+  .legend span { background: var(--hl); color: #000; padding: 0 3px; }
+</style>
+<div class="wrap">
+  <div class="kicker">SaltToTaste · Nutrition Facts mockup · 2026-11-21 · for approval, nothing is built</div>
+  <h1>Marking label lines that are missing ingredients or use borrowed figures</h1>
+  <p class="lede">In the latest build (v125: committed, not yet deployed, so the app you run still shows older figures), when USDA lists no amount of a nutrient for an ingredient, the label borrows the amount from a similar food (unsalted butter takes salted butter’s trans fat). Where no similar food is listed, the ingredient still adds nothing to that line, so the line is too low. On 2026-11-17 you chose to mark those lines, mockup first: “A "≥" mark and one footnote where a meaningful share of a line is unknown”. This is that mockup. “Today” below means the latest build. Every label below is a real recipe with its real figures. <span class="legend"><span>Yellow</span> only shows what is new; the app would not highlight it.</span></p>
+
+  <div class="ask">
+    <p><b>What I need from you:</b> one answer to each of the five questions. My recommendation is listed first and outlined in green. The counts are out of 1,198 recipes.</p>
+    <div class="q"><h3>1 · Which lines get “≥”?</h3>
+      <div class="opts">
+        <div class="opt rec"><span class="tag">A — recommended</span><b>When a quarter or more is missing</b><span>A line is marked when ingredients that list no amount make up a quarter or more of what the line is part of: the fat for saturated and trans fat, the carbohydrate for fiber and sugars, and the ingredients’ weight for the other lines.</span><span class="n">633 recipes. Trans fat accounts for most of them: 617 recipes have a marked trans fat line, and only 103 have a mark on any other line.</span></div>
+        <div class="opt"><span class="tag">B</span><b>When a tenth or more is missing</b><span>The same rule with a lower cutoff.</span><span class="n">819 recipes (162 with a mark on a line other than trans fat).</span></div>
+        <div class="opt"><span class="tag">C</span><b>Whenever any ingredient is missing</b><span>Any ingredient that lists no amount marks the line. A missing figure is ignored only when it can’t matter: a nearly fat-free food with no saturated or trans fat, or a nearly carbohydrate-free food with no fiber or sugars.</span><span class="n">1,100 recipes (415 other than trans fat).</span></div>
+        <div class="opt"><span class="tag">D</span><b>As A, but never on Trans Fat</b><span>Many ingredients list no trans fat at all (none of USDA’s survey foods do, including its “vegetable oil”). Under this option the trans fat line is never marked.</span><span class="n">103 recipes.</span></div>
+      </div></div>
+    <div class="q"><h3>2 · What about borrowed figures (“≈”)?</h3>
+      <div class="opts">
+        <div class="opt rec"><span class="tag">A — recommended</span><b>No mark on the line; one sentence under the label</b><span>“Computed from USDA FoodData Central. Some amounts use a similar food’s figures.” Every number on the label is already an estimate, and the borrowed figures I measured land close on average. Marking them line by line would put a mark on most labels.</span><span class="n">The sentence appears on 1,107 recipes, the ones where a borrowed figure adds to a line (1,126 use one at all, some only at zero).</span></div>
+        <div class="opt"><span class="tag">B</span><b>“≈” when half or more of a line is borrowed</b><span>“Dietary Fiber ≈4.1g”, explained in the label’s footnote.</span><span class="n">858 recipes, 699 of them on the trans fat line (unsalted butter is the largest borrowed figure on 376 of those).</span></div>
+        <div class="opt"><span class="tag">C</span><b>“≈” when a quarter or more is borrowed</b><span>The same, with a lower cutoff.</span><span class="n">962 recipes.</span></div>
+      </div>
+      <p class="foot">How close the borrowed figures are: I compared each borrowed amount against the ingredient’s own amount wherever USDA lists both. The typical ratio is between 1.00 and 1.10 for 9 of the 10 nutrients (vitamin D: 1.5, from only 8 pairs), but single foods vary: within 25% on 91% of the cholesterol pairs, 88% of saturated fat, 80% of potassium, 65% of fiber, 61% of calcium, 56% of sugars, 50% of iron, 45% of sodium, 35% of trans fat and 25% of vitamin D. The v125 note told you this mockup would also offer a mark for borrowed lines: that is B and C. If B or C wins, a line that is both missing and borrowed shows “≥”.</p></div>
+    <div class="q"><h3>3 · A marked line that rounds to zero</h3>
+      <div class="opts">
+        <div class="opt rec"><span class="tag">A — recommended</span><b>“not known”, with no %</b><span>“Trans Fat not known”. Under rule 1A, 348 lines on 322 recipes. Most are trans fat lines (308): the ingredients that do list trans fat add up to less than 0.05 g a serving, and a quarter or more of the fat comes from ingredients that list none. The line stays on the label, but its “0.0g” does not, and 37 of these lines lose a “0%”. <b>Your ruling touches this:</b> you ruled that “Trans Fat 0 g” from a borrowed figure alone is shown. On 17 recipes the trans fat comes from borrowed figures alone and prints 0; under 3A, 13 of them read “not known” instead, because a quarter or more of their fat lists no trans fat (under B they read “≥0.0g”). If those should keep a plain “0.0g”, say so and the rule will skip a line whose trans fat comes from borrowed figures alone.</span></div>
+        <div class="opt"><span class="tag">B</span><b>“≥0.0g”</b><span>Literally true, but it tells a cook nothing.</span></div>
+      </div></div>
+    <div class="q"><h3>4 · How the mark looks</h3>
+      <div class="opts">
+        <div class="opt rec"><span class="tag">A — recommended, your ruling</span><b>“≥” before the amount</b><span>“Total Sugars ≥4.1g”, with one line in the label’s footnote. A zero line reads “not known” in words (question 3) and adds a second footnote line, on the labels that have one. The app gives each marked line a spoken label (“at least 4.1 grams”) for screen readers.</span></div>
+        <div class="opt"><span class="tag">B</span><b>Words before the amount</b><span>“Total Sugars at least 4.1g”, with one footnote line per word used. Plainer, and screen readers say what is printed, but it changes the form you ruled.</span></div>
+        <div class="opt"><span class="tag">C</span><b>A dagger after the name</b><span>“Total Sugars† 4.1g”, with a † footnote. Looks like a regulation label, but it sits next to the % Daily Value’s own asterisk.</span></div>
+      </div>
+      <p class="foot">All three are drawn side by side for one recipe below (“Three ways to draw the mark”).</p></div>
+    <div class="q"><h3>5 · The folded label (recipes with a photo open folded)</h3>
+      <div class="opts">
+        <div class="opt rec"><span class="tag">A — recommended</span><b>No change</b><span>The marks sit on their lines, below the fold. Calories is never marked, and the “Partial: …” lines already shown above the fold are not affected.</span></div>
+        <div class="opt"><span class="tag">B</span><b>One line above the “Full nutrition facts” bar</b><span>“Some amounts below are incomplete.”, shown only when a line is marked.</span></div>
+      </div></div>
+  </div>
+
+  <section>
+    <div class="kicker">Eight real recipes <span class="count">today vs proposed</span></div>
+    <h2>Today and proposed, drawn as the app draws them</h2>
+    <p class="foot">“Today” is the latest build (v125, not yet deployed). Each “Proposed” label uses the recommended answers (1A, 2A, 3A, 4A). Where answer 2 matters, a third label shows option 2B (“≈”). The labels are drawn open. The match badge and the “Includes …” line under the label are unchanged and left out. The figure after each ingredient below is what it adds to the missing share: its fat or carbohydrate for a line measured against those, its weight otherwise.</p>
+    <figure class="pair"><figcaption><span><b>Best Beef Stew</b> — no mark: every line’s missing part is under a quarter, and no line is mostly borrowed. Only the sentence under the label is new.</span></figcaption><div class="cols"><div><div class="cap">Today (latest build)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>669g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>768</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">42.2g</span></span><span class="dv">54%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">16.3g</span></span><span class="dv">81%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">2.1g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">205mg</span></span><span class="dv">68%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">435mg</span></span><span class="dv">19%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">31.9g</span></span><span class="dv">12%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">4.8g</span></span><span class="dv">17%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">7.0g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">65.5g</span></span><span class="dv">131%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.3µg</span></span><span class="dv">2%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">107mg</span></span><span class="dv">8%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">8.3mg</span></span><span class="dv">46%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">1728mg</span></span><span class="dv">37%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div><div><div class="cap prop">Proposed (1A 2A 3A 4A)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>669g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>768</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">42.2g</span></span><span class="dv">54%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">16.3g</span></span><span class="dv">81%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">2.1g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">205mg</span></span><span class="dv">68%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">435mg</span></span><span class="dv">19%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">31.9g</span></span><span class="dv">12%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">4.8g</span></span><span class="dv">17%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">7.0g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">65.5g</span></span><span class="dv">131%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.3µg</span></span><span class="dv">2%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">107mg</span></span><span class="dv">8%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">8.3mg</span></span><span class="dv">46%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">1728mg</span></span><span class="dv">37%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central. <span class="new">Some amounts use a similar food’s figures.</span></div></div></div></figure>
+<figure class="pair"><figcaption><span><b>Vietnamese Beef Pho</b> — borrowed figures only. Under 2A only the sentence under the label is new; option B marks three lines.</span><span>Option B “Saturated Fat ≈”: 92% of the amount is borrowed: 1 (1-pound) boneless strip steak (454 g); 2 onions (220 g).</span><span>Option B “Trans Fat ≈”: 97% of the amount is borrowed: 1 (1-pound) boneless strip steak (454 g).</span><span>Option B “Vitamin D ≈”: 100% of the amount is borrowed: 1 (1-pound) boneless strip steak (454 g).</span></figcaption><div class="cols"><div><div class="cap">Today (latest build)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 4</span></div>
+<div class="nf-size"><span>Serving size</span><span>1021g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>707</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">14.3g</span></span><span class="dv">18%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">6.2g</span></span><span class="dv">31%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">0.8g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">65mg</span></span><span class="dv">22%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">3236mg</span></span><span class="dv">141%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">99.4g</span></span><span class="dv">36%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">3.1g</span></span><span class="dv">11%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">11.9g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">40.2g</span></span><span class="dv">80%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.1µg</span></span><span class="dv">1%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">72mg</span></span><span class="dv">6%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">3.4mg</span></span><span class="dv">19%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">731mg</span></span><span class="dv">16%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div><div><div class="cap prop">Proposed (1A 2A 3A 4A)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 4</span></div>
+<div class="nf-size"><span>Serving size</span><span>1021g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>707</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">14.3g</span></span><span class="dv">18%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">6.2g</span></span><span class="dv">31%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">0.8g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">65mg</span></span><span class="dv">22%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">3236mg</span></span><span class="dv">141%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">99.4g</span></span><span class="dv">36%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">3.1g</span></span><span class="dv">11%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">11.9g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">40.2g</span></span><span class="dv">80%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.1µg</span></span><span class="dv">1%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">72mg</span></span><span class="dv">6%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">3.4mg</span></span><span class="dv">19%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">731mg</span></span><span class="dv">16%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central. <span class="new">Some amounts use a similar food’s figures.</span></div></div><div><div class="cap">Option 2B — “≈”</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 4</span></div>
+<div class="nf-size"><span>Serving size</span><span>1021g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>707</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">14.3g</span></span><span class="dv">18%</span></div>
+<div class="nr i1 mk"><span class="nm">Saturated Fat <span class="am">≈6.2g</span></span><span class="dv">31%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat <span class="am">≈0.8g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">65mg</span></span><span class="dv">22%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">3236mg</span></span><span class="dv">141%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">99.4g</span></span><span class="dv">36%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">3.1g</span></span><span class="dv">11%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">11.9g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">40.2g</span></span><span class="dv">80%</span></div>
+<div class="r8"></div>
+<div class="nr mk"><span class="nm">Vitamin D <span class="am">≈0.1µg</span></span><span class="dv">1%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">72mg</span></span><span class="dv">6%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">3.4mg</span></span><span class="dv">19%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">731mg</span></span><span class="dv">16%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>≈ Part of this amount comes from a similar food’s figures.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div></div></figure>
+<figure class="pair"><figcaption><span><b>Best Ground Beef Chili</b> — “≥” on one line, not trans fat.</span><span>“Total Sugars ≥”: 28% of the recipe’s carbohydrate comes from ingredients that list no sugars: 6 dried ancho chiles (52 g of carbohydrate); 1 tablespoon ground coriander (3 g of carbohydrate).</span></figcaption><div class="cols"><div><div class="cap">Today (latest build)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 8</span></div>
+<div class="nf-size"><span>Serving size</span><span>263g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>393</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">21.6g</span></span><span class="dv">28%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">7.1g</span></span><span class="dv">35%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">1.0g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">77mg</span></span><span class="dv">26%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">877mg</span></span><span class="dv">38%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">24.6g</span></span><span class="dv">9%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">7.2g</span></span><span class="dv">26%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">4.1g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">26.7g</span></span><span class="dv">53%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.1µg</span></span><span class="dv">1%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">96mg</span></span><span class="dv">7%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">6.8mg</span></span><span class="dv">38%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">1010mg</span></span><span class="dv">22%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div><div><div class="cap prop">Proposed (1A 2A 3A 4A)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 8</span></div>
+<div class="nf-size"><span>Serving size</span><span>263g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>393</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">21.6g</span></span><span class="dv">28%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">7.1g</span></span><span class="dv">35%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">1.0g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">77mg</span></span><span class="dv">26%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">877mg</span></span><span class="dv">38%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">24.6g</span></span><span class="dv">9%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">7.2g</span></span><span class="dv">26%</span></div>
+<div class="nr i1 mk"><span class="nm">Total Sugars <span class="am">≥4.1g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">26.7g</span></span><span class="dv">53%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.1µg</span></span><span class="dv">1%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">96mg</span></span><span class="dv">7%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">6.8mg</span></span><span class="dv">38%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">1010mg</span></span><span class="dv">22%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>≥ Some ingredients list no amount of this nutrient, so the real amount may be higher.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central. <span class="new">Some amounts use a similar food’s figures.</span></div></div></div></figure>
+<figure class="pair"><figcaption><span><b>Paella</b> — “≥” and “not known” in one recipe (the trans fat line rounds to zero); under option 2B a third line would read “≈”.</span><span>“Trans Fat not known”: 72% of the recipe’s fat comes from ingredients that list no trans fat: 8 ounces Spanish chorizo (64 g of fat); 2 tablespoons olive oil (28 g of fat); 1 dozen mussels (5 g of fat).</span><span>Option B “Dietary Fiber ≈”: 63% of the amount is borrowed: 2 cups Valencia or Arborio rice (402 g); 1 (14.5-ounce) can diced tomatoes (222 g).</span><span>“Total Sugars ≥”: 82% of the recipe’s carbohydrate comes from ingredients that list no sugars: 2 cups Valencia or Arborio rice (318 g of carbohydrate).</span></figcaption><div class="cols"><div><div class="cap">Today (latest build)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>524g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>682</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">23.9g</span></span><span class="dv">31%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">6.1g</span></span><span class="dv">31%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">0.0g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">242mg</span></span><span class="dv">81%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">1006mg</span></span><span class="dv">44%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">65.1g</span></span><span class="dv">24%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">4.1g</span></span><span class="dv">15%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">4.1g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">49.5g</span></span><span class="dv">99%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.6µg</span></span><span class="dv">3%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">115mg</span></span><span class="dv">9%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">4.8mg</span></span><span class="dv">27%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">1057mg</span></span><span class="dv">23%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div><div><div class="cap prop">Proposed (1A 2A 3A 4A)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>524g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>682</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">23.9g</span></span><span class="dv">31%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">6.1g</span></span><span class="dv">31%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat <span class="am">not known</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">242mg</span></span><span class="dv">81%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">1006mg</span></span><span class="dv">44%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">65.1g</span></span><span class="dv">24%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">4.1g</span></span><span class="dv">15%</span></div>
+<div class="nr i1 mk"><span class="nm">Total Sugars <span class="am">≥4.1g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">49.5g</span></span><span class="dv">99%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.6µg</span></span><span class="dv">3%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">115mg</span></span><span class="dv">9%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">4.8mg</span></span><span class="dv">27%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">1057mg</span></span><span class="dv">23%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>≥ Some ingredients list no amount of this nutrient, so the real amount may be higher.</span></div>
+<div class="nf-key"><span>not known: too many ingredients list no amount of this nutrient to give one.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central. <span class="new">Some amounts use a similar food’s figures.</span></div></div><div><div class="cap">Option 2B — “≈”</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>524g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>682</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">23.9g</span></span><span class="dv">31%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">6.1g</span></span><span class="dv">31%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat <span class="am">not known</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">242mg</span></span><span class="dv">81%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">1006mg</span></span><span class="dv">44%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">65.1g</span></span><span class="dv">24%</span></div>
+<div class="nr i1 mk"><span class="nm">Dietary Fiber <span class="am">≈4.1g</span></span><span class="dv">15%</span></div>
+<div class="nr i1 mk"><span class="nm">Total Sugars <span class="am">≥4.1g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">49.5g</span></span><span class="dv">99%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.6µg</span></span><span class="dv">3%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">115mg</span></span><span class="dv">9%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">4.8mg</span></span><span class="dv">27%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">1057mg</span></span><span class="dv">23%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>≥ Some ingredients list no amount of this nutrient, so the real amount may be higher.</span></div>
+<div class="nf-key"><span>not known: too many ingredients list no amount of this nutrient to give one.</span></div>
+<div class="nf-key"><span>≈ Part of this amount comes from a similar food’s figures.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div></div></figure>
+<figure class="pair"><figcaption><span><b>Classic Chicken Noodle Soup</b> — trans fat that rounds to zero while most of the fat lists none.</span><span>“Trans Fat not known”: 91% of the recipe’s fat comes from ingredients that list no trans fat: 2 tablespoons chicken fat (26 g of fat); 1 (4-pound) whole chicken (10 g of fat); 1 tablespoon vegetable oil (5 g of fat).</span></figcaption><div class="cols"><div><div class="cap">Today (latest build)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>114g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>178</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">7.4g</span></span><span class="dv">10%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">2.0g</span></span><span class="dv">10%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">0.0g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">53mg</span></span><span class="dv">18%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">839mg</span></span><span class="dv">37%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">13.3g</span></span><span class="dv">5%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">1.4g</span></span><span class="dv">5%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">2.0g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">13.7g</span></span><span class="dv">28%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.3µg</span></span><span class="dv">2%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">26mg</span></span><span class="dv">2%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">1.4mg</span></span><span class="dv">8%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">255mg</span></span><span class="dv">5%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div><div><div class="cap prop">Proposed (1A 2A 3A 4A)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>114g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>178</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">7.4g</span></span><span class="dv">10%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">2.0g</span></span><span class="dv">10%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat <span class="am">not known</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">53mg</span></span><span class="dv">18%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">839mg</span></span><span class="dv">37%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">13.3g</span></span><span class="dv">5%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">1.4g</span></span><span class="dv">5%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">2.0g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">13.7g</span></span><span class="dv">28%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.3µg</span></span><span class="dv">2%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">26mg</span></span><span class="dv">2%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">1.4mg</span></span><span class="dv">8%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">255mg</span></span><span class="dv">5%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>not known: too many ingredients list no amount of this nutrient to give one.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central. <span class="new">Some amounts use a similar food’s figures.</span></div></div></div></figure>
+<figure class="pair"><figcaption><span><b>Our Favorite Chili</b> — trans fat “≥”: the recipe’s vegetable oil lists no trans fat.</span><span>“Trans Fat ≥”: 25% of the recipe’s fat comes from ingredients that list no trans fat: 3 tablespoons vegetable oil (42 g of fat); 2½ cups low-sodium chicken broth (4 g of fat); 3 tablespoons cornmeal (1 g of fat).</span></figcaption><div class="cols"><div><div class="cap">Today (latest build)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>604g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>727</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">31.4g</span></span><span class="dv">40%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">10.6g</span></span><span class="dv">53%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">0.9g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">180mg</span></span><span class="dv">60%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">346mg</span></span><span class="dv">15%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">47.4g</span></span><span class="dv">17%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">12.5g</span></span><span class="dv">45%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">7.9g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">67.6g</span></span><span class="dv">135%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.3µg</span></span><span class="dv">1%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">152mg</span></span><span class="dv">12%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">12.3mg</span></span><span class="dv">68%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">2146mg</span></span><span class="dv">46%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div><div><div class="cap prop">Proposed (1A 2A 3A 4A)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>604g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>727</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">31.4g</span></span><span class="dv">40%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">10.6g</span></span><span class="dv">53%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat <span class="am">≥0.9g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">180mg</span></span><span class="dv">60%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">346mg</span></span><span class="dv">15%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">47.4g</span></span><span class="dv">17%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">12.5g</span></span><span class="dv">45%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">7.9g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">67.6g</span></span><span class="dv">135%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.3µg</span></span><span class="dv">1%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">152mg</span></span><span class="dv">12%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">12.3mg</span></span><span class="dv">68%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">2146mg</span></span><span class="dv">46%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>≥ Some ingredients list no amount of this nutrient, so the real amount may be higher.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central. <span class="new">Some amounts use a similar food’s figures.</span></div></div></div></figure>
+<figure class="pair"><figcaption><span><b>Classic Banana Bread</b> — a per-batch label (the whole loaf), with a line that is both missing and borrowed.</span><span>“Trans Fat ≥”: 60% of the recipe’s fat comes from ingredients that list no trans fat: 1¼ cup walnuts (113 g of fat); 2 cups (10 ounces) unbleached all-purpose flour (4 g of fat); ¼ cup plain yogurt (3 g of fat).</span><span>Under option B this line is also 100% borrowed (6 tablespoons (¾ stick) unsalted butter (85 g); 2 large eggs (100 g)); “≥” wins.</span></figcaption><div class="cols"><div><div class="cap">Today (latest build)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 1</span><span class="nf-tag">per batch</span></div>
+<div class="nf-why">The recipe says &quot;MAKES ONE 9-INCH LOAF&quot;, so one serving is the whole 9-inch loaf.</div>
+<div class="nf-size"><span>Serving size</span><span>1206g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>3852</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">200.8g</span></span><span class="dv">258%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">58.4g</span></span><span class="dv">292%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">2.8g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">603mg</span></span><span class="dv">201%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">2283mg</span></span><span class="dv">99%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">459.9g</span></span><span class="dv">167%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">22.1g</span></span><span class="dv">79%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">212.8g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">78.9g</span></span><span class="dv">158%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">2.9µg</span></span><span class="dv">15%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">369mg</span></span><span class="dv">28%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">20.8mg</span></span><span class="dv">115%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">2487mg</span></span><span class="dv">53%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div><div><div class="cap prop">Proposed (1A 2A 3A 4A)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 1</span><span class="nf-tag">per batch</span></div>
+<div class="nf-why">The recipe says &quot;MAKES ONE 9-INCH LOAF&quot;, so one serving is the whole 9-inch loaf.</div>
+<div class="nf-size"><span>Serving size</span><span>1206g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>3852</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">200.8g</span></span><span class="dv">258%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">58.4g</span></span><span class="dv">292%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat <span class="am">≥2.8g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">603mg</span></span><span class="dv">201%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">2283mg</span></span><span class="dv">99%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">459.9g</span></span><span class="dv">167%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">22.1g</span></span><span class="dv">79%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">212.8g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">78.9g</span></span><span class="dv">158%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">2.9µg</span></span><span class="dv">15%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">369mg</span></span><span class="dv">28%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">20.8mg</span></span><span class="dv">115%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">2487mg</span></span><span class="dv">53%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>≥ Some ingredients list no amount of this nutrient, so the real amount may be higher.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central. <span class="new">Some amounts use a similar food’s figures.</span></div></div><div><div class="cap">Option 2B — “≈”</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 1</span><span class="nf-tag">per batch</span></div>
+<div class="nf-why">The recipe says &quot;MAKES ONE 9-INCH LOAF&quot;, so one serving is the whole 9-inch loaf.</div>
+<div class="nf-size"><span>Serving size</span><span>1206g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>3852</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">200.8g</span></span><span class="dv">258%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">58.4g</span></span><span class="dv">292%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat <span class="am">≥2.8g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">603mg</span></span><span class="dv">201%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">2283mg</span></span><span class="dv">99%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">459.9g</span></span><span class="dv">167%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">22.1g</span></span><span class="dv">79%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">212.8g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">78.9g</span></span><span class="dv">158%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">2.9µg</span></span><span class="dv">15%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">369mg</span></span><span class="dv">28%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">20.8mg</span></span><span class="dv">115%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">2487mg</span></span><span class="dv">53%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>≥ Some ingredients list no amount of this nutrient, so the real amount may be higher.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div></div></figure>
+<figure class="pair"><figcaption><span><b>Peruvian Roast Chicken with Garlic and Lime</b> — the mark comes from a part of the recipe: its own Spicy Mayonnaise section. The app opens this label folded (the recipe has a photo); it is drawn open here.</span><span>“Trans Fat ≥”: 62% of the recipe’s fat comes from ingredients that list no trans fat: 1 cup vegetable oil (224 g of fat, in the Spicy Mayonnaise); 3 tablespoons extra-virgin olive oil (40 g of fat); 1 tablespoon ground cumin (1 g of fat).</span></figcaption><div class="cols"><div><div class="cap">Today (latest build)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 3</span></div>
+<div class="nf-size"><span>Serving size</span><span>511g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>1614</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">142.6g</span></span><span class="dv">183%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">27.4g</span></span><span class="dv">137%</span></div>
+<div class="nr i1"><span class="nm"><i>Trans</i> Fat <span class="am">0.3g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">327mg</span></span><span class="dv">109%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">2837mg</span></span><span class="dv">123%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">12.9g</span></span><span class="dv">5%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">2.3g</span></span><span class="dv">8%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">5.3g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">67.9g</span></span><span class="dv">136%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">1.1µg</span></span><span class="dv">6%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">115mg</span></span><span class="dv">9%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">6.3mg</span></span><span class="dv">35%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">873mg</span></span><span class="dv">19%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central</div></div><div><div class="cap prop">Proposed (1A 2A 3A 4A)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 3</span></div>
+<div class="nf-size"><span>Serving size</span><span>511g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>1614</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">142.6g</span></span><span class="dv">183%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">27.4g</span></span><span class="dv">137%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat <span class="am">≥0.3g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">327mg</span></span><span class="dv">109%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">2837mg</span></span><span class="dv">123%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">12.9g</span></span><span class="dv">5%</span></div>
+<div class="nr i1"><span class="nm">Dietary Fiber <span class="am">2.3g</span></span><span class="dv">8%</span></div>
+<div class="nr i1"><span class="nm">Total Sugars <span class="am">5.3g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">67.9g</span></span><span class="dv">136%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">1.1µg</span></span><span class="dv">6%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">115mg</span></span><span class="dv">9%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">6.3mg</span></span><span class="dv">35%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">873mg</span></span><span class="dv">19%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>≥ Some ingredients list no amount of this nutrient, so the real amount may be higher.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div><div class="below">Computed from USDA FoodData Central. <span class="new">Some amounts use a similar food’s figures.</span></div></div></div></figure>
+  </section>
+
+  <section>
+    <div class="kicker">Question 4</div>
+    <h2>Three ways to draw the mark</h2>
+    <p class="foot">Paella, drawn with option 2B so that all three kinds of mark appear (missing, “not known” and borrowed). Under 2A the borrowed line would show no mark.</p>
+    <div class="cols"><div><div class="cap prop">4A — “≥”, your ruling (recommended)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>524g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>682</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">23.9g</span></span><span class="dv">31%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">6.1g</span></span><span class="dv">31%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat <span class="am">not known</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">242mg</span></span><span class="dv">81%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">1006mg</span></span><span class="dv">44%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">65.1g</span></span><span class="dv">24%</span></div>
+<div class="nr i1 mk"><span class="nm">Dietary Fiber <span class="am">≈4.1g</span></span><span class="dv">15%</span></div>
+<div class="nr i1 mk"><span class="nm">Total Sugars <span class="am">≥4.1g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">49.5g</span></span><span class="dv">99%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.6µg</span></span><span class="dv">3%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">115mg</span></span><span class="dv">9%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">4.8mg</span></span><span class="dv">27%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">1057mg</span></span><span class="dv">23%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>≥ Some ingredients list no amount of this nutrient, so the real amount may be higher.</span></div>
+<div class="nf-key"><span>not known: too many ingredients list no amount of this nutrient to give one.</span></div>
+<div class="nf-key"><span>≈ Part of this amount comes from a similar food’s figures.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div></div><div><div class="cap">4B — words</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>524g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>682</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">23.9g</span></span><span class="dv">31%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">6.1g</span></span><span class="dv">31%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat <span class="am">not known</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">242mg</span></span><span class="dv">81%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">1006mg</span></span><span class="dv">44%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">65.1g</span></span><span class="dv">24%</span></div>
+<div class="nr i1 mk"><span class="nm">Dietary Fiber <span class="am">about 4.1g</span></span><span class="dv">15%</span></div>
+<div class="nr i1 mk"><span class="nm">Total Sugars <span class="am">at least 4.1g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">49.5g</span></span><span class="dv">99%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.6µg</span></span><span class="dv">3%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">115mg</span></span><span class="dv">9%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">4.8mg</span></span><span class="dv">27%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">1057mg</span></span><span class="dv">23%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>at least: some ingredients list no amount of this nutrient, so the real amount may be higher.</span></div>
+<div class="nf-key"><span>not known: too many ingredients list no amount of this nutrient to give one.</span></div>
+<div class="nf-key"><span>about: part of this amount comes from a similar food’s figures.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div></div><div><div class="cap">4C — dagger</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 6</span></div>
+<div class="nf-size"><span>Serving size</span><span>524g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>682</span></div>
+<div class="r4"></div><div class="nf-dvh">% Daily Value*</div>
+<div class="nr"><span class="nm"><b>Total Fat</b> <span class="am">23.9g</span></span><span class="dv">31%</span></div>
+<div class="nr i1"><span class="nm">Saturated Fat <span class="am">6.1g</span></span><span class="dv">31%</span></div>
+<div class="nr i1 mk"><span class="nm"><i>Trans</i> Fat† <span class="am">0.0g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b> <span class="am">242mg</span></span><span class="dv">81%</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b> <span class="am">1006mg</span></span><span class="dv">44%</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b> <span class="am">65.1g</span></span><span class="dv">24%</span></div>
+<div class="nr i1 mk"><span class="nm">Dietary Fiber‡ <span class="am">4.1g</span></span><span class="dv">15%</span></div>
+<div class="nr i1 mk"><span class="nm">Total Sugars† <span class="am">4.1g</span></span><span class="dv"></span></div>
+<div class="nr"><span class="nm"><b>Protein</b> <span class="am">49.5g</span></span><span class="dv">99%</span></div>
+<div class="r8"></div>
+<div class="nr"><span class="nm">Vitamin D <span class="am">0.6µg</span></span><span class="dv">3%</span></div>
+<div class="nr"><span class="nm">Calcium <span class="am">115mg</span></span><span class="dv">9%</span></div>
+<div class="nr"><span class="nm">Iron <span class="am">4.8mg</span></span><span class="dv">27%</span></div>
+<div class="nr"><span class="nm">Potassium <span class="am">1057mg</span></span><span class="dv">23%</span></div>
+<div class="r4"></div><div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-key"><span>† Some ingredients list no amount of this nutrient, so the real amount may be higher.</span></div>
+<div class="nf-key"><span>‡ Part of this amount comes from a similar food’s figures.</span></div>
+<div class="nf-bar">Hide details<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m18 15-6-6-6 6"/></svg></div></div></div></div>
+  </section>
+
+  <section>
+    <div class="kicker">Question 5</div>
+    <h2>The folded label</h2>
+    <p class="foot">Peruvian Roast Chicken with Garlic and Lime has a photo, so its label opens folded. Its Trans Fat line is marked under 1A.</p>
+    <div class="cols"><div><div class="cap">Today (latest build)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 3</span></div>
+<div class="nf-size"><span>Serving size</span><span>511g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>1614</span></div>
+<div class="nf-bar">Full nutrition facts<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m6 9 6 6 6-6"/></svg></div></div></div><div><div class="cap prop">5A — no change (recommended)</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 3</span></div>
+<div class="nf-size"><span>Serving size</span><span>511g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>1614</span></div>
+<div class="nf-bar">Full nutrition facts<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m6 9 6 6 6-6"/></svg></div></div></div><div><div class="cap">5B — one line above the bar</div><div class="nf">
+<div class="nf-title">Nutrition Facts</div>
+<div class="nf-head"><span>Per serving · serves 3</span></div>
+<div class="nf-size"><span>Serving size</span><span>511g</span></div>
+<div class="r8"></div><div class="nf-amount">Amount per serving</div>
+<div class="nf-cal"><span>Calories</span><span>1614</span></div>
+<div class="nf-hint">Some amounts below are incomplete.</div>
+<div class="nf-bar">Full nutrition facts<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" style="vertical-align:-1px;margin-left:5px"><path d="m6 9 6 6 6-6"/></svg></div></div></div></div>
+  </section>
+
+  <section>
+    <div class="kicker">The counts</div>
+    <h2>How many labels each rule marks</h2>
+    <p class="foot">A line counts only where the label draws it. The recipe pages draw only recipe labels; a section’s marks reach its recipe through the recipe line that uses it, and are counted there. Sections are listed separately below. The highlighted rows are the recommended rules.</p>
+    <h3>Recipes (1,198) — labels with the mark on that line</h3>
+    <div class="scroll"><table><thead><tr><th>Rule</th><th>Fat</th><th>Sat</th><th>Trans</th><th>Chol</th><th>Sodium</th><th>Carbs</th><th>Fiber</th><th>Sugars</th><th>Protein</th><th>Vit D</th><th>Ca</th><th>Fe</th><th>K</th><th>Any line</th></tr></thead><tbody><tr><td>“≥”: any lacking row</td><td>0</td><td>42</td><td>1134</td><td>57</td><td>0</td><td>0</td><td>85</td><td>366</td><td>0</td><td>145</td><td>0</td><td>0</td><td>2</td><td>1137</td></tr><tr><td>“≥”: missing (the can’t-matter cases aside)</td><td>0</td><td>23</td><td>1090</td><td>57</td><td>0</td><td>0</td><td>38</td><td>332</td><td>0</td><td>145</td><td>0</td><td>0</td><td>2</td><td>1100</td></tr><tr><td>“≥”: missing (as before, cholesterol too)</td><td>0</td><td>23</td><td>1090</td><td>25</td><td>0</td><td>0</td><td>38</td><td>332</td><td>0</td><td>145</td><td>0</td><td>0</td><td>2</td><td>1100</td></tr><tr><td>“≥”: missing &gt;= 5% of grams</td><td>0</td><td>12</td><td>834</td><td>38</td><td>0</td><td>0</td><td>27</td><td>63</td><td>0</td><td>109</td><td>0</td><td>0</td><td>0</td><td>857</td></tr><tr><td>“≥”: missing &gt;= 10% of grams</td><td>0</td><td>7</td><td>701</td><td>26</td><td>0</td><td>0</td><td>23</td><td>47</td><td>0</td><td>98</td><td>0</td><td>0</td><td>0</td><td>735</td></tr><tr><td>“≥”: missing &gt;= 25% of grams</td><td>0</td><td>2</td><td>422</td><td>6</td><td>0</td><td>0</td><td>10</td><td>18</td><td>0</td><td>55</td><td>0</td><td>0</td><td>0</td><td>458</td></tr><tr><td>“≥”: missing &gt;= 5% of the base</td><td>0</td><td>6</td><td>905</td><td>38</td><td>0</td><td>0</td><td>27</td><td>94</td><td>0</td><td>109</td><td>0</td><td>0</td><td>0</td><td>924</td></tr><tr><td>“≥”: missing &gt;= 10% of the base</td><td>0</td><td>4</td><td>803</td><td>26</td><td>0</td><td>0</td><td>22</td><td>66</td><td>0</td><td>98</td><td>0</td><td>0</td><td>0</td><td>819</td></tr><tr class="rec"><td>“≥”: missing &gt;= 25% of the base</td><td>0</td><td>2</td><td>617</td><td>6</td><td>0</td><td>0</td><td>14</td><td>48</td><td>0</td><td>55</td><td>0</td><td>0</td><td>0</td><td>633</td></tr><tr><td>“≈”: any filled row</td><td>0</td><td>1027</td><td>1049</td><td>1038</td><td>553</td><td>0</td><td>857</td><td>946</td><td>0</td><td>1088</td><td>554</td><td>554</td><td>555</td><td>1126</td></tr><tr><td>“≈”: filled &gt;= 5% of the amount</td><td>0</td><td>192</td><td>804</td><td>189</td><td>39</td><td>0</td><td>508</td><td>400</td><td>0</td><td>580</td><td>199</td><td>81</td><td>57</td><td>1050</td></tr><tr><td>“≈”: filled &gt;= 10% of the amount</td><td>0</td><td>118</td><td>791</td><td>183</td><td>18</td><td>0</td><td>458</td><td>321</td><td>0</td><td>563</td><td>84</td><td>43</td><td>30</td><td>1024</td></tr><tr><td>“≈”: filled &gt;= 25% of the amount</td><td>0</td><td>71</td><td>762</td><td>147</td><td>9</td><td>0</td><td>361</td><td>196</td><td>0</td><td>499</td><td>19</td><td>11</td><td>9</td><td>962</td></tr><tr><td>“≈”: filled &gt;= 50% of the amount</td><td>0</td><td>51</td><td>699</td><td>104</td><td>5</td><td>0</td><td>234</td><td>94</td><td>0</td><td>406</td><td>7</td><td>7</td><td>2</td><td>858</td></tr><tr><td>Lines the label draws (labels)</td><td>1191</td><td>1191</td><td>1178</td><td>1191</td><td>1191</td><td>1191</td><td>1191</td><td>1191</td><td>1191</td><td>1190</td><td>1191</td><td>1191</td><td>1191</td><td>1198</td></tr></tbody></table></div>
+    <h3>Both answers together — recipes</h3>
+    <div class="scroll"><table><thead><tr><th>“≥” rule</th><th>“≈” rule</th><th>Labels marked</th><th>“≥” only</th><th>“≈” only</th><th>both</th><th>marked, trans fat aside</th><th>trans fat and vitamin D aside</th><th>median marked lines</th><th>most</th><th>“not known” lines</th><th>lines both</th></tr></thead><tbody><tr><td>quarter of the base</td><td>quarter borrowed</td><td>1081</td><td>237</td><td>448</td><td>396</td><td>796</td><td>618</td><td>2</td><td>8</td><td>348</td><td>408</td></tr><tr><td>quarter of the base</td><td>half borrowed</td><td>1024</td><td>345</td><td>391</td><td>288</td><td>628</td><td>416</td><td>2</td><td>7</td><td>348</td><td>376</td></tr><tr><td>quarter of the base</td><td>tenth borrowed</td><td>1105</td><td>183</td><td>472</td><td>450</td><td>906</td><td>781</td><td>2</td><td>10</td><td>348</td><td>452</td></tr><tr class="rec"><td>quarter of the base</td><td>none (2A)</td><td>633</td><td>633</td><td>0</td><td>0</td><td>103</td><td>56</td><td>1</td><td>4</td><td>348</td><td>0</td></tr><tr><td>tenth of the base</td><td>quarter borrowed</td><td>1118</td><td>321</td><td>299</td><td>498</td><td>821</td><td>638</td><td>2</td><td>8</td><td>375</td><td>558</td></tr><tr><td>tenth of the base</td><td>half borrowed</td><td>1084</td><td>461</td><td>265</td><td>358</td><td>662</td><td>445</td><td>2</td><td>7</td><td>375</td><td>504</td></tr><tr><td>tenth of the base</td><td>tenth borrowed</td><td>1128</td><td>241</td><td>309</td><td>578</td><td>922</td><td>795</td><td>2.5</td><td>10</td><td>375</td><td>606</td></tr><tr><td>tenth of the base</td><td>none (2A)</td><td>819</td><td>819</td><td>0</td><td>0</td><td>162</td><td>94</td><td>1</td><td>5</td><td>375</td><td>0</td></tr><tr><td>quarter of the weight</td><td>quarter borrowed</td><td>1029</td><td>171</td><td>571</td><td>287</td><td>787</td><td>604</td><td>2</td><td>8</td><td>191</td><td>332</td></tr><tr><td>quarter of the weight</td><td>half borrowed</td><td>956</td><td>266</td><td>498</td><td>192</td><td>611</td><td>393</td><td>2</td><td>7</td><td>191</td><td>308</td></tr><tr><td>quarter of the weight</td><td>tenth borrowed</td><td>1073</td><td>125</td><td>615</td><td>333</td><td>899</td><td>772</td><td>2</td><td>10</td><td>191</td><td>354</td></tr><tr><td>quarter of the weight</td><td>none (2A)</td><td>458</td><td>458</td><td>0</td><td>0</td><td>74</td><td>26</td><td>1</td><td>4</td><td>191</td><td>0</td></tr><tr><td>any missing</td><td>quarter borrowed</td><td>1162</td><td>455</td><td>62</td><td>645</td><td>910</td><td>770</td><td>2</td><td>8</td><td>408</td><td>840</td></tr><tr><td>any missing</td><td>half borrowed</td><td>1155</td><td>625</td><td>55</td><td>475</td><td>799</td><td>643</td><td>2</td><td>7</td><td>408</td><td>721</td></tr><tr><td>any missing</td><td>tenth borrowed</td><td>1165</td><td>340</td><td>65</td><td>760</td><td>984</td><td>885</td><td>3</td><td>10</td><td>408</td><td>946</td></tr><tr><td>any missing</td><td>none (2A)</td><td>1100</td><td>1100</td><td>0</td><td>0</td><td>415</td><td>362</td><td>1</td><td>6</td><td>408</td><td>0</td></tr></tbody></table></div>
+    <details><summary>Sections (144)</summary><div class="scroll"><table><thead><tr><th>Rule</th><th>Fat</th><th>Sat</th><th>Trans</th><th>Chol</th><th>Sodium</th><th>Carbs</th><th>Fiber</th><th>Sugars</th><th>Protein</th><th>Vit D</th><th>Ca</th><th>Fe</th><th>K</th><th>Any line</th></tr></thead><tbody><tr><td>“≥”: any lacking row</td><td>0</td><td>8</td><td>130</td><td>12</td><td>0</td><td>0</td><td>8</td><td>33</td><td>0</td><td>13</td><td>0</td><td>0</td><td>0</td><td>136</td></tr><tr><td>“≥”: missing (the can’t-matter cases aside)</td><td>0</td><td>7</td><td>112</td><td>12</td><td>0</td><td>0</td><td>8</td><td>33</td><td>0</td><td>13</td><td>0</td><td>0</td><td>0</td><td>119</td></tr><tr><td>“≥”: missing (as before, cholesterol too)</td><td>0</td><td>7</td><td>112</td><td>7</td><td>0</td><td>0</td><td>8</td><td>33</td><td>0</td><td>13</td><td>0</td><td>0</td><td>0</td><td>118</td></tr><tr><td>“≥”: missing &gt;= 5% of grams</td><td>0</td><td>7</td><td>86</td><td>11</td><td>0</td><td>0</td><td>7</td><td>13</td><td>0</td><td>11</td><td>0</td><td>0</td><td>0</td><td>90</td></tr><tr><td>“≥”: missing &gt;= 10% of grams</td><td>0</td><td>5</td><td>73</td><td>8</td><td>0</td><td>0</td><td>5</td><td>10</td><td>0</td><td>7</td><td>0</td><td>0</td><td>0</td><td>78</td></tr><tr><td>“≥”: missing &gt;= 25% of grams</td><td>0</td><td>1</td><td>53</td><td>2</td><td>0</td><td>0</td><td>3</td><td>9</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>57</td></tr><tr><td>“≥”: missing &gt;= 5% of the base</td><td>0</td><td>3</td><td>88</td><td>11</td><td>0</td><td>0</td><td>6</td><td>18</td><td>0</td><td>11</td><td>0</td><td>0</td><td>0</td><td>97</td></tr><tr><td>“≥”: missing &gt;= 10% of the base</td><td>0</td><td>2</td><td>83</td><td>8</td><td>0</td><td>0</td><td>3</td><td>13</td><td>0</td><td>7</td><td>0</td><td>0</td><td>0</td><td>91</td></tr><tr class="rec"><td>“≥”: missing &gt;= 25% of the base</td><td>0</td><td>2</td><td>78</td><td>2</td><td>0</td><td>0</td><td>0</td><td>8</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>81</td></tr><tr><td>“≈”: any filled row</td><td>0</td><td>90</td><td>90</td><td>101</td><td>51</td><td>0</td><td>46</td><td>79</td><td>0</td><td>106</td><td>51</td><td>51</td><td>51</td><td>114</td></tr><tr><td>“≈”: filled &gt;= 5% of the amount</td><td>0</td><td>28</td><td>79</td><td>53</td><td>6</td><td>0</td><td>18</td><td>32</td><td>0</td><td>72</td><td>43</td><td>23</td><td>30</td><td>108</td></tr><tr><td>“≈”: filled &gt;= 10% of the amount</td><td>0</td><td>18</td><td>74</td><td>43</td><td>5</td><td>0</td><td>17</td><td>26</td><td>0</td><td>59</td><td>34</td><td>16</td><td>17</td><td>100</td></tr><tr><td>“≈”: filled &gt;= 25% of the amount</td><td>0</td><td>12</td><td>68</td><td>27</td><td>3</td><td>0</td><td>14</td><td>19</td><td>0</td><td>42</td><td>11</td><td>6</td><td>9</td><td>87</td></tr><tr><td>“≈”: filled &gt;= 50% of the amount</td><td>0</td><td>10</td><td>54</td><td>20</td><td>1</td><td>0</td><td>13</td><td>8</td><td>0</td><td>32</td><td>4</td><td>1</td><td>2</td><td>72</td></tr><tr><td>Lines the label draws (labels)</td><td>144</td><td>144</td><td>138</td><td>144</td><td>144</td><td>144</td><td>144</td><td>144</td><td>144</td><td>144</td><td>144</td><td>144</td><td>144</td><td>144</td></tr></tbody></table></div></details>
+    <details><summary>How each count is measured</summary>
+      <ul>
+        <li><b>Counted ingredients</b> are the ones the label adds up today (the server’s own rule: skipped, held and unweighed lines are left out). An ingredient used through a sub-recipe or a section counts that recipe’s ingredients, scaled by the share used.</li>
+        <li><b>Missing</b> means the ingredient’s USDA entry lists no amount for that line and the similar-food table has none either. It doesn’t count as missing when it can’t matter: no saturated or trans fat on a food with under 0.5 g of fat per 100 g, or no fiber or sugars on a food with under 1 g of carbohydrate per 100 g.</li>
+        <li><b>“A quarter of the base”</b> is the missing ingredients’ fat (for saturated and trans fat) or carbohydrate (for fiber and sugars) as a share of the recipe’s fat or carbohydrate; for the other lines it is their weight as a share of the counted weight.</li>
+        <li><b>Borrowed share</b> is the part of a line’s amount that comes from a similar food. When a line is 0, it is the borrowed ingredients’ share of the weight that reports the line.</li>
+        <li>The figures come from today’s code, replayed on the reference database, and my model reproduces the stored totals exactly on 1,326 of 1,342 labels. The other 16 are recipes where braising subtracts fat, so only their fat lines differ slightly; their marks are unaffected.</li>
+      </ul></details>
+  </section>
+
+  <section>
+    <div class="kicker">What does not change</div>
+    <ul>
+      <li>No amount on any label changes, except that a “not known” line prints no amount and no % (348 lines on 322 recipes under 1A). Otherwise the marks only add a sign.</li>
+      <li>Calories is never marked. Under every rule, Total Fat, Total Carbohydrate, Protein, Sodium, Calcium and Iron never get “≥”, because every counted ingredient lists them.</li>
+      <li>Trans Fat is still shown on every label that shows it today, at zero too (your ruling), except where question 3 makes a zero line read “not known”. There is still no Added Sugars line, and fiber is still the classic figure.</li>
+      <li>The “Partial: …” lines above the fold, the “Served with … — not counted.” lines, the match badge, and the “per batch” tag and line keep their wording.</li>
+      <li>The % Daily Value numbers stay as they are, except on a “not known” line, which shows no %.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="kicker">What it takes to build (after your approval)</div>
+    <ul>
+      <li><b>Server, the totals.</b> While it adds up a recipe, the server also keeps, for each line, the counted weight, the missing part (its weight, and its fat or carbohydrate for the four lines that have a base) and the borrowed amount. A recipe used inside another passes those sums up, scaled by the share used. Where they are kept is a question for the build: in a new column (one migration), or inside the per-serving data the server already stores (no migration: a parent restates a sub-recipe’s missing fat or carbohydrate from the sub-recipe’s share and its stored totals). The matcher version goes up by one, so every recipe is recomputed in the single deploy.</li>
+<li><b>Server, the API.</b> Each <code>per_serving</code> entry of <code>GET /api/v1/recipes/{idOrSlug}/nutrition</code> (and <code>?section=</code>) gains two keys that only add information: <code>unread_share</code> (0–1, the missing share of the line’s base) and <code>filled_share</code> (0–1, the borrowed share of its amount), each present only when it is above 0. docs/API.md is updated in the same commit.</li>
+<li><b>App.</b> <code>NutrientValue</code> gains the two shares. <code>_row</code> puts “≥” before a marked amount and gives the line a spoken label (“Total Sugars, at least 4.1 grams”), writes “not known” and blanks the % when the printed amount is zero, and the footnote gains its line (two where a “not known” line appears too). <code>NutritionPanel</code>’s “Computed from USDA FoodData Central” line gains its sentence. The cutoff (a quarter) is one constant. No other string changes.</li>
+<li><b>Tests.</b> Server: a new test file that checks every line’s two shares, built directly from the stored rows of real recipes (the way v125’s file checks the totals), plus the can’t-matter cases (fat under 0.5 g, carbohydrate under 1 g), the scaling through a sub-recipe, and the GET’s new keys. The usual matcher-version re-pins. 9 nutrition contract goldens carry <code>per_serving</code>; each gains the keys on its marked or borrowed lines only, so up to 9 move. App: widget tests for each mark, the zero line, each footnote line and the sentence; <code>nutrition_label_collapse_test.dart</code> (it pins four of the label’s line names) is re-checked.</li>
+<li>Size, as an estimate: one engine change on the server (plus a migration if the shares get a column of their own), two app files, two new test files; docs/API.md and docs/IMPLEMENTATION.md, and this page copied into docs/mockups/ once approved. Built as one matcher batch with its own gate, then shipped with the single deploy at the end.</li>
+    </ul>
+  </section>
+</div>

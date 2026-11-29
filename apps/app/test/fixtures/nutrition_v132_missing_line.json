@@ -1,0 +1,401 @@
+{
+ "pan-seared-salmon-steaks": {
+  "status": "partial",
+  "serving_basis": 4,
+  "basis_kind": "per_serving",
+  "basis_unit": null,
+  "yield_words": null,
+  "total_grams": 1048.6,
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 542.67,
+    "unit": "kcal",
+    "dv_percent": 27.1
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 35.47,
+    "unit": "g",
+    "dv_percent": 45.5
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 7.29,
+    "unit": "g",
+    "dv_percent": 36.5
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 135.23,
+    "unit": "mg",
+    "dv_percent": 45.1
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 160.74,
+    "unit": "mg",
+    "dv_percent": 7.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 0.0,
+    "unit": "g",
+    "dv_percent": 0.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 0.0,
+    "unit": "g",
+    "dv_percent": 0.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 0.0,
+    "unit": "g"
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 52.15,
+    "unit": "g",
+    "dv_percent": 104.3
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 28.07,
+    "unit": "µg",
+    "dv_percent": 140.3
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 20.41,
+    "unit": "mg",
+    "dv_percent": 1.6
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 0.9,
+    "unit": "mg",
+    "dv_percent": 5.0
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 928.73,
+    "unit": "mg",
+    "dv_percent": 19.8
+   }
+  }
+ },
+ "grilled-steak-tips": {
+  "status": "partial",
+  "serving_basis": 4,
+  "basis_kind": "per_serving",
+  "basis_unit": null,
+  "yield_words": null,
+  "total_grams": 907.2,
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 394.63,
+    "unit": "kcal",
+    "dv_percent": 19.7
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 21.57,
+    "unit": "g",
+    "dv_percent": 27.7
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 7.92,
+    "unit": "g",
+    "dv_percent": 39.6
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 154.22,
+    "unit": "mg",
+    "dv_percent": 51.4
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 115.67,
+    "unit": "mg",
+    "dv_percent": 5.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 0.0,
+    "unit": "g",
+    "dv_percent": 0.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 0.0,
+    "unit": "g",
+    "dv_percent": 0.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 0.0,
+    "unit": "g"
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 46.72,
+    "unit": "g",
+    "dv_percent": 93.4
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 56.7,
+    "unit": "mg",
+    "dv_percent": 4.4
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 3.33,
+    "unit": "mg",
+    "dv_percent": 18.5
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 709.87,
+    "unit": "mg",
+    "dv_percent": 15.1
+   }
+  }
+ },
+ "creamy-mushroom-soup#Sautéed Wild Mushrooms|0|skip": {
+  "status": "complete",
+  "serving_basis": 1,
+  "basis_kind": "per_batch",
+  "basis_unit": "batch",
+  "yield_words": "enough to garnish 6 to 8 bowls of soup",
+  "total_grams": 226.8,
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 82.53,
+    "unit": "kcal",
+    "dv_percent": 4.1
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 0.44,
+    "unit": "g",
+    "dv_percent": 0.6
+   },
+   "trans": {
+    "label": "Trans Fat",
+    "amount": 0.0,
+    "unit": "g",
+    "filled_share": 1.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 2.12,
+    "unit": "mg",
+    "dv_percent": 0.1
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 18.53,
+    "unit": "g",
+    "dv_percent": 6.7
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 9.45,
+    "unit": "g",
+    "dv_percent": 33.7
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 5.4,
+    "unit": "g",
+    "filled_share": 1.0
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 5.48,
+    "unit": "g",
+    "dv_percent": 11.0
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 0.13,
+    "unit": "µg",
+    "dv_percent": 0.6
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 1.74,
+    "unit": "mg",
+    "dv_percent": 0.1
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 0.33,
+    "unit": "mg",
+    "dv_percent": 1.8
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 551.11,
+    "unit": "mg",
+    "dv_percent": 11.7
+   }
+  }
+ },
+ "cold-brew-coffee-concentrate|0|confirm": {
+  "status": "complete",
+  "serving_basis": 1,
+  "basis_kind": "per_batch",
+  "basis_unit": "batch",
+  "yield_words": "about 1½ cups",
+  "total_grams": 255.1,
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 284.13,
+    "unit": "kcal",
+    "dv_percent": 14.2
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 2.65,
+    "unit": "g",
+    "dv_percent": 3.4
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 10.97,
+    "unit": "g",
+    "dv_percent": 39.2
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 65.06,
+    "unit": "g",
+    "dv_percent": 130.1
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 492.43,
+    "unit": "mg",
+    "dv_percent": 37.9
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 16.0,
+    "unit": "mg",
+    "dv_percent": 88.9
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 3801.67,
+    "unit": "mg",
+    "dv_percent": 80.9
+   }
+  }
+ },
+ "homemade-ricotta-cheese": {
+  "status": "partial",
+  "serving_basis": 2,
+  "basis_kind": "per_serving",
+  "basis_unit": "pound",
+  "yield_words": "about 2 pounds (4 cups)",
+  "total_grams": 0.0,
+  "per_serving": {}
+ },
+ "chraime#Tabil": {
+  "status": "complete",
+  "serving_basis": 1,
+  "basis_kind": "per_batch",
+  "basis_unit": "batch",
+  "yield_words": "about ½ cup",
+  "total_grams": 45.3,
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 149.01,
+    "unit": "kcal",
+    "dv_percent": 7.5
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 7.95,
+    "unit": "g",
+    "dv_percent": 10.2
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 0.44,
+    "unit": "g",
+    "dv_percent": 2.2
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 0.0,
+    "unit": "mg",
+    "dv_percent": 0.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 26.25,
+    "unit": "mg",
+    "dv_percent": 1.1
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 22.92,
+    "unit": "g",
+    "dv_percent": 8.3
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 15.09,
+    "unit": "g",
+    "dv_percent": 53.9
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 0.34,
+    "unit": "g",
+    "unread_share": 0.4199
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 7.46,
+    "unit": "g",
+    "dv_percent": 14.9
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 0.0,
+    "unit": "µg",
+    "dv_percent": 0.0
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 340.3,
+    "unit": "mg",
+    "dv_percent": 26.2
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 12.48,
+    "unit": "mg",
+    "dv_percent": 69.3
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 641.88,
+    "unit": "mg",
+    "dv_percent": 13.7
+   }
+  }
+ }
+}
