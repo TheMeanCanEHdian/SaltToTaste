@@ -55,7 +55,10 @@ class SaltBadge extends StatelessWidget {
     this.expand = false,
     this.onDismiss,
     this.dismissHint,
-  }) : assert(!expand || onTap != null, 'expand only applies to a tappable badge'),
+  }) : assert(
+         !expand || onTap != null,
+         'expand only applies to a tappable badge',
+       ),
        assert(
          onTap == null || onDismiss == null,
          'a badge is a navigation button (onTap) or a removable chip (onDismiss), not both',
@@ -115,9 +118,13 @@ class SaltBadge extends StatelessWidget {
         // search query, so its label ellipsizes when the pill is width-bounded
         // (it sits in a Flexible in _HeaderRow) — a pixel bound, not a
         // character cap. Unbounded, it still shows in full.
-        if (spread)
-          Flexible(child: Text(label))
-        else if (dismissible)
+        //
+        // Every other pill wraps a label wider than the pill's bound (the
+        // match badge in a narrow rail) instead of overflowing. The
+        // stretched pill gives its label ALL the room before the chevron
+        // (Expanded): a Spacer beside a Flexible label held half of it
+        // back, so the label wrapped at half that room.
+        if (dismissible)
           Flexible(
             child: Text(
               label,
@@ -126,10 +133,12 @@ class SaltBadge extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           )
+        else if (spread)
+          Expanded(child: Text(label))
         else
-          Text(label),
+          Flexible(child: Text(label)),
         if (interactive) ...[
-          if (spread) const Spacer() else const SizedBox(width: 6),
+          const SizedBox(width: 6),
           Icon(FLucideIcons.chevronRight, size: 14, color: ink),
         ],
         if (dismissible) ...[
@@ -167,7 +176,10 @@ class SaltBadge extends StatelessWidget {
         decoration: decoration,
         child: Padding(
           padding: padding,
-          child: DefaultTextStyle.merge(style: labelStyle, child: content(spread: true)),
+          child: DefaultTextStyle.merge(
+            style: labelStyle,
+            child: content(spread: true),
+          ),
         ),
       );
     } else {

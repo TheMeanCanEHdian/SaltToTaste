@@ -501,12 +501,18 @@ class _FdaLabelState extends State<_FdaLabel>
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  Text(
-                    size,
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                  // Flexible: a size too wide for the row ('1 loaf (1206g)'
+                  // on a narrow label, or at a large text scale) wraps
+                  // against the right edge instead of overflowing.
+                  Flexible(
+                    child: Text(
+                      size,
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -524,12 +530,19 @@ class _FdaLabelState extends State<_FdaLabel>
               crossAxisAlignment: CrossAxisAlignment.end,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Calories',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w900,
+                // Flexible: with no room for both, the word gives way (an
+                // ellipsis) and the figure stays whole.
+                const Flexible(
+                  child: Text(
+                    'Calories',
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
                 Text(
@@ -793,13 +806,17 @@ class _ToggleBar extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  expanded ? 'Hide details' : 'Full nutrition facts',
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: 'Arimo',
+                // Flexible: a bar narrower than its words wraps them.
+                Flexible(
+                  child: Text(
+                    expanded ? 'Hide details' : 'Full nutrition facts',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Arimo',
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),

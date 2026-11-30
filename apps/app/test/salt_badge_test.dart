@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:salt_app/core/theme/salt_theme.dart';
@@ -73,6 +74,88 @@ void main() {
     );
     // The tappable surface fills the 320-wide slot (chevron pushed to the edge).
     expect(tester.getSize(find.byType(InkWell)).width, closeTo(320, 0.5));
+  });
+
+  // The match badge's label; in the test font each glyph is 11.5 px wide, so
+  // its 34 glyphs are 391 px.
+  const matchLabel = '11/13 ingredients matched — review';
+
+  /// Pumps the tappable badge with its icon in a [width] px wide slot and
+  /// reads it as drawn: the pill's width, where the label's box starts in
+  /// it, that box's width, the gap before the chevron and the chevron's
+  /// distance from the pill's far edge; then each line of the label,
+  /// (left, right) inside that box.
+  Future<((double, double, double, double, double), List<(double, double)>)>
+  drawnInSlot(WidgetTester tester, double width, {required bool expand}) async {
+    await pump(
+      tester,
+      SizedBox(
+        width: width,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: SaltBadge(
+            matchLabel,
+            tone: SaltBadgeTone.warn,
+            icon: FLucideIcons.triangleAlert,
+            onTap: () {},
+            expand: expand,
+          ),
+        ),
+      ),
+    );
+    final pill = tester.getRect(find.byType(InkWell));
+    final box = tester.getRect(find.text(matchLabel));
+    final chevron = tester.getRect(find.byIcon(FLucideIcons.chevronRight));
+    final lines = tester
+        .renderObject<RenderParagraph>(find.text(matchLabel))
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: matchLabel.length),
+        );
+    return (
+      (
+        pill.width,
+        box.left - pill.left,
+        box.width,
+        chevron.left - box.right,
+        pill.right - chevron.right,
+      ),
+      [for (final line in lines) (line.left, line.right)],
+    );
+  }
+
+  testWidgets('expand gives the label all the room before the chevron: a '
+      'label wider than half of it stays on one line, the chevron at the '
+      'far edge', (tester) async {
+    // The approved mobile match badge (docs/mockups/p6-nutrition.html): one
+    // line, the chevron at the far edge. A 600 px pill has 538 px for the
+    // label before the 6 px gap and the chevron; beside a Spacer the label
+    // had 272 of them, and took two lines.
+    final (box, lines) = await drawnInSlot(tester, 600, expand: true);
+    expect(box, (600.0, 30.0, 538.0, 6.0, 12.0));
+    expect(lines, [(0.0, 391.0)]);
+  });
+
+  testWidgets('a label wider than its pill wraps, whole, each line from the '
+      'left edge of the label\'s box — the stretched pill and the intrinsic '
+      'one alike', (tester) async {
+    // A 300 px pill leaves the label 238 px: 'ingredients ' ends the first
+    // line (18 glyphs, 207 px) and 'matched — review' is the second (16
+    // glyphs, 184 px). A 200 px pill leaves it 138 px, twelve glyphs: four
+    // lines — '11/13 ', 'ingredients ', 'matched — ' and 'review'.
+    for (final (width, box, lines) in [
+      (300.0, (300.0, 30.0, 238.0, 6.0, 12.0), [(0.0, 207.0), (0.0, 184.0)]),
+      (
+        200.0,
+        (200.0, 30.0, 138.0, 6.0, 12.0),
+        [(0.0, 69.0), (0.0, 138.0), (0.0, 115.0), (0.0, 69.0)],
+      ),
+    ]) {
+      for (final expand in [true, false]) {
+        final drawn = await drawnInSlot(tester, width, expand: expand);
+        expect(drawn.$1, box, reason: '$width px, expand: $expand');
+        expect(drawn.$2, lines, reason: '$width px, expand: $expand');
+      }
+    }
   });
 
   testWidgets('onDismiss adds a ✕ button that fires the callback', (
