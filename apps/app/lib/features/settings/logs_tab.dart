@@ -438,6 +438,20 @@ class _LogsTabState extends State<LogsTab> {
     );
   }
 
+  /// The LEVEL column's width — the header cell and every row cell read it
+  /// here, so the two cannot drift apart. 66 px at text scale 1, growing in
+  /// step with a larger text scale: the level pill's word scales with the
+  /// text, and in a fixed 66 px cell it broke mid-word ("ERRO" / "R") — at
+  /// text scale 1.3 DEBUG and ERROR, at 1.5 WARN too, at 2.0 all four levels.
+  /// A scale below 1 keeps the 66 px.
+  ///
+  /// Only this column grows. The other fixed columns hold plain text that
+  /// wraps, and growing all four takes their extra width from the message
+  /// column (measured at text scale 2 in a 773 px wide table: 75 px left for
+  /// the message, against 333 px) and overflows the row in a 573 px one.
+  double get _levelColumnWidth =>
+      66 * math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
+
   Widget _header() {
     Widget cell(String label, {double? width, bool expand = false}) {
       final text = Text(
@@ -463,7 +477,7 @@ class _LogsTabState extends State<LogsTab> {
         children: [
           cell('TIME', width: 88),
           const SizedBox(width: 12),
-          cell('LEVEL', width: 66),
+          cell('LEVEL', width: _levelColumnWidth),
           cell('LOGGER', width: 86),
           cell('MESSAGE', expand: true),
           const SizedBox(width: 10),
@@ -486,7 +500,7 @@ class _LogsTabState extends State<LogsTab> {
         children: [
           SizedBox(width: 88, child: _mono(_timeOf(entry.time))),
           const SizedBox(width: 12),
-          SizedBox(width: 66, child: _levelBadge(entry.level)),
+          SizedBox(width: _levelColumnWidth, child: _levelBadge(entry.level)),
           SizedBox(width: 86, child: _mono(entry.logger)),
           Expanded(
             child: Text(
