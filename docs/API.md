@@ -2446,7 +2446,14 @@ then its dredge taken out of the directions: 566.99 g, whether or not a
 compute ran between), and a line that becomes held is resolved or held by
 the same rule. A line with no amount derives no weight for a person's
 decision (v26, Run 056 O13/S22; the engine's 0 g is for lines no person
-decided): a pick stays with no grams (in `no_grams`, for a person to
+decided) — EXCEPT a weight the recipe itself prints for the line (v133,
+batch PG1): a pick keeps the amount the engine measures for the line on the
+picked record — the steps' printed amount (`stepAmountGrams`) or the host
+bird's giblets (`hostWeighedGiblets`) — when it is above 0 g and the line
+is not the 0 g "Seasoning to taste" rule row's (italian-style-turkey-meatballs|6
+"Salt and pepper" picked to 173468: 6.0132824 g `density`, "from step 2: 1
+teaspoon (no amount on the line)", as its Confirm stores). Otherwise a pick
+stays with no grams (in `no_grams`, for a person to
 weigh; held, its hold by the kind rule above — 0318's poured-away "Kosher
 salt" picked is 0 g `discarded`, "poured away after your pick"; a typed
 "All-purpose flour, for dredging" picked keeps `coating`), a confirm of a
@@ -5463,6 +5470,332 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v133 (batch PG1 — a person's pick on a line with no amount keeps
+the weight the recipe prints for it, and a kosher-salt volume weighs by its
+own density before a record's portion; NO matcherVersion bump (114 stays);
+NO stored row, rec, section, note, call, bucket, panel value or line sum
+moves on the replay snapshot — person paths only; engine.dart and grams.dart;
+no migration, no handler, no app or salt_shared file, no new string, no FDC
+request; NOT deployed: one deploy at the very end. THE SPEC is the brief
+.claude/diag/2026-11-29/pg1/brief.md with its proposal.md, critique.md and
+the orchestrator's rulings orchestrator_rulings.md (R1–R7, RB1–RB9). This
+section cites symbols, never a line number.)**
+
+- **THE ORCHESTRATOR'S RULINGS (2026-11-29, under the owner's standing
+  matcher authorization of 2026-10-07).** R1 a person's PICK on a line with
+  no amount keeps the weight the engine itself measures for that line on the
+  picked record when it is above 0 g and the line is not the 0 g seasoning
+  rule row's — it narrows v26's Run 056 O13 ("a pick names a food, not an
+  amount"), a review fix, not an owner ruling; R2 the host-weighed giblets
+  row moves with it; R3 the seasoning rule rows stay no grams on a pick
+  (v131's "H3 fails closed"); R4 the 243 amount-less 0 g `unmeasured` rows
+  stay no grams on a pick (the v26 contract; no contract golden moves); R5
+  NO version bump, on the condition that PG1 ships before the single deploy
+  (below); R6 the weigher's reach is the kosher / flake / coarse-sea-salt
+  volume and the 'kosher salt' density key only; R7 O2 keeps no grams (a
+  weight nobody prints is unknown; typed grams finish it). U1 (a pick that
+  reads an M52 plan) and U2 (an own-record pick kept as a Confirm on a
+  two-record rule) are NOT built — shipped behaviour, told to the owner as
+  the order-dependences that remain. RB3: the measured patch as written (no
+  hoist of the rule-row test).
+- **THE RULE.** `_byHoldKind`, the decided row's weight:
+  `m52 != null ? m52.grams : amountless && status == 'overridden' &&
+  !_recipeWeighs(recipe, eaten, outcome) ? null : outcome.grams` (was
+  `amountless && overridden ? null`), with `_recipeWeighs` =
+  `(outcome.grams ?? 0) > 0 && (!isSeasoningToTaste(item) ||
+  measuredStepSalt(recipe, eaten, item))`, item =
+  `normalizeItem(lineItemOf(eaten))` — the second conjunct is
+  `_lineRuleRow`'s seasoning test, negated; `outcome` is `engineOutcome(…,
+  decided: true)` on the picked record, unchanged. Downstream nothing
+  changes: a positive weight on an unheld row stores `outcome.grams` with
+  `outcome.source` (`density` / `portion` for a step print, `weight` for the
+  giblets), no hold, no note, bucket `counted`; the GET prints the engine's
+  own basis. `_resolveGrams` (grams.dart), the volume arm, first hit wins:
+  (1) weight amounts, weight parens, a clause weight; (2a) crushed saltines;
+  (2b, NEW) a kosher reader (`packsLikeKosherSalt` / `kosherSalt`) or the
+  density key 'kosher salt' skips (2c); (2c) the record's unit portion
+  (`_portionGramsPerUnit`, `portion`); (2d) the density table (kosher
+  0.60865, flake 0.72 g/mL …); (2e) the record's unit-less volume; (3)
+  counts.
+- **THE SITES.** engine.dart: `_byHoldKind` (a first parameter
+  `Recipe recipe`; its null arm), its two callers `derivedFor` and
+  `_unplannedOf` (each passes its `recipe`), the new private
+  `_recipeWeighs`, and one comment in `derivedFor`'s v26 block; grams.dart:
+  `_resolveGrams` step 2's gate `volumeFood != null && printed == null &&
+  !kosher && entry?.$1 != 'kosher salt'`. matcher.dart unchanged.
+- **THE CLASSES** (the census probe on SNAPW2, base a63439c against the tip,
+  every stored row, the row's own record): a pick KEPT 12,814 → 13,007,
+  RE-RESOLVED 267 → 267, NULL 481 → 288, no own record 1,005. The 193 rows
+  NULL → the engine's row: 192 step-measured amount-less lines (191 main
+  lines in 186 recipes and tamales#Red Chile Chicken Filling|7; 186
+  `density`, 6 `portion`) and the host-weighed giblets row
+  (classic-roast-turkey#Giblet Pan Gravy|1, 291.37 g `weight`); 170 recipes
+  `partial` → `complete` through those picks; each a pick of another record
+  too is the engine modelled on that record (583 of 583 cells). UNCHANGED,
+  and why: the 243 amount-less 0 g `unmeasured` rows (R4: a 0 g outcome is
+  no weight), the 44 coat lines held `coating` and the amount-less
+  frying-oil plan line (a pick never reads a plan, U1), the 142 plan rows and
+  the 67 two-record rows re-resolved (U1, U2), every seasoning rule row (R3:
+  0 of the 1,251 rule-row sequences move), O2 (R7). O3: of 55,287 row ×
+  record models (each of the 14,567 rows on up to four records: 173468,
+  746775, 748608 and its head noun's), 91 move, all on 746775 "Salt, table, iodized" (its one portion a
+  6.1 g teaspoon, table salt's): 59 kosher lines with an amount ×2.033
+  `portion` → `density`, 23 amount-less kosher lines' step prints ×2.033 →
+  `density`, 4 coarse / flake sea salt lines ×1.719 → `density`, 4 mixed
+  tablespoon-plus-teaspoon kosher lines (×1.188, ×1.258) and 1 line with no
+  grams on either tree whose source alone moves; table-salt lines on 746775
+  keep its portion. An apply-to-all of 746775 from
+  roasted-bone-in-chicken-breasts|1: the source row 9.15 → 4.499980737 g
+  `density`, 98 rows moved (was 99: the routed crispy-thai-eggplant-salad|14
+  no longer moves), 69 differ (the source row, 63 more `portion` →
+  `density`, 4 mixed, that routed parent); the apply's own receipt is 86
+  recipes and 97 lines on both trees.
+- **WHAT STAYS.** Plans (a pick never reads an M52 plan; held coats wait for
+  a Confirm), two-record rules (a pick is one record at the line's raw
+  grams), the Confirm on a rule row (it stores the print or the plan where a
+  pick stores none: pick ≠ Confirm there, STATED, R3), the un-skip's `auto`,
+  every other verb.
+- **STATED.** (RB5) A pick of a WRONG record on a step-measured amount-less
+  line now stores the engine's weighing on THAT record — 173468 "Salt, table"
+  on classic-gazpacho|10's olive oil 48 g `portion`, on
+  ultimate-grilled-pizza|12 108 g, on the Giblet Pan Gravy|1 291.37 g
+  `weight` — `counted`, where the base stored no grams; equal to the base's
+  pick → Confirm; the card shows the record and the basis. A record that IS
+  kosher or flake salt with its own unit portion would be weighed by the
+  kosher density (the density table's) or the flake density
+  (`_flakeSaltDensity`), not by that portion (no cached
+  record is one: of 1,150 cached records 32 name "salt", and the only salts
+  among them are 173468 and 746775, table salts).
+  The rule-row test lives in two places (`_lineRuleRow` and
+  `_recipeWeighs`, RB3); pin 5 is its drift pin. The `_unplannedOf`
+  argument's arm (RB4) is unreached: one Recipe is in scope there (its
+  mutant is not constructible), and of five synthesized shapes cut from
+  breaded-chicken-cutlets (an amount-less coat flour, egg dip or dip oil with
+  a step print, a step-salted egg dish, a step-salted dredge) none reaches it
+  with a weight the argument changes (the engine's 0 g; no dip part, which
+  never reaches the arm; or a rule row). THREE SYNTHESIZED SHAPES no corpus
+  row has (the owner gate's hunter; each re-run by the gate on both trees):
+  an amount-less pan-fat PLAN line whose step prints the fat's amount
+  ("Vegetable oil" with "Heat 2 tablespoons oil … Pour off fat") stores that
+  print on a pick, 28 g `portion`, where the base stored none and the engine
+  and a Confirm count the plan's 12.06 g `discarded` (U1); an amount-less
+  line the engine holds `in_shell` ("Shell-on shrimp" with "Toss 1 pound
+  shrimp") keeps the 453.592 g print on a pick, unheld, as the base's pick
+  then Confirm; and a pick of a food on a NON-seasoning rule row whose step
+  prints an amount ("Banana leaves" with "8 ounces banana leaves") stores
+  that print on the picked food, 226.796 g, as the base's pick then Confirm
+  — none of the 420 stored amount-less rows on no food moves under a pick
+  (1,260 cells of the gate's probe). U1 / U2 not built.
+- **NO STORED ROW MOVES; WHY NO VERSION BUMP (R5).** The engine arm sits
+  behind `edited.status == 'overridden'` (a person's pick), and the
+  weigher's arm needs a kosher / flake line on a record with a unit portion,
+  while the stored rows on a food whose item names salt with "kosher",
+  "flake", "flaky", "coarse" or "sea" are on records whose portions carry no
+  unit (128 at the owner gate's count: 127 on 173468 "Salt, table" and one,
+  "Salt and coarsely ground white pepper", on 170933 "Spices, pepper,
+  white"): the replay is byte-identical to the v131 set, so no reference set
+  is written and the stamp stays. THE DEPLOY NOTE: a decision stored BEFORE this change is
+  re-derived at its recipe's next MATCH pass (`matchAndCompute`), not by
+  `recomputeTotals` alone; until then the matches GET can show the new grams
+  beside the old stored row. Measured: seven decisions taken by the base's
+  code on a clone (an O1 pick, an O3 pick with apply-to-all then a Confirm,
+  an O3 pick, a pick then typed grams, the giblets pick), then the tip's
+  `recomputeTotals` on every id leaves 73 rows as the base stored them; the
+  tip's `matchAndCompute` on every id and the three routing hosts makes
+  them 0 rows and 0 recipe totals different from the same decisions made on
+  the tip. No bump is right because PG1 ships before the single deploy: the
+  live build is v111, every live id is stale for stamp 114 and the deploy's
+  sweep re-matches it.
+- **THE GATE** (the fixer's, on SNAPW2 — md5 49dfe763… — base a63439c
+  against the tip; reports under .claude/diag/2026-11-29/pg1/out/): G0 and
+  G1 each replay both orders byte-identical, calls 0, equal to the v131 set
+  in rows, recs, sections, calls, notes and buckets; each panel dump 38,611
+  lines, md5 07697b91fee29d3574c9eb6a2503f6a3; each `line_sums` of the main
+  and the reversed database equal to v132_sums.tsv. The census probe, all
+  modes, on each tree's own replayed database: on the base own-record picks
+  KEPT 12,814 / RE-RESOLVED 267 / NULL 481 / no record 1,005 (its outputs
+  byte-equal to the prep's), on the tip 13,007 / 267 / 288 / 1,005; seq
+  98,954 cells, 386 differ (the 193 rows' pick and the recompute after it;
+  Confirm, Confirm alone, typed grams and skip / un-skip 0); other 606 (each
+  moved pick = the engine modelled on the picked record); extra 576; the
+  stored rows 0; models 91; the rule-row sequences 0 of 1,251; the tip's
+  raw outputs byte-equal to the critic's. The critic's person paths S1–S17
+  on both trees: byte-equal to its two columns, nothing thrown. An
+  independent model of THE RULE against the real PUT on every stored row on
+  a food with no amount × {its own record, 173468, 746775, 748608}: 1,555 of
+  1,555 cells on the tip (584 differ on the base: the class). The class
+  table (P, PC, CP, PSU, PR, PT on 289 rows): P == PC == CP in grams, source
+  and basis on every one of the 193 rows on the tip (none on the base); the
+  exceptions the rulings state — the 0 g rows (P no grams, PC 0 g) and the
+  seasoning rule rows (P no grams, PC the Confirm's figure). The label: kcal
+  a serving moves on exactly 7 rows, each back to the engine's
+  (classic-gazpacho|10 82.7 → 122.22, the Giblet Pan Gravy 804.02 →
+  1,165.31, ultimate-grilled-pizza|12 800.64 → 978.48 …), sodium a serving
+  on 191 of the 193 rows — 186 salt rows and five others
+  (italian-style-turkey-meatballs|6 825.26 → 1,407.92 mg).
+  No new string: 0 tip-only `gram_basis` / `hold_note` texts. GATE-P (sw5–sw14
+  with sw8r, 12 shards, each tree on a `.backup` of its own replayed
+  database, NoNet): sw5 33,111, sw6 39,040, sw7 1,962, sw8 59,358, sw8r 5,445,
+  sw9 188, sw10 1 (census 159, divergent 0), sw11 41,056 blocks (touched-line
+  0; the same DIV set and SUMMARY both trees), sw13 779 and sw14 2,397
+  (failing 0) — every line set identical base against tip; sw12 11,616
+  blocks, its SUMMARY identical (divergent 48 on both, pre-existing), 61
+  blocks differ, every one a row of the ruled O3 class — the apply-to-all of
+  746775 from creamy-gazpacho-andaluz|6 over the 'kosher salt' key, its
+  reached kosher rows weighed by the kosher density, not 746775's teaspoon.
+- **PINS** — apps/server/test/nutrition_v133_test.dart (new, 19 tests — the
+  fixer's 14 and the owner gate's five: the version pin and 18 in a corpus
+  group; each a REAL corpus row through the
+  real PUT on the recorded fixtures, each value derived by hand in its
+  comment): pin 1 italian-style-turkey-meatballs|6 pick 173468 → 6.0132824 g
+  `density`, then a Confirm, a compute, a skip and an un-skip the same grams;
+  pin 1b pasta-alla-norcina|0 → 0.374998 g (⅛ teaspoon of kosher salt; the
+  threshold below 1 g); pin 1c — the owner gate's —
+  quick-cooked-tough-greens|4 "Red pepper flakes", ¼ teaspoon: pick 168570
+  "Peppers, hot chile, sun-dried" → 0.192708 g `portion` (its 37 g cup) and
+  pick 169373 "Peppers, sweet, red, freeze-dried" → 0.033333 g `portion` (the
+  median of its two volume portions, a 1.6 g quarter cup and a 0.4 g
+  tablespoon: 6.4 g a cup either way), the lightest weighing any cached
+  record gives a kept line (the threshold down to it); pin 2 ultimate-grilled-pizza|12 pick 748608 → 80.4698 g
+  `portion`, kcal a serving unchanged; pin 3 the Giblet Pan Gravy|1 pick
+  171083 → 291.3661552941177 g `weight` (13 lb × 453.592 g × 7/85 × 6/10),
+  the section and the host `complete`, a Confirm the same; pin 3b — the
+  owner gate's — tamales#Red Chile Chicken Filling|7 pick 173468 → 3.006641 g
+  `density` (a section's line, weighed on the section's own steps); pin 4
+  meatballs|17 "Sugar" pick 746784 → no grams, `partial`, then a Confirm → 0 g
+  `unmeasured`; pin 5 crunchy-baked-pork-chops|6, chicken-katsu…|2 and — the
+  owner gate's — stuffed-pork-chops|14 and
+  farfalle-with-tomatoes-olives-and-feta|6 (two "Ground black pepper" rule
+  rows whose step 2 prints the pepper), four seasoning rule rows, pick
+  173468 → no grams; pin 6 746775 on
+  roasted-bone-in-chicken-breasts|1 (4.4999807 g), ultranutty-pecan-bars|10
+  "½ teaspoon flake sea salt" (1.774 g, the `!kosher` operand — STATED: the
+  proposal's fougasse|8 asks a search the fixtures do not record, so the pin
+  sits on the same class's pecan-bars row) and creamy-gazpacho-andaluz|6
+  "Kosher salt" (5.99997 g), each `density`, and
+  garlic-and-olive-oil-mashed-potatoes|2 "2⅛ teaspoons table salt" keeping
+  2.125 × 6.1 g `portion`; pin 7 an apply-to-all of 746775 from meatballs|6:
+  the FROM row = the row it reaches (alcatra…|1: 6.1 g `portion`; the apply
+  reaches that one recipe and line, none failed); pin 8 O2's
+  Green Curry Paste|1 pick 173468 → no grams, typed 50 g → `complete`. On the
+  base 11 of the 19 fail.
+- **RE-PINS**, each tagged `RE-PIN (PG1 batch, v133)`, as equalities:
+  nutrition_v131_test.dart — the class table's `_step` pick arm (a pick
+  keeps the kept prints on the picked record, the row's basis; the 36 `(f)
+  (i)` tables), `_weight` (746775 on a kosher line `density`; 173430 "Butter,
+  without salt" weighs as the salt — its portions name no teaspoon), (j)
+  hearty-minestrone|0's pick cell, the (k) FROM rows, (g10)'s 746775 Confirm
+  cell; nutrition_v121_test.dart R8 (pick 746775 on the moved line: 4.57 g
+  `portion`, "from step 2: ¾ teaspoon (no amount on the line)") and its group
+  comment; nutrition_v132_test.dart P2 (9.15 → 4.499980737 g `density`, its
+  name, Total Fat `unread_share` 0.0097 → 0.0048). No contract golden moves.
+- **MUTANTS** (engine.dart and grams.dart, each on a snapshot copy, a
+  literal anchor of count 1, restored from a signal trap; run against the
+  v133, v121 and v132 files), each killed by a VALUE: the arm reverted (pins
+  1, 1b, 2, 3, 6, 7; v121 R8), `_recipeWeighs` true (pins 4, 5), `> 0` → `>= 0`
+  and → `!= null` (pin 4), the seasoning operand dropped (pins 2, 3), `return
+  true` after the grams test (pin 5), the measured-salt operand dropped
+  (pins 1, 1b, 6, 7), the status test dropped (pin 4's Confirm), `!kosher`
+  dropped (pin 6, pecan bars), the 'kosher salt' key dropped (pin 6; v132
+  P2), `> 0` → `> 1` (pin 1b). Two EQUIVALENTS, each shown by its own run
+  (the whole server suite, an own-record pick on every stored row on a food
+  with no amount — 437 rows — and the 1,251 rule-row sequences, each equal
+  to the clean tree's): `?? 0` → `?? 1` and `normalizeItem(lineItemOf(eaten))`
+  → `normalizeItem(eaten.raw)`. COST: no step reader, memo or regex is
+  added; cost_bounds.dart is untouched.
+- **SUITES** (live corpus, after the last lib and test change, at the owner
+  gate's tree): server +4,342 ~4 (the base's +4,323 ~4 plus the 19 tests of
+  nutrition_v133_test.dart), salt_shared +316, app +714 (3e18d04's count;
+  +712 at a63439c); the analyzers clean; `dart format` changes none of the six
+  changed or new Dart files; the four changed or new test files load without
+  the corpus (+30 ~230).
+- **THE OWNER GATE** (2026-11-30; .claude/diag/2026-11-29/pg1/owner/).
+  Re-based on 3e18d04, an app-only commit (its server tree is a63439c's): the
+  returned tree's diff cmp-identical to verifier round 2's saved patch, the
+  lib diff to the measured patch. HAND EDITS, tests and docs only — no lib
+  statement: pin 7 reads the apply's reach exactly (one recipe, one line, none
+  failed); pin 5 gains two rule rows, and pins 1c and 3b are new (below);
+  three comments (nutrition_v131_test.dart's `_decided`, pin 2's, the test
+  header's); in the docs the figures and sentences the gate and its verifiers
+  corrected, three shapes STATED, and this account. The two replays re-run on
+  the gate's own databases and a worktree of the base: each both orders
+  identical, calls 0, equal to the v131 set in rows, recs, sections, calls,
+  notes and buckets, its panel dump 38,611 lines, md5
+  07697b91fee29d3574c9eb6a2503f6a3, its line sums of both orders equal to
+  v132_sums.tsv. A PROBE OF THE GATE'S OWN on the shipped API alone
+  (owner_pg1.dart; each tree on a copy of its own replayed database, calls 0):
+  the whole-library matches GET, 14,567 items, byte-equal base against tip;
+  the whole-library nutrition GET, 1,340 bodies, equal but for `computed_at`;
+  and on each of the 857 stored rows whose line has no amount — 437 on a food,
+  420 on none — a pick of its own record, of 173468, of 746775 and of 748608,
+  the own pick then a Confirm, a Confirm then the own pick, and the own pick
+  then a match pass (on the 420: the three records): 4,319 sequences a tree,
+  the same 31 refused on both (422); 1,158 cells differ, the 193 rows' six
+  sequences that end in no Confirm, and none outside the 193. A MODEL OF THE
+  GATE'S OWN written from the ruling's words and the stored rows
+  (model_pg1.py): the rows the recipe weighs — on a food, no amount, an unheld
+  stored weight above 0 g by `density`, `portion` or `weight` — are 193 (186,
+  6 and the giblets row) in 188 recipes; on each of them the tip's own-record
+  pick stores the row's stored grams and source where the base stored none;
+  the pick, the pick then a Confirm, a Confirm then the pick and the pick then
+  a match pass agree in record, grams, source and basis (on the base: on none
+  of the 193); the label after the pick is the label before any decision (170
+  ids `partial` after it on the base, `complete` on the tip); and the tip's
+  pick of another record stores what the BASE's pick then Confirm stores — on
+  193 of 193 for 173468 and for 748608, on 170 of 193 for 746775, the 23
+  others each a kosher-salt line weighed by the kosher density where the base
+  read the record's teaspoon (×2.033). The one amount-less plan row
+  (spaghetti-and-meatballs|10, 10.02 g `discarded`) stores no grams on a pick
+  on both trees (U1). A pick of 746775 on each of the 1,485 stored rows on a
+  food whose line has an amount and whose text contains "salt" (904 hold the
+  word; the others are "unsalted", "salted" and saltines): the picked row
+  differs on 67, each naming a kosher, flake or coarse salt — 59 at ×2.033 and
+  4 at ×1.719 `portion` → `density`, 4 mixed lines `density` → `density`
+  (×1.188, ×1.258) — and none of those lines reads the record's portion on the
+  tip. NINE MUTANTS run by the gate, each diff read before its result — six of
+  its own and three of its code verifier's. Four die by a value at once
+  (`_recipeWeighs`' two operands joined by `&&`; only a `density` weight kept;
+  the grams test at 0.4 g; the record's portion skipped for every salt key).
+  FOUR SURVIVED the tests as they then stood, and real rows tell each apart:
+  `measuredStepSalt` asked of 'salt' (under it a pick stores the pepper's
+  print on two "Ground black pepper" rule rows, 6 cells of the probe — pin 5
+  gained stuffed-pork-chops|14 and farfalle-with-tomatoes-olives-and-feta|6);
+  the grams test at 0.3 g and, the verifier's, at 0.034 g (no cell of the
+  probe, whose picks weigh no kept line under 0.374998 g, but a pick of a
+  lighter record — pin 1c, quick-cooked-tough-greens|4 on 168570 "Peppers, hot
+  chile, sun-dried", 0.192708 g, and on 169373 "Peppers, sweet, red,
+  freeze-dried", 0.033333 g); and, the verifier's, `derivedFor` passing the
+  host's recipe (tortilla-soup|8 and tamales#Red Chile Chicken Filling|7 lose
+  their weight under each of the six sequences, 12 cells of the probe — pin
+  3b). Each survivor was first reproduced by the gate; those eight now die by
+  a value. The ninth, the verifier's grams test at 0.03 g, survives and is
+  EQUIVALENT on every cached record: of the 229,516 weighings above 0 g that
+  the 1,150 cached records give the 857 rows (the verifier's scan, re-run by
+  the gate), the lightest is that 0.033333 g. THE GATE'S VERIFIERS
+  (claude-opus-5-5; their reports under the gate directory's `hv1/` to
+  `hv4/`): round 1 (wf_b206dcef-750: a code verifier, a hunter and a text
+  verifier; 946,982 tokens) — the hunter found no throw, no new string and no
+  deploy-window residue after a match pass (a decision the base stored equals
+  the tip's once its recipe is re-matched), and TWO LOW, each a shape only a
+  synthesized recipe reaches (STATED in docs/API.md with a third it noted);
+  the code verifier found THREE MED (the gate's grams test at 0.3 g was not
+  equivalent; its own mutant of `derivedFor`'s recipe survived; this account
+  misdescribed one probe's rows); the text verifier ONE MED ("sodium a serving
+  on 191 salt rows": 186 salt rows and five others) and SIX LOW, one of them
+  in the gate's notes. Round 2 (wf_f582386d-d5f: a code and a text verifier on
+  the delta; 445,330 tokens) — ONE MED (pin 1c left the grams test open under
+  0.192708 g) and FOUR LOW, wording. Round 3 (wf_b16ad828-9d8: a code and a
+  text verifier on the delta and on this passage; 420,115 tokens) — TWO MED
+  and ONE LOW, wording only: which portion weighs pin 1c's pick of 169373 (the
+  median of its two; a comment and a docs sentence), and two clauses of this
+  passage. EACH CLOSED BY HAND in the tests and the texts — no lib statement
+  moved; each surviving mutant the gate ran was first reproduced by it (h3 and
+  h4 in `mut/run1/`, v1 in `mut/run3_before/`, the verifier's T3 and T4 as v2
+  and v3 in `mut/run4_before/`), every corrected figure first re-measured by
+  it (`figures_r2.out`, `figures_r3.out`, `hunt_rerun/`). Round 4
+  (wf_e5d5dff8-914: one text verifier on that delta; 146,929 tokens): PASS —
+  nothing at LOW or above.
+
 **Matcher v132 — Label line marks (batch PB3 — a label line that ingredients
 with no figure leave too low says so, and a label that borrows a similar
 food's figure says so once; matcherVersion 113 → 114; migration 024 (the
@@ -5906,7 +6239,11 @@ This section cites symbols, never a line number.)**
   of 746775 through the real PUT on row 1 of roasted-bone-in-chicken-breasts
   counts its 9.15 g, Dietary Fiber and Total Sugars keep u 0 and b 0 and no
   `unread_share`, the stored sums are the test's model's and Total Fat reads
-  `unread_share` 0.0097 (none before the pick); "A10 (owner gate)" —
+  `unread_share` 0.0097 (none before the pick) (2026-11-30, v133: the pick
+  now counts 4.4999807 g `density` — "1½ teaspoons kosher salt" weighs by
+  the kosher density before 746775's 6.1 g table-salt teaspoon, batch PG1 —
+  and Total Fat reads `unread_share` 0.0048; the test is re-pinned
+  `RE-PIN (PG1 batch, v133)`); "A10 (owner gate)" —
   pan-seared-salmon-steaks' stored body holds no Trans Fat (one real body in a
   fixture file of its own, cut by a script that first reproduces the batch's
   15-body fixture byte for byte): its twelve other lines in the label's order,
@@ -6356,6 +6693,13 @@ This section cites symbols, never a line number.)**
   lines at 8e86d7a, 185 after this batch). No hunk in the PUT's pick arm or
   the compute's decided arm; the class table pins today's behaviour, each
   such cell tagged `Q2: today's pick`, so the fix batch re-pins by tag.
+  (2026-11-30, v133: CLOSED by batch PG1 — a pick on such a line now keeps
+  the step print the engine weighs for it on the picked record, and the
+  class table's `Q2: today's pick` cells are re-pinned by the tag
+  `RE-PIN (PG1 batch, v133)`. The census probe's own figure for the class at
+  a63439c is 192 rows — 191 main lines in 186 recipes and one section line;
+  the 149 and 185 above are v121's selector counts — plus the host-weighed
+  giblets row: see "Matcher v133".)
 - **THE GATE on SNAPW2 (the replay snapshot, md5 49dfe763…) against the
   v130 set:** G0 the base 8e86d7a, both orders byte-identical, calls 0,
   equal to the v130 set in rows, recs, sections, calls, notes and buckets;

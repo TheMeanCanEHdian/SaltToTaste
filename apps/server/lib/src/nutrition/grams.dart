@@ -4786,7 +4786,14 @@ GramResolution? _resolveGrams({
     final cubedApple =
         entry?.$1 == 'granny smith apple' &&
         _cutForm.hasMatch((words ?? raw ?? normalizedItem).toLowerCase());
-    if (volumeFood != null && printed == null) {
+    // PG1 (O3): a kosher, flake or coarse sea salt weighs its own packing
+    // whatever the record — before a record's unit portion, which is table
+    // salt's (746775's 'teaspoon' 6.1 g read "1½ teaspoons kosher salt" at
+    // 9.15 g, ×2.03).
+    if (volumeFood != null &&
+        printed == null &&
+        !kosher &&
+        entry?.$1 != 'kosher salt') {
       final perUnit = _portionGramsPerUnit(volumeFood, unit);
       if (perUnit != null) {
         return GramResolution(

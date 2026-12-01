@@ -815,7 +815,15 @@ const _j = [
         'density',
         'from step 2: ½ teaspoon (no amount on the line) · not counted: 1½ tablespoons the steps drain off or discard',
       ),
-      (<String, Object>{'fdc_id': 173468}, 'overridden', null, null, null),
+      // RE-PIN (PG1 batch, v133): a pick keeps the step print the engine
+      // weighs for the line (was null grams, no source, no basis).
+      (
+        <String, Object>{'fdc_id': 173468},
+        'overridden',
+        3.0066412,
+        'density',
+        'from step 2: ½ teaspoon (no amount on the line) · not counted: 1½ tablespoons the steps drain off or discard',
+      ),
       (
         <String, Object>{'skipped': true},
         'skipped',
@@ -1071,6 +1079,9 @@ double _density(IngredientLine line) =>
 /// The grams a teaspoon of the line's salt weighs.
 double _perTeaspoon(IngredientLine line) => _density(line) * 4.92892;
 
+/// The grams a teaspoon of kosher salt weighs ([_perTeaspoon]'s kosher arm).
+const _kosherPerTeaspoon = 0.60865 * 4.92892;
+
 /// The sibling-nutrients note of 748608 ([nutrientSiblings]: 171413).
 const _oil = ' · nutrients of "Oil, olive, salad or cooking"';
 
@@ -1186,18 +1197,31 @@ typedef _Cell = ({
 /// salt weighing [perTeaspoon] (DERIVED, never read from the engine, as
 /// kit/class_table.py derives it): 173468 and 748608 weigh as the salt
 /// (`density`); 746775 "Salt, table, iodized" weighs its one fixture
-/// portion, 6.1 g a teaspoon (`portion`).
+/// portion, 6.1 g a teaspoon (`portion`) — on a TABLE salt line. RE-PIN
+/// (PG1 batch, v133): on a KOSHER salt line 746775 weighs as the salt too
+/// (`density`: grams.dart's step 2 reads no record portion for a kosher
+/// volume; was 6.1 g a teaspoon, `portion`, ×2.03). RE-PIN (PG1 batch,
+/// v133): 173430 "Butter, without salt" joins the table — a pick of it now
+/// keeps the line's prints too, weighed as the salt (`density`: its
+/// portions are a pat, 'tbsp', a stick and a cup with no unit field, and
+/// none names a teaspoon, so `_portionGramsPerUnit` reads none).
 (double, String) _weight(int fdcId, double teaspoons, double perTeaspoon) =>
     switch (fdcId) {
-      173468 || 748608 => (teaspoons * perTeaspoon, 'density'),
+      173468 || 748608 || 173430 => (teaspoons * perTeaspoon, 'density'),
+      746775 when perTeaspoon == _kosherPerTeaspoon => (
+        teaspoons * perTeaspoon,
+        'density',
+      ),
       746775 => (teaspoons * 6.1, 'portion'),
       _ => throw StateError('$fdcId is not in the table'),
     };
 
 /// THE CLASS TABLE's rule for one PUT [body] on [cell] (kit/class_table.py's
-/// model): a pick stores the record with NO grams (`Q2: today's pick` — a
-/// pick on an amount-less step-measured line weighs nothing, pre-existing
-/// at 8e86d7a; the fix batch re-pins these cells by that tag); typed grams
+/// model): a pick stores the record at the kept prints' weight on THAT
+/// record ([_weight]) with the row's approved basis B0 — RE-PIN (PG1 batch,
+/// v133), the `Q2: today's pick` cells: a pick on an amount-less
+/// step-measured line now keeps the weight the engine measures for the line
+/// (on 8e86d7a … a63439c it stored NO grams); typed grams
 /// are the person's 5 g, "entered by hand"; a Confirm and an un-skip weigh
 /// null grams on the record with the row's approved basis B0; a skip
 /// changes the status alone.
@@ -1231,13 +1255,15 @@ _Cell _step(
   }
 
   if (body['fdc_id'] case final int fdcId) {
-    // Q2: today's pick.
+    // RE-PIN (PG1 batch, v133): Q2's pick keeps the line's step print on
+    // the picked record (was null grams, no source, no basis).
+    final (g, source) = _weight(fdcId, teaspoons, perTeaspoon);
     return (
       status: 'overridden',
       fdcId: fdcId,
-      grams: null,
-      source: null,
-      basis: null,
+      grams: g,
+      source: source,
+      basis: b0,
       typed: false,
     );
   }
@@ -1677,12 +1703,9 @@ void leftAlone() {
           (status, 173468, source, null),
           reason: '$body',
         );
-        if (grams == null) {
-          // Q2: today's pick.
-          expect(row.grams, isNull, reason: '$body');
-        } else {
-          expect(row.grams, closeTo(grams, 1e-9), reason: '$body');
-        }
+        // RE-PIN (PG1 batch, v133): no cell is a no-grams pick any more
+        // (Q2's pick on hearty-minestrone|0 keeps its step print).
+        expect(row.grams, closeTo(grams, 1e-9), reason: '$body');
         final m = _matchAt(await matchesBody(db, _fx, r), position);
         expect((m['hold_note'], m['gram_basis']), (null, basis));
       }
@@ -1821,7 +1844,8 @@ Future<(SaltDatabase, List<Recipe>, List<Recipe>)> _library() async {
 /// (`confirmed`) is a decision the reach leaves (the receipts' lines: the
 /// walk's +16, +3, +10, +5, +2 on the snapshot). And FROM the first moved
 /// row of each key, a pick of 746775 applied to all: the receipt, and the
-/// source row itself a pick (`Q2: today's pick`: no grams).
+/// source row itself a pick (`Q2: today's pick`: RE-PIN (PG1 batch, v133)
+/// — its kept prints on 746775, where it stored no grams).
 void applyAll() {
   for (final (fdcId, note) in [(746775, ''), (748608, _oil)]) {
     test('(k) a pick of $fdcId applied to all from each key lands on every '
@@ -1874,7 +1898,7 @@ void applyAll() {
       final (db, _, moved) = await _library();
       final seen = <String>{};
       final receipts = <(String, int, int)>[];
-      for (final (i, (file, position, _, _)) in _moved.indexed) {
+      for (final (i, (file, position, _, b0)) in _moved.indexed) {
         final key = d.rowOf(db, moved[i], position).itemKey!;
         if (!seen.add(key)) continue;
         final ap = (await applyMatchOverride(db, _fx, moved[i], position, {
@@ -1884,11 +1908,21 @@ void applyAll() {
         }))!;
         receipts.add((file, ap.recipes, ap.lines));
         final row = d.rowOf(db, moved[i], position);
-        // Q2: today's pick — the source row itself stores no grams.
-        expect(
-          (row.status, row.fdcId, row.grams),
-          ('overridden', 746775, null),
+        // RE-PIN (PG1 batch, v133): Q2's pick — the source row itself now
+        // keeps its kept prints on 746775 ([_weight]; was no grams).
+        final (grams, source) = _weight(
+          746775,
+          [
+            for (final p in _parts(b0).$1) _teaspoons(p),
+          ].fold<double>(0, (a, b) => a + b),
+          _perTeaspoon(nutritionLines(moved[i])[position]),
         );
+        expect(
+          (row.status, row.fdcId, row.gramSource),
+          ('overridden', 746775, source),
+          reason: file,
+        );
+        expect(row.grams, closeTo(grams, 1e-9), reason: file);
       }
       expect(receipts, _landedFrom);
     },
@@ -2181,8 +2215,9 @@ const _refusedWalks = <(String, List<Map<String, Object>>)>[
 /// row's status; on a row picked to 748608 their basis ends with its
 /// "nutrients of" note), type no 0 g (refused, 422), Confirm no skipped
 /// row and, where the whole item reads no medium, Confirm no row picked to
-/// a record outside [_weight]'s three (the tree accepts that Confirm — on
-/// 173430 it weighs the kept print by density — where [_weight] throws).
+/// a record outside [_weight]'s four — 173468, 746775, 748608 and, since
+/// the PG1 batch's RE-PIN, 173430 (the tree accepts that Confirm, where
+/// [_weight] throws).
 _Seen? _decided(
   _Seen cell,
   Map<String, Object> body,

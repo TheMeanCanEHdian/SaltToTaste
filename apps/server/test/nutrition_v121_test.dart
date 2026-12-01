@@ -410,9 +410,11 @@ void travel() {
 
 /// R8 (A13): a person's own verbs on a moved line, and the same verbs on the
 /// line with no steps (it stays the rule row): the stored row, the GET and
-/// the next compute. A pick on an amount-less line stores no grams — as on
-/// every shipped R-H1 line (ultimate-grilled-pizza|4 picked: 748608,
-/// `overridden`, no grams; measured) and as on the base's rule row.
+/// the next compute. RE-PIN (PG1 batch, v133): a pick on the moved
+/// amount-less line keeps the step print the engine weighs for it on the
+/// picked record (746775's 6.1 g teaspoon: ¾ teaspoon 4.575 g, `portion`;
+/// it stored no grams until v133); on the rule row (no steps) a pick still
+/// stores no grams.
 void ownVerbs() {
   const rule =
       'null|Seasoning to taste — no measurable amount|confirmed|null|null|1.000000|null|null';
@@ -426,7 +428,9 @@ void ownVerbs() {
     (
       'pick 746775',
       {'fdc_id': 746775},
-      '746775|Salt, table, iodized|overridden|null|null|1.000000|null|null',
+      // RE-PIN (PG1 batch, v133): was
+      // '746775|Salt, table, iodized|overridden|null|null|1.000000|null|null'.
+      '746775|Salt, table, iodized|overridden|null|portion|1.000000|4.57|from step 2: ¾ teaspoon (no amount on the line)',
       '746775|Salt, table, iodized|overridden|null|null|1.000000|null|null',
     ),
     (

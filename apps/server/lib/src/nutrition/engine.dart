@@ -19489,6 +19489,7 @@ IngredientMatchRow? _unplannedOf(
       return null;
     }
     final (:grams, :source, :keepsHold, resolves: _) = _byHoldKind(
+      recipe,
       row,
       eaten,
       outcome,
@@ -22525,6 +22526,8 @@ derivedFor(
   // 0 g `unmeasured`, "eaten part counted"), an unheld line keeps the
   // engine's 0 g, left where it is (API.md). An amount-less line never
   // has an eaten part > 0 (the engine's 0 g wins, [engineOutcome]).
+  // PG1: but one the recipe weighs (a step's printed amount, the host's
+  // giblets) keeps that weight under a pick too ([_byHoldKind]).
   // v53 (M52; verify2 D1): a confirm of a coat or frying oil M52 counts is
   // the plan's grams — the engine's current weight of it ([_m52OnConfirm]).
   final m52 = edited.status != 'confirmed' || typed
@@ -22571,6 +22574,7 @@ derivedFor(
   // v82 closer 4 (verify4 D1): one block ([_byHoldKind]) — [_unplannedOf]
   // derives a pick a plan holds or frees with it.
   final (:grams, :source, :keepsHold, :resolves) = _byHoldKind(
+    recipe,
     edited,
     eaten,
     outcome,
@@ -22706,6 +22710,27 @@ bool _readsCoatHold(Recipe recipe, IngredientMatchRow r) =>
     _dipsOf(recipe).containsKey(r.position) ||
     (_coatOfPart(recipe, r.position) != null && !_coatedFoodRow(recipe, r));
 
+/// PG1 (the source-of-weight rule): whether a person's pick on the
+/// amount-less [eaten] keeps the derived [outcome]'s grams. v26 (Run 056
+/// O13): a pick on a line with no amount derives no weight — the engine's
+/// 0 g `unmeasured` is the default of a line nobody decided. But an amount
+/// the RECIPE prints for the line — a step's ([stepAmountGrams]) or the
+/// host's giblets ([hostWeighedGiblets]), the [_amountlessWeighed] grams
+/// [engineOutcome] passes, above 0 g — weighs the LINE, whatever food is
+/// picked, on a line the engine itself weighs so: never on one it keeps as
+/// the 0 g seasoning rule row ([_lineRuleRow]'s test; v131 H3's refusals
+/// fail closed). A 0 g outcome (unmeasured, poured away) stays no grams.
+bool _recipeWeighs(
+  Recipe recipe,
+  IngredientLine eaten,
+  ({double? grams, String? source, String? hold}) outcome,
+) {
+  if (!((outcome.grams ?? 0) > 0)) return false;
+  final normalized = normalizeItem(lineItemOf(eaten));
+  return !isSeasoningToTaste(normalized) ||
+      measuredStepSalt(recipe, eaten, normalized);
+}
+
 /// RULE A by hold kind ([derivedFor], stated there): what a person's
 /// decision [edited] on its line [eaten] resolves from the engine's
 /// [outcome] — the grams, their source, whether the hold is kept or
@@ -22713,6 +22738,7 @@ bool _readsCoatHold(Recipe recipe, IngredientMatchRow r) =>
 /// plan row ([_m52OnConfirm]). v82 closer 4 (verify4 D1): the one block
 /// [derivedFor] and [_unplannedOf]'s pick read.
 ({double? grams, String? source, bool keepsHold, bool resolves}) _byHoldKind(
+  Recipe recipe,
   IngredientMatchRow edited,
   IngredientLine eaten,
   ({double? grams, String? source, String? hold}) outcome, {
@@ -22722,7 +22748,9 @@ bool _readsCoatHold(Recipe recipe, IngredientMatchRow r) =>
   final held = mediumHolds.contains(outcome.hold);
   final weight = m52 != null
       ? m52.grams
-      : eaten.amounts.isEmpty && edited.status == 'overridden'
+      : eaten.amounts.isEmpty &&
+            edited.status == 'overridden' &&
+            !_recipeWeighs(recipe, eaten, outcome)
       ? null
       : outcome.grams;
   final keepsHold =

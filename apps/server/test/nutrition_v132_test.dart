@@ -1027,11 +1027,13 @@ void main() {
     'P2 (owner gate) NO BASE FIGURE: a pick of 746775 "Salt, table, '
     'iodized" — a record that lists no fat and no carbohydrate — through '
     'the real PUT on row 1 of roasted-bone-in-chicken-breasts counts its '
-    "9.15 g (1½ teaspoons at the record's 6.1 g a teaspoon) and adds "
+    '4.499980737 g (1½ teaspoons of kosher salt at its density, 0.60865 g '
+    "a mL — RE-PIN (PG1 batch, v133): was 9.15 g at the record's 6.1 g "
+    'a teaspoon) and adds '
     'NOTHING to the fat or the carbohydrate base: Dietary Fiber and Total '
     'Sugars keep u 0 and b 0 and no unread_share, the stored sums are the '
     "model's, and Total Fat, a line weighed in grams, reads unread_share "
-    '0.0097 (9.15 g of 946.21 g; none before the pick)',
+    '0.0048 (4.49998 g of 941.56 g; none before the pick)',
     skip: skipIfNoCorpus,
     () async {
       final (db, config) = _open('nobase');
@@ -1064,7 +1066,9 @@ void main() {
         (picked.status, picked.fdcId, picked.hold),
         ('overridden', 746775, null),
       );
-      expect(picked.grams, closeTo(9.15, 1e-9));
+      // RE-PIN (PG1 batch, v133): was closeTo(9.15, 1e-9), `portion`.
+      expect(picked.gramSource, 'density');
+      expect(picked.grams, closeTo(4.499980737, 1e-9));
       final stored = _stored(db, id)!;
       for (final k in const ['fiber', 'sugars']) {
         final s = stored[k] as Map<String, dynamic>;
@@ -1083,7 +1087,8 @@ void main() {
           }),
         ),
       );
-      expect(shares('fat')['unread_share'], 0.0097);
+      // RE-PIN (PG1 batch, v133): was 0.0097 (9.15 g of 946.21 g).
+      expect(shares('fat')['unread_share'], 0.0048);
     },
   );
 }
