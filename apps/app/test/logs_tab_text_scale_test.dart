@@ -30,14 +30,28 @@ import 'package:salt_shared/salt_shared.dart';
 /// pills, whose padding does not shrink. Text scale 1.15 is one where no
 /// level word broke in the 66 px column: the column grows there too.
 ///
-/// What is read, on each of the twelve freshly mounted frames of the first
-/// test and on each of the five of the second (mounted at text scale 1, then
-/// 1.15, 2, 1.3 and 0.5 in the same tab): that the table raises no error;
-/// where each header cell starts (so: how wide the LEVEL column is, and that
-/// no other fixed column grew); that each row's cells start under the
-/// header's; and that each level word is one line tall. Nothing is read in a
-/// pane too narrow for the row (under 374 px at text scale 1, and 66 px more
-/// for each 1.0 of text scale above it): there the row overflows.
+/// The tab draws the table only up to text scale 1.3, and only in a pane of
+/// at least 560 px times the text scale; everywhere else it draws the stacked
+/// list (docs/mockups/logs-narrow.html, approved 2026-11-30). So of the
+/// twelve freshly mounted frames of the first test, SIX are the table (773 px
+/// at text scales 0.5, 1, 1.15 and 1.3; 573 px at 0.5 and 1) and six are the
+/// list (773 px at 1.5 and 2; 573 px at 1.15, 1.3, 1.5 and 2); and of the
+/// five of the second (mounted at text scale 1, then 1.15, 2, 1.3 and 0.5 in
+/// the same tab) the one at text scale 2 is the list. Which frame is which
+/// is written out below, not computed.
+///
+/// What is read on EVERY frame: that the tab raises no error (the toolbar
+/// above the records raised its own at a larger text scale while its controls
+/// were pinned 36 px tall; they now follow the text), which of the two is
+/// drawn, and that each level word is one line tall. On a TABLE frame, as
+/// before: where each header cell starts (so: how wide the LEVEL column is,
+/// and that no other fixed column grew) and that each row's cells start under
+/// the header's. On a LIST frame: that no header cell is drawn, and that each
+/// record's time, pill and logger sit in that order on its first line, its
+/// message under them at the record's left edge, and its request id — the
+/// one record that has one — under the message, after its REQUEST label. The
+/// list at narrow panes, the toolbar and the pager are read by
+/// `logs_tab_narrow_test.dart`.
 void main() {
   setUpAll(() async {
     Future<void> load(String family, List<String> assets) async {
@@ -64,25 +78,43 @@ void main() {
   testWidgets('the level word stays on one line and the header stays aligned '
       'at text scales 0.5 to 2', (tester) async {
     final repository = _FakeLogs();
-    for (final pane in [773.0, 573.0]) {
-      for (final scale in [0.5, 1.0, 1.15, 1.3, 1.5, 2.0]) {
-        // An identical tree never remounts: dispose the last frame's first.
-        await tester.pumpWidget(const SizedBox.shrink());
-        await _frame(tester, repository, pane, scale);
-      }
+    // Each frame, and whether it draws the TABLE (else the list).
+    for (final (pane, scale, table) in [
+      (773.0, 0.5, true),
+      (773.0, 1.0, true),
+      (773.0, 1.15, true),
+      (773.0, 1.3, true),
+      (773.0, 1.5, false),
+      (773.0, 2.0, false),
+      (573.0, 0.5, true),
+      (573.0, 1.0, true),
+      (573.0, 1.15, false),
+      (573.0, 1.3, false),
+      (573.0, 1.5, false),
+      (573.0, 2.0, false),
+    ]) {
+      // An identical tree never remounts: dispose the last frame's first.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _frame(tester, repository, pane, scale, table: table);
     }
   });
 
   testWidgets('the column follows a text scale that changes while the tab is '
       'open', (tester) async {
     final repository = _FakeLogs();
-    await _frame(tester, repository, 773, 1);
+    await _frame(tester, repository, 773, 1, table: true);
     final state = tester.state(find.byType(LogsTab));
     // No dispose between these: the SAME State is given each new text scale,
     // as when the viewer changes the text size with the tab open. 1.15 comes
-    // first: a small step from 1, then a large one, then back down.
-    for (final scale in [1.15, 2.0, 1.3, 0.5]) {
-      await _frame(tester, repository, 773, scale);
+    // first: a small step from 1, then a large one — to the list, at text
+    // scale 2 — then back down to the table.
+    for (final (scale, table) in [
+      (1.15, true),
+      (2.0, false),
+      (1.3, true),
+      (0.5, true),
+    ]) {
+      await _frame(tester, repository, 773, scale, table: table);
       expect(
         tester.state(find.byType(LogsTab)),
         same(state),
@@ -124,13 +156,14 @@ const _entries = [
 
 /// Pumps the tab in a [pane] px wide box at text [scale] — over whatever is
 /// mounted: the caller disposes first for a fresh mount — and reads the
-/// frame.
+/// frame: the table's when [table], else the list's.
 Future<void> _frame(
   WidgetTester tester,
   LogsRepository repository,
   double pane,
-  double scale,
-) async {
+  double scale, {
+  required bool table,
+}) async {
   final at = 'pane $pane, text scale $scale';
   final reportError = FlutterError.onError;
   final errors = <FlutterErrorDetails>[];
@@ -160,19 +193,33 @@ Future<void> _frame(
   await tester.pump(); // the fake's page lands
   FlutterError.onError = reportError;
 
-  // No error from the TABLE. The toolbar above it raises its own at a larger
-  // text scale (its controls are pinned 36 px tall) — not this test's
-  // subject, so an error counts unless it names render objects and none of
-  // them is in the table.
-  final table = tester.renderObject(find.byType(SelectionArea));
+  // No error anywhere in the tab.
   expect(
-    [
-      for (final error in errors)
-        if (!_isOutside(error, table)) error.exceptionAsString(),
-    ],
+    [for (final error in errors) error.exceptionAsString()],
     isEmpty,
     reason: at,
   );
+
+  // The level word is whole, in the table and in the list: its paragraph is
+  // one line tall.
+  for (final entry in _entries) {
+    final label = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.text(entry.level),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(
+      label.size.height,
+      label.getMaxIntrinsicHeight(double.infinity),
+      reason: '$at, ${entry.level}',
+    );
+  }
+
+  if (!table) {
+    _readList(tester, at);
+    return;
+  }
 
   // The header as drawn. The LEVEL column is 66 px times the text scale and
   // never under 66 px; TIME (88 px, then a 12 px gap), LOGGER (86 px) and
@@ -197,19 +244,6 @@ Future<void> _frame(
 
   for (final entry in _entries) {
     final row = '$at, ${entry.level}';
-    // The level word is whole: its paragraph is one line tall.
-    final label = tester.renderObject<RenderParagraph>(
-      find.descendant(
-        of: find.text(entry.level),
-        matching: find.byType(RichText),
-      ),
-    );
-    expect(
-      label.size.height,
-      label.getMaxIntrinsicHeight(double.infinity),
-      reason: row,
-    );
-
     // Each header cell starts where the row's cell starts.
     expect(
       left(find.text(formatClock(entry.time))),
@@ -237,20 +271,43 @@ Future<void> _frame(
   }
 }
 
-/// Whether [details] names a render object, none of them inside [root]. An
-/// error that names no render object is not "outside" — it counts.
-bool _isOutside(FlutterErrorDetails details, RenderObject root) {
-  var named = false;
-  for (final node
-      in details.informationCollector?.call() ?? const <DiagnosticsNode>[]) {
-    final value = node.value;
-    if (value is! RenderObject) continue;
-    named = true;
-    for (RenderObject? object = value; object != null; object = object.parent) {
-      if (identical(object, root)) return false;
+/// Reads a frame that draws the LIST: no header cell, and each record's
+/// pieces where the list puts them. A record is padded 14 px at each side;
+/// its first line's pieces are 8 px apart, and its request id 6 px after its
+/// REQUEST label.
+void _readList(WidgetTester tester, String at) {
+  for (final name in ['TIME', 'LEVEL', 'LOGGER', 'MESSAGE']) {
+    expect(find.text(name), findsNothing, reason: '$at, $name');
+  }
+  // REQUEST is the list's label on a record with an id: one of the four.
+  expect(find.text('REQUEST'), findsOneWidget, reason: at);
+
+  for (final entry in _entries) {
+    final row = '$at, ${entry.level}';
+    final clock = tester.getRect(find.text(formatClock(entry.time)));
+    final pill = tester.getRect(find.widgetWithText(SaltBadge, entry.level));
+    final logger = tester.getRect(find.text(entry.logger));
+    final message = tester.getRect(find.text(entry.message));
+    // The first line, in the table's order. In these two panes the three
+    // pieces share it at every text scale read here.
+    expect(clock.left, 14.0, reason: row);
+    expect(pill.left, moreOrLessEquals(clock.right + 8), reason: row);
+    expect(logger.left, moreOrLessEquals(pill.right + 8), reason: row);
+    expect(pill.center.dy, moreOrLessEquals(clock.center.dy), reason: row);
+    expect(logger.center.dy, moreOrLessEquals(clock.center.dy), reason: row);
+    // The message, under the first line, from the record's left edge.
+    expect(message.left, 14.0, reason: row);
+    expect(message.top, greaterThan(pill.bottom), reason: row);
+    expect(message.top, greaterThan(clock.bottom), reason: row);
+    if (entry.requestId case final id?) {
+      final label = tester.getRect(find.text('REQUEST'));
+      final request = tester.getRect(find.text(id));
+      expect(label.left, 14.0, reason: row);
+      expect(label.top, greaterThan(message.bottom), reason: row);
+      expect(request.left, moreOrLessEquals(label.right + 6), reason: row);
+      expect(request.center.dy, moreOrLessEquals(label.center.dy), reason: row);
     }
   }
-  return named;
 }
 
 class _FakeLogs extends LogsRepository {

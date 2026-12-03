@@ -18,6 +18,13 @@ import 'package:salt_app/features/settings/settings_page.dart' show PaneTitle;
 /// Settings → Server → Logs (admin): a tail of recent server log records from
 /// the persisted, rotating log store (survives restarts). Live polls for new
 /// records; secrets are redacted server-side.
+///
+/// The records are a TABLE where the tab is wide enough for its fixed cells
+/// and a readable message column, and a stacked LIST everywhere else — on a
+/// phone, beside the settings menu on a tablet, and at a large text size (see
+/// [_LogsTabState._tableFits]). The tab decides on its OWN width: the settings
+/// page gives it 643 px in a 719 px window and 393 px in a 720 px one, where
+/// its menu moves to the side. Approved mockup: docs/mockups/logs-narrow.html.
 class LogsTab extends StatefulWidget {
   const LogsTab({super.key});
 
@@ -28,11 +35,26 @@ class LogsTab extends StatefulWidget {
 class _LogsTabState extends State<LogsTab> {
   static const _levels = ['', 'DEBUG', 'INFO', 'WARN', 'ERROR'];
 
-  /// Shared toolbar control height. Forui's `FSelect`/`FTextField` render at a
-  /// fixed ~36px and don't stretch to a taller box (they'd paint centered,
-  /// leaving a gap), so every control is pinned to their natural height and the
-  /// heights line up exactly.
-  static const double _controlHeight = 36;
+  /// The narrowest tab that draws the table, at text scale 1 (times the text
+  /// scale above 1). The table's fixed cells take 374 px, so under 560 px its
+  /// message column would be under 186 px — about 30 characters a line.
+  static const double _tableMinWidth = 560;
+
+  /// The largest text scale that draws the table. Its 86 px LOGGER cell holds
+  /// a nine-letter logger name ("nutrition", "bootstrap") on one line up to
+  /// 1.32; above that the name breaks inside the word (and at 1.5 the request
+  /// id takes a third line, at 2 the clock breaks too). The list has no fixed
+  /// cell to break in.
+  static const double _tableMaxTextScale = 1.3;
+
+  /// The logger dropdown's width at text scale 1 (times the text scale above
+  /// 1, so its "All loggers" is never cut). The level dropdown takes the same.
+  static const double _selectWidth = 158;
+
+  /// The narrowest tab whose toolbar is ONE row at text scale 1: there the
+  /// search box keeps 150 px. A larger text needs this much plus what the
+  /// row's words gained (see [_toolbar]).
+  static const double _toolbarRowMinWidth = 720;
 
   /// Rows shown per page. The server sends up to 300 records; rendering them
   /// all in one Column hitched the pane on open, so the table is paged.
@@ -106,6 +128,13 @@ class _LogsTabState extends State<LogsTab> {
     _load();
   }
 
+  /// One level filter, two controls (the switch and, where its five words do
+  /// not fit, the dropdown): both write here.
+  void _setLevel(String level) {
+    setState(() => _level = level);
+    _reload();
+  }
+
   void _toggleLive() {
     setState(() => _live = !_live);
     _pollTimer?.cancel();
@@ -174,7 +203,7 @@ class _LogsTabState extends State<LogsTab> {
         else if (_error != null)
           _errorBox(_error!)
         else if (page != null)
-          _table(page),
+          _records(page),
         if (page != null && page.items.isNotEmpty) _pager(page),
         if (page != null) ...[
           const SizedBox(height: 10),
@@ -189,87 +218,239 @@ class _LogsTabState extends State<LogsTab> {
     );
   }
 
-  Widget _toolbar(LogsPage? page) {
-    // Every control is pinned to _controlHeight (the fields' natural height) so
-    // they line up exactly. On a wide pane they sit in one row with the search
-    // field flexing to fill the gap; only when the pane is genuinely narrow
-    // (mobile) do they wrap.
-    final level = _levelSegmented();
-    final logger = FSelect<String>(
-      items: {
-        'All loggers': '',
-        for (final name in page?.loggers ?? const <String>[]) name: name,
-      },
-      control: FSelectControl.lifted(
-        value: _logger,
-        onChange: (value) {
-          setState(() => _logger = value ?? '');
-          _reload();
-        },
-      ),
-    );
-    final search = FTextField(
-      hint: 'Search message or request id',
-      clearable: (value) => value.text.isNotEmpty,
-      control: FTextFieldControl.managed(
-        controller: _search,
-        onChange: (value) {
-          // React only to clearing (the x button empties the field).
-          if (value.text.isEmpty && _query.isNotEmpty) {
-            setState(() => _query = '');
-            _reload();
-          }
-        },
-      ),
-      onSubmit: (value) {
-        setState(() => _query = value);
-        _reload();
-      },
-    );
-    final live = _liveToggle();
-    final refresh = FButton.icon(
-      onPress: _reload,
-      child: const Icon(FLucideIcons.refreshCw, size: 18),
-    );
+  /// The text scale, never under 1: what the widths that follow the text are
+  /// multiplied by. A scale below 1 keeps each at its text-scale-1 size.
+  double get _textScale =>
+      math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
 
+  /// The toolbar's control height: what a Forui text field (and the select
+  /// built on it) takes at the current text size — its content padding
+  /// around one line of its text, never under its minimum. 36 px at text
+  /// scale 1, 44 px at 1.5, 53 px at 2.
+  ///
+  /// It was a fixed 36 px, and from text scale 1.1 the fields overflowed it
+  /// (8 px at 1.5, 17 px at 2). The other controls take the same height so a
+  /// row lines up; a field given a TALLER box than its own does not stretch
+  /// (it paints centred, leaving a gap), so the height is the field's own,
+  /// read from the same style the field reads.
+  double _controlHeight(BuildContext context) {
+    final style = context.theme.textFieldStyles.resolve({
+      FTextFieldSizeVariant.md,
+      context.platformVariant,
+    });
+    return math.max(
+      style.constraints.minHeight,
+      style.contentPadding.vertical +
+          _textHeight(' ', style.contentTextStyle.base),
+    );
+  }
+
+  double _textHeight(String text, TextStyle style) =>
+      _textSize(text, style, MediaQuery.textScalerOf(context)).height;
+
+  /// [text] laid out on one line in [style] at [scaler], as a `Text` in an
+  /// unbounded row draws it.
+  Size _textSize(String text, TextStyle style, TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+    )..layout();
+    final size = painter.size;
+    painter.dispose();
+    return size;
+  }
+
+  String _levelLabel(String level) => level.isEmpty ? 'All' : _titleCase(level);
+
+  TextStyle _levelLabelStyle({required bool selected}) => TextStyle(
+    fontSize: 13,
+    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+  );
+
+  /// The level switch's own width at [scaler]: its outline (2 px), each
+  /// word's padding (24 px) and the five words — 266 px at text scale 1,
+  /// 338 px at 1.5.
+  ///
+  /// The selected word is bold, and the switch's width changes with it
+  /// (265.6 px with Debug selected, 266.4 px with Warn). The width counted
+  /// here has the word that GAINS most in bold, whichever is selected, so
+  /// that picking a level never changes what the toolbar decides from it,
+  /// and a switch that is shown always fits.
+  double _levelSwitchWidth(TextScaler scaler) {
+    final base = DefaultTextStyle.of(context).style;
+    double word(String level, {required bool selected}) => _textSize(
+      _levelLabel(level),
+      base.merge(_levelLabelStyle(selected: selected)),
+      scaler,
+    ).width;
+
+    var words = 0.0;
+    var gain = 0.0;
+    for (final level in _levels) {
+      final plain = word(level, selected: false);
+      words += plain;
+      gain = math.max(gain, word(level, selected: true) - plain);
+    }
+    return 2 + 24.0 * _levels.length + words + gain;
+  }
+
+  /// The Live toggle's own width at [scaler]: outline, padding, dot and gap
+  /// (41 px) and its word.
+  double _liveToggleWidth(TextScaler scaler) =>
+      41 +
+      _textSize(
+        'Live',
+        DefaultTextStyle.of(context).style.merge(_liveLabelStyle),
+        scaler,
+      ).width;
+
+  static const _liveLabelStyle = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+  );
+
+  /// What the one-row toolbar's fixed parts take at [scaler]: the level
+  /// switch, the logger dropdown, Live, refresh (38 px) and the four 10 px
+  /// gaps. The search box gets the rest.
+  double _toolbarRowFixedWidth(TextScaler scaler) =>
+      _levelSwitchWidth(scaler) +
+      _selectWidth * math.max(1.0, scaler.scale(1)) +
+      _liveToggleWidth(scaler) +
+      38 +
+      40;
+
+  Widget _toolbar(LogsPage? page) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Below this the fixed controls leave the search box too cramped, so
-        // wrap instead.
-        if (constraints.maxWidth >= 720) {
+        final width = constraints.maxWidth;
+        final scaler = MediaQuery.textScalerOf(context);
+        final height = _controlHeight(context);
+        // A dropdown is 158 px times the text scale, so its label is never
+        // cut. (Where that is wider than the tab, the layout cuts it to the
+        // tab: 316 px at text scale 2 in a 314 px one.)
+        final selectWidth = _selectWidth * _textScale;
+
+        // The level filter is the five-way switch wherever its five words
+        // fit the tab, and a dropdown where they do not: whole words at full
+        // size, every level reachable. (Measured: a 390 px phone's 314 px tab
+        // holds the switch at text scale 1.3 and not at 1.35; a 360 px
+        // phone's 284 px, at 1 and not at 1.15.) Unfit, the switch ran past
+        // the tab's edge.
+        final level = _levelSwitchWidth(scaler) <= width
+            ? SizedBox(height: height, child: _levelSwitch())
+            : SizedBox(
+                width: selectWidth,
+                height: height,
+                child: _levelSelect(),
+              );
+        final logger = SizedBox(
+          width: selectWidth,
+          height: height,
+          child: FSelect<String>(
+            items: {
+              'All loggers': '',
+              for (final name in page?.loggers ?? const <String>[]) name: name,
+            },
+            control: FSelectControl.lifted(
+              value: _logger,
+              onChange: (value) {
+                setState(() => _logger = value ?? '');
+                _reload();
+              },
+            ),
+          ),
+        );
+        final search = SizedBox(
+          height: height,
+          child: FTextField(
+            hint: 'Search message or request id',
+            clearable: (value) => value.text.isNotEmpty,
+            control: FTextFieldControl.managed(
+              controller: _search,
+              onChange: (value) {
+                // React only to clearing (the x button empties the field).
+                if (value.text.isEmpty && _query.isNotEmpty) {
+                  setState(() => _query = '');
+                  _reload();
+                }
+              },
+            ),
+            onSubmit: (value) {
+              setState(() => _query = value);
+              _reload();
+            },
+          ),
+        );
+        final live = SizedBox(height: height, child: _liveToggle());
+        final refresh = SizedBox(
+          height: height,
+          child: FButton.icon(
+            onPress: _reload,
+            child: const Icon(FLucideIcons.refreshCw, size: 18),
+          ),
+        );
+
+        // ONE row while the search box keeps the 150 px it has at the 720 px
+        // breakpoint of text scale 1. A larger text widens the switch, the
+        // dropdown and Live, so the row needs 720 px plus what they gained:
+        // on the widest tab (773 px) it holds to about text scale 1.15.
+        final gained =
+            _toolbarRowFixedWidth(scaler) -
+            _toolbarRowFixedWidth(TextScaler.noScaling);
+        if (width >= _toolbarRowMinWidth + math.max(0.0, gained)) {
           return Row(
             children: [
-              SizedBox(height: _controlHeight, child: level),
+              level,
               const SizedBox(width: 10),
-              SizedBox(width: 158, height: _controlHeight, child: logger),
+              logger,
               const SizedBox(width: 10),
-              Expanded(
-                child: SizedBox(height: _controlHeight, child: search),
-              ),
+              Expanded(child: search),
               const SizedBox(width: 10),
-              SizedBox(height: _controlHeight, child: live),
+              live,
               const SizedBox(width: 10),
-              SizedBox(height: _controlHeight, child: refresh),
+              refresh,
             ],
           );
         }
-        return Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        // Otherwise two groups. The two filters first: the logger dropdown
+        // moves under the level filter when they do not fit side by side (a
+        // Wrap, so no width decides it). Then the search box, taking what
+        // Live and refresh leave. The five used to wrap one by one — five
+        // rows on a phone, with Live stretched to the tab's width.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: _controlHeight, child: level),
-            SizedBox(width: 158, height: _controlHeight, child: logger),
-            SizedBox(width: 210, height: _controlHeight, child: search),
-            SizedBox(height: _controlHeight, child: live),
-            SizedBox(height: _controlHeight, child: refresh),
+            Wrap(spacing: 10, runSpacing: 10, children: [level, logger]),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(child: search),
+                const SizedBox(width: 10),
+                live,
+                const SizedBox(width: 10),
+                refresh,
+              ],
+            ),
           ],
         );
       },
     );
   }
 
-  Widget _levelSegmented() {
+  /// The level filter as a dropdown — the logger filter's own control.
+  Widget _levelSelect() => FSelect<String>(
+    items: {
+      for (final level in _levels)
+        level.isEmpty ? 'All levels' : _titleCase(level): level,
+    },
+    control: FSelectControl.lifted(
+      value: _level,
+      onChange: (value) => _setLevel(value ?? ''),
+    ),
+  );
+
+  Widget _levelSwitch() {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -283,21 +464,14 @@ class _LogsTabState extends State<LogsTab> {
         children: [
           for (final level in _levels)
             InkWell(
-              onTap: () {
-                setState(() => _level = level);
-                _reload();
-              },
+              onTap: () => _setLevel(level),
               child: Container(
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 color: _level == level ? SaltColors.maroon : Colors.transparent,
                 child: Text(
-                  level.isEmpty ? 'All' : _titleCase(level),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: _level == level
-                        ? FontWeight.w700
-                        : FontWeight.w400,
+                  _levelLabel(level),
+                  style: _levelLabelStyle(selected: _level == level).copyWith(
                     color: _level == level ? Colors.white : SaltColors.bodyText,
                   ),
                 ),
@@ -336,9 +510,7 @@ class _LogsTabState extends State<LogsTab> {
             const SizedBox(width: 7),
             Text(
               'Live',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+              style: _liveLabelStyle.copyWith(
                 color: _live ? SaltColors.infoInk : SaltColors.bodyText,
               ),
             ),
@@ -348,7 +520,22 @@ class _LogsTabState extends State<LogsTab> {
     );
   }
 
-  Widget _table(LogsPage page) {
+  /// Whether a tab [width] px wide draws the table at the current text size;
+  /// otherwise it draws the list.
+  ///
+  /// The table's fixed cells take 374 px at text scale 1 (and its LEVEL
+  /// column 66 px more for each 1.0 of text scale): in a tab narrower than
+  /// that the row ran past the edge with a 0 px message column — every
+  /// window under 450 px, so every phone — and a 768 px tablet left the
+  /// message 67 px. So the table needs [_tableMinWidth] times the text scale,
+  /// and a text scale of at most [_tableMaxTextScale].
+  bool _tableFits(double width) {
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return scale <= _tableMaxTextScale &&
+        width >= _tableMinWidth * math.max(1.0, scale);
+  }
+
+  Widget _records(LogsPage page) {
     if (page.items.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
@@ -369,8 +556,8 @@ class _LogsTabState extends State<LogsTab> {
     );
     // SelectionArea makes every cell's text selectable — including a drag
     // across columns and rows — so a timestamp, request id, or message can be
-    // copied out. Only the table is wrapped; the interactive toolbar above is
-    // left outside it.
+    // copied out. Only the records are wrapped; the interactive toolbar above
+    // is left outside it.
     return SelectionArea(
       child: Container(
         decoration: BoxDecoration(
@@ -384,18 +571,32 @@ class _LogsTabState extends State<LogsTab> {
           borderRadius: BorderRadius.circular(12),
         ),
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            _header(),
-            for (var i = 0; i < rows.length; i++)
-              _row(rows[i], last: i == rows.length - 1),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: _tableFits(constraints.maxWidth)
+                ? [
+                    _header(),
+                    for (var i = 0; i < rows.length; i++)
+                      _row(rows[i], last: i == rows.length - 1),
+                  ]
+                : [
+                    for (var i = 0; i < rows.length; i++)
+                      _record(rows[i], last: i == rows.length - 1),
+                  ],
+          ),
         ),
       ),
     );
   }
 
-  /// Prev/Next pager under the table; hidden when everything fits one page.
+  /// Prev/Next pager under the records; hidden when everything fits one page.
+  ///
+  /// The count sits at the left and the three controls at the right while
+  /// one line holds them; when it does not, the count takes its own line and
+  /// the controls sit under it (and wrap among themselves in a tab narrower
+  /// still). As one fixed row it ran 11 px past the edge of a 390 px phone
+  /// at text scale 1.1, and 17 px past a 360 px one's at text scale 1.
   Widget _pager(LogsPage page) {
     final total = page.items.length;
     final pageCount = (total + _pageSize - 1) ~/ _pageSize;
@@ -404,36 +605,51 @@ class _LogsTabState extends State<LogsTab> {
     final end = math.min(start + _pageSize - 1, total);
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Row(
-        children: [
-          Text(
-            'Showing $start–$end of $total',
-            style: const TextStyle(fontSize: 12, color: SaltColors.muted),
-          ),
-          const Spacer(),
-          FButton(
-            variant: FButtonVariant.outline,
-            size: FButtonSizeVariant.sm,
-            mainAxisSize: MainAxisSize.min,
-            onPress: _pageIndex > 0 ? () => setState(() => _pageIndex--) : null,
-            child: const Text('Prev'),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            'Page ${_pageIndex + 1} of $pageCount',
-            style: const TextStyle(fontSize: 12.5, color: SaltColors.ink),
-          ),
-          const SizedBox(width: 10),
-          FButton(
-            variant: FButtonVariant.outline,
-            size: FButtonSizeVariant.sm,
-            mainAxisSize: MainAxisSize.min,
-            onPress: _pageIndex < pageCount - 1
-                ? () => setState(() => _pageIndex++)
-                : null,
-            child: const Text('Next'),
-          ),
-        ],
+      // A Wrap is as wide as its runs: the full width is what lets it push
+      // the controls to the right edge.
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            Text(
+              'Showing $start–$end of $total',
+              style: const TextStyle(fontSize: 12, color: SaltColors.muted),
+            ),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                FButton(
+                  variant: FButtonVariant.outline,
+                  size: FButtonSizeVariant.sm,
+                  mainAxisSize: MainAxisSize.min,
+                  onPress: _pageIndex > 0
+                      ? () => setState(() => _pageIndex--)
+                      : null,
+                  child: const Text('Prev'),
+                ),
+                Text(
+                  'Page ${_pageIndex + 1} of $pageCount',
+                  style: const TextStyle(fontSize: 12.5, color: SaltColors.ink),
+                ),
+                FButton(
+                  variant: FButtonVariant.outline,
+                  size: FButtonSizeVariant.sm,
+                  mainAxisSize: MainAxisSize.min,
+                  onPress: _pageIndex < pageCount - 1
+                      ? () => setState(() => _pageIndex++)
+                      : null,
+                  child: const Text('Next'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -449,20 +665,21 @@ class _LogsTabState extends State<LogsTab> {
   /// wraps, and growing all four takes their extra width from the message
   /// column (measured at text scale 2 in a 773 px wide table: 75 px left for
   /// the message, against 333 px) and overflows the row in a 573 px one.
-  double get _levelColumnWidth =>
-      66 * math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
+  /// (The table is now drawn only up to text scale [_tableMaxTextScale],
+  /// where those columns hold their text as they do at text scale 1.)
+  double get _levelColumnWidth => 66 * _textScale;
+
+  /// The table's header cells, and the list's REQUEST label.
+  static const _columnLabelStyle = TextStyle(
+    fontSize: 10.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.5,
+    color: Color(0xFF9A8D84),
+  );
 
   Widget _header() {
     Widget cell(String label, {double? width, bool expand = false}) {
-      final text = Text(
-        label,
-        style: const TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
-          color: Color(0xFF9A8D84),
-        ),
-      );
+      final text = Text(label, style: _columnLabelStyle);
       if (expand) return Expanded(child: text);
       return SizedBox(width: width, child: text);
     }
@@ -500,22 +717,15 @@ class _LogsTabState extends State<LogsTab> {
         children: [
           SizedBox(width: 88, child: _mono(_timeOf(entry.time))),
           const SizedBox(width: 12),
-          SizedBox(width: _levelColumnWidth, child: _levelBadge(entry.level)),
-          SizedBox(width: 86, child: _mono(entry.logger)),
-          Expanded(
-            child: Text(
-              entry.message,
-              style: TextStyle(
-                fontSize: 13,
-                color: entry.level == 'ERROR'
-                    ? SaltColors.errInk
-                    : SaltColors.ink,
-                fontWeight: entry.level == 'ERROR'
-                    ? FontWeight.w600
-                    : FontWeight.w400,
-              ),
+          SizedBox(
+            width: _levelColumnWidth,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _levelBadge(entry.level),
             ),
           ),
+          SizedBox(width: 86, child: _mono(entry.logger)),
+          Expanded(child: _message(entry)),
           const SizedBox(width: 10),
           SizedBox(
             width: 84,
@@ -527,6 +737,64 @@ class _LogsTabState extends State<LogsTab> {
       ),
     );
   }
+
+  /// One record of the list: the time, the level pill and the logger on a
+  /// first line, the message under it at the record's full width, and the
+  /// request id on a line of its own when the record has one. No header: the
+  /// id line carries its own REQUEST label.
+  ///
+  /// The first line reads in the table's order, and the clock is monospaced,
+  /// so the pills start under each other with no fixed column. Its three
+  /// pieces, and the label and the id, are Wraps: at a very large text each
+  /// piece moves to the next line whole instead of breaking inside the word.
+  Widget _record(LogEntry entry, {required bool last}) {
+    return Container(
+      decoration: BoxDecoration(
+        border: last
+            ? null
+            : const Border(bottom: BorderSide(color: Color(0xFFF1EBE6))),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              _mono(_timeOf(entry.time)),
+              _levelBadge(entry.level),
+              _mono(entry.logger),
+            ],
+          ),
+          const SizedBox(height: 6),
+          _message(entry),
+          if (entry.requestId case final id?) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              runSpacing: 2,
+              children: [
+                const Text('REQUEST', style: _columnLabelStyle),
+                _mono(id),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _message(LogEntry entry) => Text(
+    entry.message,
+    style: TextStyle(
+      fontSize: 13,
+      color: entry.level == 'ERROR' ? SaltColors.errInk : SaltColors.ink,
+      fontWeight: entry.level == 'ERROR' ? FontWeight.w600 : FontWeight.w400,
+    ),
+  );
 
   Widget _mono(String text) => Text(
     text,
@@ -583,9 +851,6 @@ class _LogsTabState extends State<LogsTab> {
       'INFO' => SaltBadgeTone.info,
       _ => SaltBadgeTone.neutral,
     };
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: SaltBadge(level, tone: tone),
-    );
+    return SaltBadge(level, tone: tone);
   }
 }

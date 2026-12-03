@@ -53,6 +53,11 @@ decision deviates from the plan).
   implementing any significant screen in Flutter.
 - **Ask the user** when choosing between packages.
 - High-effort code review after every phase.
+- **Known gaps** — `docs/KNOWN-GAPS.md` lists the limits knowingly left (the
+  owner's rulings of 2026-12-03): a bug that needs a recipe wording no library
+  recipe has, and a weakness in our own tests while the app is right, are a
+  one-line note there — not a fix, and not another review round. Check it
+  before fixing a review finding; delete a line when it stops being true.
 - Roles: admin = full access; member = read + personal features. Auth: opaque
   session tokens (HttpOnly cookie on web, bearer elsewhere) + per-user PATs
   scoped `read`/`full` (effective permission = role ∩ scope).
