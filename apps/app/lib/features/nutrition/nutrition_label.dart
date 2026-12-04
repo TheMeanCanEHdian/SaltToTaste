@@ -861,6 +861,10 @@ class _Rule extends StatelessWidget {
 /// grey line naming the yield of a per-batch label, the serving size (null
 /// exactly when the label draws no row: no grams or no basis), and the
 /// amount heading. b = the basis, u = `basis_unit`, w = `yield_words`.
+/// A volume container — a cup or a jar — prints the unit alone, no grams
+/// (Run 095 U3, the owner's "Unit only" of 2026-12-04): the grams are the
+/// summed raw ingredient weights before any cook-down, which read as a
+/// wrong density beside a volume.
 ({String? header, String? grey, String? size, String amount}) yieldLabelStrings(
   RecipeNutrition nutrition,
 ) {
@@ -881,6 +885,8 @@ class _Rule extends StatelessWidget {
         ? null
         : u == null
         ? '${(g / b).round()}g'
+        : u == 'cup' || u == 'jar'
+        ? '1 $u'
         : '1 $u (${(g / b).round()}g)',
     amount: 'Amount per ${u ?? 'serving'}',
   );

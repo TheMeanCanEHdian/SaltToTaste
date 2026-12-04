@@ -1197,7 +1197,11 @@ void critics() {
       'radish',
       const NutritionProviderException('FDC is down'),
     );
-    expect(counts(stopped), ['failed', 1, 0, 0]);
+    // Run 095 U47 (re-pinned 2026-12-04; was ['failed', 1, 0, 0]: the job
+    // returned at the section, its parent never counted): the job stops
+    // ASKING there and goes on — the parent (its own lines uncached too)
+    // counts failed.
+    expect(counts(stopped), ['failed', 1, 0, 1]);
     expect(log(stopped), ['stopped at $section: FDC is down']);
     expect(counts(stoppedOne), ['failed', 1, 0, 1]);
     expect(log(stoppedOne), ['$section: FDC is down']);

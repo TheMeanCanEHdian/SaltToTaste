@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/exceptions.dart';
+import 'package:salt_server/src/nutrition/engine.dart' show saveRecipe;
 import 'package:salt_server/src/services/recipe_edit_service.dart'
     show validateRecipeDocument;
 import 'package:salt_server/src/services/slugify.dart';
@@ -142,7 +143,8 @@ ImportSummary importSourceRoot({
       final contentHash = sha256.convert(utf8.encode(canonical)).toString();
       final exportPath = '${libraryRecipesDir.path}/${recipe.id}.yaml';
 
-      final outcome = db.upsertRecipe(
+      final outcome = saveRecipe(
+        db,
         recipe,
         sourceSlug: source.slug,
         contentHash: contentHash,

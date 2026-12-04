@@ -977,7 +977,10 @@ const _landedInto = [18, 6, 10, 5, 2];
 /// seasoning keys ('salt and pepper', 'table salt and ground black pepper',
 /// 'kosher salt and pepper') take only a salt record as their decision, so
 /// a pick of the oil there reaches nothing (was [_landedInto]).
-const _landedInto748608 = [18, 6, 0, 0, 0];
+/// RE-PIN (Run 095 U24, 2026-12-04, rule N1): the oil weighs nothing of
+/// turkey-tetrazzini|2 "Pinch table salt" (0.4 g `piece` on 173468 today),
+/// so the apply leaves it on its salt — 'table salt' lands 17 (was 18).
+const _landedInto748608 = [17, 6, 0, 0, 0];
 
 /// (k)'s receipts FROM the first moved row of each key: (file, recipes,
 /// lines).

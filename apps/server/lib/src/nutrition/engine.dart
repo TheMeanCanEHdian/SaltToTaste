@@ -15953,6 +15953,58 @@ bool nutritionStampCurrent(
       stamp.layoutSeq == db.layoutSeqOf(recipe.id);
 }
 
+/// Run 095 U17 (the owner, 2026-12-04: a just-edited recipe shows no kcal):
+/// [SaltDatabase.upsertRecipe] in one transaction (joining the caller's)
+/// with the card figure of every label the save can stale synced to the
+/// GET's own freshness ([nutritionIsFresh]): a stale one shows none, a fresh
+/// one its stored figure ([SaltDatabase.showCardFigure] — so a save that
+/// reverts an edit brings the figure back, and a fresh label never loses
+/// it: the stale sweep skips a fresh label). The labels: the recipe's own,
+/// its sections' and those of every recipe whose rows read either
+/// ([SaltDatabase.recipesReadingChildren]) — collected before the save, as
+/// it drops a retitled section's stamp. Every save path calls this; an
+/// unchanged document reads nothing more. ponytail: a NEW title that re-routes
+/// a reference of a recipe not reading this one yet is not synced (that
+/// would hash every recipe holding a reference line); its next compute is.
+UpsertOutcome saveRecipe(
+  SaltDatabase db,
+  Recipe recipe, {
+  required String sourceSlug,
+  required String contentHash,
+}) {
+  var outcome = UpsertOutcome.unchanged;
+  // (A saved recipe is a main one: its own host — the F2 grep-pin's form.)
+  if (db.contentHashOf(hostOf(recipe.id)) == contentHash) {
+    return outcome; // upsertRecipe's own no-op, before any read below.
+  }
+  db.transaction(() {
+    final keys = [
+      recipe.id,
+      for (final key in db.sectionKeysWithNutrition())
+        if (hostOf(key) == recipe.id) key,
+    ];
+    final labels = {...keys, ...db.recipesReadingChildren(keys)};
+    outcome = db.upsertRecipe(
+      recipe,
+      sourceSlug: sourceSlug,
+      contentHash: contentHash,
+    );
+    if (outcome == UpsertOutcome.unchanged) {
+      return;
+    }
+    final memo = ResolverMemo(db);
+    for (final id in labels) {
+      if ((db.nutritionFor(id), nutritionRecipeOf(db, id)?.recipe) case (
+        final row?,
+        final saved?,
+      )) {
+        db.showCardFigure(id, shown: nutritionIsFresh(db, saved, row, memo));
+      }
+    }
+  });
+  return outcome;
+}
+
 /// Matches every ingredient line of [recipe] against FDC and computes the
 /// per-serving totals. Existing user decisions (confirmed / overridden /
 /// skipped rows whose raw text is unchanged, never the engine's own rule
@@ -16068,8 +16120,22 @@ Future<NutritionProviderException?> _computePass(
     return current;
   }
 
-  bool write(IngredientMatchRow row) =>
-      fresh() && db.upsertIngredientMatchIfUndecided(row, layoutSeq: seq);
+  // Run 095 U24 (N1 rule 2, closer D1): a decision that weighs nothing of
+  // the line waits on the line's own match — the search below, never a
+  // stored row's text (a recipe added after the decision, an amount edit)
+  // — and is written in its place only when that match weighs nothing
+  // either ([_weighs]).
+  IngredientMatchRow? unweighedDecision;
+  bool write(IngredientMatchRow row) {
+    final decision = unweighedDecision;
+    unweighedDecision = null;
+    return fresh() &&
+        db.upsertIngredientMatchIfUndecided(
+          decision != null && !_weighs(row) ? decision : row,
+          layoutSeq: seq,
+        );
+  }
+
   // Each decided row AS THE LAYOUT PLACED IT — at its line's position, a
   // moved row with that line's key, as [SaltDatabase
   // .relayoutIngredientMatches] stored it: every derived write below is
@@ -16463,8 +16529,11 @@ Future<NutritionProviderException?> _computePass(
           if (_foodFromCache(db, decided.food.fdcId) == null) {
             standIns[decided.food.fdcId] = decided.food;
           }
-          write(decided.row);
-          continue;
+          if (!decided.unweighed) {
+            write(decided.row);
+            continue;
+          }
+          unweighedDecision = decided.row;
         }
       }
       if (uncounted != null) {
@@ -16678,6 +16747,13 @@ Future<NutritionProviderException?> _computePass(
       await _resolveParts(db, lineProvider, picked);
       write(picked);
     } on NutritionProviderException catch (error) {
+      // Run 095 U24 (N1): the line's own match unread — the waiting
+      // decision is dropped and the line takes an engine line's failure
+      // path below (RULE A), so a later compute matches it. (Owner gate,
+      // U24 × U47: the decision was written here with no grams and the
+      // pass ended FRESH under an outage — a `stale` sweep then skipped
+      // the recipe; an outage is the job's, never a row's.)
+      unweighedDecision = null;
       if (identical(lineProvider, cacheOnly)) {
         // No cache holds it yet: the hold stands, no request — derived for
         // these inputs as a decided row's re-read hold is (v36, verifier
@@ -18357,6 +18433,116 @@ bool _leftOnItsRecord(
       on;
 }
 
+/// Run 095 U24 (N1): whether the decided record [fdcId] weighs nothing of
+/// [row]'s line, which has a weight today — so the reach leaves it on its
+/// own record ("8 ears corn", 840 g by the piece, on SR 169217 whose only
+/// portion is a cup: the apply wrote it no grams and 0676 boiled-corn went
+/// `complete` → `partial`). Weighed as the apply weighs it
+/// ([applyDecisionToOthers]: the line's moves [carriedFoodOf], [lineGrams],
+/// [engineOutcome] decided) from the caches alone, read only when the
+/// record's detail is cached (a search hit has no portions: the apply
+/// fetches the detail, so the line is reached as before); the line's own
+/// text first, its recipe decoded (the reach's memo) only when that gives
+/// no grams.
+bool _weighsNothingOn(
+  SaltDatabase db,
+  IngredientMatchRow row,
+  int fdcId,
+  ReachMemo memo, {
+  required bool asPicked,
+}) {
+  // A held line is weighed by its hold, not the record's own weigh: reached
+  // as before. A plan's share (a coat, a frying oil: `discarded`) is a
+  // weighed line like any other (owner gate: left reached, the apply wrote
+  // 0042|6's zest — 1.28 g of a crust — onto 746771 "Oranges, raw, navels"
+  // with no grams, `complete` → `partial`, where the compute's carry kept
+  // it); one the decided record weighs is reached and re-sized by the plan
+  // (v104 U7: panko onto 0117|5's coat).
+  if (row.hold != null) {
+    return false;
+  }
+  final food = memo._detail.putIfAbsent(
+    fdcId,
+    () => _foodFromCache(db, fdcId),
+  );
+  if (food == null) {
+    return false;
+  }
+  final parsed = parseIngredientLine(row.raw);
+  if (lineGrams(
+        db,
+        IngredientLine(
+          raw: row.raw,
+          item: parsed.item,
+          prep: parsed.prep,
+          amounts: parsed.amounts,
+        ),
+        food,
+      ) !=
+      null) {
+    return false;
+  }
+  final recipe = memo._recipes.putIfAbsent(row.recipeId, () {
+    reachDecodes++;
+    try {
+      return nutritionRecipeOf(db, row.recipeId)?.recipe;
+      // ignore: avoid_catches_without_on_clauses
+    } catch (_) {
+      return null;
+    }
+  });
+  final lines = recipe == null ? null : nutritionLines(recipe);
+  if (lines == null ||
+      row.position >= lines.length ||
+      lines[row.position].raw != row.raw) {
+    return false;
+  }
+  // A reference line the decided food weighs nothing of is written as its
+  // 0 g sub-recipe row ([subRecipeRowFor]): a weight, reached as before.
+  if (isReferenceIn(recipe!, lines[row.position])) {
+    return false;
+  }
+  final eaten = weighedLine(recipe, lines[row.position]);
+  final on = carriedFoodOf(db, recipe, eaten, food, asPicked: asPicked);
+  final outcome = engineOutcome(
+    recipe,
+    eaten,
+    on,
+    lineGrams(db, eaten, on, recipe: recipe),
+    decided: true,
+  );
+  return outcome.grams == null && outcome.hold == null;
+}
+
+/// Run 095 U24 (N1): whether [line]'s stored row (position [position] of
+/// [recipe]) is the engine's own match with a weight — the line's automatic
+/// match weighs it, unheld — so [decidedKeyRowFor]
+/// leaves it to the compute, which matches the line first. A skipped row
+/// is the engine row an un-skip returns it to (closer D1: an un-skip wrote
+/// the decision with no grams, the next compute moved it back).
+bool _ownMatchWeighs(
+  SaltDatabase db,
+  Recipe recipe,
+  int position,
+  IngredientLine line,
+) => db
+    .ingredientMatchesFor(recipe.id)
+    .any(
+      (row) =>
+          row.position == position &&
+          (row.status == 'auto' || row.status == 'skipped') &&
+          row.fdcId != null &&
+          row.raw == line.raw &&
+          _weighs(row),
+    );
+
+/// Run 095 U24 (N1): whether [row] weighs its line — grams, unheld. A
+/// plan's share (`discarded`: a coat, a frying oil) weighs it too (owner
+/// gate: an un-skip of 0042|6's zest, 1.28 g of a crust, wrote a decision
+/// that weighs no teaspoon of it — no grams, `partial` — and the next
+/// compute moved it back).
+bool _weighs(IngredientMatchRow row) => row.grams != null && row.hold == null;
+
 /// [line]'s own cached answer ranked as the compute ranks it, before the
 /// moves ([candidatesForLine]'s ranking, cache only); empty when no cache
 /// holds it.
@@ -19791,7 +19977,14 @@ Map<String, Map<String, Object?>> _perServingOf(
 /// its stored basis stand in (rounded to 2 places per serving — ponytail:
 /// a drift of at most 0.005 × basis until the next compute stores the
 /// totals; every stamp is recomputed after the v27 upgrade anyway).
-void rebaseNutrition(SaltDatabase db, String recipeId, int servingBasis) {
+/// [personSet] (Run 095 U10): whether the count is a person's — the route
+/// passes false for the recipe's own default, which then follows the recipe.
+void rebaseNutrition(
+  SaltDatabase db,
+  String recipeId,
+  int servingBasis, {
+  bool personSet = true,
+}) {
   final stored = db.nutritionFor(recipeId);
   if (stored == null) {
     return;
@@ -19801,6 +19994,7 @@ void rebaseNutrition(SaltDatabase db, String recipeId, int servingBasis) {
   db.rebaseRecipeNutrition(
     recipeId: recipeId,
     servingBasis: servingBasis,
+    personSet: personSet,
     caloriesPerServing: perServing['energy']?['amount'] as double?,
     nutrientsJson: jsonEncode(perServing),
     totalsJson: jsonEncode(totals),
@@ -21622,6 +21816,11 @@ List<IngredientMatchRow> decisionReach(
             !(fdcId != null &&
                 !asPicked &&
                 _leftOnItsRecord(db, row, fdcId, reads)) &&
+            // Run 095 U24 (N1): a line weighed today that the decided
+            // record cannot weigh keeps its own record.
+            !(fdcId != null &&
+                row.grams != null &&
+                _weighsNothingOn(db, row, fdcId, reads, asPicked: asPicked)) &&
             // v104 U7: an M52 plan row (a coat or frying oil the plan
             // counted, `discarded`, no hold) is no held medium — the
             // compute's decided arm lands the food on it (sw12).
@@ -21684,6 +21883,8 @@ class ReachMemo {
   // lands on a reached row's text ([_leftOnItsRecord]).
   final Map<int, FdcCandidate?> _decided = {};
   final Map<(String, String, int), int> _carried = {};
+  // Run 095 U24: the decided record's cached detail ([_weighsNothingOn]).
+  final Map<int, FdcFood?> _detail = {};
   // Whether a reached raw names a second food or is bought in the shell.
   final Map<String, bool> _textOut = {};
   // The reach of each (key, excluded line, food, as picked) already walked.
@@ -21911,7 +22112,8 @@ IngredientMatchRow? _lineRuleRow(
 /// row, the food it lands on (the compute's stand-in). Null when the
 /// decision is unusable here (its food or nutrient record gone): the line
 /// is matched.
-Future<({IngredientMatchRow row, FdcFood food})?> _decidedLineRow(
+Future<({IngredientMatchRow row, FdcFood food, bool unweighed})?>
+_decidedLineRow(
   SaltDatabase db,
   NutritionProvider provider,
   Recipe recipe,
@@ -21969,7 +22171,7 @@ Future<({IngredientMatchRow row, FdcFood food})?> _decidedLineRow(
     grams: outcome.grams,
   );
   if (sub != null) {
-    return (row: sub, food: food);
+    return (row: sub, food: food, unweighed: false);
   }
   final carriedRow = await withParts(
     db,
@@ -21992,7 +22194,19 @@ Future<({IngredientMatchRow row, FdcFood food})?> _decidedLineRow(
     ),
   );
   await _resolveParts(db, provider, carriedRow);
-  return (row: carriedRow, food: food);
+  // Run 095 U24 (N1 rule 2): a decision that weighs nothing of a plain line
+  // is carried only where the line's own match weighs nothing either — the
+  // compute matches the line first; [decidedKeyRowFor] reads its stored
+  // engine row ([_ownMatchWeighs]). A reference line keeps its 0 g
+  // sub-recipe row (above) or the decision.
+  return (
+    row: carriedRow,
+    food: food,
+    unweighed:
+        outcome.grams == null &&
+        outcome.hold == null &&
+        subRecipeRowFor(recipe, position, line) == null,
+  );
 }
 
 /// v102 (M98): the row the compute writes for [line] (position [position]
@@ -22052,7 +22266,11 @@ Future<IngredientMatchRow?> decidedKeyRowFor(
   }
   if (await _decidedLineRow(db, provider, recipe, position, line, prior!)
       case final decided?) {
-    return decided.row;
+    // Run 095 U24 (N1 rule 2): the compute keeps a stored engine row that
+    // weighs the line; null leaves it to the compute.
+    return decided.unweighed && _ownMatchWeighs(db, recipe, position, line)
+        ? null
+        : decided.row;
   }
   if (uncounted != null) {
     // A carried decision this line could not use: the reference row.

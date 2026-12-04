@@ -337,7 +337,8 @@ class SaltDatabase {
   /// existing row already carries [contentHash]. When another recipe id
   /// already owns `recipe.slug`, the stored slug gets a `-2`/`-3`/... suffix;
   /// the resolved slug is written into the stored document too, so the detail
-  /// response and the card agree.
+  /// response and the card agree. Run 095 U17: a save path calls the
+  /// engine's `saveRecipe`, which also syncs the card figures the save stales.
   UpsertOutcome upsertRecipe(
     Recipe recipe, {
     required String sourceSlug,
@@ -669,11 +670,13 @@ class SaltDatabase {
               'SELECT COUNT(*) AS n FROM recipes$favoriteFilter',
             ).select(filterParams).first['n']
             as int;
+    // Run 095 U15: a partial recipe's figure is no card's.
     final rows = _prepared(
       'SELECT recipes.id, slug, source_slug, title, category, '
       'servings_text, total_min, hero_image, variation_count, '
       'n.calories_per_serving AS calories FROM recipes '
-      'LEFT JOIN recipe_nutrition n ON n.recipe_id = recipes.id'
+      'LEFT JOIN recipe_nutrition n ON n.recipe_id = recipes.id '
+      "AND n.status = 'complete'"
       '$favoriteFilter '
       'ORDER BY title COLLATE NOCASE LIMIT ? OFFSET ?',
     ).select([...filterParams, limit, offset]);
@@ -835,8 +838,11 @@ class SaltDatabase {
     }
     // Always joined (LEFT) so text-only results still carry the calorie
     // badge; the calories filter tightens it to an inner-join semantics
-    // via the IS NOT NULL condition.
-    from += ' LEFT JOIN recipe_nutrition n ON n.recipe_id = r.id';
+    // via the IS NOT NULL condition. Run 095 U15: a partial recipe's figure
+    // is no card's, nor the calories filter's or sort's.
+    from +=
+        ' LEFT JOIN recipe_nutrition n ON n.recipe_id = r.id '
+        "AND n.status = 'complete'";
     if (compiled.calories.isNotEmpty) {
       final range = _caloriesRange(compiled.calories);
       conditions.add('n.calories_per_serving IS NOT NULL');
@@ -2459,25 +2465,40 @@ class SaltDatabase {
   /// and the child's batch totals a parent counts did not move. The
   /// recipe-review report reads status and counts only, which a rebase never
   /// moves, so its fingerprint ([recipeReviewFingerprint]) need not move.
+  /// Run 095 U10: `basis_set` is [personSet] (the PUT: a count other than
+  /// the recipe's own default). Run 095 U17: a card figure a save cleared
+  /// ([showCardFigure]) stays cleared — the label is still stale.
   void rebaseRecipeNutrition({
     required String recipeId,
     required int servingBasis,
     required double? caloriesPerServing,
     required String nutrientsJson,
     required String totalsJson,
+    bool personSet = true,
   }) {
     _prepared(
-      'UPDATE recipe_nutrition SET serving_basis = ?, basis_set = 1, '
-      'calories_per_serving = ?, nutrients = ?, totals = ? '
+      'UPDATE recipe_nutrition SET serving_basis = ?, basis_set = ?, '
+      'calories_per_serving = CASE WHEN calories_per_serving IS NOT NULL '
+      'THEN ? END, nutrients = ?, totals = ? '
       'WHERE recipe_id = ?',
     ).execute([
       servingBasis,
+      if (personSet) 1 else 0,
       caloriesPerServing,
       nutrientsJson,
       totalsJson,
       recipeId,
     ]);
   }
+
+  /// Run 095 U17: the card's figure of [recipeId]'s label — the stored
+  /// per-serving energy when [shown], else none (`calories_per_serving` is
+  /// the card's and the `calories:` filter's column; the GET reads the
+  /// label's own `nutrients`).
+  void showCardFigure(String recipeId, {required bool shown}) => _prepared(
+    'UPDATE recipe_nutrition SET calories_per_serving = CASE WHEN ? THEN '
+    r"json_extract(nutrients, '$.energy.amount') END WHERE recipe_id = ?",
+  ).execute([shown, recipeId]);
 
   /// Every recipe id, ordered — for whole-library maintenance passes.
   List<String> allRecipeIds() {

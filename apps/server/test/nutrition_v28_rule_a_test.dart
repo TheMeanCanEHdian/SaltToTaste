@@ -423,8 +423,9 @@ void main() {
       expect(db.nutritionFor('a')!.status, 'partial');
     });
 
-    test('a GLOBAL failure (a bad key) still stops at the first recipe with '
-        'its message', () async {
+    test('a GLOBAL failure (a bad key) still stops the sweep ASKING at the '
+        'first recipe with its message (since Run 095 U47: b, needing no '
+        'request, is computed from the caches)', () async {
       final (db, _, rb0) = await twoStale();
       final p = FoodFault(
         FixtureProvider(pending: pendingSearches),
@@ -437,7 +438,10 @@ void main() {
         job['log'],
         contains('stopped at a: FoodData Central rejected the API key.'),
       );
-      expect(nutritionIsFresh(db, rb0), isFalse, reason: 'stopped before b');
+      // Run 095 U47 (re-pinned 2026-12-04; was isFalse, "stopped before
+      // b"): the job goes on from the caches, a failed, b done.
+      expect((job['done'], job['failed']), (1, 1));
+      expect(nutritionIsFresh(db, rb0), isTrue, reason: 'b from the caches');
     });
   });
 

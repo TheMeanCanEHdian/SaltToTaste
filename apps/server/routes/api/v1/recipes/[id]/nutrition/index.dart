@@ -72,7 +72,14 @@ Future<Response> onRequest(RequestContext context, String rawId) async {
   // 3; the verifier's D1: a re-read of the rows against the caches dropped
   // 0857's flour once its stand-in left the search cache — complete ->
   // partial, fresh -> stale).
-  rebaseNutrition(db, found.recipe.id, basis.toInt());
+  // Run 095 U10 (the owner, 2026-12-04): a count equal to the recipe's own
+  // default is no person's — it follows the recipe again.
+  rebaseNutrition(
+    db,
+    found.recipe.id,
+    basis.toInt(),
+    personSet: basis.toInt() != defaultServingBasisOf(found.recipe),
+  );
   return Response.json(
     body: nutritionBody(db, found.recipe, forAdmin: user.isAdmin),
   );

@@ -1,6 +1,7 @@
 import 'package:logging/logging.dart';
 import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
+import 'package:salt_server/src/nutrition/engine.dart' show saveRecipe;
 import 'package:salt_server/src/services/library_io.dart';
 import 'package:salt_shared/salt_shared.dart';
 
@@ -56,7 +57,8 @@ int backfillServes(SaltDatabase db, ServerConfig config) {
 
     final previousHash = db.contentHashOf(id);
     final canonical = RecipeYamlCodec.encode(fixed);
-    db.upsertRecipe(
+    saveRecipe(
+      db,
       fixed,
       sourceSlug: found.sourceSlug,
       contentHash: contentHashOfText(canonical),

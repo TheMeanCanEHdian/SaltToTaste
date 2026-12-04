@@ -72,6 +72,7 @@ Map<String, Object?> nutritionBody(
       )
       .length;
   final summary = referenceSummary(db, recipe, stored, memo);
+  final perServing = jsonDecode(row.nutrientsJson) as Map<String, dynamic>;
   return {
     'status': stale ? 'stale' : row.status,
     // Why (v28, Run 058 S15 / Opus critic 1 #3): `inputs` — the recipe's
@@ -106,12 +107,12 @@ Map<String, Object?> nutritionBody(
       servings: recipe.servings,
     ),
     'yield_words': yieldWordsOf(recipe.servings),
-    'calories_per_serving': row.caloriesPerServing,
+    // Run 095 U17: the label's own energy — the stored column is the
+    // card's, cleared while a save leaves the label stale.
+    'calories_per_serving': ((perServing['energy'] as Map?)?['amount'] as num?)
+        ?.toDouble(),
     // v132 (batch PB3): each line's two shares from the stored sums.
-    'per_serving': withLineShares(
-      jsonDecode(row.nutrientsJson) as Map<String, dynamic>,
-      row.lineSumsJson,
-    ),
+    'per_serving': withLineShares(perServing, row.lineSumsJson),
     'total_grams': row.totalGrams,
     'matched_count': row.matchedCount,
     'total_count': row.totalCount,

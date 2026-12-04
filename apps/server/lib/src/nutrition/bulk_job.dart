@@ -144,7 +144,8 @@ Future<void> _runOne(
 /// S5/S16/O2/O16: 3 passes, 42 requests for 0148's 13 rows, and a
 /// StateError masking the provider's reason). Its GLOBAL provider failure
 /// ([FailureScope.global]: a bad key, the budget, an outage) is rethrown
-/// once the pass is written, so both loops stop and say why; a FOOD one
+/// once the pass is written, so both loops stop and say why (the bulk
+/// sweep stops ASKING and goes on from the caches, Run 095 U47); a FOOD one
 /// (FDC failing one decided row's food, v28 — Run 058 Opus critic 1 /
 /// S27: it stopped every sweep at that recipe) is that row's state, told
 /// to [onFoodFailure] for the job's log, and the recipe is done.
@@ -481,10 +482,13 @@ Future<void> _run(
   // ONE outage watch for the whole job (v29 RULE A, Run 059 O4/O10/S4):
   // its FOOD failures are counted across recipes ([jobProvider]), and each
   // pass suspends its details after `detailOutageAfter` failing in a row
-  // ([onePass]) — so a detail outage stops the sweep after at most
-  // `detailOutageAfter` + 1 requests (3 in the first recipe, 1 in the
-  // next), whatever the recipes' sizes.
-  final watched = jobProvider(provider);
+  // ([onePass]) — so a detail outage stops the sweep's requests after at
+  // most `detailOutageAfter` + 1 (3 in the first recipe, 1 in the next),
+  // whatever the recipes' sizes.
+  var watched = jobProvider(provider);
+  // Run 095 U47 (2026-12-04): after the job's first GLOBAL failure it asks
+  // FDC nothing more and goes on from the caches alone ([cacheOnly]).
+  var stopped = false;
   var done = 0;
   var failed = 0;
   final log = <String>[];
@@ -537,25 +541,35 @@ Future<void> _run(
       } on NutritionProviderException catch (error) {
         // GLOBAL — no key / bad key / the budget / an outage, a detail
         // outage escalated by the job's watch included: every remaining
-        // recipe would fail identically — stop and say why. (A FOOD failure
-        // never leaves a pass since v29: an engine line's is its row's
-        // state like a decided row's, Run 059 Sonnet critic 1 / O3.)
-        log.add('stopped at $name: $error');
-        db.updateNutritionJob(
-          jobId,
-          done: done,
-          failed: failed + step,
-          status: 'failed',
-          logJson: jsonEncode(log),
-        );
-        return;
+        // REQUEST would fail identically, but not every remaining recipe —
+        // most need none (Run 095 U47, 2026-12-04: a cached library sweep
+        // stopped at done 0 of 1,198). So the job stops ASKING, says why
+        // once, and goes on from the caches alone: [cacheOnly] fails every
+        // request GLOBAL with none sent, so a recipe that needs one takes
+        // this same path — counted failed, its rows' counts untouched (an
+        // outage is the job's, never a row's: the owner's ruling on Run 059
+        // O11), left stale (its stamp cleared: the next sweep asks again;
+        // one whose only request is a decided row's derivation is totalled
+        // on the row's stand-in and reads fresh — only once a decided food
+        // has left the cache, docs/KNOWN-GAPS.md) — and a recipe that needs
+        // none computes as a healthy sweep's does.
+        // (A FOOD failure never leaves a pass since v29: an engine line's
+        // is its row's state like a decided row's, Run 059 Sonnet critic 1
+        // / O3.)
+        if (!stopped) {
+          log.add('stopped at $name: $error');
+          stopped = true;
+          watched = cacheOnly;
+        }
+        failed += step;
+        continue;
         // One bad recipe must not sink the batch; the log carries it.
         // ignore: avoid_catches_without_on_clauses
       } catch (error) {
         failed += step;
         log.add('$name: $error');
       } finally {
-        // Balanced on EVERY exit, including the provider-failure `return`
+        // Balanced on EVERY exit, including the provider-failure `continue`
         // above: a registration left behind makes the per-recipe compute
         // hand back a dead job id forever and every later sweep skip the
         // recipe as "already running".
@@ -578,7 +592,7 @@ Future<void> _run(
       jobId,
       done: done,
       failed: failed,
-      status: 'done',
+      status: stopped ? 'failed' : 'done',
       logJson: jsonEncode(log),
     );
     _log.info('Bulk nutrition job $jobId finished: $done done, $failed failed');

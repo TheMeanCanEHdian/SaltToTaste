@@ -4,6 +4,7 @@ import 'package:logging/logging.dart';
 import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/exceptions.dart';
+import 'package:salt_server/src/nutrition/engine.dart' show saveRecipe;
 import 'package:salt_server/src/services/import_service.dart';
 import 'package:salt_server/src/services/library_io.dart';
 import 'package:salt_server/src/services/slugify.dart';
@@ -86,7 +87,8 @@ ImportSummary importLegacyRoot({
         slug: db.availableSlug(recipe.slug, ownerId: recipe.id),
       );
       final canonical = RecipeYamlCodec.encode(recipe);
-      final outcome = db.upsertRecipe(
+      final outcome = saveRecipe(
+        db,
         recipe,
         sourceSlug: legacySourceSlug,
         contentHash: contentHashOfText(canonical),

@@ -472,7 +472,10 @@ void main() {
         );
         body = await _put(db, config, r.slug, 2);
         expect((body['serving_basis'], body['basis_unit']), (2, 'loaf'));
-        expect(_stored(db, r.id), (2, true));
+        // RE-PIN (Run 095 U10; the owner reversed v128's pin on 2026-12-04):
+        // a PUT of the cookbook's own 2 is no person's count — it unpins the
+        // person's 1 (was (2, true)).
+        expect(_stored(db, r.id), (2, false));
       });
 
       test("P3 (d): a person's 3 on chunky-guacamole outlives G5", () async {
@@ -563,24 +566,26 @@ void main() {
         expect(_stored(db, r.id), (3, false));
       });
 
-      // The owner gate's pin (2026-11-22, hand-edit verifier round 1): the
-      // serving-basis PUT is a person's statement of the count even when it
-      // is the count already stored — it sets the flag, so the count
-      // outlives a later default. SYNTHESIZED (a stated exception): the
-      // servings edit, P3 (e)'s, which an UNSET 2 follows to 3.
-      test("P3 (j): the PUT of pumpkin-bread's stored 2 sets the flag — the "
-          "2 outlives a servings edit to 'MAKES 3 LOAVES' (SYNTHESIZED: a "
-          "person's edit, the real recipe PUT) and reads no unit", () async {
+      // RE-PIN (Run 095 U10): the owner gate's pin of 2026-11-22 (hand-edit
+      // verifier round 1: "the PUT of the stored count sets the flag, so the
+      // count outlives a later default") was REVERSED BY THE OWNER on
+      // 2026-12-04 — a count a person sets that EQUALS the recipe's own
+      // default follows the recipe again; any other count stays pinned (P3
+      // (a)–(c), (d), (g)). SYNTHESIZED (a stated exception): the servings
+      // edit, P3 (e)'s, which the unset 2 follows to 3.
+      test("P3 (j): the PUT of pumpkin-bread's own default 2 sets NO flag — "
+          "a servings edit to 'MAKES 3 LOAVES' (SYNTHESIZED: a person's "
+          "edit, the real recipe PUT) then reads 3, 'loaf'", () async {
         final (db, config) = _open();
         final r = await _computed(db, _pumpkin);
         expect(_stored(db, r.id), (2, false));
         final put = await _put(db, config, r.slug, 2);
         expect((put['serving_basis'], put['basis_unit']), (2, 'loaf'));
-        expect(_stored(db, r.id), (2, true));
-        // Hand-edit verifier round 2: a plain recompute keeps the flag while
-        // the person's count EQUALS the cookbook's default.
+        expect(_stored(db, r.id), (2, false));
+        // Hand-edit verifier round 2 (re-pinned): a plain recompute keeps
+        // the default 2, unflagged.
         _recompute(db, r.id);
-        expect(_stored(db, r.id), (2, true));
+        expect(_stored(db, r.id), (2, false));
         // Round 3: so do the two computes a person reaches — a re-match
         // (matchAndCompute) and a match decision (the match PUT's
         // applyMatchOverride, a Confirm of the first matched, unheld line).
@@ -593,7 +598,7 @@ void main() {
           ),
           isNull,
         );
-        expect(_stored(db, r.id), (2, true));
+        expect(_stored(db, r.id), (2, false));
         final at = db
             .ingredientMatchesFor(r.id)
             .firstWhere((m) => m.fdcId != null && m.hold == null)
@@ -603,7 +608,7 @@ void main() {
           'confirmed': true,
         });
         expect(db.ingredientMatchesFor(r.id)[at].status, 'confirmed');
-        expect(_stored(db, r.id), (2, true));
+        expect(_stored(db, r.id), (2, false));
         final (code, edited) = await _send(
           db,
           config,
@@ -617,22 +622,26 @@ void main() {
         expect(code, HttpStatus.ok, reason: '$edited');
         _recompute(db, r.id);
         final body = await _get(db, config, r.slug);
-        expect((body['serving_basis'], body['basis_unit']), (2, null));
-        expect(_stored(db, r.id), (2, true));
+        // RE-PIN (Run 095 U10): was (2, null) and (2, true) — the 2 no
+        // longer outlives the edit.
+        expect((body['serving_basis'], body['basis_unit']), (3, 'loaf'));
+        expect(_stored(db, r.id), (3, false));
       });
 
       // The owner gate's pin (2026-11-22, hand-edit verifier round 4): a
       // re-match during a USDA detail outage keeps a person's count equal to
-      // the cookbook's default. SYNTHESIZED (a stated exception): the stored
-      // state — the food cache emptied and every food detail failing (v24's
-      // `_FailFood` idiom).
+      // the cookbook's default. RE-PIN (Run 095 U10, the owner's reversal of
+      // 2026-12-04): the PUT of that default sets no flag, so the outage
+      // keeps the 2 unflagged (was (2, true) twice). SYNTHESIZED (a stated
+      // exception): the stored state — the food cache emptied and every food
+      // detail failing (v24's `_FailFood` idiom).
       test('P3 (k): a re-match under a detail outage (SYNTHESIZED: the food '
-          "cache emptied, every detail failing) keeps pumpkin-bread's PUT 2 "
-          'and its flag', () async {
+          "cache emptied, every detail failing) keeps pumpkin-bread's PUT 2, "
+          'unflagged', () async {
         final (db, config) = _open();
         final r = await _computed(db, _pumpkin);
         await _put(db, config, r.slug, 2);
-        expect(_stored(db, r.id), (2, true));
+        expect(_stored(db, r.id), (2, false));
         sqlite3.open(config.dbPath)
           ..execute('DELETE FROM fdc_food_cache')
           ..dispose();
@@ -642,7 +651,7 @@ void main() {
           isNotNull,
         );
         expect(down.asked, greaterThan(0));
-        expect(_stored(db, r.id), (2, true));
+        expect(_stored(db, r.id), (2, false));
       });
 
       // SYNTHESIZED (a stated exception, closer round 1): no corpus loaf
@@ -803,8 +812,11 @@ void main() {
         expect(_stored(db, chraime.id), (6, true));
         // … and the parents' recompute a section's change sets off
         // (recomputeParentsOf — the compute path apply-to-all shares) keeps
-        // a person's count equal to the cookbook's 4.
+        // a count equal to the cookbook's 4. RE-PIN (Run 095 U10, the owner's
+        // reversal of 2026-12-04): the PUT of that default 4 unpins the
+        // person's 6 — the recompute keeps 4, unflagged (was (4, true)).
         await _put(db, config, chraime.slug, 4);
+        expect(_stored(db, chraime.id), (4, false));
         expect(
           db.recipesReadingChildren(['${chraime.id}#Tabil']),
           contains(chraime.id),
@@ -814,7 +826,7 @@ void main() {
           FixtureProvider(pending: pendingSearches),
           '${chraime.id}#Tabil',
         );
-        expect(_stored(db, chraime.id), (4, true));
+        expect(_stored(db, chraime.id), (4, false));
       });
     },
     skip: skipIfNoCorpus,

@@ -20,7 +20,9 @@ import 'package:salt_app/features/nutrition/nutrition_label.dart';
 /// serving_basis, basis_kind, basis_unit, yield_words, total_grams, then the
 /// four strings — header, grey line, serving size, amount. Every header and
 /// the eight example labels are the approved page's; the four 0 g sizes are
-/// ruling Q1's (option (i)).
+/// ruling Q1's (option (i)). The 17 cup and 2 jar sizes print the unit
+/// alone (re-pinned for Run 095 U3, 2026-12-04, the owner's "Unit only":
+/// was "1 cup (Ng)" / "1 jar (Ng)"; sourdough-starter's 0 g "1 cup (0g)").
 const List<
   (
     String,
@@ -527,7 +529,7 @@ _contract = [
     566.7,
     'Per cup · makes 2 cups',
     null,
-    '1 cup (283g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -539,7 +541,7 @@ _contract = [
     559.1,
     'Per cup · makes about 2 cups',
     null,
-    '1 cup (280g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -551,7 +553,7 @@ _contract = [
     573.8,
     'Per cup · makes 2 cups',
     null,
-    '1 cup (287g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -575,7 +577,7 @@ _contract = [
     972.8,
     'Per cup · makes 2 cups',
     null,
-    '1 cup (486g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -587,7 +589,7 @@ _contract = [
     815.3,
     'Per cup · makes about 2 cups',
     null,
-    '1 cup (408g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -611,7 +613,7 @@ _contract = [
     0.0,
     'Per cup · makes about 2 cups',
     null,
-    '1 cup (0g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -623,7 +625,7 @@ _contract = [
     269.8,
     'Per cup · makes about 2 cups',
     null,
-    '1 cup (135g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -635,7 +637,7 @@ _contract = [
     1043.9,
     'Per cup · makes about 3 cups',
     null,
-    '1 cup (348g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -647,7 +649,7 @@ _contract = [
     887.7,
     'Per cup · makes about 3 cups',
     null,
-    '1 cup (296g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -659,7 +661,7 @@ _contract = [
     2275.2,
     'Per jar · makes four 1-pint jars',
     null,
-    '1 jar (569g)',
+    '1 jar',
     'Amount per jar',
   ),
   (
@@ -671,7 +673,7 @@ _contract = [
     2094.7,
     'Per jar · makes four 1-cup jars',
     null,
-    '1 jar (524g)',
+    '1 jar',
     'Amount per jar',
   ),
   (
@@ -683,7 +685,7 @@ _contract = [
     1835.9,
     'Per cup · makes 4 cups',
     null,
-    '1 cup (459g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -695,7 +697,7 @@ _contract = [
     362.4,
     'Per cup · makes about 4 cups',
     null,
-    '1 cup (91g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -707,7 +709,7 @@ _contract = [
     1967.5,
     'Per cup · makes 5 cups',
     null,
-    '1 cup (394g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -719,7 +721,7 @@ _contract = [
     2065.7,
     'Per cup · makes 6 cups',
     null,
-    '1 cup (344g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -731,7 +733,7 @@ _contract = [
     3275.4,
     'Per cup · makes about 6 cups',
     null,
-    '1 cup (546g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -743,7 +745,7 @@ _contract = [
     2020.5,
     'Per cup · makes about 6 cups',
     null,
-    '1 cup (337g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -755,7 +757,7 @@ _contract = [
     1089.9,
     'Per cup · makes about 6 cups',
     null,
-    '1 cup (182g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -767,7 +769,7 @@ _contract = [
     1330.8,
     'Per cup · makes about 9 cups',
     null,
-    '1 cup (148g)',
+    '1 cup',
     'Amount per cup',
   ),
   (
@@ -1083,6 +1085,67 @@ void main() {
       expect(find.text('Serving size'), findsOneWidget);
       expect(find.text('1 batch (0g)'), findsOneWidget);
       expect(find.text('Amount per batch'), findsOneWidget);
+    });
+  });
+
+  // Run 095 U3 (2026-12-04, the owner's "Unit only"): a volume container —
+  // a cup or a jar — prints the unit alone; the grams are the summed raw
+  // ingredient weights before any cook-down (marinara-sauce "1 cup (459g)"
+  // = 1.94 g/mL, classic-strawberry-jam "1 jar (524g)" for a 1-cup jar).
+  group('U3 a cup or jar label prints no grams', () {
+    test('the property over the 70 contract bodies: every cup and jar size '
+        "is exactly '1 <unit>'; every other unit keeps '1 <unit> (Ng)'", () {
+      final counts = <String, int>{};
+      for (final (slug, b, kind, u, w, g, _, _, _, _) in _contract) {
+        counts[u!] = (counts[u] ?? 0) + 1;
+        final size = yieldLabelStrings(_body(b, kind, u, w, g)).size;
+        if (u == 'cup' || u == 'jar') {
+          expect(size, '1 $u', reason: slug);
+        } else {
+          expect(size, '1 $u (${(g / b).round()}g)', reason: slug);
+        }
+      }
+      expect(counts, {
+        'batch': 24,
+        'loaf': 19,
+        'cup': 17,
+        'pizza': 5,
+        'pound': 2,
+        'jar': 2,
+        'baguette': 1,
+      });
+    });
+
+    test(
+      'the rows the finding names, and their neighbours that keep grams',
+      () {
+        String? size(String slug) {
+          final r = _contract.singleWhere((r) => r.$1 == slug);
+          return yieldLabelStrings(_body(r.$2, r.$3, r.$4, r.$5, r.$6)).size;
+        }
+
+        expect(size('marinara-sauce'), '1 cup');
+        expect(size('classic-strawberry-jam'), '1 jar');
+        expect(size('bread-and-butter-pickles'), '1 jar');
+        expect(size('simple-israeli-couscous'), '1 cup');
+        // A 0 g cup (ruling Q1 keeps the row): the unit alone.
+        expect(size('sourdough-starter'), '1 cup');
+        // Neighbours: a loaf, a batch and a 0 g pound keep their grams.
+        expect(size('almost-no-knead-bread'), '1 loaf (540g)');
+        expect(size('latin-flan'), '1 batch (0g)');
+        expect(size('homemade-ricotta-cheese'), '1 pound (0g)');
+      },
+    );
+
+    testWidgets("marinara-sauce (MAKES 4 CUPS): the widget draws '1 cup', "
+        'no grams', (tester) async {
+      final r = _contract.singleWhere((r) => r.$1 == 'marinara-sauce');
+      await _pump(tester, _body(r.$2, r.$3, r.$4, r.$5, r.$6));
+      expect(find.text('Per cup · makes 4 cups'), findsOneWidget);
+      expect(find.text('Serving size'), findsOneWidget);
+      expect(find.text('1 cup'), findsOneWidget);
+      expect(find.textContaining('459g'), findsNothing);
+      expect(find.text('Amount per cup'), findsOneWidget);
     });
   });
 }

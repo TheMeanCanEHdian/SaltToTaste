@@ -297,7 +297,11 @@ tile prints, the stored figure rounded half up (Run 095 U16: `calories:=14`
 finds a recipe stored at 14.01; the sort still reads the stored figure) —
 forces calorie-ascending order,
 and may only be combined with `and`; recipes without computed nutrition
-never match. User terms are compiled into FTS5 as quoted literals;
+never match (since Run 095 U15/U17, 2026-12-04: nor a recipe whose label is
+`partial` — simple-farro, 1 of 2 lines counted, no longer leads
+`calories:<400` at 0 kcal — nor one whose label a save left stale, until
+its next compute; the count, the rows and the sort all read the same join,
+so `total` agrees with the pages). User terms are compiled into FTS5 as quoted literals;
 MATCH syntax cannot be injected.
 
 → `200`:
@@ -314,7 +318,11 @@ MATCH syntax cannot be injected.
 `RecipeCard`: `id`, `slug`, `title`, `category`, `hero_image`
 (`/images/<source-slug>/<file>` or null), `tags` (string list),
 `servings_text`, `total_minutes`, `calories_per_serving` (null until
-computed), `favorite` (the **caller's** favorite flag), `variation_count`
+computed; since Run 095 U15/U17, 2026-12-04: also null while the label is
+`partial`, and from a save that leaves the label stale — the recipe's own,
+its sections', or a recipe whose totals count either — until the next
+compute; a save that leaves a label fresh, or reverts it to fresh, shows
+the stored figure), `favorite` (the **caller's** favorite flag), `variation_count`
 (how many `variation` subsections the recipe carries — the card badge).
 
 ### `POST /api/v1/recipes` (admin, full scope)
@@ -963,7 +971,11 @@ them from the body alone: the header "Per serving · serves N" when
 makes {yield_words}"; on a `per_batch` label with words the grey line "The
 recipe makes {yield_words}."; the serving size "Ng", or "1 {unit} (Ng)"
 when `basis_unit` is set (drawn whenever `total_grams` and the basis are —
-a 0 g total reads "1 batch (0g)" as "0g" did); the amount heading "Amount
+a 0 g total reads "1 batch (0g)" as "0g" did) — but "1 {unit}" alone, no
+grams, when the unit is a cup or a jar (since Run 095 U3, 2026-12-04: the
+owner's "Unit only" — the grams are the summed raw ingredient weights
+before any cook-down, so "1 cup (546g)" read as a wrong density); the
+amount heading "Amount
 per {unit}" (else "Amount per serving"). The "per batch" tag and the 'The
 recipe says "…", so one serving is the whole …' line are gone.
 
@@ -1122,7 +1134,11 @@ the stored basis, the parsed `serves` minimum, the parsed **yield** count
 (so `MAKES ABOUT 16 LARGE COOKIES` divides by 16, not by the whole batch),
 then 1. Since v128 (batch YL1): the first of a basis a PERSON set (this PUT
 — `recipe_nutrition.basis_set`, migration 023; `recomputeTotals`'s request
-basis sets the flag too, a parameter no route passes), the parsed `serves`
+basis sets the flag too, a parameter no route passes; since Run 095 U10,
+2026-12-04, the owner's ruling: a PUT of the recipe's OWN default count
+sets no flag and clears one already set — pumpkin-bread's 3 then 2 reads
+unflagged 2, and a later "MAKES 3 LOAVES" recomputes to 3 `loaf`; any other
+count is flagged as before), the parsed `serves`
 minimum, 1 for a yield of a unit word whose count is not ONE whole number
 (rule G5: "MAKES ABOUT 1½ CUPS", "MAKES 2½ TO 3
 CUPS" are the whole batch), the parsed yield count, then 1. A basis no
@@ -1131,7 +1147,9 @@ re-derives it at the next compute — the edit stales the recipe); until v128
 the first compute's basis stuck forever. A yield is not a serving count — it never reaches `serves` — but it
 is a better starting divisor than the batch, and this endpoint is how an
 admin overrides it. A basis change never clears `stale` — only a full
-`…/nutrition/compute` re-match does. `422` before the first compute. The
+`…/nutrition/compute` re-match does (since Run 095 U17, 2026-12-04: nor
+does it give a card a figure a save cleared; the body's
+`calories_per_serving` is the label's own, divided as ever). `422` before the first compute. The
 basis is read when the totals are stamped, after the compute's awaits, so a
 save of `serves` during a first compute is the basis it stamps under. A
 person's match write on a recipe never computed (or whose first compute
@@ -1186,7 +1204,11 @@ engine rule row). A person's row on such a line stands, and a line held
 as a discarded medium stays held: "1 tablespoon liquid smoke, divided"
 (Indoor Pulled Chicken) keeps its `partial_pour_away` hold. The job
 fails (with FDC's own reason in its log — a bulk sweep stops there, "stopped
-at <id>: <reason>") when FDC fails in a way every request would: no API key
+at <id>: <reason>"; since Run 095 U47, 2026-12-04: a bulk sweep stops ASKING
+there and goes on from the caches alone — the line logged once, a recipe
+needing no request computed and counted `done`, one that would ask counted
+`failed` and left stale with nothing counted on its rows, the job `failed`;
+see `POST /api/v1/nutrition/bulk`) when FDC fails in a way every request would: no API key
 configured, the key rejected, the hourly budget spent, a rate limit, the
 network down or timing out, or a SEARCH failing after its retries (a
 GLOBAL failure, v28). A failure tied to ONE food — FDC failing that food's
@@ -1256,12 +1278,15 @@ sweep meets. (ii) An outage is a property of the job, not of one recipe:
 FOOD failures on 3 DISTINCT foods in a row — no detail answered between
 them (a record or a 404) — that SPAN AT LEAST TWO RECIPES are GLOBAL with
 FDC's own reason, every later detail of the job fails at once with no
-request, and the job stops as above. One recipe's failures, however
+request, and the job stops as above (since Run 095 U47, 2026-12-04: a bulk
+sweep stops ASKING and goes on from the caches, as above). One recipe's failures, however
 many, are its rows' state, never the job's: three broken records in one
 recipe, every other food cached, count and sweep on (held at the third
 sweep, every later recipe computed); a fourth broken record in the next
 recipe escalates there and stops the sweep — all four rows still
-counted. (iii) A PASS asks at most 3 failing details in a row (the
+counted (since Run 095 U47, 2026-12-04: stops its requests; a later recipe
+that needs none is computed, one that would ask fails with NO count — the
+outage is the job's, never a row's). (iii) A PASS asks at most 3 failing details in a row (the
 owner's ruling on Run 059 O10; not an escalation): after FOOD failures
 on 3 distinct foods it requested, nothing answered between, it asks FDC
 for no more details — every row it failed is counted as usual, every
@@ -1272,8 +1297,9 @@ on; the next sweep asks again, held rows re-read from the caches with no
 request, so a recipe's broken records are reached 3 at a time); a cached
 food still derives. So a detail outage costs at most **4 detail requests
 per sweep, whatever the recipes' sizes**: 3 in the first recipe (it
-suspends), 1 in the next (it escalates, the job stops — "stopped at
-<id>"; on a snapshot emptied of every cache, 4 requests, not the 6 one
+suspends), 1 in the next (it escalates, the job stops asking — "stopped at
+<id>"; since Run 095 U47, 2026-12-04, the sweep then goes on from the caches
+with no request; on a snapshot emptied of every cache, 4 requests, not the 6 one
 recipe's distinct foods plus one cost under (ii) alone). A food that failed FOOD once in a job is not
 asked again in it (the same failure answers: six recipes on one broken
 record, one request). A person's write and its apply-to-all are one
@@ -2410,7 +2436,9 @@ outage came back counted at 77 g), the recipe reads `stale` and the next
 compute asks
 FDC again — once per underived row per pass — and a compute goes on past
 the row: it writes the rest and its totals, and only then reports the
-failure (the job stops with FDC's reason). FDC answering "no such food"
+failure (the job stops with FDC's reason; since Run 095 U47, 2026-12-04, a
+bulk sweep stops asking and goes on from the caches — `POST
+/nutrition/bulk`). FDC answering "no such food"
 when no cache holds the food is NOT an outage (v27, Opus critic 2): the
 decision is derived — to the `food_gone` hold (above), typed grams kept
 as typed, none derived — the row counts as derived (the recipe held, not
@@ -5525,6 +5553,358 @@ invariant the dual-fleet review found broken on a non-corpus input:
   2 MB body bounded them before. Every corpus recipe validates.
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
+
+**Matcher v135 (the Run 095/096 fix batch, step 3 — four built lanes: the card's
+kcal (U15, U17) and the count pin (U10); a cup or jar label (U3); a decision
+does not strand a weighed line (U24, rule N1); a sweep goes on from the caches
+after an outage (U47) — and U2 measured, NOT built; matcherVersion STAYS 115: no
+stored row and no label moves; engine.dart, bulk_job.dart, salt_database.dart,
+nutrition_handlers.dart, the five save paths, the serving-basis route and the
+app's nutrition_label.dart; no migration, no new string, no FDC request, no
+salt_shared lib file, no contract golden moves; NOT deployed. THE SPEC is the
+review's union table .claude/diag/2026-12-03/review095/runlog_095.md (U1–U56),
+the measure files fix/measure_m1.md and measure_m3.md beside it and the briefs
+.claude/diag/2026-12-04/step3/briefs/. This section cites symbols, never a line
+number.)**
+
+- **THE RULINGS.** The owner's, 2026-12-04: "No figure" (U15 + U17 — a recipe
+  card shows no kcal while its label is partial or just edited); "Unit only" (U3
+  — a cup or jar label prints no grams); "Not pinned" (U10 — a count equal to
+  the recipe's own default follows the recipe again). The orchestrator's, under
+  the owner's standing matcher authorization of 2026-10-07 (no owner ruling is
+  reversed): U24's rule N1, measured first on the deployed library's copy; U47 —
+  a GLOBAL failure stops a sweep's REQUESTS, not the sweep, and an outage is
+  never a row's state (the owner's ruling on Run 059 O11, kept); U2 — measure
+  first, build only if no new string is needed: it needs one, so it is a line of
+  docs/KNOWN-GAPS.md. NOT in the batch: U1, U30 and the Logs tab's U41 / U42
+  (their mockups were approved on 2026-12-04; built after this), U19 / U20, and
+  the limits named under each rule below.
+
+- **U15 + U17 — the card's kcal ("No figure").** A recipe card
+  (`RecipeCard.calories_per_serving`: the listing, the favorites list, every
+  search) and the `calories:` filter and its sort read the stored label only
+  when it is `complete` (both card reads join `recipe_nutrition` `AND n.status =
+  'complete'`; the COUNT, the rows and the sort share that join, so `total`
+  agrees with the pages; a NULL figure never sorts — the calorie sort exists
+  only under `calories:`, whose `IS NOT NULL` drops it). And every save — the
+  editor, the library scan, the import, the legacy import, the serves backfill,
+  all through ONE engine function `saveRecipe` in the save's transaction — syncs
+  the card figure of each label it can stale to the GET's own freshness
+  (`nutritionIsFresh`, unchanged): stale → none, fresh → the label's stored
+  per-serving energy (`json_extract(nutrients, '$.energy.amount')`, equal to the
+  column on all 1,342 rows of the tip library). The labels: the saved recipe's,
+  its sections', and those of every recipe whose rows read either
+  (`recipesReadingChildren`), collected before the save. So a save that reverts
+  an edit brings the figure back (a fresh label is never left empty: the stale
+  sweep skips it), and the next compute writes it as ever. The serving-basis PUT
+  keeps a cleared figure cleared (`CASE WHEN calories_per_serving IS NOT NULL
+  THEN ? END`). The nutrition GET's `calories_per_serving` now reads the label's
+  own `per_serving.energy` — the same value as before on every label, so the
+  label page, the fix panel's candidate kcal and every contract golden are
+  unchanged. Class (a copy of the tip library, md5 36e1dae0…): host labels
+  partial 133 (130 with a figure), complete 1,065 (1,061). The listing's cards
+  with a figure 1,191 → 1,061; `calories:<400` 478 → 415 hits (the 63 partial
+  out); its first hit simple-farro (partial, 0.0 kcal) → meringue-cookies 14.01.
+  U17's class is every future save; no stored row moves. Real rows pinned
+  (recorded answers): pumpkin-bread's flour line edited → card none, GET stale
+  keeps 2,855.12, a recompute → 2,871.33; its title edited → none (the title is
+  hashed: the GET reads stale), the revert → 2,855.12 again; a notes edit or a
+  re-save → 2,855.12 kept; a PUT of 3 on the stale label → card none (GET
+  1,903.41), the compute → 1,914.22; 0972's Basic Single-Crust Pie Dough edited
+  → the section and its reader quiche-lorraine none (host 3,490.34 kept, fresh),
+  a sweep → 1,577.65 / 519.33; 0973 all-butter dough edited → 0973 none,
+  blueberry-pie fresh and 559.43 kept; the exported YAML hand-edited and
+  rescanned → none.
+
+- **U10 — the count pin ("Not pinned").** The serving-basis PUT flags
+  `basis_set` only when its count differs from the recipe's own default
+  (`defaultServingBasisOf`); a PUT of the default stores flag 0 — unpinning a
+  count set before. pumpkin-bread (default 2): PUT 3 → (3, 1); PUT 2 → (2, 0);
+  "MAKES 3 LOAVES" + a recompute → 3, `loaf`; PUT 3 (the new default) → (3, 0);
+  "MAKES 2 LOAVES" + a recompute → 2, `loaf`. A person's 1 stays (1, 1) through
+  "MAKES 3 LOAVES". This reverses v128 R2's "a count a person set survives every
+  compute" for the default only.
+
+- **U15 + U17 — STATED, not built here.** (1) A COMPUTE that stales a label
+  keeps its figure: a library child's recompute stales its parents
+  (`child_stamp`) — blueberry-pie reads stale at 559.43 after 0973's recompute;
+  and a person's match write after an edit runs a plain recompute that stamps
+  the totals stale (empty stamp) and writes the figure back (pumpkin-bread:
+  title edited → none; a Confirm of its first matched line → 2,855.12 on a stale
+  label). The narrowest guard is one line in `recomputeTotals`'s write (no
+  figure under an empty stamp) — not built: outside P1's "a save", and its blast
+  radius over every recompute test was not measured. (2) A NEW title that
+  re-routes a reference of a recipe not reading the saved one yet is not synced
+  (it would hash every recipe holding a reference line). (3) P4: after a
+  matcherVersion bump every label is stale until the deploy's sweep and keeps
+  its figure; a save that touches such a label clears it (it is stale), and the
+  sweep restores it. (1) is the next lane (S2); until it ships it is a line of
+  docs/KNOWN-GAPS.md.
+
+- **U3 — a cup or jar label prints no grams (app only).** THE RULE (the owner's
+  "Unit only", 2026-12-04): the label's Serving size row of a recipe whose
+  `basis_unit` is a volume container — `cup` or `jar` — prints the unit alone,
+  "1 cup" / "1 jar", with no "(Ng)". Every other unit (loaf, pizza, baguette,
+  pound, batch) and the plain serving label keep their grams. Why: the grams are
+  the summed RAW ingredient weights before any cook-down (and with water at 0),
+  so beside a volume they read as a wrong density — ragu-alla-bolognese "1 cup
+  (546g)" = 2.31 g/mL, classic-strawberry-jam "1 jar (524g)" for a 1-cup jar. No
+  new string: the unit word was already drawn. The null rule (no grams or no
+  basis → no row) and ruling Q1 (a 0 g total still draws its row) are unchanged:
+  sourdough-starter's 0 g cup now reads "1 cup". WHERE: `yieldLabelStrings`
+  (apps/app/lib/features/nutrition/nutrition_label.dart), the one function the
+  label widget draws its top block from; no other place in apps/app/lib,
+  apps/server/lib or packages/salt_shared/lib builds the size string (grep of
+  `yieldLabelStrings`, `'1 $u`, "Serving size"). The row's text sits in a
+  `Flexible` — no width is computed from the string. THE CLASS (counted on the
+  app test's 70-row contract table, the v128 census of the built bodies): 70
+  unit labels = batch 24, loaf 19, cup 17, pizza 5, pound 2, jar 2, baguette 1.
+  19 move (17 cup + 2 jar); 51 keep their grams. MOVED (display only, before →
+  after): the 17 cups — classic-guacamole 283g, classic-tuna-salad 280g,
+  dark-chocolate-fudge-sauce 287g, grilled-baba-ghanoush 486g, grilled-tomatoes
+  408g, sourdough-starter 0g, spiced-pecans-with-rum-glaze 135g,
+  cranberry-chutney-with-apples-and-crystallized-ginger 348g, quick-tomato-sauce
+  296g, marinara-sauce 459g, simple-israeli-couscous 91g, beef-short-rib-ragu
+  394g, meatless-meat-sauce-with-chickpeas-and-mushrooms 344g,
+  ragu-alla-bolognese 546g, simple-italian-style-meat-sauce 337g,
+  strawberries-and-grapes-with-balsamic-and-red-wine-reduction 182g,
+  almond-granola-with-dried-fruit 148g — each "1 cup (Ng)" → "1 cup"; the 2 jars
+  — bread-and-butter-pickles "1 jar (569g)" → "1 jar", classic-strawberry-jam "1
+  jar (524g)" → "1 jar". No stored row, label, total or API body moves (an
+  app-only change; the server sends the same `basis_unit` and `total_grams`).
+  STATED, NOT BUILT: no other unit drops its grams (a pound, a pizza and a
+  baguette are weights or pieces); the approved mockup
+  docs/mockups/per-loaf-label.html is a record of what was approved on
+  2026-11-21 and still shows "1 cup (283g)" (:248) and "1 jar (569g)" (:265) —
+  not edited; docs/IMPLEMENTATION.md's v128 entry ("1 cup (0g)" on
+  sourdough-starter) is the orchestrator's.
+
+- **U24 — a decision does not strand a weighed line (rule N1, the orchestrator's
+  ruling under the owner's standing matcher authorization; no new string).** An
+  apply-to-all wrote the decided food onto lines that record cannot weigh and
+  counted them applied: a pick of 169217 (frozen corn, a cup portion, no ear) on
+  quinoa-and-vegetable-stew|10 offered and applied 12 / 12 on the deployed
+  library's copy, and the seven "N ears corn" lines (2709783 by the piece) took
+  169217 with no grams — five recipes went `complete` → `partial` (0676
+  boiled-corn lost its figure whole), and neither the offer nor the receipt said
+  so. Now: 1. THE REACH (`decisionReach` → `_weighsNothingOn`, the one function
+  the offer, the apply and the receipt read): a line that has a weight today and
+  that the decided record weighs nothing of — weighed as the apply weighs it
+  (`carriedFoodOf`, `lineGrams`, `engineOutcome` decided), from the caches
+  alone, and only when the record's detail is cached — is not offered, not
+  written, not counted. The offer and the receipt keep agreeing. 2. THE CARRY
+  (`_decidedLineRow` flags a decision that weighs nothing of a plain line): the
+  COMPUTE matches such a line first (its own search) and writes the decision
+  only where that match weighs nothing either (grams, unheld); a match that
+  cannot be read writes NO decision (the gate's first fix, at the end of this
+  bullet) — a recipe added after the decision, an amount-edited line, an
+  un-skipped line alike (closer D1). The stored-state callers
+  (`decidedKeyRowFor`: the PUT's settle, the un-skip, a held target of the
+  apply) leave a line to the compute while its stored engine row (`auto` or
+  `skipped`, same text, weighing) weighs it. A line nothing weighs takes the
+  decision as before. 3. The person's own line is theirs: a pick there stores
+  with no grams (`no_grams`, or the hold its line takes — a coat's share is held
+  `coating`; they can type grams). 4. A line with no weight today is reached as
+  before (0006|15 "4 parsnips" on a 170417 pick: offered, written). Narrow
+  questions decided: a held row is reached as before; a plan's share
+  (`discarded`: a coat, a frying oil) is a weighed line like any other (the
+  gate's second fix, at the end of this bullet). Typed grams are a person's row,
+  never reached (`undecidedMatchesForItemKey` reads `auto` / `unmatched` only).
+  The verb does not matter: whatever stores a key decision (a Confirm, a pick)
+  reaches through the one `decisionReach`; typed grams: NOT CHECKED here.
+  RE-PIN: nutrition_v131_test (k) 748608's 'table salt' receipt 18 → 17
+  (turkey-tetrazzini|2 "Pinch table salt", 0.4 g on 173468, the oil weighs
+  nothing of a pinch: 50 such pinch lines on the library's copy). CLASS (Part 1,
+  a copy of the deployed library): the 1,508 pairs a stored row sits on strand
+  nothing; among the 1,267 measurable top-5 candidates a person sees (3,164 more
+  have no cached detail: NOT CHECKED), 104 pairs strand ≥ 1 line — 239
+  weighed-line instances (a volume the record has no portion for 141, a count it
+  has no piece for 86, a printed size 12) plus 33 plan rows the probe cannot
+  judge (it weighs a coat at no grams whatever the record). On the lane's tree:
+  9 pairs, the 33 plan rows only — two of them measured at the gate and the
+  class by its data verifier, below. MOVED ROWS: none — the fixpoint sweep moves
+  no stored row and no label (the library holds 0 decisions). The corn pick on
+  the library's copy: offer 12 / 12 → 5 / 5, receipt 12 / 12 → 5 / 5; the seven
+  ear rows keep 2709783 and their grams; 0034 368.2, 0658 224.2, 0676 135.45,
+  1171 373.81, 1207 387.45 stay `complete` (0657 243.6 and 0674 61.2 stay as
+  they were); a full sweep after it moves no row (the carry). The onion pick
+  1104962 on eggs-piperade|1: 272 recipes / 281 lines → 252 / 260 (21 onion
+  lines kept on their own record, e.g. "2 tablespoons finely grated onion"; the
+  pair re-measured on the gated tree: 252 / 260). The salt pick 746775 on
+  eggs-piperade|3: 55 / 55 → 55 / 55 (the brief's 54 was measured at 4e17cff).
+  STATED, NOT BUILT: the app names no "kept on its own food" line (the strip
+  just shows the smaller count, none at 0) — a count of them on the receipt
+  would be a new string (S1: the owner's, mockup first). The reach weighs only a
+  record whose detail is cached: with only a search hit cached, a line is
+  reached as before and may still be written with no grams (the apply fetches
+  the detail). The fast path weighs the line's own text first: a line the text
+  weighs but its recipe does not (a medium's share in another unit) is reached
+  as before. THE GATE's two fixes. (1) U24 × U47, an interaction no lane could
+  see: the lane wrote the decision whenever the line's own match could not be
+  read, a GLOBAL failure included — so under an outage, the budget or a sweep
+  that had stopped asking, such a line took the decided food with no grams, the
+  pass ended normally and the recipe read FRESH, and the next `stale` sweep
+  skipped it. Now a provider failure while matching such a line drops the
+  waiting decision and the line takes an engine line's failure path (RULE A: a
+  GLOBAL failure stops the pass, a FOOD one is counted on the row): the recipe
+  reads stale and a later compute matches the line. Pinned for both scopes on
+  boiled-corn's edited ear line with 2709783's cache row deleted (synthesized,
+  stated): no decision row, not fresh; FDC back → 2709783, 420 g, `complete`.
+  Both tests fail with the lane's arm restored (the pass returned no failure).
+  (2) A PLAN'S SHARE. The lane left a coat's or a frying oil's share
+  (`discarded`) reached "as before", its weight unjudged. Measured on the
+  library's copy: a pick of 746771 "Oranges, raw, navels" on best-baked-apples|6
+  with apply-to-all wrote almond-crusted-chicken-with-wilted-spinach-salad|6 "1¼
+  teaspoons grated zest from 1 orange" — 1.28 g of 169103 "Orange peel, raw",
+  the crust's share — onto 746771 with no grams (`complete` 11/11 → `partial`
+  10/11, read fresh), where the compute's own carry kept the row; a skip and
+  un-skip of that row wrote the same and the next compute moved it back. Now
+  `_weighsNothingOn` and `_weighs` take a plan's share for the weighed line it
+  is: the offer, the apply, the receipt and the un-skip leave it on 169103, as
+  the compute does. A share the decided record DOES weigh is reached and
+  re-sized by the plan as before (789890 picked on chicken-francese|2 "1
+  tablespoon unbleached all-purpose flour" and applied to all:
+  breaded-chicken-cutlets|3 "¾ cup unbleached all-purpose flour" 26.19 g → 25.43
+  g, 159 recipes / 169 lines, the same on both trees; v104 U7's panko onto
+  0117|5). Pinned on 0042|6 from 0953|6: the offer 0 / 0, the row and the label
+  kept through the apply, a recompute and a skip + un-skip; each clause restored
+  fails it ((0, 0) vs (1, 1); the row `(auto, 746771, no grams)` where `(auto,
+  169103, 1.28, discarded)` is pinned). THE CLASS (the gate's data verifier, the
+  lane's probe rebuilt on the library's copy): over 2,976 (key, record) pairs —
+  the 1,508 a stored row sits on and 1,468 top-five candidates with cached
+  detail — the two trees reach 12,397 and 12,396 rows: the one row the gate's
+  rule leaves is 0042|6, which the lane's apply writes with no grams and no
+  hold; the 32 coat shares the cache-only probe calls lost (the lane counted 33)
+  stay reached, and the 11 of them sampled by the real apply are each weighed.
+  THE GATE's two added pins: the settle (the lane verifier's one surviving
+  caller) — italian-wedding-soup|15 "4 teaspoons finely grated onion" keeps
+  790646 and its 13.33 g by the spoon when |0 "1 onion, chopped" is picked onto
+  1104962 (with the stored-row check narrowed to skipped rows the PUT wrote |15
+  as 1104962 with no grams); and rule 4 with the decided record's detail CACHED
+  — the lane's parsnip neighbour passed with the "has a weight today" guard
+  removed, because 170417's detail is not cached when its offer is read; with it
+  cached the guard's removal reads (0, 0) where (1, 1) is pinned.
+
+- **U47 — a sweep goes on from the caches alone after an outage.** A bulk
+  sweep's first GLOBAL failure (no key, a rejected key, the budget, the network,
+  a search failing, an escalated detail outage) stops the sweep's REQUESTS, not
+  the sweep. The log gets `stopped at <name>: <reason>` once; the job swaps its
+  provider for `cacheOnly` (engine.dart's existing reader that fails every
+  request GLOBAL with none sent) and visits every remaining id. A recipe whose
+  pass needs no request is computed exactly as a healthy sweep computes it and
+  counts `done`. A recipe whose pass would ask takes the existing GLOBAL path:
+  counted `failed` (not named in the log), left stale, and the outage is never
+  its rows' state — no `retry_count`, no `food_unavailable` hold, no decided row
+  written (the owner's ruling on Run 059 O11). A count already taken stays
+  (`_Escalated`: the request that tipped a detail outage is counted on its row).
+  The job ends `failed` if it stopped, `done` otherwise; `done + failed` = the
+  recipes visited. Only `_run` (bulk_job.dart) changed: the per-recipe compute
+  job (`_runOne`) and a person's write (`applyMatchOverride`, through `onePass`)
+  still stop at a GLOBAL failure. The budget case is the same rule: after the
+  swap no request reaches the provider, so the bulk client's bucket is never
+  waited on again. WHAT A WOULD-ASK PASS WRITES (the GLOBAL path's own writes,
+  nothing new): its stamp cleared (`interrupted:` prefix, `stale_reason:
+  interrupted`) and the engine rows of the lines it derived before its first
+  request, as they stand before the pass's later lines. Measured on the library:
+  16 rows on 13 of the 95 failed recipes (e.g. beef stew|4 vegetable oil 27.57 g
+  `discarded` → 28.0 g `portion`; breaded cutlets|2 bread 33.52 g `discarded` →
+  no grams, hold `coating`); the test's 0806 Pita Bread: the stamp alone. A pass
+  whose only request is a decided row's derivation counts `failed` but is
+  totalled on the row's stand-in record and reads fresh (the second of the TWO
+  EXCEPTIONS below; measured with a decided food's cache row deleted — the
+  library holds 0 decisions). THE CLASS, MEASURED (copies of T/tip_library.db,
+  S30's 8 foods + 4 searches deleted, `all` scope — `stale` selects 0 on today's
+  library — a provider throwing GLOBAL 'outage'):
+
+| tree | status | done | failed | calls | stale left (+sections) | rows with retry_count moved |
+|---|---|---|---|---|---|---|
+| base 0bb167f | failed | 0 | 0 | 1 | 10 (+1) | 0 |
+| cand_U47 as it stood | failed | 1,103 | 95 | 1 | 99 (+5) | 103 on 99 recipes |
+| this change | failed | 1,103 | 95 | 1 | 99 (+5) | 0 |
+
+  The app then draws its existing "Bulk compute failed after 1,103 of 1,198 —"
+  and the one log line `stopped at classic-roast-turkey · Giblet Pan Gravy:
+  outage` (no app change, no new string; the 95 are not shown by name or count
+  in that line). CONVERGENCE: that outage sweep followed by a healthy one (the
+  deleted answers replayed from the library's own cache, 2 requests) leaves the
+  same stored library as the healthy sweep alone (rows, labels and caches: the
+  same four md5s). An empty cache with no key: about 8 to 10 s on the build
+  machine for the 1,198 (done 3, failed 1,195, one request; 1,339 stamps
+  cleared, 0 rows moved). MOVED ROWS. The fixpoint sweep (`matchAndCompute` + a
+  refusing provider over `bulkScopeIds(all)`) and the job-level `all` sweep with
+  a GLOBAL-refusing provider on the full library: 0 rows, 0 labels moved (calls
+  0, done 1,198). No contract golden moved. `matcherVersion` untouched. STATED,
+  NOT BUILT. The failed recipes are not named in the job log (a `stopped at`
+  line once, by the ruling); the app's failed-job text reads "failed after N of
+  M" with N = `done`. engine.dart's Run 059 O11 comments (the ruling quoted: "a
+  GLOBAL failure stops further requests and the job") are left as written — the
+  bulk job is the only place the "and the job" changed. TWO EXCEPTIONS the lane
+  verifier measured: after the stop a parent whose own lines are all cached is
+  computed and counts `done` while it stays stale on its failed section (4 hosts
+  in that run: 0154, 0158, 0165, 0464 — which is why 99 labels are left stale
+  against `failed` 95); and a pass whose ONLY request is a decided row's
+  derivation counts `failed` but is totalled on the row's stand-in record and
+  reads fresh — reachable only once a decided food has left the food cache,
+  which nothing in the server deletes (the library holds 0 decisions).
+
+- **U2 — the per-cup label and a served-with line: measured, NOT built.** The
+  engine's `basisUnitOf` finds 70 unit labels, 46 of them not per batch; all 46
+  were read, lines and steps. Exactly ONE counted line sits outside its yield:
+  ragu-alla-bolognese|17 "1 pound pappardelle or tagliatelle" (453.592 g,
+  1,682.83 kcal — step 5 tosses half the sauce with it), inside a per-cup label.
+  With that line out a cup would read 676.00 kcal and 12.33 g carbohydrate
+  instead of 956.47 and 68.78. No existing route says so truthfully for a
+  weighed food row (every hold reason is false there, the zero rule says
+  "discarded", served-with covers references only): each of the three ways to
+  build it needs a NEW sentence on the match card or the label — the owner's,
+  mockup first. A line of docs/KNOWN-GAPS.md until then.
+
+- **THE VERSION, THE REPLAY AND THE GATE.** `matcherVersion` stays 115: no
+  stored row and no label moves. The replay of this tree on SNAPW2, both orders,
+  EQUALS the v134 reference set — rows, recs, sections, calls and notes, the
+  buckets, the 1,342 line sums and the panel dump (38,611 lines, md5
+  3ac7d35fd37d26af865ed8d912e0dcf6): U24 and U47 act only on a person's decision
+  or an outage, of which a sweep holds none, and U15 / U17 / U10 touch only the
+  card column and the basis flag. The suites on the gated tree: server +4,420
+  ~4, salt_shared +317, app +736. THE OWNER GATE merged the four lane patches by
+  hand (they were built apart on 0bb167f), read every lib hunk, and made three
+  lib changes of its own, all in U24 (above: the outage arm; a plan's share in
+  `_weighsNothingOn`; the same in `_weighs`). Owner mutants, one per ruled slot,
+  none a copy of a lane's, each killed by a VALUE (expected | actual): the
+  listing's join widened to partial (null | 0.0) and the search's (null | 0.0);
+  the save's restore skipped ((true, 2855.12) | (true, null)); the save's sync
+  narrowed to the host ([null, 3490.34, null] | [1529.9, 3490.34, 513.36]); the
+  PUT's guard inverted (null | 1903.41); the GET reading the card column
+  ((stale, inputs, 2855.12) | (stale, inputs, null)); the count never pinned
+  ((3, true) | (2, false)); every unit but a loaf printed bare ("1 pizza
+  (1041g)" | "1 pizza"); the reach's "has a weight today" guard dropped ((1, 1)
+  | (0, 0)); the plan clause restored in the reach ((0, 0) | (1, 1)) and in
+  `_weighs` ((auto, 169103, 1.28, discarded) | (auto, 746771, no grams)); the
+  reference exclusion dropped (nutrition_v15_test E9: 1 | 0); a stopped sweep's
+  would-ask recipes counted done (['failed', 4, 2, 2] | ['failed', 4, 4, 0]).
+  The first run of three of them survived and each was a finding: the "has a
+  weight today" guard had no pin (added), the plan clause was the defect of fix
+  (2), and the reference exclusion was pinned by a file the run had not
+  included. ONE verifier round followed (code and data in worktrees on the gated
+  tree, text read-only): the refutation of the gate's three changes failed, the
+  merge of the lanes holds on the library's copy (an outage sweep followed by a
+  healthy one equals the healthy one alone — rows, labels and card figures), and
+  its findings were figures and sentences of this block and of
+  docs/KNOWN-GAPS.md, corrected in place; the reach's held-row exclusion has no
+  pin (near-equivalent: the decided arm re-sets every medium, second-food and
+  in-shell hold) — a line of docs/KNOWN-GAPS.md. DEPLOY NOTE: a server and an
+  app rebuild; no migration, no seed, no FDC request and NO sweep (the version
+  did not move: no label is stale by this batch). Nothing stored is rewritten —
+  the card figure of the 133 partial labels simply stops being read (U15), and
+  the listing's cards with a figure go 1,191 → 1,061 at the first request.
+  Tests: nutrition_v135_s_test.dart (U15, U17, U10),
+  nutrition_v135_u24_test.dart (N1, the gate's five),
+  nutrition_v135_u47_test.dart; re-pins, each with a dated note, in
+  nutrition_v128_test.dart (U10: a PUT of the default unpins),
+  nutrition_v131_test.dart ((k): 18 → 17), nutrition_v28_rule_a_test.dart,
+  nutrition_v29_rule_a_test.dart and nutrition_v81_test.dart (U47: a GLOBAL
+  failure no longer ends the job at its first recipe) and the app's
+  nutrition_v128_test.dart (U3: the 19 cup and jar labels).
 
 **Matcher v134 (the Run 095/096 fix batch, step 2 — fifteen measured rules and
 two statements in the docs only (U23, U9), in three groups: a person's act
@@ -9016,14 +9396,19 @@ This section cites symbols, never a line number.)**
   DEFAULT 0` (0 on every existing row: no stored basis on the replay base was
   set by a person). `RecipeNutritionRow.basisSet`; `upsertRecipeNutrition`
   INSERTs it and sets it ON CONFLICT; `rebaseRecipeNutrition` (the PUT) sets
-  1. The chain in `recomputeTotals`: a section key → 1; else the request
+  1 (since Run 095 U10, 2026-12-04: 0 when the PUT's count equals
+  `defaultServingBasisOf` the recipe — the route's `personSet`). The chain in
+  `recomputeTotals`: a section key → 1; else the request
   basis, else the stored basis ONLY when `basis_set`, else
   `defaultServingBasisOf`; the write's flag is `servingBasis != null ||
   (stored?.basisSet ?? false)`. CONSEQUENCE (RULED Q8): a basis no person
   set follows the
   cookbook's default on EVERY compute — an edited servings text re-derives
   it at its next compute (`ingredientsHashOf` hashes the servings, so the
-  edit stales the recipe); a count a person set survives every compute.
+  edit stales the recipe); a count a person set survives every compute
+  (since Run 095 U10, 2026-12-04, the owner reversing this for one case: a
+  count a person sets that EQUALS the recipe's own default is no person's —
+  it follows the recipe again, and a PUT of it unpins an earlier count).
   This is more than the page's "one-time reset of nine stored counts" — it
   is the page's own "a stored flag" option.
 - **R2 (d) — RULE U, `basisUnitOf(basis, {servings})`.** On a `per_batch`
@@ -9046,12 +9431,15 @@ This section cites symbols, never a line number.)**
   header "Per serving · serves N" (no unit), "Per {unit}" (per batch) or
   "Per {unit} · makes {yield_words}"; the grey line "The recipe makes
   {yield_words}." on a per-batch label with words; the Serving size "Ng" or
-  "1 {unit} (Ng)" (Dart's `round()`); "Amount per {unit}" or "Amount per
+  "1 {unit} (Ng)" (Dart's `round()`; "1 cup" / "1 jar" alone, no grams,
+  since Run 095 U3, 2026-12-04: the owner's "Unit only" for a volume
+  container — 17 cup and 2 jar labels); "Amount per {unit}" or "Amount per
   serving". THE SERVING SIZE AS RULED (Q1, option (i)): no special rule —
   the row is drawn exactly when the old widget drew it, so a 0 g total reads
   "1 batch (0g)" / "1 {unit} (0g)" on a unit label (latin-flan,
   cold-brew-coffee-concentrate "1 batch (0g)", homemade-ricotta-cheese "1
-  pound (0g)", sourdough-starter "1 cup (0g)") and "0g" on a serving label
+  pound (0g)", sourdough-starter "1 cup (0g)" — "1 cup" since Run 095 U3,
+  2026-12-04) and "0g" on a serving label
   (tacos-dorados-crispy-tacos, thai-style-grilled-chicken-with-spicy-sweet-
   and-sour-dipping-sauce, best-baked-potatoes). REMOVED: the "per batch"
   tag, `perBatchYieldLine` and the label's `yieldText` plumbing. The 70
@@ -9214,7 +9602,10 @@ This section cites symbols, never a line number.)**
   READ AS HTML by a script of the gate's own (not the page's generator): each
   of the 70 table rows names one recipe; every row's "Today" cell equals the
   BASE body's header (with the tag where per batch) and every "Proposed header"
-  the app's; the 8 example labels' four strings and calories are the app's;
+  the app's; the 8 example labels' four strings and calories are the app's
+  (as measured at v128; since Run 095 U3, 2026-12-04, two of the eight sizes
+  differ from the page by design — the page's guacamole "1 cup (283g)" and
+  pickles "1 jar (569g)" read "1 cup" / "1 jar" in the app);
   contract70.md's four strings on the 70: 0 differences; off the page the 1,128
   other recipes read the plain serving label and the 144 sections "Per batch" /
   "1 batch (Ng)" / "Amount per batch"; every serving size equals the gate's
@@ -9265,7 +9656,11 @@ This section cites symbols, never a line number.)**
   lemon-pound-cake's four readings — its default 8 with no unit, and at 1
   `per_batch`, `loaf`; a new test P3 (j) — the PUT of pumpkin-bread's stored 2
   sets the flag, and the 2 outlives a servings edit to "MAKES 3 LOAVES" (the
-  edit SYNTHESIZED and stated, P3 (e)'s) and reads no unit. The round re-run
+  edit SYNTHESIZED and stated, P3 (e)'s) and reads no unit (since Run 095
+  U10, 2026-12-04: the owner REVERSED this pin for a count equal to the
+  recipe's own default — P3 (j) now pins the PUT of that 2 unflagged and the
+  edit reading 3, `loaf`; P3 (a)–(c), (k) and P4 re-pinned to the flag 0
+  alike). The round re-run
   whole with the two as o7 and o8: ELEVEN die by a value (o7 `(8, null,
   per_batch, batch)` for `(8, null, per_batch, loaf)`; o8 `(2, false)` for `(2,
   true)`). Its one LOW and the text verifier's four, each corrected where it
@@ -23831,7 +24226,22 @@ or gone, is counted here but skipped there (one whose line was only
 amount-edited is reached, written under the line's text with its grams,
 Run 051 E3) — and `others_lines`: the same
 rows counted as lines. A sibling on a DIFFERENT food counts whatever its
-score — the decision changes its food. A sibling already on this line's food
+score — the decision changes its food — unless it has a weight today and
+this line's food weighs nothing of it (since Run 095 U24, 2026-12-04: rule
+N1 — "8 ears corn", 840 g by the piece on 2709783, on a pick of 169217,
+whose only portion is a cup: it keeps its own record and grams, the apply
+does not write it, and a compute matches such a line before it carries the
+decision — a line of a recipe added later, an amount-edited or un-skipped
+line alike — and carries it only where the line's own match weighs nothing
+either; a match that cannot be read (FDC failing that record, or down) writes
+NO decision — the line takes an engine line's failure path, RULE A, and a
+later compute matches it; weighed as the apply weighs it, from the caches alone, only when the
+food's detail is cached; a sibling with no weight today still counts, so
+does a held line, and so does the person's own line, which takes their pick
+with no grams; a plan's share — `discarded`: a coat, a frying oil — is a
+weighed line like any other, kept on its record when the food weighs nothing
+of it and re-sized by the totals' plan when it does). A
+sibling already on this line's food
 counts only while it is still a flagged guess (confidence below 0.5) or held
 by a food hold (`no_nutrients`, `dried_for_fresh`, `cured_for_fresh`,
 `borderline`, `unnamed_food`): blessing it at confidence 1 is what moves it
@@ -24493,7 +24903,17 @@ says whether the promise came true —
 and `completed_recipes` lists their ids, so a shortfall can be named;
 `lines` counts the lines the decision moved —
 whose review bucket changed, or that took the decided food (a line left
-short of an amount on it too, which stays `no_grams`) — every line `others`
+short of an amount on it too, which stays `no_grams` — since Run 095 U24,
+2026-12-04: only a line that had no weight before; a line weighed today
+that the decided food weighs nothing of is not offered, not written and
+not counted, so the offer and the receipt still agree and no reached
+recipe turns `complete` → `partial` by losing a weighed line — save one
+the reach cannot judge: a food whose detail is not cached, or a line whose
+own text the food weighs while its recipe's weigh gives none; both are
+reached as before: the corn
+pick's apply went 12 / 12 → 5 / 5 on the deployed library's copy, its
+seven "N ears corn" lines kept, five recipes kept `complete` — the app's
+strip shows the smaller count, and none when nothing is left) — every line `others`
 counted, less those in `decided`, `gone`, `moved`, `unavailable` and
 `failed_lines`:
 every written line (v23: a line on the decided food that stayed in its
@@ -24603,6 +25023,33 @@ move neither `total` nor `done`);
 is skipped silently. A job interrupted by a server restart is marked
 `failed` at the next boot.
 
+A GLOBAL provider failure (no key, a rejected key, the budget, the network,
+a search failing, an escalated detail outage) stops the sweep ASKING, not
+the sweep (since Run 095 U47, 2026-12-04 — v29 returned there, so a sweep
+of a cached library stopped at `done` 0 of 1,198): the log gets `stopped at
+<id>: <reason>` ONCE, and every remaining recipe is computed from the
+caches alone, with no request (the budget is not waited on). A recipe whose
+pass needs none is computed as a healthy sweep computes it and counts
+`done`; one whose pass would ask counts `failed`, unnamed in the log, and is
+left stale for the next sweep (one exception, reachable only once a decided
+row's food has left the food cache, which nothing in the server deletes: a
+pass whose ONLY request is that row's derivation counts `failed` but writes
+its totals from the row's stand-in record and reads fresh, so a `stale`
+sweep skips it — the GLOBAL path's own behaviour, on base for the one recipe
+a sweep stopped at) — what that pass writes is the GLOBAL path's:
+its stamp cleared (`stale_reason: interrupted`) and the engine rows of the
+lines it derived before its first request (measured on the library with 8
+foods and 4 searches removed from its caches: 16 rows on 13 of the 95
+failed recipes — a poured-away oil's grams, a coating's hold — as they
+stand before the pass's later lines), never a
+`retry_count`, a `food_unavailable` hold or a decided row (the outage is the
+job's, never a row's: the owner's ruling on Run 059 O11). A count already
+taken stays (the request that tipped a detail outage). The job ends
+`failed`, `done` + `failed` = the recipes visited (that run: `done` 1,103,
+`failed` 95 of 1,198, one request; the next healthy sweep leaves the same
+stored library as a healthy sweep alone). A recipe's own compute job and a
+person's write still stop at a GLOBAL failure.
+
 Recomputing is non-destructive: confirmed, overridden and skipped ingredient
 matches whose raw text is unchanged are preserved — checked at write time, so
 a decision made through the review UI while that recipe's compute is waiting
@@ -24660,8 +25107,15 @@ v81 (F16, review Run 066's Opus critic): `failed` counts recipes too — a
 section's failure moves no count, its log line names the section (in the
 per-recipe job as in a sweep: it was logged under the recipe's id), and
 each parent of it in the job fails with it ("still stale after 3 compute
-passes"); a job stopped at a section by a provider failure logs `stopped at
-{host slug} · {title}: …` with `status` `failed`.
+passes" — except, since Run 095 U47, in a bulk sweep that has stopped
+asking: there a parent whose own lines are all cached is computed and
+counts `done` while it stays stale on its failed section; measured in the
+run under `POST /nutrition/bulk`: 4 hosts, so 99 labels stale against
+`failed` 95); a job stopped at a section by a provider failure logs `stopped at
+{host slug} · {title}: …` with `status` `failed` (since Run 095 U47,
+2026-12-04, a bulk sweep then goes on from the caches, `POST
+/nutrition/bulk`: F16's skillet-chicken-fajitas, its own lines uncached,
+now counts `failed` 1 — was 0, the job returned at its section).
 
 ### `GET /api/v1/import/candidates` (admin)
 

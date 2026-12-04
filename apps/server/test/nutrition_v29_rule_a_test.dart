@@ -687,9 +687,10 @@ void main() {
       test(
         'the same three, and a FOURTH broken record in the NEXT recipe: the '
         'outage spans two recipes — it escalates there and stops the sweep '
-        '(the recipe after never swept), yet all four rows carry their '
-        'counts, held at the third sweep; the fourth sweep asks nothing and '
-        'computes the rest',
+        'ASKING (since Run 095 U47: the recipe after, needing no request, '
+        'computed from the caches — v29 left it never swept), yet all four '
+        'rows carry their counts, held at the third sweep; the fourth sweep '
+        'asks nothing and computes the rest',
         () async {
           final (db, path) = a.pathDb();
           final fixture = FixtureProvider(pending: pendingSearches);
@@ -742,7 +743,9 @@ void main() {
               (sweep, held),
               reason: 'sweep $sweep, b',
             );
-            expect(nutritionIsFresh(db, edited), isFalse, reason: 'c');
+            // Run 095 U47 (re-pinned 2026-12-04; was isFalse: the job
+            // returned at the stop): c needs no request — computed.
+            expect(nutritionIsFresh(db, edited), isTrue, reason: 'c');
           }
           expect(asks.ids, hasLength(12));
           final job = startBulkJob(db, asks, scope: BulkScope.stale)!;
