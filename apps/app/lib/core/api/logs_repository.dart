@@ -7,10 +7,18 @@ import 'package:salt_app/core/api/recipe_repository.dart'
 /// A page of persisted server log records plus the distinct logger names
 /// present in the store (for the source filter).
 class LogsPage {
-  const LogsPage({required this.items, required this.loggers});
+  const LogsPage({
+    required this.items,
+    required this.loggers,
+    this.hasOlder = false,
+  });
 
   final List<LogEntry> items;
   final List<String> loggers;
+
+  /// Whether the store holds older matching records than [items]: the
+  /// server answered one more record than were asked for.
+  final bool hasOlder;
 }
 
 /// Reads the admin log viewer's endpoint (`GET /api/v1/admin/logs`).
@@ -19,25 +27,32 @@ class LogsRepository {
 
   final Dio _dio;
 
-  /// Recent log records (newest first). [level] shows that bucket and above;
-  /// [logger] filters to one source; [query] is a message/request-id substring.
+  /// How many records the Logs tab shows: the newest this many.
+  static const int recordsShown = 300;
+
+  /// Recent log records (newest first), at most [limit] of them. [level]
+  /// shows that bucket and above; [logger] filters to one source; [query] is
+  /// a message/request-id substring.
   ///
   /// [fullScan] asks the server to search the WHOLE history (off its serving
   /// isolate) instead of only a recent tail — used when a filter is active, so
   /// matches older than the tail window are found; the recurring Live poll of
   /// an unfiltered view leaves it false to stay cheap.
+  ///
+  /// The server is asked for ONE more than [limit]: whether it came back is
+  /// what [LogsPage.hasOlder] says (the server sends no total).
   Future<LogsPage> getLogs({
     String? level,
     String? logger,
     String? query,
-    int limit = 300,
+    int limit = recordsShown,
     bool fullScan = false,
   }) {
     return apiGuard(() async {
       final response = await _dio.get<dynamic>(
         '/api/v1/admin/logs',
         queryParameters: {
-          'limit': '$limit',
+          'limit': '${limit + 1}',
           if (level != null && level.isNotEmpty) 'level': level,
           if (logger != null && logger.isNotEmpty) 'logger': logger,
           if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
@@ -46,14 +61,16 @@ class LogsRepository {
       );
       final data = response.data as Map<String, dynamic>;
       LogEntryMapper.ensureInitialized();
+      final items = data['items'] as List<dynamic>;
       return LogsPage(
         items: [
-          for (final item in data['items'] as List<dynamic>)
+          for (final item in items.take(limit))
             LogEntryMapper.fromMap(item as Map<String, dynamic>),
         ],
         loggers: [
           for (final name in data['loggers'] as List<dynamic>) name as String,
         ],
+        hasOlder: items.length > limit,
       );
     });
   }

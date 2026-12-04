@@ -25,8 +25,16 @@ import 'package:salt_app/features/settings/settings_page.dart' show PaneTitle;
 /// [_LogsTabState._tableFits]). The tab decides on its OWN width: the settings
 /// page gives it 643 px in a 719 px window and 393 px in a 720 px one, where
 /// its menu moves to the side. Approved mockup: docs/mockups/logs-narrow.html.
+///
+/// A thin day row heads each page of records and each change of the local
+/// day between two of them, and the count says "the newest 300" when older
+/// records exist. Approved mockup: docs/mockups/logs-date-and-limit.html.
 class LogsTab extends StatefulWidget {
-  const LogsTab({super.key});
+  const LogsTab({super.key, this.now});
+
+  /// The clock the day rows read TODAY and YESTERDAY from; the device's when
+  /// null (a test passes its own, as `relativeAge` takes one).
+  final DateTime? now;
 
   @override
   State<LogsTab> createState() => _LogsTabState();
@@ -56,7 +64,9 @@ class _LogsTabState extends State<LogsTab> {
   /// row's words gained (see [_toolbar]).
   static const double _toolbarRowMinWidth = 720;
 
-  /// Rows shown per page. The server sends up to 300 records; rendering them
+  /// Rows shown per page. The tab shows up to the newest
+  /// [LogsRepository.recordsShown] (300) records — the repository asks the
+  /// server for one more, to know whether older ones exist; rendering them
   /// all in one Column hitched the pane on open, so the table is paged.
   static const int _pageSize = 50;
   int _pageIndex = 0;
@@ -237,9 +247,14 @@ class _LogsTabState extends State<LogsTab> {
         if (_error == null && page != null) ...[
           const SizedBox(height: 10),
           Text(
-            '${page.items.length} record'
-            '${page.items.length == 1 ? '' : 's'} from the persisted log — '
-            'it survives restarts. Full output also goes to the container logs.',
+            page.hasOlder
+                ? 'The newest ${LogsRepository.recordsShown} records from the '
+                      'persisted log — older ones are in the download. Full '
+                      'output also goes to the container logs.'
+                : '${page.items.length} record'
+                      '${page.items.length == 1 ? '' : 's'} from the '
+                      'persisted log — it survives restarts. Full output '
+                      'also goes to the container logs.',
             style: const TextStyle(fontSize: 12, color: SaltColors.muted),
           ),
         ],
@@ -580,6 +595,36 @@ class _LogsTabState extends State<LogsTab> {
       start,
       math.min(start + _pageSize, page.items.length),
     );
+    // The day rows: one at the top of the page, then one wherever the local
+    // day changes between two neighbouring records. A record whose time does
+    // not parse starts none; the top row reads the first day on the page
+    // that parses (no row when none does).
+    final dates = [for (final entry in rows) _dateOf(entry.time)];
+    final top = dates.nonNulls.firstOrNull;
+    final now = (widget.now ?? DateTime.now()).toLocal();
+    final today = _dateOf(now.toIso8601String());
+    final yesterday = _dateOf(
+      DateTime(now.year, now.month, now.day - 1).toIso8601String(),
+    );
+    Widget day(String date) => _dayRow(
+      date == today
+          ? 'TODAY · $date'
+          : date == yesterday
+          ? 'YESTERDAY · $date'
+          : date,
+    );
+    List<Widget> withDays(Widget Function(LogEntry, {required bool last}) of) {
+      var current = top;
+      return [
+        if (top != null) day(top),
+        for (var i = 0; i < rows.length; i++) ...[
+          if (dates[i] case final date? when date != current)
+            day(current = date),
+          of(rows[i], last: i == rows.length - 1),
+        ],
+      ];
+    }
+
     // SelectionArea makes every cell's text selectable — including a drag
     // across columns and rows — so a timestamp, request id, or message can be
     // copied out. Only the records are wrapped; the interactive toolbar above
@@ -601,15 +646,8 @@ class _LogsTabState extends State<LogsTab> {
           builder: (context, constraints) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: _tableFits(constraints.maxWidth)
-                ? [
-                    _header(),
-                    for (var i = 0; i < rows.length; i++)
-                      _row(rows[i], last: i == rows.length - 1),
-                  ]
-                : [
-                    for (var i = 0; i < rows.length; i++)
-                      _record(rows[i], last: i == rows.length - 1),
-                  ],
+                ? [_header(), ...withDays(_row)]
+                : withDays(_record),
           ),
         ),
       ),
@@ -629,6 +667,10 @@ class _LogsTabState extends State<LogsTab> {
     if (pageCount <= 1) return const SizedBox.shrink();
     final start = _pageIndex * _pageSize + 1;
     final end = math.min(start + _pageSize - 1, total);
+    // At the cap the count is only the request's: say they are the newest.
+    final of = page.hasOlder
+        ? 'the newest ${LogsRepository.recordsShown}'
+        : '$total';
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       // A Wrap is as wide as its runs: the full width is what lets it push
@@ -642,7 +684,7 @@ class _LogsTabState extends State<LogsTab> {
           runSpacing: 8,
           children: [
             Text(
-              'Showing $start–$end of $total',
+              'Showing $start–$end of $of',
               style: const TextStyle(fontSize: 12, color: SaltColors.muted),
             ),
             Wrap(
@@ -729,6 +771,17 @@ class _LogsTabState extends State<LogsTab> {
       ),
     );
   }
+
+  /// The row above a day's records, in the header's fill and label style,
+  /// with the record rows' own separator under it.
+  Widget _dayRow(String label) => Container(
+    decoration: const BoxDecoration(
+      color: Color(0xFFFAF6F2),
+      border: Border(bottom: BorderSide(color: Color(0xFFF1EBE6))),
+    ),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+    child: Text(label, style: _columnLabelStyle),
+  );
 
   Widget _row(LogEntry entry, {required bool last}) {
     return Container(
@@ -866,6 +919,12 @@ class _LogsTabState extends State<LogsTab> {
   /// showed the raw (UTC) clock, off by the zone offset when correlating
   /// with local wall clocks (review B18).
   String _timeOf(String iso) => formatClock(iso);
+
+  /// The date part of what [formatTimestamp] writes for [iso] — the viewer's
+  /// LOCAL day, "2026-12-04" — or null when [iso] does not parse.
+  String? _dateOf(String iso) => DateTime.tryParse(iso.trim()) == null
+      ? null
+      : formatTimestamp(iso).split(' ').first;
 
   String _titleCase(String value) =>
       value[0] + value.substring(1).toLowerCase();
