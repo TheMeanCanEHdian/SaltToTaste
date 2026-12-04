@@ -3805,7 +3805,9 @@ const List<_Row> _unmoved = [
     'auto',
     null,
     '711.35',
-    'from steps 8, 9: 1 tablespoon × 3 + 1 tablespoon × 3 (the ¼ cup base '
+    // RE-PIN (fix134 batch, v134, U32): the page's printed step numbers (0398
+    // prints "6" twice) — was "from steps 8, 9".
+    'from steps 7, 8: 1 tablespoon × 3 + 1 tablespoon × 3 (the ¼ cup base '
         'left; no amount on the line) · nutrients of "Oil, olive, salad or '
         'cooking"',
   ),
@@ -8901,44 +8903,49 @@ void main() {
       }
     });
 
-    test('D-E1 through the real PUT: a confirm of a held part is 0 g poured '
-        'away; a skip of the coat lets its parts count whole again (the v70 '
-        'F9 revert); the PUT and a full compute agree (0235)', () async {
-      const file = '0235-maple-glazed-pork-tenderloin.yaml';
-      for (final (tag, position, body, sugar) in [
-        ('confirm sugar', 7, {'confirmed': true}, (0.0, 'discarded', null)),
-        // A pick keeps the coat's hold, as a held dip's does (RULE A: a pick
-        // is no `coating` finish).
-        ('pick sugar', 7, {'fdc_id': -1}, (null, null, 'coating')),
-        // RE-PIN (M90 batch, v89, sugar): the uncoated sugar's 2 tablespoons
-        // at the print (was 25.14).
-        ('skip cornstarch', 6, {'skipped': true}, (24.81, 'density', null)),
-      ]) {
-        final db = freshDb();
-        final p = FixtureProvider(pending: {...pendingSearches});
-        final r = await computed(db, p, file);
-        expect(row(db, r.id, 7).hold, 'coating', reason: tag);
-        final stored = row(db, r.id, position);
-        await applyMatchOverride(db, p, r, position, {
-          'raw': nutritionLines(r)[position].raw,
-          for (final MapEntry(:key, :value) in body.entries)
-            key: key == 'fdc_id' ? stored.fdcId : value,
-        });
-        final put = state(db, r.id);
-        final s = row(db, r.id, 7);
-        expect(
-          (
-            s.grams == null ? null : double.parse(_g2(s.grams!)),
-            s.gramSource,
-            s.hold,
-          ),
-          sugar,
-          reason: tag,
-        );
-        expect(await matchAndCompute(db, p, r), isNull);
-        expect(state(db, r.id), put, reason: '$tag: a full compute');
-      }
-    });
+    test(
+      'D-E1 through the real PUT: a confirm of a held part is 0 g poured '
+      'away; a skip of the coat keeps its parts held with it (Run 095 U22, '
+      'was the v70 F9 revert); the PUT and a full compute agree (0235)',
+      () async {
+        const file = '0235-maple-glazed-pork-tenderloin.yaml';
+        for (final (tag, position, body, sugar) in [
+          ('confirm sugar', 7, {'confirmed': true}, (0.0, 'discarded', null)),
+          // A pick keeps the coat's hold, as a held dip's does (RULE A: a pick
+          // is no `coating` finish).
+          ('pick sugar', 7, {'fdc_id': -1}, (null, null, 'coating')),
+          // RE-PIN (Run 095 U22, matcher v134): the hold follows its coat
+          // whatever the verb — a skipped coat is still the coat its whisked
+          // parts are held with (was (24.81, 'density', null), the v70 F9
+          // revert: the uncoated sugar's 2 tablespoons at the print, M90 v89).
+          ('skip cornstarch', 6, {'skipped': true}, (null, null, 'coating')),
+        ]) {
+          final db = freshDb();
+          final p = FixtureProvider(pending: {...pendingSearches});
+          final r = await computed(db, p, file);
+          expect(row(db, r.id, 7).hold, 'coating', reason: tag);
+          final stored = row(db, r.id, position);
+          await applyMatchOverride(db, p, r, position, {
+            'raw': nutritionLines(r)[position].raw,
+            for (final MapEntry(:key, :value) in body.entries)
+              key: key == 'fdc_id' ? stored.fdcId : value,
+          });
+          final put = state(db, r.id);
+          final s = row(db, r.id, 7);
+          expect(
+            (
+              s.grams == null ? null : double.parse(_g2(s.grams!)),
+              s.gramSource,
+              s.hold,
+            ),
+            sugar,
+            reason: tag,
+          );
+          expect(await matchAndCompute(db, p, r), isNull);
+          expect(state(db, r.id), put, reason: '$tag: a full compute');
+        }
+      },
+    );
 
     test('pF R3 joins a fat to a FRYING oil only: with no oil line a frying '
         'oil the bacon fat counts whole (STATED: 0317\'s "6 cups peanut oil" '
@@ -9334,7 +9341,7 @@ void main() {
       }
     }
 
-    test('R-H1 reads a print for exactly 6 of the 261 amount-less lines the '
+    test('R-H1 reads a print for exactly 6 of the 260 amount-less lines the '
         'engine weighs (a seasoning, water, equipment, flavouring, '
         'continuation, reference or main-recipe-part line is a 0 g rule row '
         'no reader weighs)', () {
@@ -9369,7 +9376,10 @@ void main() {
       // RE-PIN (M108 batch, v121): 262 → 261 — brazilian-shrimp-and-fish-
       // stew-moqueca|8 "Table alt and pepper" is a seasoning line now (the
       // typo mend; its salt reading is v121's arm, nutrition_v121_test.dart).
-      expect(weighed, 261);
+      // RE-PIN (fix134 batch, v134, U31): 261 → 260 — italian-pasta-salad|12
+      // "⅜-inch dice and patted dry with paper towels" is a continuation
+      // (a 0 g rule row) now.
+      expect(weighed, 260);
       // RE-PIN (M83 batch, v85): 4 → 5 — B1a reads gazpacho|10's "each
       // portion with about 1 teaspoon olive oil" (× the serves).
       // RE-PIN (M89 batch, v92): 5 → 6 — the repeat arm reads pizza|12's

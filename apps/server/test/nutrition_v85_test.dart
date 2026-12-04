@@ -225,7 +225,9 @@ const List<_Row> _negatives = [
     'portion',
     '80.47',
     '711.35',
-    'from steps 8, 9: 1 tablespoon × 3 + 1 tablespoon × 3 (the ¼ cup base '
+    // RE-PIN (fix134 batch, v134, U32): the page's printed step numbers (0398
+    // prints "6" twice) — was "from steps 8, 9".
+    'from steps 7, 8: 1 tablespoon × 3 + 1 tablespoon × 3 (the ¼ cup base '
         'left; no amount on the line) · nutrients of "Oil, olive, salad or '
         'cooking"',
   ),
@@ -359,7 +361,8 @@ void main() {
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
-    expect(matcherVersion, 114);
+    // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
+    expect(matcherVersion, 115);
   });
 
   group('matcher v85 (batch M83) — whole recipes', skip: skipIfNoCorpus, () {

@@ -207,7 +207,8 @@ void main() {
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
-    expect(matcherVersion, 114);
+    // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
+    expect(matcherVersion, 115);
   });
 
   group('matcher v86 (batch M84) — whole recipes', skip: skipIfNoCorpus, () {

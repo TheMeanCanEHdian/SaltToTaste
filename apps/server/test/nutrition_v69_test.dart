@@ -2074,10 +2074,12 @@ const List<_Row> _negatives = [
     172360,
     'Oil, industrial, canola (partially hydrogenated) oil for deep fat frying',
     '0.888889',
-    '40.72',
+    // RE-PIN (fix134 batch, v134, U38): the batter's printed weights (|0
+    // 150.00 → 141.75 g, |1 213.00 → 184.27 g) — was '40.72', '359.96'.
+    '37.60',
     'auto',
     null,
-    '359.96',
+    '332.38',
     "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 8.43 % of the raw pakora batter's weight — USDA FNDDS 2710066 recipe: 21 g oil per 249.18 g raw pakora batter)",
   ),
   // 4: every other rind-word line keeps its head

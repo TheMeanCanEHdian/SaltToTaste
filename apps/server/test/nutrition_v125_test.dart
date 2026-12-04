@@ -536,7 +536,8 @@ void main() {
 
       test('A2 — THE ACT THROUGH THE ROUTE: mushroom-bisque’s GET prints the '
           'filled cholesterol per serving (total ÷ basis, 2 dp) and its '
-          "dv_percent (÷ 300 mg, 1 dp); graham-cracker-crust's GET prints the "
+          'dv_percent (÷ 300 mg, a whole number since Run 095 U6 — was 1 dp); '
+          "graham-cracker-crust's GET prints the "
           'trans line a fill first creates (OQ4: show the line)', () async {
         final basis = db.nutritionFor(ids[_bisque]!)!.servingBasis ?? 1;
         final total = totals(_bisque)['cholesterol'] as num;
@@ -548,9 +549,11 @@ void main() {
           cholesterol['amount'] as num,
           closeTo(total / basis, 0.005 + 1e-9),
         );
+        // RE-PIN (Matcher v134, Run 095 U6): the whole number nearest
+        // (was: within 0.05, 1 dp) — 31 for 30.539….
         expect(
-          cholesterol['dv_percent'] as num,
-          closeTo(total / basis / 300 * 100, 0.05 + 1e-9),
+          cholesterol['dv_percent'],
+          (total / basis / 300 * 100).round().toDouble(),
         );
         final crust =
             (await get(_crust))['per_serving'] as Map<String, dynamic>;

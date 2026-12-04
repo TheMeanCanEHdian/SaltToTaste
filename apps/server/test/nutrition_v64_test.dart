@@ -737,11 +737,16 @@ const List<_Row> _negatives = [
     169384,
     'Tomatoes, sun-dried, packed in oil, drained',
     '0.942857',
-    '240.97',
+    // RE-PIN (fix134 batch, v134, U34): a drained jar that prints its
+    // drained volume weighs that volume — the line's own 1 cup on 169384's
+    // cup 110 g (the fixpoint sweep of the deployed library: 240.97 →
+    // 110.00, 513.27 → 234.30 kcal): was '240.97', '513.27', 'from the
+    // printed weight'. M65 still does not reach it.
+    '110.00',
     'auto',
     null,
-    '513.27',
-    'from the printed weight',
+    '234.30',
+    '1 cup · USDA portion',
   ),
   (
     '0718-barley-salad-with-pomegranate-pistachios-and-feta.yaml',

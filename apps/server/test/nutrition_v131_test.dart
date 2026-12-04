@@ -53,9 +53,10 @@ import 'support/fdc_fixtures.dart';
 final _fx = FixtureProvider(pending: pendingSearches);
 
 void main() {
-  test('matcherVersion 114', () {
+  test('matcherVersion 115', () {
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
-    expect(matcherVersion, 114);
+    // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
+    expect(matcherVersion, 115);
   });
   synthesized();
   group(
@@ -305,7 +306,10 @@ const _recs = [
   ('complete', 12, 12, 696.5, 699.5),
   ('complete', 10, 10, 2227.7, 2233.7),
   ('complete', 18, 18, 2581.4, 2588.9),
-  ('complete', 9, 9, 1042.4, 1045.4),
+  // RE-PIN (fix134 batch, v134, Run 095 U34): campanelle|0's drained sun-dried
+  // tomatoes weigh their printed 1 cup, 110.00 g, not the jar's 240.97 g —
+  // −130.97 g on both totals; the salt's +3.0 stays (was 1042.4, 1045.4).
+  ('complete', 9, 9, 911.4, 914.4),
   ('complete', 11, 11, 1228.7, 1231.7),
   ('partial', 10, 11, 1255.1, 1258.1),
   ('complete', 25, 25, 1446.7, 1451.2),
@@ -929,7 +933,9 @@ const _kcal = [
   362.09,
   800.48,
   599.86,
-  895.23,
+  // RE-PIN (fix134 batch, v134, Run 095 U34): campanelle's sun-dried jar
+  // at its 1 cup, 513.27 → 234.30 kcal ÷ 4 (was 895.23).
+  825.49,
   700.65,
   583.66,
   584.77,
@@ -966,6 +972,12 @@ const _kcal = [
 /// (k)'s receipts' lines from each key's source on a database of the five
 /// sources and the 36 (the same for 746775 and 748608).
 const _landedInto = [18, 6, 10, 5, 2];
+
+/// RE-PIN (Run 095 U21, matcher v134): 748608's receipts — the two-food
+/// seasoning keys ('salt and pepper', 'table salt and ground black pepper',
+/// 'kosher salt and pepper') take only a salt record as their decision, so
+/// a pick of the oil there reaches nothing (was [_landedInto]).
+const _landedInto748608 = [18, 6, 0, 0, 0];
 
 /// (k)'s receipts FROM the first moved row of each key: (file, recipes,
 /// lines).
@@ -1204,7 +1216,12 @@ typedef _Cell = ({
 /// v133): 173430 "Butter, without salt" joins the table — a pick of it now
 /// keeps the line's prints too, weighed as the salt (`density`: its
 /// portions are a pat, 'tbsp', a stick and a cup with no unit field, and
-/// none names a teaspoon, so `_portionGramsPerUnit` reads none).
+/// none names a teaspoon, so `_portionGramsPerUnit` reads none). RE-PIN
+/// (Run 095 U21, matcher v134): a seasoning line's step print is its
+/// SALT's — `stepAmountGrams` weighs it on a salt record only ([_isSalt]),
+/// so 748608 and 173430 weigh nothing on these lines now (a pick stores no
+/// grams, a Confirm 0 g `unmeasured`: [_step], [_decided]); this table is
+/// what they weighed before.
 (double, String) _weight(int fdcId, double teaspoons, double perTeaspoon) =>
     switch (fdcId) {
       173468 || 748608 || 173430 => (teaspoons * perTeaspoon, 'density'),
@@ -1216,6 +1233,16 @@ typedef _Cell = ({
       _ => throw StateError('$fdcId is not in the table'),
     };
 
+/// Whether [fdcId] is a SALT record ("Salt, …", as `publishesNothing` reads
+/// one): of the table's four, 173468 "Salt, table" and 746775 "Salt, table,
+/// iodized" (Run 095 U21).
+bool _isSalt(int? fdcId) => fdcId == 173468 || fdcId == 746775;
+
+/// The basis of a 0 g `unmeasured` row — a shipped string (`_gramBasis`'s
+/// unmeasured arm); it carries no "nutrients of" note (measured: 748608
+/// confirmed on 0616|0 and 0345|0, Run 095 U21).
+const _unmeasured = 'no amount on the line — counted as 0 g';
+
 /// THE CLASS TABLE's rule for one PUT [body] on [cell] (kit/class_table.py's
 /// model): a pick stores the record at the kept prints' weight on THAT
 /// record ([_weight]) with the row's approved basis B0 — RE-PIN (PG1 batch,
@@ -1224,15 +1251,34 @@ typedef _Cell = ({
 /// (on 8e86d7a … a63439c it stored NO grams); typed grams
 /// are the person's 5 g, "entered by hand"; a Confirm and an un-skip weigh
 /// null grams on the record with the row's approved basis B0; a skip
-/// changes the status alone.
+/// changes the status alone. RE-PIN (Run 095 U21, matcher v134): on a record
+/// that is no salt ([_isSalt]: 748608, 173430) the step print weighs
+/// nothing — a pick stores no grams and shows no basis (the recipe
+/// `partial`), a Confirm stores 0 g `unmeasured` ([_unmeasured]); an
+/// un-skip is the compute's row on the key's decision — 0 g `unmeasured` on
+/// a one-food key (its decision is the pick), no grams on a [twoFood] key
+/// (no decision: the line's own pick; the next compute re-matches it —
+/// [classTable]).
 _Cell _step(
   _Cell cell,
   Map<String, Object> body,
   double teaspoons,
   double perTeaspoon,
-  String b0,
-) {
+  String b0, {
+  required bool twoFood,
+}) {
   _Cell weigh(String status) {
+    if (cell.grams == null && !_isSalt(cell.fdcId)) {
+      final zero = status == 'confirmed' || !twoFood;
+      return (
+        status: status,
+        fdcId: cell.fdcId,
+        grams: zero ? 0.0 : null,
+        source: zero ? 'unmeasured' : null,
+        basis: zero ? _unmeasured : null,
+        typed: false,
+      );
+    }
     if (cell.grams != null) {
       return (
         status: status,
@@ -1255,6 +1301,18 @@ _Cell _step(
   }
 
   if (body['fdc_id'] case final int fdcId) {
+    // RE-PIN (Run 095 U21): a record that is no salt keeps no print (null
+    // grams, no source, no basis — as before v133).
+    if (!_isSalt(fdcId)) {
+      return (
+        status: 'overridden',
+        fdcId: fdcId,
+        grams: null,
+        source: null,
+        basis: null,
+        typed: false,
+      );
+    }
     // RE-PIN (PG1 batch, v133): Q2's pick keeps the line's step print on
     // the picked record (was null grams, no source, no basis).
     final (g, source) = _weight(fdcId, teaspoons, perTeaspoon);
@@ -1724,7 +1782,9 @@ void leftAlone() {
 /// is shown; no hold, no hold note and no filled portion on any cell; the
 /// recipe `partial` exactly while the grams are null and the row is not
 /// skipped (`Q2: today's pick`), else its start status; the recompute
-/// moves nothing. The table is checked against an independent walk of the
+/// moves nothing — RE-PIN (Run 095 U21): but an un-skipped `auto` row on a
+/// record that is no salt on a two-food seasoning key, which it re-matches
+/// to the start cell (no decision holds the pick there). The table is checked against an independent walk of the
 /// shipped API on the replayed snapshot by kit/class_table.py (the batch's
 /// fix.md: 0 differing).
 void classTable() {
@@ -1740,7 +1800,7 @@ void classTable() {
           ].fold<double>(0, (a, b) => a + b);
           final perTeaspoon = _perTeaspoon(line);
           final start = db.nutritionFor(r.id)!.status;
-          _Cell cell = (
+          final _Cell first = (
             status: 'auto',
             fdcId: 173468,
             grams: teaspoons * perTeaspoon,
@@ -1748,7 +1808,10 @@ void classTable() {
             basis: b0,
             typed: false,
           );
+          var cell = first;
           expect(cell.grams, closeTo(grams, 1e-9), reason: 'g0 of $file');
+          // Run 095 U21: a two-food seasoning key (its key holds " and ").
+          final twoFood = d.rowOf(db, r, position).itemKey!.contains(' and ');
           Future<void> reads(String at) async {
             final row = d.rowOf(db, r, position);
             expect(
@@ -1772,7 +1835,8 @@ void classTable() {
                 null,
                 cell.basis == null
                     ? null
-                    : '${cell.basis}${cell.fdcId == 748608 ? _oil : ''}',
+                    : '${cell.basis}'
+                          '${cell.fdcId == 748608 && cell.basis != _unmeasured ? _oil : ''}',
               ),
               reason: at,
             );
@@ -1798,10 +1862,26 @@ void classTable() {
               'raw': line.raw,
               ...body,
             });
-            cell = _step(cell, body, teaspoons, perTeaspoon, b0);
+            cell = _step(
+              cell,
+              body,
+              teaspoons,
+              perTeaspoon,
+              b0,
+              twoFood: twoFood,
+            );
             await reads('$name #${i + 1} $body');
           }
           await matchAndCompute(db, _fx, r);
+          // RE-PIN (Run 095 U21): on a two-food seasoning key ("salt and
+          // pepper": the key holds " and ") a pick of a record that is no
+          // salt is the line's own — no decision — so an un-skip's `auto`
+          // row on it is the engine's again and the recompute re-matches the
+          // line: the start cell (pick748608-skip-unskip; measured on
+          // 0616|0 and 0345|0). On a one-food key the decision carries it.
+          if (cell.status == 'auto' && !_isSalt(cell.fdcId) && twoFood) {
+            cell = first;
+          }
           await reads('$name RECOMPUTE');
         }
       },
@@ -1847,7 +1927,10 @@ Future<(SaltDatabase, List<Recipe>, List<Recipe>)> _library() async {
 /// source row itself a pick (`Q2: today's pick`: RE-PIN (PG1 batch, v133)
 /// — its kept prints on 746775, where it stored no grams).
 void applyAll() {
-  for (final (fdcId, note) in [(746775, ''), (748608, _oil)]) {
+  for (final (fdcId, note, landedInto) in [
+    (746775, '', _landedInto),
+    (748608, _oil, _landedInto748608),
+  ]) {
     test('(k) a pick of $fdcId applied to all from each key lands on every '
         'moved row', () async {
       final (db, sources, moved) = await _library();
@@ -1859,30 +1942,46 @@ void applyAll() {
             'apply_to_all': true,
           }))!.lines,
       ];
-      expect(landed, _landedInto);
+      expect(landed, landedInto);
       for (final (i, (file, position, _, b0)) in _moved.indexed) {
         final line = nutritionLines(moved[i])[position];
         final teaspoons = [
           for (final p in _parts(b0).$1) _teaspoons(p),
         ].fold<double>(0, (a, b) => a + b);
-        final (grams, source) = _weight(
-          fdcId,
-          teaspoons,
-          _perTeaspoon(line),
-        );
-        Future<void> reads(String at) async {
+        // RE-PIN (Run 095 U21): the oil is no salt — on a one-food key's
+        // row it lands at 0 g `unmeasured` (the step print is the salt's);
+        // a two-food key's row it never reaches keeps 173468 at the kept
+        // prints (`density`).
+        final row0 = d.rowOf(db, moved[i], position);
+        final twoFood = row0.itemKey!.contains(' and ');
+        final (
+          int at,
+          double grams,
+          String source,
+          String basis,
+        ) = _isSalt(fdcId)
+            ? (
+                fdcId,
+                _weight(fdcId, teaspoons, _perTeaspoon(line)).$1,
+                _weight(fdcId, teaspoons, _perTeaspoon(line)).$2,
+                '$b0$note',
+              )
+            : twoFood
+            ? (173468, teaspoons * _perTeaspoon(line), 'density', b0)
+            : (fdcId, 0.0, 'unmeasured', _unmeasured);
+        Future<void> reads(String where) async {
           final row = d.rowOf(db, moved[i], position);
           expect(
             (row.status, row.fdcId, row.gramSource, row.hold),
-            ('auto', fdcId, source, null),
-            reason: at,
+            ('auto', at, source, null),
+            reason: where,
           );
-          expect(row.grams, closeTo(grams, 1e-9), reason: at);
+          expect(row.grams, closeTo(grams, 1e-9), reason: where);
           final m = _matchAt(await matchesBody(db, _fx, moved[i]), position);
           expect(
             (m['hold'], m['hold_note'], m['gram_basis']),
-            (null, null, '$b0$note'),
-            reason: at,
+            (null, null, basis),
+            reason: where,
           );
         }
 
@@ -2211,8 +2310,9 @@ const _refusedWalks = <(String, List<Map<String, Object>>)>[
 /// "entered by hand" — where the model reads one verb) and no
 /// `confirmed: false` (a no-op on the tree; the model reads the rule row),
 /// type grams only on the rule row and on a row
-/// picked to 173468 (on a confirmed or a skipped row typed grams keep the
-/// row's status; on a row picked to 748608 their basis ends with its
+/// picked to 173468 (on a confirmed row typed grams keep the row's status,
+/// on a skipped row they make it `overridden` — Run 095 U28,
+/// nutrition_v134_p_test.dart; on a row picked to 748608 their basis ends with its
 /// "nutrients of" note), type no 0 g (refused, 422), Confirm no skipped
 /// row and, where the whole item reads no medium, Confirm no row picked to
 /// a record outside [_weight]'s four — 173468, 746775, 748608 and, since
@@ -2278,6 +2378,19 @@ _Seen? _decided(
     if (fdcId == null) return cell;
     if (typed) return same('confirmed');
     switch (whole) {
+      // RE-PIN (Run 095 U21, matcher v134): a record that is no salt weighs
+      // no salt print — its Confirm is 0 g `unmeasured` (was 748608 at the
+      // kept ½ teaspoon `density`, the basis [kept] + its note).
+      case _Whole.none when !_isSalt(fdcId):
+        return (
+          status: 'confirmed',
+          fdcId: fdcId,
+          grams: 0,
+          source: 'unmeasured',
+          hold: null,
+          note: null,
+          basis: _unmeasured,
+        );
       case _Whole.none:
         final (g, source) = _weight(fdcId, .5, perTeaspoon);
         return (

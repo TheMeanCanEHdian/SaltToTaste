@@ -330,9 +330,13 @@ void main() {
         }
       }
     }
+    // RE-PIN (fix134 batch, v134, U31): an amount-less line opening on a
+    // cut size continues the line above too — Italian Pasta Salad's
+    // mozzarella half "⅜-inch dice …", the third of the corpus.
     expect(fragments..sort(), [
       '(about ¾ cup)',
       'lengthwise, seeded, and sliced thin on bias',
+      '⅜-inch dice and patted dry with paper towels',
     ]);
     expect(clauseWeights..sort(), [
       '1 center-cut beef tenderloin roast, 3 pounds trimmed weight, 12 to 13 inches long and 4 to 4½ inches in diameter',

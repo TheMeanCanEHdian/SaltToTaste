@@ -77,8 +77,11 @@ const List<_Row> _reach = [
     '2 quarts canola oil for frying',
     172360,
     '0.888889',
-    '40.72',
-    '359.96',
+    // RE-PIN (fix134 batch, v134, U38): the batter 37.12 g lighter — |0 the
+    // onion's printed "(1½ cups/5 ounces)" 150.00 → 141.75 g and |1 the
+    // potato's "(1½ cups/6½ ounces)" 213.00 → 184.27 g: was '40.72', '359.96'.
+    '37.60',
+    '332.38',
     null,
     "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 8.43 % of the raw pakora batter's weight — USDA FNDDS 2710066 recipe: 21 g oil per 249.18 g raw pakora batter)",
   ),
@@ -834,7 +837,9 @@ void main() {
         11,
         12,
       ]);
-      expect(g2(pakoraMix), '483.06');
+      // RE-PIN (fix134 batch, v134, U38): |0 and |1 read their printed
+      // weights (150.00 → 141.75, 213.00 → 184.27 g) — was '483.06'.
+      expect(g2(pakoraMix), '446.08');
       // Lumpia: the LUMPIA group |6–|16 — never the DIPPING SAUCE |0–|5
       // before it (the mutant "every counted main row" reads 1,490.58).
       final lumpiaMix = sumOf(_lumpia, [for (var p = 6; p <= 16; p++) p]);
@@ -995,7 +1000,9 @@ void main() {
           ),
           'bare-batter',
         );
-        expect(rowIn(batter, 14).grams?.toStringAsFixed(2), '40.72');
+        // RE-PIN (fix134 batch, v134, U38): the batter's printed weights —
+        // was '40.72'.
+        expect(rowIn(batter, 14).grams?.toStringAsFixed(2), '37.60');
         expect(
           basisIn(batter, 14),
           "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 8.43 % of the raw batter's weight — USDA FNDDS 2710066 recipe: 21 g oil per 249.18 g raw pakora batter (no record for batter; read as Pakora))",
@@ -1028,7 +1035,9 @@ void main() {
 
       // RE-PIN (M86 batch, v90, 958: 2346401 potatoes, 1999632 spinach): was
       // 226.76.
-      expect(of(_pakoras), ('partial', '225.00')); // v59 136.77 (ajwain)
+      // RE-PIN (fix134 batch, v134, U38): the onion and the potato at their
+      // printed weights, the oil 37.60 g — was 225.00.
+      expect(of(_pakoras), ('partial', '211.39')); // v59 136.77 (ajwain)
       // Lumpia: the replay's 655.72 (v59 506.71); its pork |12 reads 1,034.19
       // kcal in a fresh compute against the replay's 1,035.43.
       // RE-PIN (M86 batch, v90, 958: 2514745 ground pork, 2258586 carrots,
@@ -1238,7 +1247,9 @@ void main() {
       );
       expect(
         (match['carried_from'], match['status'], match['grams'], d.row.grams),
-        (old, 'confirmed', 40.72, 40.72),
+        // RE-PIN (fix134 batch, v134, U38): the batter's printed weights —
+        // was 40.72, 40.72.
+        (old, 'confirmed', 37.6, 37.6),
       );
     });
   });

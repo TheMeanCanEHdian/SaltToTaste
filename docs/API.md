@@ -986,6 +986,20 @@ amount; "not known", no %, where the printed amount is zero) and writes
 "Computed from USDA FoodData Central. Some amounts use a similar food’s
 figures." when any drawn line's `filled_share` is above 0. An older app
 ignores both keys; against an older server the new app draws today's label.
+Since Matcher v134 (Run 095 U4) a label line that has a base (`line_sums` b
+above 0) but no entry — no counted record publishes it — gains one on the
+GET at `amount` 0 (`dv_percent` 0 where the line has a Daily Value) with
+its shares, so the app's rule draws it: "not known" where `unread_share` is
+at least 0.25, "0.0g" where every fat it counts can't matter (the deployed
+library: 19 entries — Trans Fat on 18 recipes or sections, 2 of them at
+share 0, champagne-cocktail and rose-sangria's Simple Syrup, and Vitamin D
+on grilled-steak-tips); a line with no base gains none. The stored label
+does not change. The OTHER `per_serving` entries — the ones no label line
+draws, monounsaturated and polyunsaturated fat among them — carry no share
+and no fill: a record that publishes neither adds nothing, so they can read
+0 unmarked over a real fat (Run 095 U9: oven-roasted-chicken-thighs prints
+fat 37.09 g, monounsaturated 0.0, polyunsaturated 0.0 — its 2727567
+publishes neither 645 nor 646). Read them as a lower bound.
 
 `low_confidence` counts the lines in the `check` bucket: auto-matched lines
 below 0.5 confidence, or held for a `hold` reason (see the matches body),
@@ -1076,7 +1090,13 @@ rows in the same step that writes them — after every food detail it
 needed was fetched — never on a recipe or rows read before an await, so a
 newer compute's fresh stamp never sits over older totals (v23, Run 053
 O4). The ~30-nutrient
-key set and FDA Daily Values match the legacy app's panel.
+key set and FDA Daily Values match the legacy app's panel. A `per_serving`
+entry's `amount` is the total ÷ the basis to 2 places, and its `dv_percent`
+(the unrounded total ÷ the basis over the FDA Daily Value × 100, on the keys
+that have one — not the 2-place `amount` over it) a whole number since
+Matcher v134 (Run 095 U6: the app prints it whole, so it is rounded once —
+30-minute-tarte-tatin's fat 44.46 % was stored 44.5 and printed 45 %); a
+row stored before reads 1 place until it is recomputed.
 
 ### `PUT /api/v1/recipes/{idOrSlug}/nutrition` (admin, full scope)
 
@@ -1087,7 +1107,9 @@ ARITHMETIC over the stored per-recipe totals (v27, RULE A; migration 015
 stores them unrounded beside the per-serving label, which is those totals
 divided by the basis when written). No row, food or cache is read and no
 FDC call is made, so the change touches no row, no `derived_seq`, no
-stamp, status, counts or `total_grams`: an outage or a food gone from
+stamp, status, counts or `total_grams`, nor (since Matcher v134, Run 095
+U7) `computed_at`, so the recipe's parents stay fresh: an outage or a food
+gone from
 every cache can neither fail it with `422` nor make it drop a food and
 read `partial` or `stale` (Run 057 Opus critic 3; the v27 closer, the
 verifier's D1: the v27 first cut re-read the rows against the caches and
@@ -1142,10 +1164,11 @@ too) are matched locally for free, as are equipment lines (since v21 a
 banana leaf: the cochinita pibil's wrapper, not eaten; since matcher v64
 dried corn husks, the tamales' wrapper) and, since matcher
 v37, a line the corpus split off the one above ("(about ¾ cup)", Hearty
-Minestrone; "lengthwise, seeded, and sliced thin on bias", Bun Cha — a
-line wholly in parentheses with nothing searchable, or one with no amount
-opening on a cutting direction, "lengthwise" or "crosswise": the
-library's only two), confirmed on no
+Minestrone; "lengthwise, seeded, and sliced thin on bias", Bun Cha; since
+matcher v134 "⅜-inch dice and patted dry with paper towels", Italian Pasta
+Salad — a line wholly in parentheses with nothing searchable, or one with
+no amount opening on a cutting direction, "lengthwise" or "crosswise", or
+on a cut size, "⅜-inch": the library's only three), confirmed on no
 food as "Continues the line above — counted with it" (an engine rule
 row, rewritten when its rule changes), and, since matcher v37 (the class
 ruling, 2026-10-04), a zero-nutrient flavouring — an EXPLICIT list of
@@ -1639,8 +1662,10 @@ recipe", else "N recipe", else the line's amount over the child's MAKES
 measure in one unit family (a range's upper bound), else none (the 0 g
 rule row, `no_share`). A routed row counts the child's stored batch totals
 × the share (its grams live: the child's total grams × the share),
-accounted only while the child is complete; a child recomputed, rebased or
-deleted turns its parents stale (`child_stamp`, `stale_reason` `underived`)
+accounted only while the child is complete; a child recomputed or
+deleted turns its parents stale (a serving-basis change does not since
+Matcher v134, Run 095 U7: the batch totals a parent counts do not move)
+(`child_stamp`, `stale_reason` `underived`)
 and a sweep recomputes them parents last. 13 lines route in 13 parents
 (the four double-crust pies flagged on their note's first dough; peach
 tarte tatin unflagged, D2), +25,702.4 kcal per batch. **R2** — rule B1,
@@ -2474,7 +2499,13 @@ picked record — the steps' printed amount (`stepAmountGrams`) or the host
 bird's giblets (`hostWeighedGiblets`) — when it is above 0 g and the line
 is not the 0 g "Seasoning to taste" rule row's (italian-style-turkey-meatballs|6
 "Salt and pepper" picked to 173468: 6.0132824 g `density`, "from step 2: 1
-teaspoon (no amount on the line)", as its Confirm stores). Otherwise a pick
+teaspoon (no amount on the line)", as its Confirm stores) — EXCEPT a
+seasoning line's step print, which is its SALT's (Run 095 U21,
+`stepAmountGrams`): it weighs a salt record only ("Salt, …", as
+`publishesNothing` reads one), so a pick of any other food there (black
+pepper 170931 on meatballs|6, olive oil 748608 or butter 173430 on a
+"Kosher salt" line) stores no grams (`partial`) and its Confirm 0 g
+`unmeasured`, "no amount on the line — counted as 0 g". Otherwise a pick
 stays with no grams (in `no_grams`, for a person to
 weigh; held, its hold by the kind rule above — 0318's poured-away "Kosher
 salt" picked is 0 g `discarded`, "poured away after your pick"; a typed
@@ -4721,9 +4752,11 @@ cherries from 4 (24-ounce) jars, drained, 2 cups juice reserved": 680.39 g
 168), `8 cup · USDA portion · approximation (counted as Cherries, sour,
 canned, water pack, drained)`, +564.48 kcal. The only corpus line with those
 words; "1½ cups (12-ounce bottle or can) dark beer or stout", "2 cups plus 2
-tablespoons crushed tomatoes (from one 28-ounce can)" and "1 cup oil-packed
-sun-dried tomatoes (one 8½-ounce jar)" still read their container (a gap,
-below).
+tablespoons crushed tomatoes (from one 28-ounce can)" still read their
+container (a gap, below); "1 cup oil-packed sun-dried tomatoes (one
+8½-ounce jar), drained, …" read its jar too until matcher v134 (Run 095
+U34: a drained jar or can that prints its drained volume, on a record with
+no drained share, weighs that volume — its 1 cup, 110.00 g on 169384).
 
 (F4) **Dried corn husks are a wrapper** (`isNonFood`: `corn husk`, the
 banana-leaf class): tamales|3 "20 large dried corn husks" (167631 "Corn,
@@ -4765,10 +4798,11 @@ Known gaps (the source stands): the cobbler's "2 cups juice reserved" is
 stirred into the filling ("Stir in the reserved cherry juice and wine") and
 eaten, and is not counted — no sour-cherry juice record is cached and the
 jar's pack (water or syrup) is not printed; feta's sodium and fat stand in for
-ricotta salata's, which FDC does not publish; the three other volume lines
+ricotta salata's, which FDC does not publish; the two other volume lines
 reading a container weight (the dark beer's 12-ounce bottle 340.19 g, the
-crushed tomatoes' 28-ounce can 793.79 g for 2⅛ cups, the sun-dried
-tomatoes' 8½-ounce jar 240.97 g) are outside F5's words. Deploy note:
+crushed tomatoes' 28-ounce can 793.79 g for 2⅛ cups) are outside F5's
+words — the third, the sun-dried tomatoes' 8½-ounce jar 240.97 g, weighs
+its 1 cup since matcher v134 (110.00 g; Run 095 U34). Deploy note:
 matcherVersion 63 stales every recipe; one zero-request sweep settles it.
 
 **Since matcher v65 (batch M66 — coat parts and dips: the gated nut/cheese
@@ -5492,6 +5526,222 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v134 (the Run 095/096 fix batch, step 2 — fifteen measured rules and
+two statements in the docs only (U23, U9), in three groups: a person's act
+(U21, U22, U23, U26, U28), weights and the matcher (U33, U34, U35, U38, U37,
+U31, U32) and the label (U4, U5, U6, U7, U9); matcherVersion 114 → 115;
+engine.dart, grams.dart, matcher.dart, nutrition_handlers.dart and
+salt_database.dart; no migration, no new string, no FDC request, no app or
+salt_shared lib file — ten shared contract goldens move; NOT deployed. THE
+SPEC is the review's union table
+.claude/diag/2026-12-03/review095/runlog_095.md (U1–U56), the three measure
+files fix/measure_m1.md, measure_m2.md and measure_m3.md beside it and the
+briefs fix/f3/briefs/. This section cites symbols, never a line number.)**
+
+- **THE ORCHESTRATOR'S RULINGS (2026-12-04, under the owner's standing matcher
+  authorization of 2026-10-07; no owner ruling is reversed).** Each rule below
+  was measured on the deployed library's copy before it was ruled — as a
+  candidate patch; U6 by a model of its rounding over the stored totals, the
+  sweep run by the batch afterwards — and is one the review reproduced on a
+  real recipe. P: a seasoning line's step print is its SALT's (U21); a coat's
+  hold follows the coat whatever the person's verb (U22); the apply offer
+  leaves out rows the apply would rewrite unchanged (U26); typed grams on a
+  skipped row count (U28); a target pick re-pointing its whole key is STATED,
+  not changed (U23 — the egg-pair precedent). W: a sized slice (U33), a
+  drained jar's printed volume (U34), an alternative's weight (U35), a slash
+  weight (U38), country-style bread (U37), a line wrapped on a cut size (U31),
+  the step number a basis names (U32). L: a label line with a base and no
+  publisher is drawn (U4); a plant holds no cholesterol (U5); the % Daily
+  Value is rounded once (U6); a serving-basis change moves no `computed_at`
+  (U7); the undrawn entries carry no share (U9, docs only). NOT in the batch,
+  each a line of docs/KNOWN-GAPS.md or a question put to the owner: U24, U29,
+  U30, U36, U39, U40, U27 and the limits named under each rule below.
+- **U21 — a seasoning line's step print is its salt's.** `stepAmountGrams`
+  gives a step's printed amount on a seasoning line only to a salt record
+  ("Salt, …", as `publishesNothing` reads one). A two-food seasoning key
+  (`saltKeyTakes`: a key holding " and " that `seasoningSaltOf` reads a salt
+  in) takes only a salt record as its decision: a pick or a Confirm of any
+  other food there is the line's own — no `putDecision`, `decisionReach`
+  empty, offer and receipt 0 / 0. Before, a black-pepper pick on
+  italian-style-turkey-meatballs|6 "Salt and pepper" stored the step's
+  teaspoon as 6.01 g of pepper and, applied to all, moved the salt rows of 55
+  other recipes onto the pepper (the measure step, on the deployed library's
+  copy). Now that pick stores no grams (`partial`), its Confirm 0 g
+  `unmeasured`; a salt record picked there decides and spreads as before, and
+  the recipe's own other line of the key keeps its salt (the person probe,
+  below). The grams half is wider than the decision half: a non-salt pick on a
+  ONE-food salt line ("Kosher salt" picked to olive oil) stores no grams
+  either — the print was never that food's.
+- **U22 — the hold follows its coat whatever the verb.** A coat line a person
+  skipped, picked or typed grams on (`heldCoats`: a `skipped`, `overridden` or
+  `confirmed` row M52 does not weigh, on a coating line that is no dip) is
+  still the coat for whether the plan has a budget and for the mixture parts
+  held with it; it weighs nothing in the budget.
+  maple-glazed-pork-tenderloin|6 "¼ cup cornstarch": a skip, typed 10 g, a
+  pick of its own record, or a Confirm then typed 10 g keeps |7–|9 held
+  `coating` (partial, sodium 146.52 or 146.67 mg a serving on the recorded
+  fixtures; the base counted them whole — 1,312.03 on the deployed library,
+  the measure step). fish-meuniere|0's flour skipped: the oil |3 stays 12.70 g
+  `discarded` (was 28.00 g `portion`).
+- **U23 — a target pick re-points the whole key (STATED, not changed).** A
+  pick of a move's TARGET record on a line the move does not cover is the
+  key's decision, so every line of the key takes it at its next match pass: 49
+  rows on 10 keys can move this way (the measure step: whole chicken 20 other
+  rows; crisp-skinned-roast-chicken 1,115.23 → 442.17 kcal a serving on the
+  recorded fixtures, nutrition_v134_p_test.dart). The apply offer shows the
+  count.
+- **U26 — the offer is the write.** After a decision of the bought record of a
+  skin, shell or can key (a Confirm of a moved row, or a pick of that record),
+  `decisionReach` (`_leftOnItsRecord`) leaves out a row that already sits on
+  the decision's target by its own line's move, unheld, `weight`, at
+  confidence 1 — the apply would rewrite it unchanged. Whole chicken: offer 3
+  / 3 → 0 / 0 on the fixtures (5 / 5 on the library's copy at the base, 0 rows
+  changed by the apply: the measure step); chickpea still offers 1 / 1 on the
+  fixtures (2 / 2 on the library's copy: the measure step) and changes it
+  (confidence 0.89 → 1). The shell arm has no real row: the five mussel rows
+  on 174216 sit at confidence 0.99.
+- **U28 — typed grams on a skipped row count.** `{grams}` on a `skipped` row
+  makes it `overridden`, as an un-skip then grams do (the Fix editor's Save on
+  the Skipped group); a `confirmed` row keeps its status.
+  classic-macaroni-and-cheese|2 skipped, then 3 g: sodium 805.74 → 999.53 mg a
+  serving on the recorded fixtures.
+- **U33 — a sized slice.** A "slice" on a record that lists its slices by size
+  takes the "medium or regular" one; where the line prints `thick`, the "large
+  or thick" one (FNDDS lists the smallest first, and the first was taken).
+  hearty-tuscan-bean-stew|15 "8 slices country white bread, each 1¼ inches
+  thick" on 2707598: 192.00 → 344.00 g (8 × 43 g). 86 stored rows whose text
+  holds "slice" ("sliced" lines among them) sit on records with two or more
+  slice portions (the measure step); this one moves.
+- **U34 — a drained jar or can that prints its drained volume.** On a record
+  `drainedCanGrams` reads no drained share from (a sized drained can or jar
+  portion of the record, or the tuna entry of its table; the tomato and bean
+  drained tables are not asked — docs/KNOWN-GAPS.md) the line weighs that
+  volume, not the net weight (`_resolveGrams`: `drainsCan`, a volume amount,
+  no `drainedCanGrams`). Three rows:
+  campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto|0 240.97 →
+  110.00 g ("1 cup · USDA portion"),
+  chicken-enchiladas-with-red-chile-sauce|13 113.40 → 37.50 g,
+  hungarian-beef-stew|2 340.19 → 192.00 g (`density`). The six drained jars
+  and cans that print no volume stay at their net weight (docs/KNOWN-GAPS.md).
+- **U35 — an alternative's weight.** A weight in parentheses printed after ",
+  or one / a / an / <number>" belongs to the alternative, not to the primary
+  amount (`_parenWeight` reads the text before the alternative).
+  cheesy-nachos-with-guacamole-and-salsa's One-Minute Salsa |7 "2 small ripe
+  tomatoes, …, or one (14.5-ounce) can diced tomatoes, drained": 411.07 →
+  182.00 g ("2 × 91 g each"); its host line nachos|5 450.90 → 221.80 g. Of the
+  4 stored rows with a weight paren only after an "or" (the measure step) this
+  one moves; classic-stuffed-bell-peppers|1 ("red, yellow, or orange bell
+  peppers (about 6 ounces each)") keeps 680.39 g.
+- **U38 — a slash weight.** A paren weight's number starts at a digit or a
+  fraction, so "(1½ cups/5 ounces)" reads 5 ounces (it read "/5" and dropped
+  the weight). pakoras-south-asian-spiced-vegetable-fritters|0 150.00 → 141.75
+  g and |1 213.00 → 184.27 g (`piece` → `weight`), and the frying oil |14 that
+  follows the batter 40.72 → 37.60 g.
+- **U37 — country-style bread.** 'country-style bread' ranks as 'crusty bread'
+  does (`_rankAs`). roast-chicken-with-warm-bread-salad|2: 2707608 "Bread,
+  lard, Puerto Rican style" → 2707614 "Bread, Italian, Grecian, Armenian",
+  226.80 g kept.
+- **U31 — a line wrapped on a cut size.** A line with no amount that opens on
+  "<size>-inch" continues the line above (`isContinuationFragment`).
+  italian-pasta-salad|12 "⅜-inch dice and patted dry with paper towels" leaves
+  173311 "McDONALD'S, Hotcakes (with 2 pats margarine & syrup)" (auto, 0 g)
+  for the rule row "Continues the line above — counted with it". The library's
+  third such line.
+- **U32 — the step a basis names.** Every basis or note that names a step
+  names the number the recipe page prints (`RecipeStep.number`), not the
+  step's place in the list — six sites (the step prints, the reserved use, the
+  discard by name, the saved or discarded rest, the kept strained solids, the
+  brisket trim). 102 corpus recipes number their steps unlike their list
+  positions (the measure step). Six texts change and no stored value:
+  paella-on-the-grill|1 "from steps 1, 6" → "1, 5";
+  grilled-frozen-steaks-with-arugula-and-parmesan|1 and
+  grilled-tuna-steaks-with-vinaigrette|4 "step 4" → "step 3";
+  grilled-baba-ghanoush|5 "step 5" → "step 4"; ultimate-grilled-pizza|12
+  "steps 8, 9" → "7, 8"; grill-roasted-beer-can-chicken|0 "(step 7)" → "(step
+  6)".
+- **U4 — a label line with a base and no entry gets one.** No counted record
+  publishes the line, so the compute writes no total and the GET had no entry:
+  the app drew nothing. `withLineShares` now gives every label line with a
+  base (`line_sums` b > 0) and no entry an entry at amount 0 before the
+  shares, so the app's own rule draws it. GET-only — no stored column moves.
+  On the library: 19 entries on 18 bodies (Trans Fat on 18, Vitamin D on
+  grilled-steak-tips; the batch's sweep), 17 of them drawn "not known" and 2
+  "0.0g".
+- **U5 — cholesterol on a plant record that publishes none.** `_cantMatter`
+  reads cholesterol as "can't matter" when the record, before the fill, is one
+  of the 12 counted plant records that publish no 601 (`_plantNoCholesterol`).
+  `line_sums` cholesterol u → 0 on 69 stored labels, and no label has
+  cholesterol unread after it; 8 labels redraw (2 "not known" → "0mg", 6 lose
+  their "≥").
+- **U6 — the % Daily Value rounded once.** The server stored %DV to 1 place
+  and the app printed it rounded again (30-minute-tarte-tatin's fat 44.46 %:
+  stored 44.5, printed 45 %). `_perServingOf` now stores it whole, from the
+  unrounded total ÷ basis ÷ Daily Value. Each of the 31,970 stored values is
+  whole after the replay; outside the 8 labels whose rows move, 1,495 values
+  print another % than before. API clients lose the tenth.
+- **U7 — a serving-basis change moves no `computed_at`.** A parent's routed
+  row keeps the child's `computed_at` as its `child_stamp`, so a basis PUT on
+  a sub-recipe turned every parent stale over batch totals that did not move.
+  `rebaseRecipeNutrition` no longer writes the stamp; the recipe-review report
+  reads a row's status and counts alone, which a rebase never writes, so its
+  fingerprint (`recipeReviewFingerprint`) need not move. Reach: 14 routed rows
+  in 14 parents over 6 library recipes (a section takes no basis PUT). A real
+  recompute of the child still stales its parents.
+- **U9 — the undrawn entries carry no share (docs only):** stated at the
+  nutrition GET, above.
+- **THE VERSION AND THE REPLAY (the owner gate,
+  .claude/diag/2026-12-04/v134/owner/).** matcherVersion 115 stales every
+  stored row, so the deploy's bulk sweep re-matches all 1,342 stored ids
+  (1,198 recipes, 144 sections) with no FDC request. The replay of the base
+  2aa180c on the snapshot equals the v131 reference set on every check; the
+  replay of this tree against it, both orders identical, calls 0: 17 of 14,567
+  rows differ (the clock column `child_stamp` and the version's hash inside
+  `derived_seq` aside) — the 11 stored rows above (U33 1, U34 3, U35 2, U38 3,
+  U37 1, U31 1) and U32's six basis texts — no bucket and no note moves, and
+  no status or count of any label. Kcal a serving moves on 8 labels:
+  roast-chicken-with-warm-bread-salad 981.42 → 968.38, hungarian-beef-stew
+  666.92 → 660.25, the campanelle 895.23 → 825.49, hearty-tuscan-bean-stew
+  421.10 → 471.83, the nachos 1,051.21 → 1,040.90 and their salsa 89.17 →
+  47.94, the enchiladas 877.16 → 872.23, the pakoras 225.00 → 211.39.
+  `nutrients` differs on 1,335 labels (`dv_percent` alone outside those 8; 7
+  labels hold no value that moves), `line_sums` on 76 (cholesterol alone on
+  68), `ingredients_hash` on all 1,342 (the version).
+- **THE PERSON PROBE (the owner gate: the v133 gate's own probe, the shipped
+  API alone, on the base 2aa180c and on this tree, each on a copy of its own
+  replayed database, calls 0).** The whole-library matches GET differs on the
+  replay's 17 items and on no other. The whole-library nutrition GET (1,340
+  bodies) differs in `dv_percent` on all but 5 bodies, gains U4's 19 entries
+  on 18 bodies, loses a cholesterol `unread_share` on 68 bodies beside the 8
+  moved labels, and moves in nothing else. A pick of its own record, of
+  173468, of 746775 and of 748608 on each of the 857 stored rows whose line
+  has no amount, the own pick then a Confirm, a Confirm then the own pick and
+  the own pick then a match pass (4,319 sequences on the base, 4,315 here:
+  italian-pasta-salad|12 is a rule row now): the picked item differs on 217 —
+  the olive-oil pick on the 186 step-weighed salt rows, which stored the
+  salt's print as oil and stores no grams now (119 on two-food keys, 67 on
+  one-food salt lines), and U32's step numbers on 31 sequences of five rows —
+  and on no other. On three more picks the item is the same and the recipe's
+  label differs: an olive-oil pick on the second, rule-row seasoning line of
+  acquacotta-tuscan-white-bean-and-escarole-soup (|18) and of
+  french-style-stuffed-chicken-breasts (|13) no longer re-points the recipe's
+  measured line of the same two-food key (sodium a serving 1,420.50 and 187.92
+  mg on the base; 1,638.98 and 624.89, the untouched label's, here); on
+  tortilla-soup|2 "Table salt", a one-food key, the pick is still the key's
+  decision and the recipe's other "Table salt" line follows it, so its salt is
+  not counted on either tree (160.41 and 160.40 mg; untouched 403.17) and,
+  here, no oil is counted at the salt's weight (291.01 kcal on the base,
+  285.47 here). A pick of 746775 on each of the 1,485 stored salt rows with an
+  amount: no item differs.
+- **DEPLOY NOTE.** One sweep, `scope: all` or `stale` (every row is stale by
+  the version); no migration; the app needs no change (it rounds a whole
+  number to itself; a label stored before the sweep prints as before until it
+  is recomputed). No stored decision is touched: the live library holds none
+  (0 rows, read 2026-12-04).
+- **Tests.** nutrition_v134_p_test.dart (14), nutrition_v134_w_test.dart (19),
+  nutrition_v134_l_test.dart (11); re-pins in the files each rule moves, each
+  tagged `RE-PIN (… v134 …)`, or `RE-PIN (Run 095 U21)` in
+  nutrition_v131_test.dart.
+
 **Matcher v133 (batch PG1 — a person's pick on a line with no amount keeps
 the weight the recipe prints for it, and a kosher-salt volume weighs by its
 own density before a record's portion; NO matcherVersion bump (114 stays);
@@ -5582,7 +5832,11 @@ section cites symbols, never a line number.)**
   on classic-gazpacho|10's olive oil 48 g `portion`, on
   ultimate-grilled-pizza|12 108 g, on the Giblet Pan Gravy|1 291.37 g
   `weight` — `counted`, where the base stored no grams; equal to the base's
-  pick → Confirm; the card shows the record and the basis. A record that IS
+  pick → Confirm; the card shows the record and the basis. Not on a
+  SEASONING line (Run 095 U21): its step print is its salt's and weighs a
+  salt record only — a wrong record there (black pepper on
+  italian-style-turkey-meatballs|6 "Salt and pepper") stores no grams, its
+  Confirm 0 g `unmeasured`. A record that IS
   kosher or flake salt with its own unit portion would be weighed by the
   kosher density (the density table's) or the flake density
   (`_flakeSaltDensity`), not by that portion (no cached
@@ -5866,7 +6120,13 @@ This section cites symbols, never a line number.)**
   also f += the same amount and fg += g; else, unless EXPLAINED, u += β.
   EXPLAINED (`_cantMatter`, on O): saturated / trans when the record's fat
   (204, then 298) is published and below 0.5 g per 100 g; fiber / sugars when
-  its carbohydrate (205) is published and below 1 g. A routed row adds, where
+  its carbohydrate (205) is published and below 1 g; since Matcher v134 (Run
+  095 U5) cholesterol when O is one of the 12 counted plant records that
+  publish no 601 (`_plantNoCholesterol`: olive oil EV 748608, shiitake
+  1999628, napa cabbage 2727583, poblano 2747662, navy beans 173745, balsamic
+  172241, watermelon 2747675, cannellini 2644281, sriracha 171186, almond
+  flour 2261420, medium red beans 747430, 00 flour 2003586 — a plant holds
+  none). A routed row adds, where
   it adds `batchTotalsOf(child)` × share and only there, each of the child's
   six sums × share on all 13 keys. The braise and alcohol deductions do not
   touch the sums.
@@ -5881,7 +6141,9 @@ This section cites symbols, never a line number.)**
   `withLineShares(perServing, lineSumsJson)`: on each entry whose key the sums
   hold, `unread_share` = u / b (b > 0) and `filled_share` = f / a when a > 0,
   else fg / hg (hg > 0) — each `toStringAsFixed(4)`, written only when above
-  0; no entry added or removed, the entry's other keys untouched. The recipe
+  0; no entry removed, the entry's other keys untouched (since Matcher v134,
+  Run 095 U4, a label key of the sums with b > 0 and no entry gains one at
+  amount 0 first). The recipe
   body, the `?section=` body and the serving-basis PUT's body all read it.
 - **WHY A VERSION BUMP WITH NO TOTAL MOVING** (Q6): a row stored before the
   deploy holds NULL sums, so its label shows no mark and no sentence, and by
@@ -5971,7 +6233,8 @@ This section cites symbols, never a line number.)**
   (garlic-and-olive-oil-mashed-potatoes trans 0.9754, maryland-crab-cakes
   saturated 0.0424 and vitamin D 0.6453, hearty-minestrone fiber 0.6935,
   best-ground-beef-chili sugars 0.2818, mushroom-and-leek-galette-with-
-  gorgonzola cholesterol 0.4059); the can't-matter cases and their bounds
+  gorgonzola cholesterol 0.4059 — 0 since Matcher v134, Run 095 U5, its
+  unread base all plant records); the can't-matter cases and their bounds
   (classic-cranberry-sauce, kimchi-bokkeumbap-kimchi-fried-rice at exactly
   0.5 g fat, chicken-fried-steaks, and a SYNTHESIZED 1 g carbohydrate
   record); FNDDS counted as missing (classic-chicken-noodle-soup trans
@@ -6307,7 +6570,9 @@ This section cites symbols, never a line number.)**
   as stored (found on the way, above; the same on the base); nothing throws,
   base against tip 0 differing records (P2's 9.15 g among them), and no line is
   marked that 1A with its exclusions and 3A would not mark. A BODY THAT LACKS A
-  LINE: of the 12,412 bodies 360 lack at least one of the 13 lines — 318 lack
+  LINE (on this batch's tree; since Matcher v134, Run 095 U4, a line with a
+  base is no longer absent): of the 12,412 bodies 360 lack at least one of
+  the 13 lines — 318 lack
   some (seven lines are ever absent beside lines held) and 42 hold none — and
   each of them, with 140 SYNTHESIZED ones (five real bodies as they are and
   with each single line, each adjacent pair, the first and the last, and all 13
@@ -7427,7 +7692,9 @@ This section cites symbols, never a line number.)**
   through the compute; 8e86d7a throws on all 220) — ONE MED, the code
   verifier's (5,202 census cells; its own mutant survived), and five notes,
   among them that typed grams on a confirmed or a skipped row keep the row's
-  status, which the walk's model does not cover (its nine sequences type on the
+  status (on a skipped row no longer: since Run 095 U28 they make it
+  `overridden`), which the walk's model does not cover (its nine sequences
+  type on the
   rule row and on a picked row alone: now said in the model's comment). The
   text verifier found that MED in the pins' wording ("every medium") and THREE
   LOW (a reference to thirteen shapes whose description was gone; (g10)'s
@@ -13782,8 +14049,22 @@ never a line number.)**
     chicken piece, pinto bean, chicken leg quarter) land two records through
     a MOVE applied after ranking (skin, shell, can liquid, trim), which the
     carry re-applies on a decided record the move tables list. A Confirm,
-    and a pick of the key's OTHER record, re-point no row's record or grams
-    on any of the 12. A pick of a THIRD record (one the move tables do not
+    and a pick of the key's OTHER record made on a line the move covers (the
+    round trip), re-point no row's record or grams on any of the 12. A pick
+    of the move's TARGET record (meat only, skinless, solids and liquids,
+    trimmed) on a line the move does NOT cover (skin, liquid or fat kept) is
+    the key's decision: every line of the key takes the target at its next
+    compute (with `apply_to_all` at once), skin- and liquid-kept lines
+    weighed on it — measured on all 12 (Run 095 U23, M1's zz_m1k probe,
+    calls 0): whole chicken 171447 × 21 → 171052 × 26 (20 other rows;
+    crisp-skinned-roast-chicken 1,115.23 → 442.17 kcal a serving on the
+    recorded fixtures, nutrition_v134_p_test.dart), bone-in
+    chicken piece 4, bone-in skin-on chicken piece 2, bone-in chicken thigh
+    6, bone-in skin-on chicken thigh 1, bone-in split chicken breast 4,
+    chickpea 5, pinto bean 1, beef brisket 1, boneless strip steak 5, mussel
+    and chicken leg quarter 0 (no other uncovered row). Kept as shipped under
+    the same ruling as a third record's, below. A pick of a THIRD record
+    (one the move tables do not
     list) re-points BOTH kinds' rows to it, the move dropped — with
     `apply_to_all` at once, without it at each recipe's next compute —
     measured on 7 of the 12 (keysplit/final/s4.dart, re-run on this tree's
@@ -20028,8 +20309,10 @@ for byte, calls 0).** The grilled pizza's oil:
   `unmeasured` → 80.47 g `portion`, 711.35 kcal (SR 171413's 884), basis
   "from steps 8, 9: 1 tablespoon × 3 + 1 tablespoon × 3 (the ¼ cup base
   left; no amount on the line) · nutrients of "Oil, olive, salad or
-  cooking"" — the basis numbers the step LIST (0398 prints two steps "6",
-  charcoal and gas, so its printed 7 and 8 are list steps 8 and 9). ROW
+  cooking"" — the basis numbered the step LIST (0398 prints two steps "6",
+  charcoal and gas, so its printed 7 and 8 are list steps 8 and 9); since
+  matcher v134 (Run 095 U32) every basis or note naming a step names its
+  PRINTED number (`RecipeStep.number`): "from steps 7, 8: …". ROW
   +711.35 (the design's +711.30 multiplied 80.47 g by 240.52 ÷ 27.21, a
   rounded row's figure; 884 × 80.4698 ÷ 100 = 711.35); recipe energy
   3,378,653.61 → 3,379,364.97 = +711.36 over 1 recipe (per serving 800.64
@@ -21786,7 +22069,8 @@ flakes" 0.45 g: +286.08 kcal. Not read: pizza|12 (its PIZZA steps print
 "Pour ¼ cup oil onto center of rimmed baking sheet." and "Drizzle top of 1
 crust with 1 tablespoon oil.", but "Repeat with remaining 2 dough rounds,
 adding 1 tablespoon oil …" names oil with `repeat` / `remaining` — closed at
-v92, M89: a counted repeat, 80.47 g `portion` from steps 8, 9),
+v92, M89: a counted repeat, 80.47 g `portion` from steps 8, 9 — the
+list's; "from steps 7, 8", the printed numbers, since matcher v134),
 classic-gazpacho|10 ("each portion" — closed at v85, M83 B1a: 35.76 g
 `portion`, 1 teaspoon × 8 portions), lighter-corn-chowder|10 ("up to 1
 tablespoon sugar … to taste"), moqueca|8, the mac and cheese|5,
@@ -21902,7 +22186,17 @@ dips are (`coating`, no grams; a Confirm 0 g poured away; a pick keeps the
 hold): maple-glazed-pork-tenderloin |7 sugar 25.14 g, |8 salt, |9 pepper
 ("Whisk the cornstarch, sugar, salt, and black pepper in a small bowl
 until combined.") → held: −108.41; the recipe stays partial (audit 5's
-pattern D calls this mixture eaten — the hold follows its coat). A
+pattern D calls this mixture eaten — the hold follows its coat). Since Run
+095 U22 (matcher v134) it follows its coat whatever the coat's verb: a
+coat line a person skipped, picked or typed grams on is still the coat for
+whether M52's plan has a budget and for the parts held with it
+(`heldCoats`; it weighs nothing in the budget) — before, only a Confirm
+kept the parts held, and a skip of 0235's cornstarch let |7–|9 count whole
+(the v70 F9 revert: sodium 146.52 → 1,312.03 mg a serving on the deployed
+library); now they stay held (partial 9/13, 146.52), and a Confirm of each
+is 0 g poured away (complete 12/13). The same keeps the fat or dip a
+recipe's only coat sizes when that coat is skipped (fish-meuniere|0's
+flour skipped: the oil |3 stays 12.70 g, was 28.00). A
 budgeted coat's seasonings are counted as before (easier-fried-chicken,
 crunchy-oven-fried-fish, fish-and-chips, chicken-fried-steaks, the fried
 calamari: 19 rows the branch gate keeps); skillet|2 and salmon|2 hold a bare
@@ -23744,7 +24038,25 @@ as `auto` at confidence 1 (this recipe's own lines of it take it in this
 write — v102, M98: every undecided one, as the compute's decided branch
 writes it, before the totals), and it survives this recipe being edited or
 deleted. A grams-only edit decides the amount, not the food, and records no
-ingredient decision; neither does `skipped`. The newest decision wins.
+ingredient decision; neither does `skipped`. EXCEPT on a two-food seasoning
+key (Run 095 U21, `saltKeyTakes`: a key holding " and " that
+`seasoningSaltOf` reads a salt in — "salt and pepper", "kosher salt and
+pepper", "table salt and ground black pepper", …; the test reads the key's
+text, so a one-food salt key whose purpose tail holds " and " is one too:
+"table salt for cooking broccoli rabe and pasta", 1132|5): it takes only a salt
+record ("Salt, …") as its decision. A pick or a Confirm of any other food
+there is the line's own — no decision is stored, the line's `others` /
+`others_lines` are 0 and `apply_to_all` reaches nothing (receipt 0 / 0),
+so the app raises no apply-to-all offer (nutrition_cubit.dart offers only
+when `others` > 0); before, a black-pepper pick on
+italian-style-turkey-meatballs|6 became the key's decision and moved 55
+other recipes' salt rows onto the pepper (M1's measure on the deployed
+library; 56 recipes' sodium moved after the apply, 1 now). A salt record
+picked there decides and spreads as before (746775 from eggs-piperade|3:
+6.1 g on each line it reaches). An un-skip of such a line-local pick is
+`auto`, so the next compute re-matches the line (its pick is gone; the
+class-table walk of nutrition_v131_test.dart pins it). The newest decision
+wins.
 Ingredient keys are singular ("onion" and "onions" are one ingredient) and
 accent-folded — and a line naming the whole word `unbleached` keys
 'unbleached <ingredient>' (Changed 2026-11-17, matcher v116, the owner's
@@ -24011,7 +24323,11 @@ way, and shows a non-zero `moved` ("N lines changed meanwhile and were left
 for their next compute").
 
 Override one line: `{fdc_id}` re-picks the food, `{grams}` hand-sets the
-amount, `{confirmed: true}` blesses the auto match, `{skipped: true}`
+amount (an `auto` or a `skipped` row becomes `overridden` — typed grams on
+a skipped row count, as an un-skip then grams do: Run 095 U28,
+classic-macaroni-and-cheese|2 skipped then 3 g, sodium 805.74 → 999.53 mg
+a serving on the recorded fixtures; a `confirmed` row stays `confirmed`),
+`{confirmed: true}` blesses the auto match, `{skipped: true}`
 excludes the line, `{skipped: false}` un-skips it — back to automatic
 triage (`auto`), deliberately NOT `confirmed`, so a low-confidence match
 is not silently blessed; the row is what a compute writes, weighed and

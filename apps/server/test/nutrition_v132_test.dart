@@ -158,8 +158,18 @@ double? _first(Map<String, double> per100, List<String> numbers) {
   return (value, true);
 }
 
-/// The page's "can't matter" cases on [record] (before the fill).
+/// Run 095 U5 (Matcher v134): the counted plant records that publish no
+/// cholesterol — a plant holds none — written here (never read from the
+/// engine's set).
+const _plantNoCholesterol = {
+  748608, 1999628, 2727583, 2747662, 173745, 172241, //
+  2747675, 2644281, 171186, 2261420, 747430, 2003586,
+};
+
+/// The page's "can't matter" cases on [record] (before the fill); since
+/// Run 095 U5 also cholesterol on a plant record that publishes none.
 bool _explained(FdcFood record, String key) => switch (key) {
+  'cholesterol' => _plantNoCholesterol.contains(record.fdcId),
   'saturated' || 'trans' => switch (_first(record.nutrientsPer100g, const [
     '204',
     '298',
@@ -437,8 +447,9 @@ class _DetailDown implements NutritionProvider {
 }
 
 void main() {
-  test('matcherVersion 114', () {
-    expect(matcherVersion, 114);
+  test('matcherVersion 115', () {
+    // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
+    expect(matcherVersion, 115);
   });
 
   test('the two consts: the 13 label lines and the four bases (the page)', () {
@@ -509,13 +520,15 @@ void main() {
         '(maryland-crab-cakes 0.0424 '
         '— 0.6453 on grams), fiber on carbs (hearty-minestrone 0.6935), sugars '
         'on carbs (best-ground-beef-chili 0.2818, the page example), a gram '
-        'line (mushroom-and-leek-galette-with-gorgonzola cholesterol 0.4059) '
-        'and a µg line (maryland-crab-cakes vitamin D 0.6453)', () {
+        'line (mushroom-and-leek-galette-with-gorgonzola cholesterol 0 — '
+        'RE-PIN (Matcher v134, Run 095 U5): was 0.4059, its unread base all '
+        'plant records, which hold no cholesterol) and a µg line on the '
+        'counted grams (maryland-crab-cakes vitamin D 0.6453)', () {
       expect(unread(_mash, 'trans'), 0.9754);
       expect(unread(_crab, 'saturated'), 0.0424);
       expect(unread(_minestrone, 'fiber'), 0.6935);
       expect(unread(_chili, 'sugars'), 0.2818);
-      expect(unread(_galette, 'cholesterol'), 0.4059);
+      expect(unread(_galette, 'cholesterol'), 0);
       expect(unread(_crab, 'vitamin_d'), 0.6453);
       // sugars reads 269 then 269.3 (v123): best-beef-stew's Foundation
       // records publish 269.3 alone — read on the first number only, 0.4622.

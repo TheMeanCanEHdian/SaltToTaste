@@ -16,13 +16,13 @@
       "label": "Total Fat",
       "amount": 27.93,
       "unit": "g",
-      "dv_percent": 35.8
+      "dv_percent": 36.0
     },
     "saturated": {
       "label": "Saturated Fat",
       "amount": 16.82,
       "unit": "g",
-      "dv_percent": 84.1,
+      "dv_percent": 84.0,
       "filled_share": 0.0081
     },
     "trans": {
@@ -46,26 +46,26 @@
       "label": "Cholesterol",
       "amount": 71.43,
       "unit": "mg",
-      "dv_percent": 23.8
+      "dv_percent": 24.0
     },
     "sodium": {
       "label": "Sodium",
       "amount": 325.77,
       "unit": "mg",
-      "dv_percent": 14.2,
+      "dv_percent": 14.0,
       "filled_share": 0.021
     },
     "carbs": {
       "label": "Total Carbohydrate",
       "amount": 73.85,
       "unit": "g",
-      "dv_percent": 26.9
+      "dv_percent": 27.0
     },
     "fiber": {
       "label": "Dietary Fiber",
       "amount": 4.34,
       "unit": "g",
-      "dv_percent": 15.5,
+      "dv_percent": 16.0,
       "filled_share": 0.8626
     },
     "sugars": {
@@ -91,76 +91,76 @@
       "label": "Calcium",
       "amount": 37.65,
       "unit": "mg",
-      "dv_percent": 2.9,
+      "dv_percent": 3.0,
       "filled_share": 0.0077
     },
     "iron": {
       "label": "Iron",
       "amount": 2.83,
       "unit": "mg",
-      "dv_percent": 15.7,
+      "dv_percent": 16.0,
       "filled_share": 0.0012
     },
     "potassium": {
       "label": "Potassium",
       "amount": 201.86,
       "unit": "mg",
-      "dv_percent": 4.3,
+      "dv_percent": 4.0,
       "filled_share": 0.0333
     },
     "vitamin_a": {
       "label": "Vitamin A",
       "amount": 218.24,
       "unit": "µg",
-      "dv_percent": 24.2
+      "dv_percent": 24.0
     },
     "vitamin_c": {
       "label": "Vitamin C",
       "amount": 9.06,
       "unit": "mg",
-      "dv_percent": 10.1
+      "dv_percent": 10.0
     },
     "vitamin_e": {
       "label": "Vitamin E",
       "amount": 0.74,
       "unit": "mg",
-      "dv_percent": 4.9
+      "dv_percent": 5.0
     },
     "vitamin_k": {
       "label": "Vitamin K",
       "amount": 2.3,
       "unit": "µg",
-      "dv_percent": 1.9
+      "dv_percent": 2.0
     },
     "thiamin_b1": {
       "label": "Thiamin (B1)",
       "amount": 0.47,
       "unit": "mg",
-      "dv_percent": 39.4
+      "dv_percent": 39.0
     },
     "riboflavin_b2": {
       "label": "Riboflavin (B2)",
       "amount": 0.25,
       "unit": "mg",
-      "dv_percent": 19.3
+      "dv_percent": 19.0
     },
     "niacin_b3": {
       "label": "Niacin (B3)",
       "amount": 3.18,
       "unit": "mg",
-      "dv_percent": 19.9
+      "dv_percent": 20.0
     },
     "vitamin_b6": {
       "label": "Vitamin B6",
       "amount": 0.05,
       "unit": "mg",
-      "dv_percent": 2.7
+      "dv_percent": 3.0
     },
     "folate_equivalent": {
       "label": "Folate (DFE)",
       "amount": 1.31,
       "unit": "µg",
-      "dv_percent": 0.3
+      "dv_percent": 0.0
     },
     "folate_food": {
       "label": "Folate (food)",
@@ -171,19 +171,19 @@
       "label": "Vitamin B12",
       "amount": 0.06,
       "unit": "µg",
-      "dv_percent": 2.4
+      "dv_percent": 2.0
     },
     "magnesium": {
       "label": "Magnesium",
       "amount": 23.82,
       "unit": "mg",
-      "dv_percent": 5.7
+      "dv_percent": 6.0
     },
     "phosphorus": {
       "label": "Phosphorus",
       "amount": 80.42,
       "unit": "mg",
-      "dv_percent": 6.4
+      "dv_percent": 6.0
     }
   },
   "total_grams": 1914.9,

@@ -213,7 +213,11 @@ const Map<String, String> _synonyms = {
 /// v110: matcher v124 (batch PB2a) — a negative published per-100 g amount
 /// adds 0 to the label's totals (`recomputeTotals` → `add`); carbs alone
 /// moves (the cached 606 / 605 merge is data, not code).
-const int matcherVersion = 114;
+/// v115: matcher v134 (the Run 095/096 fix batch) — a rank and stored
+/// weights move (a sized slice, a drained jar's volume, an alternative's
+/// paren, a slash weight, country-style bread, a cut-size fragment), so
+/// every stored row reads stale at the deploy.
+const int matcherVersion = 115;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).
@@ -671,9 +675,12 @@ const Set<String> _zeroNutrientFlavourings = {
 /// split off — a line wholly in parentheses with nothing searchable ("(about
 /// ¾ cup)", Hearty Minestrone: the celery's), or one with no amount that
 /// opens on a cutting direction ([_continuingWords]: "lengthwise, seeded,
-/// and sliced thin on bias", Bun Cha: the cucumber's). The only two of the
-/// 13,615 library rows (census, 2026-10-04). Any lowercase amount-less
-/// opening was too wide: "littleneck clams, scrubbed" is a food.
+/// and sliced thin on bias", Bun Cha: the cucumber's) or, since v134 (Run
+/// 095 U31), on a cut size ("⅜-inch dice and patted dry with paper towels",
+/// Italian Pasta Salad: the mozzarella's). The corpus's only three (the
+/// census in nutrition_v37_test.dart; two at v37, 2026-10-04). Any
+/// lowercase amount-less opening was too wide: "littleneck clams, scrubbed"
+/// is a food.
 bool isContinuationFragment(
   String raw, {
   required bool hasAmounts,
@@ -683,7 +690,11 @@ bool isContinuationFragment(
   return (text.startsWith('(') &&
           text.endsWith(')') &&
           normalizedItem.isEmpty) ||
-      (!hasAmounts && _continuingWords.contains(text.split(',').first));
+      (!hasAmounts &&
+          (_continuingWords.contains(text.split(',').first) ||
+              // U31: or a cut size — "⅜-inch dice and patted dry with paper
+              // towels", Italian Pasta Salad: the mozzarella's.
+              RegExp(r'^[\d½⅓⅔¼¾⅛⅜⅝⅞/]+-inch\b').hasMatch(text)));
 }
 
 /// The words a split line's tail opens on ([isContinuationFragment]): a
@@ -1791,6 +1802,11 @@ const Map<String, (String, String)> _rankAs = {
   ),
   'cornichons': ('spicy pickled radishes', 'pickles dill'),
   'crusty bread': (
+    'sprigs thai or italian basil',
+    'bread italian grecian armenian',
+  ),
+  // U37: its own search's first hit is "Bread, lard, Puerto Rican style".
+  'country-style bread': (
     'sprigs thai or italian basil',
     'bread italian grecian armenian',
   ),

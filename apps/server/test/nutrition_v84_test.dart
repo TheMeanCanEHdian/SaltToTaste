@@ -566,7 +566,8 @@ void main() {
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
-    expect(matcherVersion, 114);
+    // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
+    expect(matcherVersion, 115);
   });
 
   group('matcher v84 (batch M82) — whole recipes', skip: skipIfNoCorpus, () {
@@ -842,7 +843,8 @@ void main() {
       // C1b's record gate (STATED: 0014|6's real crust-removed line on SR
       // 167943, a real recorded record — no corpus crust-removed slice lands
       // off 174924 as a piece; roast-chicken-with-warm-bread-salad|2 and
-      // spanish-migas|3 print weights on 2707608 / 2707614): the share is
+      // spanish-migas|3 print weights, both on 2707614 since v134 — U37;
+      // roast-chicken's was 2707608): the share is
       // 174924's own two portions, so another record keeps the whole slice
       // (the gate dropped: 56.31).
       test("C1b: 0014|6's line on another record keeps the whole slice "

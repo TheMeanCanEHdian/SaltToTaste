@@ -258,7 +258,11 @@ void u2() {
       // and the One-Minute Salsa's ½ jalapeño 7.00 → 4.69 g (its printed
       // volumes on FNDDS 2710096 '1 cup' 150 g): (+2.29 − 0.56) / 4 (was
       // 851.88).
-      closeTo(852.31, 0.01),
+      // RE-PIN (fix134 batch, v134, Run 095 U35): the One-Minute Salsa|7
+      // "2 small ripe tomatoes, …, or one (14.5-ounce) can diced tomatoes"
+      // weighs its 2 tomatoes (182.00 g), not the can's paren (411.07 g):
+      // the salsa −41.23 kcal, ÷ 4 = −10.31 (was 852.31).
+      closeTo(842.00, 0.01),
     );
   });
 }

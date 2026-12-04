@@ -921,13 +921,15 @@ class SaltDatabase {
 
   /// A cheap fingerprint of everything the recipe-review report is derived from
   /// (recipe rows and their nutrition), for memoizing the expensive full scan.
-  /// It changes whenever a recipe or a nutrition row is inserted, updated, or
-  /// deleted: a recipe write stamps `recipes.updated_at`, a nutrition write
-  /// stamps `recipe_nutrition.computed_at` (the two tables name their timestamp
-  /// differently — nutrition has no `updated_at`), and a delete moves the row
-  /// count. So the cache is never served stale beyond same-second concurrent
-  /// edits — immaterial for a data-quality view. Sub-millisecond: two counts
-  /// and two maxes.
+  /// It changes whenever a recipe or a nutrition row is inserted, updated
+  /// where the report reads, or deleted: a recipe write stamps
+  /// `recipes.updated_at`, a compute stamps `recipe_nutrition.computed_at`
+  /// (the two tables name their timestamp differently — nutrition has no
+  /// `updated_at`), and a delete moves the row count. A serving-basis change
+  /// stamps nothing (Run 095 U7): it writes no column the report reads
+  /// (status and counts). So the cache is never served stale beyond
+  /// same-second concurrent edits — immaterial for a data-quality view.
+  /// Sub-millisecond: two counts and two maxes.
   String recipeReviewFingerprint() {
     final row = _db
         .select(
@@ -2453,8 +2455,10 @@ class SaltDatabase {
   /// A serving-basis change (`rebaseNutrition`): the divisor, the label
   /// divided by it and the totals it was divided from — never the status,
   /// the counts, the grams or the stamp (`ingredients_hash`, `layout_seq`).
-  /// `computed_at` moves, as on every nutrition write
-  /// ([recipeReviewFingerprint]).
+  /// Nor `computed_at` (Run 095 U7): a parent's `child_stamp` is that stamp,
+  /// and the child's batch totals a parent counts did not move. The
+  /// recipe-review report reads status and counts only, which a rebase never
+  /// moves, so its fingerprint ([recipeReviewFingerprint]) need not move.
   void rebaseRecipeNutrition({
     required String recipeId,
     required int servingBasis,
@@ -2464,14 +2468,13 @@ class SaltDatabase {
   }) {
     _prepared(
       'UPDATE recipe_nutrition SET serving_basis = ?, basis_set = 1, '
-      'calories_per_serving = ?, nutrients = ?, totals = ?, '
-      'computed_at = ? WHERE recipe_id = ?',
+      'calories_per_serving = ?, nutrients = ?, totals = ? '
+      'WHERE recipe_id = ?',
     ).execute([
       servingBasis,
       caloriesPerServing,
       nutrientsJson,
       totalsJson,
-      _utcNowIso(),
       recipeId,
     ]);
   }

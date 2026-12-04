@@ -2734,9 +2734,13 @@ void costShapes() {
     // 1,193 / 794 (+2 / +4 / +2) — the one row of this shape v121 moves is
     // buffalo-cauliflower-bites|7 "Salt and pepper", a food row on SR 173468
     // now (its step salt, 3.01 g); indexes and plans unchanged.
+    // RE-PIN (Run 095 U21, matcher v134): GET 1,193 → 1,194 (+1) — that
+    // row's key 'salt and pepper' is a two-food seasoning key, which takes
+    // a salt record only: its reach reads the decided 173468 once a request
+    // ([decisionReach] through the request's memo) to see it is one.
     expect(seen, {
       'compute': {'indexes': 1, 'plans': 1, 'knownFoodReads': 16},
-      'GET': {'indexes': 1, 'plans': 1, 'knownFoodReads': 1193},
+      'GET': {'indexes': 1, 'plans': 1, 'knownFoodReads': 1194},
       'recompute': {'indexes': 1, 'plans': 1, 'knownFoodReads': 794},
     });
     expect(

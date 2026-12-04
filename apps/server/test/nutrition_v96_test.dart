@@ -487,7 +487,11 @@ const _totals = [
   // minced (about 6 cups)" at its 6 cups on SR 170000's 'cup, chopped',
   // 660.00 → 960.00 g, +114.00 kcal ÷ 6 (the replay 647.92 → 666.92): was
   // '647.92'.
-  (_hungarian, 'complete', '666.92'),
+  // RE-PIN (fix134 batch, v134, Run 095 U34): hungarian-beef-stew|2 "1 (12-
+  // ounce) jar roasted red peppers, drained and rinsed (about 1 cup)" weighs
+  // its printed 1 cup (192.00 g), not the jar's net 340.19 g: −39.99 kcal
+  // ÷ 6 (was '666.92').
+  (_hungarian, 'complete', '660.25'),
   // replay 989.04 → 988.27 (-0.77).
   (_beerRibs, 'complete', '988.27'),
 ];
@@ -574,7 +578,8 @@ void main() {
       // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
       // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
       // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
-      expect(matcherVersion, 114);
+      // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
+      expect(matcherVersion, 115);
     },
   );
 

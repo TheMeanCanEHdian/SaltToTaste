@@ -147,7 +147,8 @@ void main() {
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
-    expect(matcherVersion, 114);
+    // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
+    expect(matcherVersion, 115);
   });
 
   group('clause (1): the counted repeat on real sentences', skip: skipIfNoCorpus, () {
@@ -332,7 +333,9 @@ void main() {
         ]);
         expect(await _weigh(pizza, 12), (
           '80.47',
-          'from steps 8, 9: 1 tablespoon × 3 + 1 tablespoon × 3 (the ¼ cup '
+          // RE-PIN (fix134 batch, v134, U32): the page's printed step numbers
+          // (0398 prints "6" twice) — was "from steps 8, 9".
+          'from steps 7, 8: 1 tablespoon × 3 + 1 tablespoon × 3 (the ¼ cup '
               'base left; no amount on the line)',
         ));
       },
@@ -365,7 +368,9 @@ void main() {
         );
         expect(await _weigh(r, 12), (
           '93.88',
-          'from steps 8, 9: 1 tablespoon × 3 + 1 tablespoon × 3 + 1 tablespoon '
+          // RE-PIN (fix134 batch, v134, U32): the page's printed step numbers
+          // (0398 prints "6" twice) — was "from steps 8, 9".
+          'from steps 7, 8: 1 tablespoon × 3 + 1 tablespoon × 3 + 1 tablespoon '
               '(the ¼ cup base left; no amount on the line)',
         ));
       },
@@ -408,7 +413,9 @@ void main() {
         );
         expect(await _weigh(r, 12), (
           '40.23',
-          'from step 8: 1 tablespoon × 3 (the ¼ cup base left; no amount on the '
+          // RE-PIN (fix134 batch, v134, U32): the page's printed step number
+          // (0398 prints "6" twice) — was "from step 8".
+          'from step 7: 1 tablespoon × 3 (the ¼ cup base left; no amount on the '
               'line)',
         ));
       },
@@ -474,7 +481,9 @@ void main() {
           'portion',
           '80.47',
           '711.35',
-          'from steps 8, 9: 1 tablespoon × 3 + 1 tablespoon × 3 (the ¼ cup '
+          // RE-PIN (fix134 batch, v134, U32): the page's printed step numbers
+          // (0398 prints "6" twice) — was "from steps 8, 9".
+          'from steps 7, 8: 1 tablespoon × 3 + 1 tablespoon × 3 (the ¼ cup '
               'base left; no amount on the line) · nutrients of "Oil, olive, '
               'salad or cooking"',
         ),

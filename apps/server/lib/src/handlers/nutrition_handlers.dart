@@ -918,7 +918,11 @@ Future<AppliedToOthers?> applyMatchOverride(
       raw: line.raw,
       grams: grams.toDouble(),
       gramSource: GramSource.override.name,
-      status: row.status == 'auto' ? 'overridden' : row.status,
+      // Run 095 U28: typed grams on a skipped row count again (the Fix
+      // editor's Save on the Skipped group), as an un-skip then grams do.
+      status: row.status == 'auto' || row.status == 'skipped'
+          ? 'overridden'
+          : row.status,
     );
   }
 
@@ -1086,7 +1090,9 @@ Future<AppliedToOthers?> applyMatchOverride(
     }
     seq = db.layoutSeqOf(recipe.id);
   }
-  if (decidedFood && itemKey.isNotEmpty) {
+  if (decidedFood &&
+      itemKey.isNotEmpty &&
+      saltKeyTakes(itemKey, skinOn?.description ?? row.description)) {
     db.putDecision(
       itemKey: itemKey,
       item: decisionItemOf(line),

@@ -637,16 +637,19 @@ void main() {
       // `overridden`), written directly: the GET reads them as it reads the
       // compute's rows so retyped (items, offers and clock measured equal; the
       // 29 s compute only warms 0637's carried read), beside the real 0637 the
-      // TRUE offer reaches (0637|0 on 171052, the decision 171447). Measured
+      // TRUE decision reaches (0637|0 on 171052, the decision 171447; since
+      // v134, Run 095 U26, the offer leaves that row out). Measured
       // (quiet machine, two GETs each, this shape): TRUE 4,423 / 4,427 ms at
       // 4325a3d, 4,474 / 4,340 here, 12,513 / 12,563 with `recipe:`; QUIET
       // 344 / 336 at 4325a3d, 370 / 361 here (the arm's 400 weighs, no step
       // reader). The counts are base's exactly (count-pinned: the clock is
       // the backstop, never the kill — except for the uncounted scans above).
       Map<String, int> capCounts(int indexes, int sentences, int words) => {
-        // Each memo family once per index: the cap recipe's, and on the TRUE
-        // shape's first GET 0637's (its reached row's carried read decodes
-        // it; the library's carried memo holds it for the second GET).
+        // Each memo family once per index: the cap recipe's. (Before v134 the
+        // TRUE shape's first GET also built 0637's, through its reached row's
+        // carried read; since Run 095 U26 `_leftOnItsRecord` reads 0637's own
+        // skin move instead, counted in the TRUE row below, so no shape
+        // passes 2 here and `ends` is never added.)
         for (final family in const [
           'cheese',
           'heads',
@@ -688,13 +691,33 @@ void main() {
           'TRUE',
           'Using fingers and shears, peel skin off chicken, leaving skin on wings.',
           171447,
-          (1, 1),
+          // RE-PIN (fix134 batch, v134, Run 095 U26): the offer leaves out the
+          // reached 0637|0 — it sits on 171052, the decision's skin target, by
+          // its own line at confidence 1, so the apply would rewrite it
+          // unchanged: was (1, 1).
+          (0, 0),
           // RE-PIN (fix103 batch, v103, U7): + the facts of the cap recipe's
           // 16,560 skin sentences, once per GET's index (`skinSentenceFacts`;
           // uncounted before; the QUIET shape names no skin).
+          // RE-PIN (fix134 batch, v134, Run 095 U26): `_leftOnItsRecord` reads
+          // the reached row's own skin move on each GET — 0637's index, its
+          // lowered and whole sentences, its skin sentences, their one scan
+          // and one fact (those five counts at 2; 16,561 facts; 0637's 37
+          // sentences on both GETs) — and the row's carried read is never
+          // made: one set of memo families, no `ends`, both GETs alike
+          // (measured). Was capCounts(2, 16717, 199208) then
+          // capCounts(1, 16680, 198720), each with 16,560 facts.
           [
-            {...capCounts(2, 16717, 199208), 'skinSentenceFacts': 16560},
-            {...capCounts(1, 16680, 198720), 'skinSentenceFacts': 16560},
+            for (var get = 0; get < 2; get++)
+              {
+                ...capCounts(1, 16717, 198720),
+                'indexes': 2,
+                'lower': 2,
+                'allSentences': 2,
+                'memo:skinSentences': 2,
+                'skinScans': 2,
+                'skinSentenceFacts': 16561,
+              },
           ],
         ),
         (
@@ -967,7 +990,9 @@ void main() {
         // the base 8e86d7a, at 112, gives 14e56da6).
         // RE-PIN (PB3 batch, v132): matcherVersion 114 alone (was 64721a8e…;
         // the base bdb83f0, at 113, gives 64721a8e).
-        '0ab8bd069efa7a1a495ce7d59076bd90ba85cf696ad79e2bbf1f277e55c4eb9c',
+        // RE-PIN (fix134 batch, v134): matcherVersion 115 alone (was 0ab8bd06…;
+        // the tip with 114 put back gives 0ab8bd06).
+        '0b57c12497f4a4fa264189ef5a46e3f185f867a293a3fc54be8b3215a8a96140',
       );
     });
   });

@@ -327,7 +327,8 @@ void main() {
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
-    expect(matcherVersion, 114);
+    // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
+    expect(matcherVersion, 115);
   });
   group(
     'v119 (M106: shell and produce refuse)',
@@ -745,9 +746,13 @@ void properties() {
         22,
         '038b933484959e71258dad5a3e2faf150b3e6049956ec5c63f5d793fb6842199',
       ),
+      // RE-PIN (fix134 batch, v134): the drained jar's volume (Run 095 U34)
+      // and the alternative's paren (U35) move tomato lines' grams on
+      // 170457; with those rules put back the old hash returns (was
+      // 08ba5114…).
       'tomato.gross': (
         231,
-        '08ba51145692a666b3ce88f4d90611158d42a0ca90d7623e2ca68fca746cf367',
+        '0e73c702d7dda87de087ccfa63bd76b74beb0a996e60655adf7cd295b64ddb41',
       ),
       'tomato.yield': (
         21,

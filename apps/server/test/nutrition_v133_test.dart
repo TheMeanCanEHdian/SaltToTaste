@@ -50,8 +50,9 @@ const _alcatra = '0007-alcatra-portuguese-style-beef-stew.yaml';
 const _curry = '0548-thai-green-curry-with-chicken-broccoli-and-mushrooms.yaml';
 
 void main() {
-  test('matcherVersion 114 (PG1 bumps nothing)', () {
-    expect(matcherVersion, 114);
+  test('matcherVersion 115 (PG1 bumped nothing; v134 did)', () {
+    // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
+    expect(matcherVersion, 115);
   });
   group(
     'v133 (PG1: a pick keeps the weight the recipe prints)',

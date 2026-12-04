@@ -1175,7 +1175,9 @@ _rows = [
     2710616,
     '0.00',
     null,
-    'the rest discarded (step 7) — counted as 0 g',
+    // RE-PIN (fix134 batch, v134, U32): the page's printed step number
+    // (0640 prints "5" twice: its list step 7 is step 6) — was "(step 7)".
+    'the rest discarded (step 6) — counted as 0 g',
   ),
   (
     '0386-deep-dish-pizza-with-tomatoes-mozzarella-and-basil.yaml',

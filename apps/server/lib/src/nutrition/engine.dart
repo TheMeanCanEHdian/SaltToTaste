@@ -174,11 +174,22 @@ double? _firstPublished(FdcFood record, NutrientDef def) {
   return null;
 }
 
+/// The counted plant records that publish no cholesterol (601) and have no
+/// fill for it (Run 095 U5, counted on the deployed library): a plant holds
+/// none, so the missing figure leaves the line no lower. Olive oil EV,
+/// shiitake, napa cabbage, poblano, navy beans, balsamic vinegar, watermelon,
+/// cannellini, sriracha, almond flour, medium red beans, 00 flour.
+const _plantNoCholesterol = {
+  748608, 1999628, 2727583, 2747662, 173745, 172241, //
+  2747675, 2644281, 171186, 2261420, 747430, 2003586,
+};
+
 /// v132 (batch PB3): the page's "can't matter" cases — a record that lists no
 /// saturated or trans fat but publishes under 0.5 g of fat per 100 g, or no
 /// fiber or sugars but under 1 g of carbohydrate, read on the record BEFORE
 /// the panel fill ([unfilled]): its missing figure leaves the line no lower.
 bool _cantMatter(String key, FdcFood unfilled) {
+  if (key == 'cholesterol') return _plantNoCholesterol.contains(unfilled.fdcId);
   final base = lineBaseKeys[key];
   if (base == null) return false;
   final v = _firstPublished(unfilled, _defsByKey[base]!);
@@ -6181,7 +6192,7 @@ _PartialUse? _partialUseOf(Recipe recipe, IngredientLine line, String head) {
     for (var i = 0; i < index.sentences.length; i++) {
       if (hits[i] case final at? when inScope(i)) {
         first ??= i;
-        steps.add(i + 1);
+        steps.add(recipe.steps[i].number); // U32
         _count('reservedHitsRead', at.length);
         for (final h in at) {
           ml += h.ml;
@@ -7117,7 +7128,8 @@ String? _m50DiscardedBasis(
         'out and discarded — what it gives the liquid is not counted)';
   }
   if (medium == DiscardedMedium.removedAromatic) {
-    final step = _discardedByName(recipe, line, head)!.step + 1;
+    final step =
+        recipe.steps[_discardedByName(recipe, line, head)!.step].number; // U32
     final part = _discardedShareOf(recipe, line, head, medium!)?.part;
     return part == null
         ? 'removed and discarded (step $step) — counted as 0 g'
@@ -7128,7 +7140,7 @@ String? _m50DiscardedBasis(
     return null;
   }
   final use = _partialUseOf(recipe, line, head)!;
-  final step = use.step + 1;
+  final step = recipe.steps[use.step].number; // U32
   final saved =
       '${use.pieces ? '' : 'the remaining '}${use.printed} saved for '
       'another use (step $step) — only the rest counted';
@@ -14302,6 +14314,14 @@ GramResolution? stepAmountGrams(
   final salt = position != null && _seasoningSaltAt(recipe)[position]
       ? seasoningSaltOf(normalized)
       : null;
+  // Run 095 U21: a seasoning line's prints are its SALT's — they weigh a
+  // salt record ("Salt, …", as [publishesNothing] reads one), never the
+  // pepper or any other food a person or a decision put on the line.
+  if (salt != null &&
+      food != null &&
+      !food.description.toLowerCase().startsWith('salt,')) {
+    return null;
+  }
   final lost = [
     for (final p in all)
       if (salt != null)
@@ -14322,11 +14342,12 @@ GramResolution? stepAmountGrams(
   // the detail of one FDC id weigh apart) — once per request.
   return _stepIndexOf(recipe).memo(
     ('stepAmountGrams', _positionOf(recipe, line), food),
-    () => _weighPrints(prints, line, food, normalized, lost),
+    () => _weighPrints(recipe, prints, line, food, normalized, lost),
   );
 }
 
 GramResolution? _weighPrints(
+  Recipe recipe,
   List<_StepRead> prints,
   IngredientLine line,
   FdcFood? food,
@@ -14366,7 +14387,9 @@ GramResolution? _weighPrints(
     grams += g.grams * p.times;
     source ??= g.source;
   }
-  final steps = {for (final p in kept) p.step + 1}.toList();
+  // U32: the step's PRINTED number (the recipe page's `RecipeStep.number`),
+  // not its list position — a grill recipe numbers two steps alike.
+  final steps = {for (final p in kept) recipe.steps[p.step].number}.toList();
   // v131 (P9b, the owner gate): the dropped prints' endings ([_tailOf]), in
   // the order of each one's first dropped print — two media that share an
   // ending share its clause.
@@ -18007,7 +18030,8 @@ bool pourOffFatSentence(String s) {
   return false;
 }
 
-/// v72 (batch M74, the owner's Q1 (b), 2026-10-15): the step (1-based) and
+/// v72 (batch M74, the owner's Q1 (b), 2026-10-15): the step (its printed
+/// number, `RecipeStep.number` — v134, Run 095 U32) and
 /// the depth of [recipe]'s first step sentence trimming a brisket's fat to
 /// a printed depth — `^\s*trim fat\b[^.]*\bbrisket\b[^.]*\bto (⅛|¼)[- ]inch\b`
 /// (0091 S1 "Trim fat on surface of brisket to ⅛ inch."; tacos-al-carbon's
@@ -18019,7 +18043,7 @@ bool pourOffFatSentence(String s) {
       for (final (i, sentences) in _stepIndexOf(recipe).sentences.indexed) {
         for (final s in sentences) {
           if (trimsFatSentence(s) case final depth?) {
-            return (step: i + 1, depth: depth);
+            return (step: recipe.steps[i].number, depth: depth); // U32
           }
         }
       }
@@ -18252,6 +18276,42 @@ bool _leftOnItsRecord(
   ReachMemo memo,
 ) {
   final on = row.fdcId;
+  // Run 095 U26: a row the decision's STEP moves (skin, shell, can liquid)
+  // put back on its own record — [decisionRecordOf]'s inverse, read on the
+  // row's own line — already at the apply's confidence 1: the apply would
+  // rewrite it unchanged.
+  if (on != null &&
+      row.hold == null &&
+      row.confidence >= 1 &&
+      row.gramSource == GramSource.weight.name &&
+      (_skinlessRecords[fdcId] == on ||
+          _shellRecords[fdcId] == on ||
+          cannedBeanLiquids[fdcId] == on)) {
+    final recipe = memo._recipes.putIfAbsent(row.recipeId, () {
+      reachDecodes++;
+      try {
+        return nutritionRecipeOf(db, row.recipeId)?.recipe;
+        // ignore: avoid_catches_without_on_clauses
+      } catch (_) {
+        return null;
+      }
+    });
+    final lines = recipe == null ? null : nutritionLines(recipe);
+    if (lines == null ||
+        row.position >= lines.length ||
+        lines[row.position].raw != row.raw) {
+      return false;
+    }
+    final line = lines[row.position];
+    return _skinlessRecords[fdcId] == on
+        ? buysRefuse(line.raw) && skinDiscarded(recipe!, line)
+        : _shellRecords[fdcId] == on
+        ? boughtInShell(line.raw)
+        : keepsWholeCan(
+            line.raw,
+            liquidEaten: canLiquidEatenIn(recipe!, line),
+          );
+  }
   if (on == null ||
       row.hold != null ||
       row.confidence < confidenceGateFloor ||
@@ -18259,16 +18319,7 @@ bool _leftOnItsRecord(
           false)) {
     return false;
   }
-  final decided = memo._decided.putIfAbsent(fdcId, () {
-    final food = knownFood(db, fdcId);
-    return food == null
-        ? null
-        : FdcCandidate(
-            fdcId: food.fdcId,
-            description: food.description,
-            dataType: food.dataType,
-          );
-  });
+  final decided = _decidedIn(db, memo, fdcId);
   if (decided == null) {
     return false;
   }
@@ -19667,7 +19718,8 @@ Set<int> foodsOf(int? fdcId) => {
 /// `unread_share` = u / b and `filled_share` = f / a, else fg / hg (a line
 /// whose amount is 0), each rounded to 4 places and written only above 0.
 /// Null sums (a row stored before migration 024, or over a child with none):
-/// [perServing] as it is. No entry is added or removed.
+/// [perServing] as it is. A label line with a base and no entry gains one
+/// at amount 0 (Run 095 U4); no entry is removed.
 Map<String, Object?> withLineShares(
   Map<String, dynamic> perServing,
   String? lineSumsJson,
@@ -19676,8 +19728,22 @@ Map<String, Object?> withLineShares(
   final sums = jsonDecode(lineSumsJson) as Map<String, dynamic>;
   double share(num top, num bottom) =>
       bottom > 0 ? double.parse((top / bottom).toStringAsFixed(4)) : 0;
+  // Run 095 U4: a label line with a base but no publisher has no total, so
+  // no entry: give it amount 0 and its shares (the app's "not known" rule).
+  final all = <String, dynamic>{
+    ...perServing,
+    for (final key in labelLineKeys)
+      if (!perServing.containsKey(key))
+        if (sums[key] case {'b': final num b} when b > 0)
+          key: {
+            'label': _defsByKey[key]!.label,
+            'amount': 0.0,
+            'unit': _defsByKey[key]!.unit,
+            if (_defsByKey[key]!.dailyValue != null) 'dv_percent': 0.0,
+          },
+  };
   return {
-    for (final MapEntry(:key, :value) in perServing.entries)
+    for (final MapEntry(:key, :value) in all.entries)
       key: switch (sums[key]) {
         final Map<String, dynamic> s => {
           ...value as Map<String, dynamic>,
@@ -19695,7 +19761,8 @@ Map<String, Object?> withLineShares(
 }
 
 /// The per-serving label of the per-recipe [totals] (nutrient key -> total)
-/// divided by [basis]: each amount to 2 places, its %DV to 1.
+/// divided by [basis]: each amount to 2 places, its %DV to a whole number
+/// (Run 095 U6: the app prints it whole; one rounding, not two).
 Map<String, Map<String, Object?>> _perServingOf(
   Map<String, double> totals,
   int basis,
@@ -19708,7 +19775,7 @@ Map<String, Map<String, Object?>> _perServingOf(
         'unit': def.unit,
         if (def.dailyValue != null)
           'dv_percent': double.parse(
-            (total / basis / def.dailyValue! * 100).toStringAsFixed(1),
+            (total / basis / def.dailyValue! * 100).toStringAsFixed(0),
           ),
       },
 };
@@ -20318,7 +20385,8 @@ String? _gramBasis(
         // v71 (M71 R-E2): the cut flag also marks a kept strained part.
         ? recipe != null && _keptSolidsAt(recipe, row.position)
               ? 'the ${_keptSolidsOf(recipe)!.printed} of strained solids '
-                    'the steps keep (step ${_keptSolidsOf(recipe)!.step + 1})'
+                    'the steps keep (step '
+                    '${recipe.steps[_keptSolidsOf(recipe)!.step].number})'
               : 'the cut dough'
         : m52.coat
         ? 'the coat on the food'
@@ -21464,6 +21532,27 @@ Map<String, int> _decidedByRaw(Iterable<IngredientMatchRow> rows) {
   return counts;
 }
 
+/// Run 095 U21: whether a food described [description] may be the decision
+/// of [itemKey]. Every two-food seasoning key (one holding " and " that
+/// [seasoningSaltOf] reads a salt in: "salt and pepper", "kosher salt and
+/// pepper", …; the test is the key's text, so a ONE-food salt key whose
+/// purpose tail holds " and " is one too — "table salt for cooking broccoli
+/// rabe and pasta", 1132|5) takes a salt record only ("Salt, …", as
+/// [publishesNothing] reads one), whether or not any step measures its
+/// salt: a pepper decided there would carry the salt's place to every line
+/// of the key. A pick or a Confirm of another food there is the line's own
+/// — no decision stored, no reach ([decisionReach] empty, so the offer is
+/// 0).
+/// Every other key takes any food.
+bool saltKeyTakes(String itemKey, String? description) =>
+    !_seasoningPair(itemKey) ||
+    (description ?? '').toLowerCase().startsWith('salt,');
+
+/// Whether [itemKey] is a two-food seasoning key ([saltKeyTakes]; also a
+/// salt key whose purpose tail holds " and ").
+bool _seasoningPair(String itemKey) =>
+    itemKey.contains(' and ') && seasoningSaltOf(itemKey) != null;
+
 /// The rows a decision on [itemKey] made on the line [excluding] lands on
 /// — what `others` / `others_lines` count and exactly what
 /// [applyDecisionToOthers] writes: [SaltDatabase.undecidedMatchesForItemKey]
@@ -21497,6 +21586,15 @@ List<IngredientMatchRow> decisionReach(
   bool asPicked = false,
 }) {
   final reads = memo ?? ReachMemo();
+  // Run 095 U21: a two-food seasoning key reaches with a salt record only;
+  // the decided food is read only on such a key, once a request
+  // ([_decidedIn]: RULE C, nutrition_v82_test's cost pins count every
+  // `knownFood` read).
+  if (fdcId != null &&
+      _seasoningPair(itemKey) &&
+      !saltKeyTakes(itemKey, _decidedIn(db, reads, fdcId)?.description)) {
+    return const [];
+  }
   // Once per key and food a request (Run 055 V1: the matches GET reached
   // per LINE, every same-key row's text re-read each time — 160 identical
   // lines, 16 s).
@@ -21559,6 +21657,20 @@ int reachScans = 0;
 /// what the tests pin their memos by (Run 055 V1), never a clock.
 @visibleForTesting
 int keyReads = 0;
+
+/// The decided record [fdcId] as a candidate, read once a request through
+/// [memo] ([knownFood]; null when no cache holds it).
+FdcCandidate? _decidedIn(SaltDatabase db, ReachMemo memo, int fdcId) =>
+    memo._decided.putIfAbsent(fdcId, () {
+      final food = knownFood(db, fdcId);
+      return food == null
+          ? null
+          : FdcCandidate(
+              fdcId: food.fdcId,
+              description: food.description,
+              dataType: food.dataType,
+            );
+    });
 
 /// One request's reads for [decisionReach] (Run 054 S4/O4/O15): each reached
 /// recipe's stored content hash read once, and decoded at most once — a
@@ -25706,6 +25818,25 @@ Map<int, _M52Row> _m52Plan(
     for (final MapEntry(:key, :value) in media.entries)
       if (value == DiscardedMedium.coating) key,
   ]..sort();
+  // Run 095 U22: a coat line a person decided (skipped, picked, typed) is
+  // still a coat for whether the plan has a budget and, with none, for the
+  // mixture parts held with it — the hold follows its coat whatever the
+  // verb, as it does a Confirm. It weighs nothing in the budget itself.
+  // Only a person's row is asked, by the coat arms alone ([_coatingAt]):
+  // an engine row the plan does not weigh (`unmatched`) is no decision,
+  // and asking it would build the naming inversion of every reached
+  // recipe (RULE C, closer of Run 095 P).
+  final heldCoats = [
+    ...coats,
+    for (final r in at.values)
+      if (!_m52Weighs(r) &&
+          (r.status == 'skipped' ||
+              r.status == 'overridden' ||
+              r.status == 'confirmed') &&
+          _coatingAt(recipe, r.position) &&
+          !_dipsOf(recipe).containsKey(r.position))
+        r.position,
+  ]..sort();
   final oils = [
     for (final MapEntry(:key, :value) in media.entries)
       // v85 (M83 B4): a fat joined to the frying oil ([_joinsFryingOil])
@@ -25735,14 +25866,14 @@ Map<int, _M52Row> _m52Plan(
   // FIRST — the browning plan skips their lines, so that exclusion is what
   // keeps them (a later spread wins).
   final shallow = _shallowFryPlan(db, recipe, at, food);
-  if (coats.isEmpty && batter.isEmpty && oils.isEmpty) {
+  if (heldCoats.isEmpty && batter.isEmpty && oils.isEmpty) {
     return {...shallow, ...browning, ...solids};
   }
   bool counted(IngredientMatchRow r) => _m52Counted(r);
   bool engine(IngredientMatchRow? r) => _m52Engine(r);
   double round2(double v) => double.parse(v.toStringAsFixed(2));
   IngredientMatchRow? coated;
-  if (coats.isNotEmpty || batter.isNotEmpty || _shallowFries(recipe)) {
+  if (heldCoats.isNotEmpty || batter.isNotEmpty || _shallowFries(recipe)) {
     for (final r in at.values) {
       if (counted(r) &&
           _meatRecords.any(r.description!.startsWith) &&
@@ -25758,7 +25889,8 @@ Map<int, _M52Row> _m52Plan(
   // `coated` stays the meat (a vegetable's shape is never C3, the one shape
   // that block reads).
   final coatedFood =
-      coated ?? (coats.isEmpty ? null : _coatedVegetable(recipe, at.values));
+      coated ??
+      (heldCoats.isEmpty ? null : _coatedVegetable(recipe, at.values));
   // v67 (M69 R1, the owner's Q4 (b)): a held coat on a meat that neither
   // fries nor bakes after the coat is C4 when the piece is thin
   // ([_thinPiece]) — read here, outside [_coatShapeOf]'s memo (it keys the
@@ -25767,7 +25899,7 @@ Map<int, _M52Row> _m52Plan(
       ? null
       : _coatShapeOf(recipe, coatedFood.description!) ??
             (coated != null &&
-                    coats.isNotEmpty &&
+                    heldCoats.isNotEmpty &&
                     _thinPiece(recipe, lines[coated.position])
                 ? _CoatShape.c4
                 : null);
@@ -25786,7 +25918,7 @@ Map<int, _M52Row> _m52Plan(
   final budgeted =
       coatedFood != null &&
       shape != null &&
-      (coats.isNotEmpty || batter.isNotEmpty || dips.isNotEmpty);
+      (heldCoats.isNotEmpty || batter.isNotEmpty || dips.isNotEmpty);
   if (budgeted) {
     final parts = <({int at, double dredge, double eaten, double cho})>[];
     for (final i in [...coats, ...batter]..sort()) {
@@ -26082,7 +26214,7 @@ Map<int, _M52Row> _m52Plan(
         }
       }
     }
-  } else if (coats.isNotEmpty) {
+  } else if (heldCoats.isNotEmpty) {
     // v60 (M62 H, Q9 — the owner's one-way door): a coat held with no
     // budget holds its dip with it — every row on a record (a person's
     // decision reads it); [recomputeTotals] holds the engine's rows, a
@@ -26116,7 +26248,7 @@ Map<int, _M52Row> _m52Plan(
     // tablespoons cornstarch … and toss until well combined", 0279): a
     // Confirm of the shrimp left no counted meat, no budget, and held the
     // shrimp itself, 0 g for good.
-    for (final i in _coatPartsOf(recipe, coats)) {
+    for (final i in _coatPartsOf(recipe, heldCoats)) {
       final r = at[i];
       if (r == null ||
           r.fdcId == null ||

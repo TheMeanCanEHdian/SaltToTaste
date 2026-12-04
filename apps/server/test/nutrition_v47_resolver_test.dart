@@ -459,7 +459,9 @@ void main() {
           // the base 8e86d7a, at 112, gives b9307527).
           // RE-PIN (PB3 batch, v132): matcherVersion 114 alone (was 424d0ca9…;
           // the base bdb83f0, at 113, gives 424d0ca9).
-          '22fb3c1d5548054995ffb79f5b4d999c0ff1abb562520569cf75e41701896927',
+          // RE-PIN (fix134 batch, v134): matcherVersion 115 alone (was 22fb3c1d…;
+          // the tip with 114 put back gives 22fb3c1d).
+          '405f4c5eb6b4ffd3bf82d6cc9de3a189fce97b1c247b1140ed9d7572c79e2d72',
         );
         // lemon's moved off its v46 stamp (the fold) — once, on deploy.
         expect(

@@ -1382,7 +1382,10 @@ double? _countQty(List<Amount> amounts) {
   // A bound: an ASCII mixed number "3 1/2", as the editor and other
   // libraries print it (without it "(3 1/2- to 4-pound)" read ½ to 4 at its
   // midpoint, M48 closer 2), else one token: "3½", "1/2", "4".
-  final number = '(?:\\d+\\s+\\d+/\\d+|[\\d./$vulgarFractionChars]+)';
+  // U38: it starts at a digit — "(1½ cups/5 ounces)" read the token "/5"
+  // and dropped the printed weight.
+  final number =
+      '(?:\\d+\\s+\\d+/\\d+|[\\d$vulgarFractionChars][\\d./$vulgarFractionChars]*)';
   final weight = RegExp(
     // Unicode fractions too: "(1¼- to 1½-pound)" Cornish hens read 80 g
     // through a per-item portion, "(3½-pound)" roasts nothing (audit 1). The
@@ -1393,7 +1396,15 @@ double? _countQty(List<Amount> amounts) {
     r'(ounces?|oz|pounds?|lbs?|grams?|kilograms?|kg)\b',
     caseSensitive: false,
   );
-  for (final paren in RegExp(r'\(([^)]*)\)').allMatches(raw)) {
+  // U35: a weight printed for the ALTERNATIVE — "2 small ripe tomatoes, …,
+  // or one (14.5-ounce) can diced tomatoes" — is not the primary amount's.
+  final alternative = RegExp(
+    ',\\s+or\\s+(?:(?:one|an?)\\s|[\\d$vulgarFractionChars])',
+  ).firstMatch(raw);
+  final primary = alternative == null
+      ? raw
+      : raw.substring(0, alternative.start);
+  for (final paren in RegExp(r'\(([^)]*)\)').allMatches(primary)) {
     // A mixed number spaced "3 ½" is "3½" (M48: "(3 ½- to 4-pound)",
     // Pressure-Cooker Pot Roast, would read ½ to 4 at its midpoint).
     final inner = paren
@@ -2008,9 +2019,26 @@ double? _legacyPiecePortion(FdcFood food) {
 /// [bare] also reads SR Legacy's bare noun with no unit of its own for a
 /// count unit ([_resolveGrams] asks after the piece table, whose hand-tuned
 /// slice of bread or bacon it must not override).
-double? _portionGramsPerUnit(FdcFood food, String unit, {bool bare = false}) {
+double? _portionGramsPerUnit(
+  FdcFood food,
+  String unit, {
+  bool bare = false,
+  bool thick = false,
+}) {
   final wanted = unit.toLowerCase();
-  for (final portion in food.portions) {
+  // U33: FNDDS lists its slices smallest first ("1 small or thin/very thin
+  // slice" 24 g on "Bread, white"): a slice is its "medium or regular" one,
+  // a slice the line prints thick its "large or thick" one.
+  final size = thick ? 'thick slice' : 'regular slice';
+  final portions = _sliceUnits.contains(wanted)
+      ? [
+          ...food.portions.where(
+            (p) => (p.description ?? '').toLowerCase().contains(size),
+          ),
+          ...food.portions,
+        ]
+      : food.portions;
+  for (final portion in portions) {
     final portionUnit = portion.unit ?? '';
     final description = (portion.description ?? '').toLowerCase();
     double? amount;
@@ -4642,9 +4670,19 @@ GramResolution? _resolveGrams({
     // (W-ounce) jars|cans" prints the container it came from, not the
     // measure — "8 cups jarred Morello cherries from 4 (24-ounce) jars,
     // drained" read one jar (680.39 g) and weighs its 8 cups.
+    // U34: a drained can or jar that also prints its drained VOLUME — "1
+    // (12-ounce) jar roasted red peppers, drained and rinsed (about 1 cup)" —
+    // on a record [drainedCanGrams] reads no drained share from (the tomato
+    // and bean drained tables are not asked) is that volume (step 2):
+    // the net weight counts the brine poured away.
+    final drainedVolume =
+        drainsCan(raw) &&
+        amounts.any((a) => a.measure == Measure.volume) &&
+        drainedCanGrams(1, food, raw) == null;
     final paren =
-        amounts.firstOrNull?.measure == Measure.volume &&
-            _fromContainers.hasMatch(raw)
+        drainedVolume ||
+            amounts.firstOrNull?.measure == Measure.volume &&
+                _fromContainers.hasMatch(raw)
         ? null
         : _parenWeight(raw);
     if (paren != null) {
@@ -4957,8 +4995,10 @@ GramResolution? _resolveGrams({
 
     // 3a. The amount's OWN unit against the food's portions — "6 ears corn",
     //     "1 head lettuce": the recipe named the unit, so it is authoritative.
+    final thick =
+        raw != null && RegExp(r'\bthick\b', caseSensitive: false).hasMatch(raw);
     if (food != null && amountUnit.isNotEmpty) {
-      final perUnit = _portionGramsPerUnit(food, amountUnit);
+      final perUnit = _portionGramsPerUnit(food, amountUnit, thick: thick);
       if (perUnit != null) {
         return GramResolution(
           grams: quantity * perUnit,
@@ -4977,7 +5017,7 @@ GramResolution? _resolveGrams({
     if (breadGrams != null) {
       final own = food == null
           ? null
-          : _portionGramsPerUnit(food, amountUnit, bare: true);
+          : _portionGramsPerUnit(food, amountUnit, bare: true, thick: thick);
       if (own != null) {
         return GramResolution(
           grams: quantity * own,

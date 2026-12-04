@@ -285,19 +285,20 @@ void main() {
     });
 
     test(
-      'the arm by a real action: a serving-basis rebase of the crust',
+      'a serving-basis rebase of the crust leaves its parents fresh',
       () async {
         // The shipped PUT …/nutrition {serving_basis} writes rebaseNutrition:
-        // the crust's computed_at moves, its totals do not.
+        // its totals do not move, and — RE-PIN (Matcher v134, Run 095 U7) —
+        // neither does its computed_at, the stamp its parents hold (was:
+        // every parent stale at once, the stale scope the three parents).
+        final stamp = db.nutritionFor(crust.id)!.computedAt;
         rebaseNutrition(db, crust.id, 4);
+        expect(db.nutritionFor(crust.id)!.computedAt, stamp);
         expect(fresh(crust), isTrue);
         for (final parent in parents) {
-          expect(fresh(parent), isFalse, reason: '${parent.slug} at once');
+          expect(fresh(parent), isTrue, reason: '${parent.slug} at once');
         }
-        expect(
-          bulkScopeIds(db, BulkScope.stale),
-          [for (final parent in parents) parent.id]..sort(),
-        );
+        expect(bulkScopeIds(db, BulkScope.stale), isEmpty);
         final before = calls();
         await sweep(BulkScope.stale);
         expect(calls(), before, reason: 'cache-only: 0 FDC calls');

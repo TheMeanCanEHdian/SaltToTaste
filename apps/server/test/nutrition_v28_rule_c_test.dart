@@ -650,15 +650,16 @@ void main() {
           key: (value as num).toDouble(),
       };
       expect(totals.length, greaterThan(10));
-      var computedAt = first.computedAt;
+      final computedAt = first.computedAt;
       for (final basis in [13, 14]) {
         rebaseNutrition(db, r.id, basis);
         final now = db.nutritionFor(r.id)!;
         expect(now.servingBasis, basis);
-        // `computed_at` moves on every nutrition write (the review queue's
-        // fingerprint reads it; Run 058 O17(e)).
-        expect(now.computedAt, isNot(computedAt));
-        computedAt = now.computedAt;
+        // RE-PIN (Matcher v134, Run 095 U7): a rebase no longer moves
+        // `computed_at` (was: it moved on every nutrition write, Run 058
+        // O17(e)) — a parent's `child_stamp` is that stamp, and the review
+        // queue's scan reads status and counts, which a rebase never moves.
+        expect(now.computedAt, computedAt);
         expect(jsonDecode(now.totalsJson!), totals);
         final label = jsonDecode(now.nutrientsJson) as Map<String, dynamic>;
         expect(label.keys.toSet(), totals.keys.toSet());

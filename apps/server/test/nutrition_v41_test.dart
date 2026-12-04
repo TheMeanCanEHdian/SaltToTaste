@@ -667,7 +667,12 @@ void main() {
         // and the salsa's |3 weigh their printed volumes on FNDDS 2710096
         // '1 cup' 150 g (+2.29, −0.56; the replay 1,050.77 → 1,051.21): was
         // 1050.77.
-        (_nachos, 6, _guacamole, 522.3, 954.71, 1051.21, 'complete'),
+        // RE-PIN (fix134 batch, v134, Run 095 U35): the One-Minute Salsa's |7
+        // "2 small ripe tomatoes, …, or one (14.5-ounce) can diced tomatoes,
+        // drained" weighs its 2 tomatoes (182.00 g), not the alternative's can
+        // (411.07 g): the nachos' routed salsa line −41.23 kcal a batch (the
+        // replay 1,051.21 → 1,040.90): was 1051.21.
+        (_nachos, 6, _guacamole, 522.3, 954.71, 1040.9, 'complete'),
         // RE-PIN (M47 batch, v49): the lemon tart's strained zest line counts
         // its juice (Q6; was 399.33), the fruit tart's kiwis 150 g (Q12; was
         // 547.59, partial).
@@ -1387,7 +1392,10 @@ void main() {
 
       half();
       rebaseNutrition(db, allButter.id, 2); // the child's serving basis
-      expect(fresh(blueberry), isFalse);
+      // RE-PIN (Matcher v134, Run 095 U7): a serving-basis change moves no
+      // `computed_at`, so the parent stays fresh (was: stale until a sweep).
+      expect(fresh(blueberry), isTrue);
+      expect(bulkScopeIds(db, BulkScope.stale), isEmpty);
       await sweep(BulkScope.stale);
       half();
       expect(fresh(blueberry), isTrue);

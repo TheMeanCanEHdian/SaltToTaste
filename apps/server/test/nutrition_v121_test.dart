@@ -172,7 +172,8 @@ void main() {
     // RE-PIN (M112 batch, v130): matcherVersion 112 (was 111).
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
-    expect(matcherVersion, 114);
+    // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
+    expect(matcherVersion, 115);
   });
   group('v121 (M108: measured step salt)', skip: skipIfNoCorpus, () {
     arms();
@@ -499,7 +500,9 @@ void ruleRowSibling() {
 /// R11: the label a person reads — breakfast-strata-with-spinach-and-
 /// gruyere's sodium a serving (6 servings): 1,005.72 mg with |4 counted (the
 /// v121 replay's), 617.29 mg with |4 skipped — the v120 replay's figure, the
-/// rule row's 0 g (6.01 g × 387.58 mg/g ÷ 6 = +388.43 mg).
+/// rule row's 0 g (6.01 g × 387.58 mg/g ÷ 6 = +388.43 mg). RE-PIN (Matcher
+/// v134, Run 095 U6): `dv_percent` is a whole number — 44.0 and 27.0 (was
+/// 43.7 and 26.8, ÷ 2,300 mg to 1 place).
 void label() {
   test('R11: the sodium a serving on the label, counted and skipped', () async {
     final (db, recipes) = await _computed([_strata]);
@@ -509,12 +512,12 @@ void label() {
     );
     expect(
       sodium(),
-      '{"label":"Sodium","amount":1005.72,"unit":"mg","dv_percent":43.7}',
+      '{"label":"Sodium","amount":1005.72,"unit":"mg","dv_percent":44.0}',
     );
     await applyMatchOverride(db, _fx, r, 4, {'skipped': true});
     expect(
       sodium(),
-      '{"label":"Sodium","amount":617.29,"unit":"mg","dv_percent":26.8}',
+      '{"label":"Sodium","amount":617.29,"unit":"mg","dv_percent":27.0}',
     );
   });
 }
@@ -588,7 +591,12 @@ void property() {
         sha256.convert(utf8.encode(food.join('\n'))).toString(),
         // RE-PIN (P9b batch, v131): the list's hash with the 36 (was
         // 9b74984b…).
-        '0f5aa98a0423d29491bb60c3bdd08de0a292f58654a2b49f7645869acfbcca16',
+        // RE-PIN (fix134 batch, v134, Run 095 U32): four bases name the
+        // PRINTED step — paella-on-the-grill|1 'steps 1, 5' (was 1, 6),
+        // grilled-frozen-steaks|1 and grilled-tuna-steaks|4 'step 3' (was
+        // 4), grilled-baba-ghanoush|5 'step 4' (was 5); with U32 put back
+        // the old hash returns (was 0f5aa98a…).
+        '13b5c39a68a2ff62203d52aa583ae07c97a5728ad606014b07efa4b19627582e',
       );
     },
     timeout: const Timeout(Duration(minutes: 3)),
