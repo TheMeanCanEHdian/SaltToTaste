@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:salt_server/src/auth/recovery.dart';
 import 'package:salt_server/src/config.dart';
+import 'package:salt_server/src/db/migrations.dart';
 import 'package:salt_server/src/db/salt_database.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 const _usage = 'Usage: dart run salt_server:recover [--data-dir=PATH]';
 
@@ -14,7 +16,12 @@ const _usage = 'Usage: dart run salt_server:recover [--data-dir=PATH]';
 /// and no account is touched until someone redeems the code at `/recover`.
 ///
 /// Safe to run against a live server: the code lives in the settings table,
-/// so the running process picks it up without a restart.
+/// so the running process picks it up without a restart. It never migrates
+/// (Run 095 U48): run from a checkout ahead of the running build, opening
+/// the file moved it to a schema that build refuses at its next boot. A
+/// database at an older schema than this build's is left untouched — run
+/// the recover of the build that serves it, or upgrade first. A data dir
+/// with no database yet is created and migrated, as the first boot does.
 void main(List<String> args) {
   final String? dataDirOverride;
   try {
@@ -42,6 +49,24 @@ void main(List<String> args) {
   }
   configureLogging(config);
 
+  if (File(config.dbPath).existsSync()) {
+    final probe = sqlite3.open(config.dbPath, mode: OpenMode.readOnly);
+    final int version;
+    try {
+      version = probe.select('PRAGMA user_version').first.columnAt(0) as int;
+    } finally {
+      probe.dispose();
+    }
+    if (version < migrations.length) {
+      stderr.writeln(
+        'This database is at schema version $version; this build knows '
+        '${migrations.length}. Recover never migrates: run the recover of '
+        'the build that is serving it, or upgrade the server first.',
+      );
+      exitCode = 1;
+      return;
+    }
+  }
   final db = SaltDatabase.open(config.dbPath);
   try {
     final code = issueRecoveryCode(db);

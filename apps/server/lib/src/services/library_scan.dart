@@ -63,7 +63,9 @@ class ScanReport {
   final List<String> conflictFiles = [];
 
   /// v111 Y5 (3): recipe ids whose missing export could not be written (an
-  /// I/O failure, e.g. a name over NAME_MAX) — the scan goes on.
+  /// I/O failure, e.g. a name over NAME_MAX) — the scan goes on. Run 095
+  /// U55: also a hand-edited or new file imported but not rewritten in
+  /// canonical form.
   final List<String> exportFailed = [];
 
   /// JSON shape stored in settings and returned by the library endpoints.
@@ -111,6 +113,9 @@ ScanReport scanLibrary({
 
   // Self-heal: re-export any recipe whose library file disappeared.
   (FileSystemException, StackTrace)? exportError;
+  // The source scan's failed rewrites (U55) are already in exportFailed;
+  // the SEVERE line below names only the self-heal's own.
+  final healFailedFrom = report.exportFailed.length;
   for (final row in db.listRecipeHashes()) {
     if (seenIds.contains(row.id)) {
       continue;
@@ -152,7 +157,7 @@ ScanReport scanLibrary({
     report.reExported.add(row.id);
   }
   if (exportError case (final error, final stackTrace)) {
-    final ids = report.exportFailed;
+    final ids = report.exportFailed.sublist(healFailedFrom);
     _log.severe(
       'Library scan: ${ids.length} missing export(s) could not be written: '
       '${ids.take(8).join(', ')}${ids.length > 8 ? ', …' : ''}',
@@ -289,8 +294,22 @@ void _scanSourceDir(
     );
     // Normalize the hand edit back to canonical form (idempotent when the
     // edit already was canonical).
+    // Run 095 U55: a failed rewrite (an unwritable directory, a full disk)
+    // is counted as the self-heal's export is (v111 Y5 (3)) and the scan
+    // goes on — it threw out of the scan and the report was never
+    // persisted. The row is stored; the file keeps its hand-edited text, so
+    // the next scan reads it again and retries the rewrite.
     if (canonical != text) {
-      writeAtomically(file.path, canonical);
+      try {
+        writeAtomically(file.path, canonical);
+      } on FileSystemException catch (error) {
+        report.exportFailed.add(id);
+        _log.warning(
+          'Library scan: $sourceSlug/recipes/$fileName was imported but '
+          'could not be rewritten in canonical form: ${error.message} '
+          '(${error.osError?.message ?? 'no OS error'})',
+        );
+      }
     }
     (storedHash == null ? report.added : report.updatedFromDisk).add(id);
   }

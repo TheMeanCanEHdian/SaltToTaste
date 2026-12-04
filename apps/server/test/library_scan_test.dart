@@ -484,6 +484,69 @@ void main() {
       expect(RecipeYamlCodec.decode(text).recipe.slug, stored.slug);
       expect(contentHashOfText(text), lib.db.contentHashOf(copyId));
     });
+
+    test('a hand edit that cannot be rewritten is counted, and the scan goes '
+        'on (Run 095 U55)', () {
+      // Two real corpus files as dropped by hand (not canonical) into a
+      // directory the server cannot write: each is imported, neither can be
+      // normalized back. The scan threw at the first and never persisted.
+      final lib = _freshLibrary();
+      final dir = Directory('${lib.config.libraryDir}/read-only/recipes')
+        ..createSync(recursive: true);
+      final ids = <String>[];
+      const names = [
+        '0857-rich-chocolate-bundt-cake.yaml',
+        '0860-lemon-bundt-cake.yaml',
+      ];
+      for (final name in names) {
+        final text = File('$corpusRecipesDir/$name').readAsStringSync();
+        final recipe = RecipeYamlCodec.decode(text).recipe;
+        expect(RecipeYamlCodec.encode(recipe), isNot(text));
+        File('${dir.path}/${recipe.id}.yaml').writeAsStringSync(text);
+        ids.add(recipe.id);
+      }
+      Process.runSync('chmod', ['555', dir.path]);
+      addTearDown(() => Process.runSync('chmod', ['755', dir.path]));
+
+      final report = scanLibrary(db: lib.db, config: lib.config);
+      expect(report.added, ids);
+      expect(report.exportFailed, ids);
+      expect(ids.where(lib.db.recipeExists), hasLength(2));
+      expect(lastScanReport(lib.db)!['export_failed'], 2);
+
+      // Both kinds in one scan: a third recipe's export vanishes from the
+      // same unwritable directory, so the self-heal cannot re-write it. Its
+      // SEVERE line names the missing export alone, not the hand edits.
+      Process.runSync('chmod', ['755', dir.path]);
+      final third = RecipeYamlCodec.decode(
+        File(
+          '$corpusRecipesDir/0884-classic-yellow-layer-cake-with-vanilla-buttercream.yaml',
+        ).readAsStringSync(),
+      ).recipe;
+      final thirdFile = File('${dir.path}/${third.id}.yaml')
+        ..writeAsStringSync(RecipeYamlCodec.encode(third));
+      expect(scanLibrary(db: lib.db, config: lib.config).added, [third.id]);
+      thirdFile.deleteSync();
+      // That scan normalized the two; put their hand-dropped text back.
+      for (final (index, id) in ids.indexed) {
+        File('${dir.path}/$id.yaml').writeAsStringSync(
+          File('$corpusRecipesDir/${names[index]}').readAsStringSync(),
+        );
+      }
+      Process.runSync('chmod', ['555', dir.path]);
+      final records = <LogRecord>[];
+      final subscription = Logger.root.onRecord.listen(records.add);
+      addTearDown(subscription.cancel);
+      final both = scanLibrary(db: lib.db, config: lib.config);
+      expect(both.exportFailed, [...ids, third.id]);
+      expect(
+        [
+          for (final r in records)
+            if (r.level == Level.SEVERE) r.message,
+        ],
+        ['Library scan: 1 missing export(s) could not be written: ${third.id}'],
+      );
+    });
   });
   test(
     'one row whose document does not decode does not abort the self-heal',

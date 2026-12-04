@@ -85,9 +85,15 @@ EditResult createRecipe(
   _validateRecipe(recipe);
 
   final full = slugify(recipe.title);
-  final desiredSlug = full.length <= maxMintedSlugLength
+  var desiredSlug = full.length <= maxMintedSlugLength
       ? full
       : full.substring(0, maxMintedSlugLength).replaceFirst(RegExp(r'-+$'), '');
+  // Run 095 U54: a title in a script [slugify] does not fold ("Борщ",
+  // "麻婆豆腐") holds letters — it gets the base `recipe`.
+  if (desiredSlug.isEmpty &&
+      RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(recipe.title)) {
+    desiredSlug = 'recipe';
+  }
   if (desiredSlug.isEmpty) {
     throw const ValidationException(
       'Title must contain at least one letter or digit.',

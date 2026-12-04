@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forui/forui.dart';
@@ -746,9 +748,14 @@ class _FdaLabelState extends State<_FdaLabel>
           ),
           const SizedBox(width: 8),
           // Fixed right-aligned column so every %DV lines up flush under the
-          // "% Daily Value*" heading (the FDA label convention).
+          // "% Daily Value*" heading (the FDA label convention). 44 px at
+          // text scale 1, growing with a larger one (never under 44 px): the
+          // figure scales with the text, and in a fixed 44 px cell it broke
+          // over two lines ("258" / "%") from text scale 1.5, every two-digit
+          // figure at 2. The name cell beside it gives up the width.
           SizedBox(
-            width: 44,
+            width:
+                44 * math.max(1.0, MediaQuery.textScalerOf(context).scale(1)),
             child: Text(
               dv,
               textAlign: TextAlign.right,

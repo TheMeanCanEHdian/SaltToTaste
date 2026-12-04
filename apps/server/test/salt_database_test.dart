@@ -419,12 +419,13 @@ void _preparedStatementCacheIsBounded() {
 
     // The closed form of everything searchCards can emit, and the reason a
     // caller cannot outrun it: the calories terms collapse to one lower and
-    // one upper bound, each of which is absent, exclusive or inclusive, so
-    // 3 x 3 - 1 = 8 calories fragments (a calories query always bounds one
+    // one upper bound, each of which is absent or present (since Run 095
+    // U16 a lower is always inclusive, an upper always exclusive), so
+    // 2 x 2 - 1 = 3 calories fragments (a calories query always bounds one
     // side), x 2 (the FTS join) x 2 (favoritesOnly) x 2 statements (the
     // COUNT and the page), plus the 1 x 2 x 2 text-only shapes. Observed
     // too, not only derived.
-    const searchShapes = 8 * 2 * 2 * 2 + 1 * 2 * 2;
+    const searchShapes = 3 * 2 * 2 * 2 + 1 * 2 * 2;
 
     test('a widening space of query shapes does not grow it', () {
       // Statements cached by OPENING the database (migration bookkeeping —
@@ -711,6 +712,49 @@ void _caloriesFilterSemantics() {
       expect(idsFor('calories:300'), ['r300'], reason: 'bare value is =');
     });
 
+    test('each operator compares the whole number a tile prints '
+        '(Run 095 U16)', () {
+      // meringue-cookies' stored figure in the deployed library: 14.01,
+      // its tile "14 kcal" (round()).
+      raw
+        ..execute(
+          'INSERT INTO recipes (id, slug, source_slug, title, doc, '
+          "content_hash) VALUES ('r14', 'r14', '$_sourceSlug', 'r14', '{}', "
+          "'h-r14')",
+        )
+        ..execute(
+          'INSERT INTO recipe_nutrition (recipe_id, calories_per_serving, '
+          'nutrients, matched_count, total_count, status, ingredients_hash) '
+          "VALUES ('r14', 14.01, '{}', 1, 1, 'complete', 'h')",
+        );
+      for (final query in [
+        'calories:=14',
+        'calories:14',
+        'calories:<=14',
+        'calories:>=14',
+        'calories:<15',
+        'calories:>13',
+        // A non-whole bound: 14 > 13.8, 14 < 14.3.
+        'calories:>13.8',
+        'calories:<14.3',
+      ]) {
+        expect(idsFor(query), contains('r14'), reason: query);
+      }
+      // A non-whole `=` is no whole number a tile prints: it finds nothing,
+      // even a figure within half a unit of it (13.6 vs 14.01).
+      for (final query in [
+        'calories:<14',
+        'calories:>14',
+        'calories:=14.01',
+        'calories:=13.6',
+        // 14 is not >= 14.2, and not <= 13.8.
+        'calories:>=14.2',
+        'calories:<=13.8',
+      ]) {
+        expect(idsFor(query), isNot(contains('r14')), reason: query);
+      }
+    });
+
     test('two terms are a range, inclusive where written inclusive', () {
       expect(idsFor('calories:>150 calories:<450'), [
         'r200',
@@ -757,7 +801,7 @@ void _caloriesFilterSemantics() {
       final sql = db.preparedSqlTexts.singleWhere(
         (text) =>
             text.startsWith('SELECT COUNT(*)') &&
-            text.contains('calories_per_serving > ?') &&
+            text.contains('calories_per_serving >= ?') &&
             text.contains('calories_per_serving < ?'),
       );
       final plan = [

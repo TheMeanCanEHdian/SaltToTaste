@@ -6,6 +6,7 @@ import 'package:salt_server/src/auth/recovery.dart';
 import 'package:salt_server/src/auth/setup_code.dart';
 import 'package:salt_server/src/auth/tokens.dart';
 import 'package:salt_server/src/config.dart';
+import 'package:salt_server/src/db/migrations.dart';
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/exceptions.dart';
 import 'package:salt_server/src/handlers/auth_handlers.dart';
@@ -85,6 +86,45 @@ void main() {
     'username': username,
     'new_password': password,
   }, clientIp: clientIp);
+
+  test(
+    'the recover CLI never migrates an older database (Run 095 U48)',
+    () async {
+      // The schema one migration behind this build's, as it shipped.
+      final older = Directory.systemTemp.createTempSync('salt_recover_cli_');
+      addTearDown(() => older.deleteSync(recursive: true));
+      final path = ServerConfig.fromEnvironment(
+        environment: {'DATA_DIR': older.path},
+      ).dbPath;
+      final behind = migrations.length - 1;
+      final raw = sqlite3.open(path);
+      for (var index = 0; index < behind; index += 1) {
+        for (final statement in migrations[index]) {
+          raw.execute(statement);
+        }
+      }
+      raw
+        ..execute('PRAGMA user_version = $behind')
+        ..dispose();
+
+      final run = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        'bin/recover.dart',
+        '--data-dir=${older.path}',
+      ]);
+      expect(run.exitCode, isNot(0), reason: '${run.stdout}${run.stderr}');
+      expect('${run.stdout}', isNot(contains('recovery code:')));
+      expect(
+        '${run.stderr}',
+        contains(
+          'schema version $behind; this build knows ${migrations.length}',
+        ),
+      );
+      final after = sqlite3.open(path, mode: OpenMode.readOnly);
+      addTearDown(after.dispose);
+      expect(after.select('PRAGMA user_version').first.columnAt(0), behind);
+    },
+  );
 
   group('issueRecoveryCode / checkRecoveryCode', () {
     test('round-trips: the issued code verifies', () {

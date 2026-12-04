@@ -19,9 +19,9 @@ wrong number*, *loud failure*, *wording or display*, *none visible*) and where i
 **Where these came from.** Seeded on 2026-12-03 from the limits `docs/API.md` states in its "Matcher v131",
 "Matcher v132" and "Matcher v133" blocks (65 lines; each block holds the full account, searchable by the
 recipe id or the example) and from the check of the narrow Logs tab (8 lines). Limits stated in older blocks stay
-where they are until someone needs them here.
+where they are until someone needs them here. On 2026-12-04, 10 lines from the review of everything since v111 (Run 095/096) and its first fix batch.
 
-## 1. Real recipes (18)
+## 1. Real recipes (20)
 
 Limits that reach a recipe in the library, or a person's decision on one. These are the candidates for real fixes —
 real-user bugs come first.
@@ -44,8 +44,10 @@ real-user bugs come first.
 - **v131** — On three recipes a pick then Confirm of the salt line now stores 0 g where the older build weighed salt that is actually eaten, so the person loses that sodium. *Example:* pinto-beanbeet-burgers|0 9.0199 g; pasta-with-pesto-potatoes-and-green-beans|3; mujaddara-rice-and-lentils-with-crispy-onions|5. *Effect:* silent wrong number. *Where:* engine.dart stepAmountGrams / lineGrams.
 - **v131** — The stored totals JSON of nine recipes is written in a different key order, which no person sees but which breaks any text-level comparison. *Example:* our-favorite-chili, herb-crusted-salmon and seven others. *Effect:* none visible. *Where:* engine.dart totals writer (Q3).
 - **v131** — Cuban black beans and rice names the teaspoon of salt the beans cook with as drained off, but the steps keep 2½ cups of that liquid for the rice, so that salt is wrongly left out. *Example:* cuban-style-black-beans-and-rice|0. *Effect:* silent wrong number. *Where:* engine.dart _lostSaltPrint.
+- **Run 095 (2026-12-04)** — A label can show more Total Sugars than Total Carbohydrate, because the USDA record publishes them that way. *Example:* oven-fried-bacon on 168277 "Pork, cured, bacon, unprepared": Total Carbohydrate 0.0 g, Total Sugars 0.29 g a serving (the stored label's figures). *Effect:* wording or display. *Where:* the FDC record; nothing in our code.
+- **Run 095 (2026-12-04)** — The numbers merged into cached USDA records (`tool/fdc_merge_numbers.dart`) come from raw files kept only in the git-ignored `.claude/diag` archive, and a cached record is never fetched again. A library rebuilt from the repository alone and swept without that merge reads complete and fresh, with other figures. *Example:* classic-banana-bread Total Sugars 240.11 against 264.57 (a review agent's measurement, not re-run). *Effect:* silent wrong number, on a rebuild without the archive. *Where:* apps/server/tool/fdc_merge_numbers.dart; the deploy notes of docs/API.md "Matcher v123" to "v125".
 
-## 2. Recipe wordings no library recipe has (21)
+## 2. Recipe wordings no library recipe has (24)
 
 Ruling 1. Look again when someone adds a recipe worded this way.
 
@@ -70,8 +72,11 @@ Ruling 1. Look again when someone adds a recipe worded this way.
 - **v131** — A cure word in the title or a step turns off the salt's medium readers, so a 'for brining' line there is measured and the brine's ½ cup is counted as eaten (the same on the older build). *Example:* 'Salt and pepper for brining' in a recipe whose title or steps say cure. *Effect:* silent wrong number. *Where:* engine.dart _kept.
 - **v131** — A plain 'Salt and pepper' line whose pepper is in a rinsed rub reads a brine on both asks and stays the 0 g rule row, so its kept salt is not counted. *Example:* 'Salt and pepper' with a pepper rub that is rinsed off. *Effect:* silent wrong number. *Where:* engine.dart _rinsedCureLines.
 - **v131** — A synthesized 'Salt and pepper' line whose salt a braise's opener names, beside a salt line with an amount in another headed group, is measured and counts the opener's salt whole though part of that liquid is poured away. *Example:* synthesized braise with 'discard the remaining liquid' and a second headed group. *Effect:* silent wrong number. *Where:* engine.dart keptLiquidOf / _firstOfItsHead.
+- **Run 095 (2026-12-04)** — A servings text that counts above 1000 computes at that count, and the count stepper cannot leave it: minus sends 4999 (a 422), plus is off from 1000. *Example:* "SERVES 5000" (the library's largest count is 80). *Effect:* loud failure. *Where:* salt_shared `defaultServingBasisOf` against the basis PUT's 1–1000.
+- **Run 095 (2026-12-04)** — A typed servings text with a thousands comma, the noun "Servings" before its count, or an em dash reads as another count or none. A colon after Serves or Makes is read since this batch. *Example:* "MAKES 1,000 COOKIES" reads a yield of 1 and "SERVES 1,000" serves 1 (the clause stops at the comma); "Servings: 4" reads no count; "Serves 6—8" reads 6. *Effect:* silent wrong number (the label is per batch, or per the wrong count). *Where:* packages/salt_shared/lib/src/util/servings_parser.dart.
+- **Run 095 (2026-12-04)** — A slug typed by hand into a library file is stored as typed: characters the app does not encode in its links (`a/b`, `?x`, `a#b`), or another recipe's id. *Example:* a file with `slug: a/b` (no library file has one; the routing break was argued, not run). *Effect:* loud failure (the card does not open). *Where:* apps/server/lib/src/services/library_scan.dart, `availableSlug`.
 
-## 3. Test gaps — the app is right (32)
+## 3. Test gaps — the app is right (35)
 
 Ruling 2. Look again when the code named in the line is next changed. A "mutant" is a deliberately broken copy of
 one line of code; one that "survives" is one no test notices.
@@ -108,8 +113,13 @@ one line of code; one that "survives" is one no test notices.
 - **Logs tab (2026-12-03)** — No test pins the toolbar's height at a text scale below 1 against the height before this change (read from the code: never under 36 px). *Where:* logs_tab.dart `_controlHeight`.
 - **Logs tab (2026-12-03)** — The test that reads the level switch and the level dropdown as one filter uses a fake log store that ignores filters; an agent's filtering fake showed both controls return the same records. *Where:* apps/app/test/logs_tab_narrow_test.dart.
 - **Logs tab (2026-12-03)** — The Logs tests mount the tab alone, not the settings page around it; the tab widths a window gives (the window less 76 px under 720 px, less 327 px from there) come from that page's padding and are not pinned. *Where:* apps/app/lib/features/settings/settings_page.dart.
+- **Run 095 (2026-12-04)** — The rescan's "imported but not rewritten" test makes the rewrite fail by a read-only directory only; a broken version that catches that one error class survives, and a full disk raises the wider class. *Example:* mutant `on PathAccessException` for `on FileSystemException`; a verifier's probe with a directory in the temp file's place tells them apart. *Effect:* none visible. *Where:* apps/server/test/library_scan_test.dart; library_scan.dart `_scanSourceDir`.
+- **Run 095 (2026-12-04)** — No test pins that the largest allowed `fdc_id`, 2147483647, is accepted; a broken version that refuses exactly that id survives (USDA's ids are far below it). *Example:* mutant `fdcId >= 0x7fffffff`. *Effect:* none visible. *Where:* apps/server/test/p5_edit_http_test.dart; nutrition_handlers.dart `applyMatchOverride`.
+- **Run 095 (2026-12-04)** — The deploy notes of "Matcher v123" to "v125" in docs/API.md say numbers merged after the sweep stay unread until the next matcher version; a recompute of every recipe (`scope: all`) also reads them, and a `scope: stale` sweep after a late merge computes nothing and says nothing. The one deploy followed the written order (merge, then sweep). *Effect:* none visible. *Where:* docs/API.md, those three DEPLOY NOTEs.
 
-## 4. App layout (2)
+## 4. App layout (4)
 
 - **Logs tab (2026-12-03)** — On a phone the search box shares its row with Live and refresh, so its placeholder is cut ("Search message or re…" in a 314 px tab, "Search mess…" at text scale 1.5) and little typed text shows at large text. This is the approved page as a browser draws it (docs/mockups/logs-narrow.html); a change needs a new mockup. *Effect:* wording or display.
 - **Settings (seen 2026-12-03, older than the Logs change)** — A window crossing 720 px rebuilds the settings pane at another place in the widget tree, so the open tab starts again: a chosen level, a typed search and the page of the Logs tab are lost. *Example:* resizing a desktop window across 720 px, or turning a tablet. *Effect:* wording or display. *Where:* settings_page.dart, `wide ? Row : Column`.
+- **Run 095 (2026-12-04)** — The label's % Daily Value cell now grows with the text scale so a figure stays on one line; the name beside it gives up that width. In a 240 px label at text scale 2 the names break inside a word in 120 cells of the 40 frames measured, against 40 before ("Saturated" and "Cholesterol" join "Carbohydrate"). *Effect:* wording or display. *Where:* apps/app/lib/features/nutrition/nutrition_label.dart `_rowShell`.
+- **Run 095 (2026-12-04)** — In the Logs tab, text typed in the search box and not entered is taken by Refresh, Live and Download, but not by the level and logger controls or the error box's Retry: those search the last entered text. *Effect:* wording or display. *Where:* apps/app/lib/features/settings/logs_tab.dart `_submitSearch`.

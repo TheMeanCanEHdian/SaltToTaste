@@ -1231,6 +1231,70 @@ void main() {
           reason: 'applied appears only when apply_to_all was asked for',
         );
       });
+      test('body types: a flag is a bool, an id or a basis a whole number '
+          '(Run 095 U51, U53, U11)', () async {
+        final (read, readBody) = await send(
+          'GET',
+          '/api/v1/recipes/$slug/nutrition/matches',
+          headers: auth(memberSession),
+        );
+        expect(read.statusCode, HttpStatus.ok);
+        final position = (jsonOf(readBody)['items']! as List)
+            .cast<Map<String, dynamic>>()
+            .firstWhere(
+              (item) => (item['raw']! as String).contains('all-purpose flour'),
+            )['position'];
+        Future<String> refused(String path, String json) async {
+          final (response, body) = await send(
+            'PUT',
+            path,
+            headers: {
+              ...auth(adminSession, csrf: true),
+              'content-type': 'application/json',
+            },
+            rawBody: utf8.encode(json),
+          );
+          expect(
+            response.statusCode,
+            HttpStatus.unprocessableEntity,
+            reason: '$json -> $body',
+          );
+          expect(errorOf(body)['code'], 'validation');
+          return errorOf(body)['message']! as String;
+        }
+
+        final match = '/api/v1/recipes/$slug/nutrition/matches/$position';
+        for (final json in [
+          '{"fdc_id":1e400}',
+          '{"fdc_id":170931.9}',
+          '{"fdc_id":170931.3}', // a fraction under one half too
+          '{"fdc_id":1e20}',
+          '{"fdc_id":2147483648}', // 2^31: the first id past the bound
+        ]) {
+          expect(
+            await refused(match, json),
+            "'fdc_id' must be a positive whole number.",
+          );
+        }
+        expect(
+          await refused(match, '{"confirmed":"true"}'),
+          "'confirmed' must be true or false.",
+        );
+        expect(
+          await refused(match, '{"skipped":1}'),
+          "'skipped' must be true or false.",
+        );
+        for (final json in [
+          '{"serving_basis":1.9}',
+          '{"serving_basis":2.5}',
+          '{"serving_basis":1.4}',
+        ]) {
+          expect(
+            await refused('/api/v1/recipes/$slug/nutrition', json),
+            "'serving_basis' must be a whole number between 1 and 1000.",
+          );
+        }
+      });
       test(
         'a compute in flight: single-flight, and admin-only re-attach',
         () async {

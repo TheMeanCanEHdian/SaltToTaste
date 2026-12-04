@@ -62,6 +62,30 @@ void main() {
       );
     });
 
+    test('a title in a script slugify does not fold gets the base `recipe` '
+        '(Run 095 U54)', () {
+      String slugOf(String title) => createRecipe(
+        validationDb,
+        validationConfig,
+        {'title': title},
+      ).recipe.slug;
+      expect(slugOf('Борщ'), 'recipe');
+      expect(slugOf('Σπανακόπιτα'), 'recipe-2');
+      expect(slugOf('麻婆豆腐'), 'recipe-3');
+      expect(slugOf('Борщ 2'), '2', reason: 'a digit folds: as before');
+      expect(slugOf('٣'), 'recipe-4', reason: 'a digit slugify does not fold');
+      expect(
+        () => createRecipe(validationDb, validationConfig, {'title': '🍲 —'}),
+        throwsA(
+          isA<ValidationException>().having(
+            (e) => e.message,
+            'message',
+            'Title must contain at least one letter or digit.',
+          ),
+        ),
+      );
+    });
+
     test('rejects an image path that escapes the library', () {
       expect(
         () => createRecipe(validationDb, validationConfig, {

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ffi' as ffi;
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
@@ -773,21 +774,20 @@ class SaltDatabase {
   /// [recipeChoiceHolds] as an SQL list (v41): the `choose_recipe` bucket.
   static final String recipeChoiceHoldsSql = _sqlList(recipeChoiceHolds);
 
-  /// The four conditions a collapsed calories range can emit.
+  /// The two conditions a collapsed calories range can emit.
   ///
   /// Any number of ANDed `calories:` terms reduces to at most one lower and
-  /// one upper bound (see [_caloriesRange]), so the calories fragment is one
-  /// of nine combinations of these CONSTANTS whatever the caller types —
+  /// one upper bound (see [_caloriesRange]; since Run 095 U16 the lower is
+  /// always inclusive and the upper exclusive), so the calories fragment is
+  /// one of three combinations of these CONSTANTS whatever the caller types —
   /// versus one interpolated condition per parsed term, which let a caller
   /// mint a new SQL text (and so a new permanently cached prepared
   /// statement) per operator sequence, up to 5^24 of them. Each is a plain
   /// comparison against the indexed column, so SQLite still range-scans
   /// `idx_recipe_nutrition_calories` (migration 005) — a `(? IS NULL OR ...)`
   /// slot per operator would be constant too, but is not sargable.
-  static const String _caloriesGt = 'n.calories_per_serving > ?';
   static const String _caloriesGte = 'n.calories_per_serving >= ?';
   static const String _caloriesLt = 'n.calories_per_serving < ?';
-  static const String _caloriesLte = 'n.calories_per_serving <= ?';
 
   /// One page of search results for a parsed and [compiled] query, ordered
   /// by relevance (bm25) — or by calories when the query filters on them.
@@ -824,7 +824,7 @@ class SaltDatabase {
     // Calorie queries order lowest-first (the old app's contract);
     // otherwise relevance. Every value is a bound parameter and nothing
     // attacker-varied is interpolated, so the set of SQL texts this method
-    // can emit is fixed and tiny (see _caloriesGt and friends).
+    // can emit is fixed and tiny (see _caloriesGte and _caloriesLt).
     final params = <Object?>[];
     var from = 'FROM recipes r';
     final conditions = <String>[];
@@ -841,19 +841,19 @@ class SaltDatabase {
       final range = _caloriesRange(compiled.calories);
       conditions.add('n.calories_per_serving IS NOT NULL');
       // A bound is absent only when the query asked for no bound on that
-      // side; its value is a non-nullable num, so no code path can bind a
-      // null here and turn the filter off. Contradictory terms
+      // side, so no code path can bind a null here and turn the filter
+      // off. Contradictory terms
       // (`calories:=300 calories:=400`) survive as an unsatisfiable range and
       // SQLite answers zero rows — the filter is never silently dropped.
       final lower = range.lower;
       if (lower != null) {
-        conditions.add(lower.inclusive ? _caloriesGte : _caloriesGt);
-        params.add(lower.value);
+        conditions.add(_caloriesGte);
+        params.add(lower);
       }
       final upper = range.upper;
       if (upper != null) {
-        conditions.add(upper.inclusive ? _caloriesLte : _caloriesLt);
-        params.add(upper.value);
+        conditions.add(_caloriesLt);
+        params.add(upper);
       }
     }
     if (favoritesOnly) {
@@ -3280,61 +3280,44 @@ class SaltDatabase {
   }
 }
 
-/// One end of a calories range: a threshold and whether it is inclusive.
-///
-/// `value` is non-nullable on purpose — "no bound" is the absence of the
-/// whole record, never a null inside one, so a filter can never be turned
-/// off by a missing value, and a nullable [CaloriesNode.value] would stop
-/// compiling here rather than start returning unfiltered rows.
-typedef _CaloriesBound = ({num value, bool inclusive});
-
 /// Collapses ANDed calories [nodes] to at most one lower and one upper bound.
 ///
 /// A conjunction over one numeric column is an interval: repeats of an
 /// operator reduce to the tightest bound (`c < 300 AND c < 500` is
-/// `c < 300`), and `=` is simply both bounds at once (`c = 300` is
-/// `c >= 300 AND c <= 300`). Contradictions need no special case — they come
-/// out as an empty interval (`c >= 400 AND c <= 300`), which matches nothing.
-({_CaloriesBound? lower, _CaloriesBound? upper}) _caloriesRange(
-  List<CaloriesNode> nodes,
-) {
-  _CaloriesBound? lower;
-  _CaloriesBound? upper;
+/// `c < 300`), and `=` is simply both bounds at once. Contradictions need no
+/// special case — they come out as an empty interval, which matches nothing.
+///
+/// Run 095 U16: every operator compares the figure a tile prints, round(c)
+/// (`.round()`: half up for c >= 0) — `calories:=14` missed a recipe stored
+/// at 14.01. As half-integer edges on the bare column, so the index still
+/// range-scans: round(c) >= ceil(v) ⇔ c >= ceil(v) - ½, and round(c) <=
+/// floor(v) ⇔ c < floor(v) + ½ — so a lower bound is always inclusive and
+/// an upper one always exclusive. A bound is null only when the query asked
+/// for none on that side; it is never null for any other reason, so a filter
+/// can never be turned off by a missing value.
+({double? lower, double? upper}) _caloriesRange(List<CaloriesNode> nodes) {
+  double? lower;
+  double? upper;
   for (final node in nodes) {
-    final value = node.value;
-    switch (node.op) {
-      case CaloriesOp.lt:
-        upper = _tighterUpper(upper, (value: value, inclusive: false));
-      case CaloriesOp.lte:
-        upper = _tighterUpper(upper, (value: value, inclusive: true));
-      case CaloriesOp.gt:
-        lower = _tighterLower(lower, (value: value, inclusive: false));
-      case CaloriesOp.gte:
-        lower = _tighterLower(lower, (value: value, inclusive: true));
-      case CaloriesOp.eq:
-        lower = _tighterLower(lower, (value: value, inclusive: true));
-        upper = _tighterUpper(upper, (value: value, inclusive: true));
+    final value = node.value.toDouble();
+    final up = value.ceilToDouble() - 0.5;
+    final down = value.floorToDouble() + 0.5;
+    final (atLeast, below) = switch (node.op) {
+      CaloriesOp.lt => (null, up),
+      CaloriesOp.lte => (null, down),
+      CaloriesOp.gt => (down, null),
+      CaloriesOp.gte => (up, null),
+      CaloriesOp.eq => (up, down),
+    };
+    if (atLeast != null) {
+      lower = lower == null ? atLeast : math.max(lower, atLeast);
+    }
+    if (below != null) {
+      upper = upper == null ? below : math.min(upper, below);
     }
   }
   return (lower: lower, upper: upper);
 }
-
-/// The stricter of two lower bounds: the larger value, and on a tie the
-/// exclusive one (`> 300` admits less than `>= 300`).
-_CaloriesBound _tighterLower(_CaloriesBound? current, _CaloriesBound other) =>
-    current == null ||
-        other.value > current.value ||
-        (other.value == current.value && !other.inclusive)
-    ? other
-    : current;
-
-/// The stricter of two upper bounds: the smaller value, exclusive on a tie.
-_CaloriesBound _tighterUpper(_CaloriesBound? current, _CaloriesBound other) =>
-    current == null ||
-        other.value < current.value ||
-        (other.value == current.value && !other.inclusive)
-    ? other
-    : current;
 
 /// A row from the `users` table. `passwordHash` is a secret — never log it.
 class UserRow {

@@ -72,6 +72,15 @@ class _LogsTabState extends State<LogsTab> {
   String? _error;
   bool _loading = true;
 
+  /// The newest [_load]'s number: an older load's answer (or error) is
+  /// dropped, so the records always answer the filters the controls show —
+  /// a full-history scan can land after the quick tail asked after it.
+  int _request = 0;
+
+  /// Loads not yet answered. A Live tick is skipped while one is, so Live
+  /// polls never stack.
+  int _inFlight = 0;
+
   @override
   void initState() {
     super.initState();
@@ -92,6 +101,8 @@ class _LogsTabState extends State<LogsTab> {
     // the cheap tail. Using the same rule for polls and explicit fetches keeps
     // a filtered Live view from collapsing to just the tail on the next poll.
     final full = _level.isNotEmpty || _logger.isNotEmpty || _query.isNotEmpty;
+    final request = ++_request;
+    _inFlight++;
     try {
       final page = await context.read<LogsRepository>().getLogs(
         level: _level,
@@ -99,7 +110,7 @@ class _LogsTabState extends State<LogsTab> {
         query: _query,
         fullScan: full,
       );
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _page = page;
         _error = null;
@@ -111,11 +122,13 @@ class _LogsTabState extends State<LogsTab> {
         if (_pageIndex > maxIndex) _pageIndex = maxIndex;
       });
     } on RepositoryException catch (exception) {
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _error = exception.message;
         _loading = false;
       });
+    } finally {
+      _inFlight--;
     }
   }
 
@@ -135,11 +148,23 @@ class _LogsTabState extends State<LogsTab> {
     _reload();
   }
 
+  /// What Enter in the search box does: its text, trimmed, becomes the
+  /// search (a search of only spaces is none, and asks for no full scan),
+  /// and the records reload. Refresh does the same; turning Live on and
+  /// Download do it first where the box no longer shows the search.
+  void _submitSearch() {
+    _query = _search.text.trim();
+    _reload();
+  }
+
   void _toggleLive() {
     setState(() => _live = !_live);
     _pollTimer?.cancel();
     if (_live) {
-      _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) => _load());
+      if (_search.text.trim() != _query) _submitSearch();
+      _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+        if (_inFlight == 0) _load();
+      });
     }
   }
 
@@ -147,6 +172,7 @@ class _LogsTabState extends State<LogsTab> {
   /// cap) as a download. The server sets a `Content-Disposition` filename, so
   /// launching the URL saves a file rather than navigating.
   Future<void> _download() async {
+    if (_search.text.trim() != _query) _submitSearch();
     final url = context.read<LogsRepository>().downloadUrl(
       level: _level,
       logger: _logger,
@@ -204,8 +230,11 @@ class _LogsTabState extends State<LogsTab> {
           _errorBox(_error!)
         else if (page != null)
           _records(page),
-        if (page != null && page.items.isNotEmpty) _pager(page),
-        if (page != null) ...[
+        // The pager and the count belong to the records: not drawn under
+        // the error box that replaces them.
+        if (_error == null && page != null && page.items.isNotEmpty)
+          _pager(page),
+        if (_error == null && page != null) ...[
           const SizedBox(height: 10),
           Text(
             '${page.items.length} record'
@@ -376,17 +405,14 @@ class _LogsTabState extends State<LogsTab> {
                 }
               },
             ),
-            onSubmit: (value) {
-              setState(() => _query = value);
-              _reload();
-            },
+            onSubmit: (_) => _submitSearch(),
           ),
         );
         final live = SizedBox(height: height, child: _liveToggle());
         final refresh = SizedBox(
           height: height,
           child: FButton.icon(
-            onPress: _reload,
+            onPress: _submitSearch,
             child: const Icon(FLucideIcons.refreshCw, size: 18),
           ),
         );

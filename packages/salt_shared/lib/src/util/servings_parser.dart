@@ -43,11 +43,16 @@ const Map<String, int> _numberWords = {
 /// `SERVES 6`, `SERVES 6 TO 8`, `SERVES 4-6`, `SERVES 4–6`,
 /// `SERVES ABOUT 20`, `SERVING 6`, `ENOUGH TO SERVE 4 TO 6` — anywhere in
 /// the string. Deliberately does not match the noun `SERVINGS` (handled by
-/// [_servingsNoun]).
+/// [_servingsNoun]). A colon after the head word reads as the space does
+/// ([_headGap]: `Serves: 4`, Run 095 U13).
 final RegExp _servesRe = RegExp(
-  '\\bSERV(?:ES|ING|E)\\b\\s+(?:ABOUT\\s+)?($_num)'
+  '\\bSERV(?:ES|ING|E)\\b$_headGap(?:ABOUT\\s+)?($_num)'
   '(?:(?:\\s+TO\\s+|\\s*[–-]\\s*)($_num))?',
 );
+
+/// What follows a head word (`SERVES`, `MAKES`): whitespace, a colon read
+/// as a space (Run 095 U13: `Serves: 4`, `Makes: 12 muffins` read no count).
+const String _headGap = '[\\s:]+';
 
 /// Strips leading/trailing punctuation from a whitespace token, keeping
 /// letters, digits, vulgar fractions, and interior punctuation
@@ -59,7 +64,7 @@ final RegExp _tokenTrim = RegExp(
 /// `MAKES [ABOUT] [ENOUGH FOR] <count> [TO <count>] [DOZEN] ...` where
 /// `<count>` is a number (`24`, `1½`, `¼`) or a number word (`FORTY`).
 final RegExp _makesRe = RegExp(
-  '\\bMAKES\\s+(?:ABOUT\\s+)?(?:ENOUGH\\s+FOR\\s+)?($_num|[A-Z]+)'
+  '\\bMAKES$_headGap(?:ABOUT\\s+)?(?:ENOUGH\\s+FOR\\s+)?($_num|[A-Z]+)'
   '(?:\\s+TO\\s+($_num|[A-Z]+))?(\\s+DOZEN\\b)?',
 );
 
@@ -131,17 +136,20 @@ const Map<String, String> yieldUnitWords = {
 };
 
 /// The yield clause of [servings]: the text up to its first `,` or `;`,
-/// trimmed; null unless it starts with `MAKES ` in any case.
+/// trimmed; null unless it starts with `MAKES ` (or `MAKES:`, [_headGap])
+/// in any case.
 String? yieldClauseOf(String? servings) {
   final clause = (servings ?? '').split(RegExp('[,;]')).first.trim();
-  return clause.toUpperCase().startsWith('MAKES ') ? clause : null;
+  return _yieldHead.hasMatch(clause) ? clause : null;
 }
+
+final RegExp _yieldHead = RegExp('^MAKES$_headGap', caseSensitive: false);
 
 /// The cookbook's yield words — the clause less `MAKES`, lower-cased
 /// ("MAKES ABOUT 2 POUNDS (4 CUPS)" → "about 2 pounds (4 cups)"); null
 /// without a clause.
 String? yieldWordsOf(String? servings) =>
-    yieldClauseOf(servings)?.substring(6).trim().toLowerCase();
+    yieldClauseOf(servings)?.replaceFirst(_yieldHead, '').trim().toLowerCase();
 
 /// The unit the yield clause names: its first whitespace token equal to a
 /// [yieldUnitWords] key or value, as the key ("FOUR 1-CUP JARS" → jar);
@@ -320,7 +328,7 @@ const Map<String, double> _shareG = {
 /// A yield's measure: `MAKES [ABOUT] q [TO q] UNIT` (the upper bound of a
 /// range — the standing range ruling). Unrounded, unlike [parseYieldCount].
 final RegExp _yieldMeasure = RegExp(
-  '\\bMAKES\\s+(?:ABOUT\\s+)?($_num)(?:\\s+TO\\s+($_num))?\\s+'
+  '\\bMAKES$_headGap(?:ABOUT\\s+)?($_num)(?:\\s+TO\\s+($_num))?\\s+'
   '(TEASPOONS?|TABLESPOONS?|CUPS?|PINTS?|QUARTS?|GALLONS?|OUNCES?|POUNDS?|'
   'GRAMS?)\\b',
 );

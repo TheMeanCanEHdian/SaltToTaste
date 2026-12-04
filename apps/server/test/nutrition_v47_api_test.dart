@@ -369,6 +369,35 @@ void main() {
         expect(bulkScopeIds(db, BulkScope.stale), isEmpty);
       });
 
+      test("the offer counts the reach's RECIPES as the receipt does: the "
+          'four butter sections are one host (Run 095 U25)', () async {
+        await cachedFood(db, provider, 171331);
+        await storeAndCompute([_corn, _crab]);
+        await pick(_corn, 0, _corn, _oldBayButter);
+        // The same STATED SYNTHESIZED pick as above, without apply_to_all:
+        // the line's offer is then read on 173410, as the apply reaches.
+        Recipe basil() =>
+            routeRecipeOf(db, stored(_corn), 'Basil and Lemon Butter');
+        final line = rowAt(basil().id, 0);
+        await applyMatchOverride(db, provider, basil(), 0, {
+          'raw': line.raw,
+          'fdc_id': 173410,
+        });
+        final offer =
+            ((await matchesBody(db, provider, basil()))['items']! as List)
+                .cast<Map<String, Object?>>()
+                .singleWhere((item) => item['position'] == 0);
+        expect((offer['others'], offer['others_lines']), (1, 4));
+        final receipt = appliedJson(
+          (await applyMatchOverride(db, provider, basil(), 0, {
+            'raw': line.raw,
+            'fdc_id': 173410,
+            'apply_to_all': true,
+          }))!,
+        );
+        expect((receipt['recipes'], receipt['lines']), (1, 4));
+      });
+
       // RE-PIN (M47 batch, v49 Q23 (a)): the red curry paste lines carry no
       // record (no_match), so the group promises nothing and the decision
       // is a person's PICK of "Beef curry" (2706388, the record v48's engine

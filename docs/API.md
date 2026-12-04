@@ -209,7 +209,11 @@ temporary password with `must_change_password`: until the user calls
   `h/x#` or holding `%FF` → bare 400; a `Host` / `X-Forwarded-Host` holding
   `?` or `#` with no `/` before it (an empty path) → bare 500; a malformed
   `X-Forwarded-Proto` (`ht tp`; a comma LIST from chained proxies in ONE
-  line) → bare 500, `http:` → bare 400. Not changed: `main.dart`'s bind and
+  line) → bare 500, `http:` → bare 400. Run 095 U52 (2026-12-04), the same
+  class, measured in-process: a `Host` or an `X-Forwarded-Host` whose port
+  is no number (`a:b`) or whose bracket never closes (`[::1`) → bare 500
+  with a stderr stack — shelf_io builds the request before any handler
+  runs, so no middleware of ours sees it. Not changed: `main.dart`'s bind and
   `run()` stay; owning the listen loop was put to the owner and RULED
   2026-11-16: LEFT as documented — no code; a checklist item for the first
   real deployment.)
@@ -288,7 +292,10 @@ off the serving isolate. Plain listing (no `q`) is not limited.
 `ingredient:`, `direction:`, `note:` bind the single word or quoted phrase
 after them; unscoped terms search everything (including the "why this
 works" background prose). `calories:<400` (also `<=`, `>`, `>=`, `=`)
-filters by computed calories per serving, forces calorie-ascending order,
+filters by computed calories per serving — compared as the whole number a
+tile prints, the stored figure rounded half up (Run 095 U16: `calories:=14`
+finds a recipe stored at 14.01; the sort still reads the stored figure) —
+forces calorie-ascending order,
 and may only be combined with `and`; recipes without computed nutrition
 never match. User terms are compiled into FTS5 as quoted literals;
 MATCH syntax cannot be injected.
@@ -319,7 +326,10 @@ editable keys `title` (required), `servings`, `category`, `tags`, `times`,
 Server-owned fields are generated: id `manual-<yyyymmdd>-<slug>`, slug from
 the title (uniqued; since v111 Y5 CUT to 190 characters, a trailing `-`
 trimmed — a 250-character title is legal and its id is at most 209, so every
-file name derived from it fits 255 bytes), `schema_version`, `serves`
+file name derived from it fits 255 bytes; Run 095 U54: a title whose letters
+or digits are all of a script the slug does not fold — "Борщ", "麻婆豆腐" —
+gets the base `recipe`, uniqued as any other; a title with no letter or
+digit of any script is a 422), `schema_version`, `serves`
 (parsed from `servings`);
 steps are renumbered sequentially; tags are lowercased and de-duplicated.
 The canonical YAML is exported to `library/my-recipes/recipes/<id>.yaml`.
@@ -463,7 +473,12 @@ scan (also runs at every server start). Report fields: `started_at`,
 `skipped` (`[{file, reason}]`), `conflict_files`, and — only when > 0 —
 `export_failed` (int, v111 Y5: missing exports the self-heal could not write,
 e.g. an id from before v111 over the file-name limit; the scan goes on, the
-report is persisted, ONE SEVERE record per scan names up to 8 ids). A
+report is persisted, ONE SEVERE record per scan names up to 8 ids; Run 095
+U55: it also counts a hand-edited or new file that was imported — its row
+stored, listed in `added` / `updated_from_disk` — but could not be rewritten
+in canonical form (an unwritable directory, a full disk): one WARNING per
+file, the scan goes on, and the next scan reads that file again and retries
+the rewrite). A
 library file named by an id over 218 characters is skipped
 (`unsafe file name`), as an import of such an `id:` fails (v111 Y5) —
 including the own file of a row stored before v111 with such an id, which
@@ -761,7 +776,8 @@ file **wins** (imported, then normalized back to canonical form), a
 malformed file is skipped with a reason (the database version stays), a
 missing export is re-materialized, and a hand-dropped new file is imported.
 → `200 {"last_scan": {…}}` — also when a missing export cannot be written
-(`export_failed`, v111 Y5; it was a 500 that left the report unpersisted).
+(`export_failed`, v111 Y5; it was a 500 that left the report unpersisted)
+or a hand edit cannot be rewritten in canonical form (Run 095 U55).
 
 ### `GET | POST /api/v1/backups` (admin; POST full scope)
 
@@ -1064,7 +1080,9 @@ key set and FDA Daily Values match the legacy app's panel.
 
 ### `PUT /api/v1/recipes/{idOrSlug}/nutrition` (admin, full scope)
 
-`{serving_basis}` (1–1000) — change the per-serving divisor: PURE
+`{serving_basis}` (a whole number 1–1000; anything else — a fraction too,
+since Run 095 U11: `1.9` was stored as 1 — is `422 validation` "'serving_basis'
+must be a whole number between 1 and 1000.") — change the per-serving divisor: PURE
 ARITHMETIC over the stored per-recipe totals (v27, RULE A; migration 015
 stores them unrounded beside the per-serving label, which is those totals
 divided by the basis when written). No row, food or cache is read and no
@@ -1370,6 +1388,10 @@ child sections only.
 - **Reach** (S9 (a)): a section pick is line-local — a section child
   reaches nothing and a row routed to a section is never reached, so
   `others` / `others_lines` are 0 on a section row and no apply offer shows.
+  Since Run 095 U25 (2026-12-04) `others` counts RECIPES as the apply's
+  receipt does — the lines of a recipe's sections count under that recipe —
+  so the offer and the receipt name the same number (they read "in 52
+  recipes", then "Applied to 50"); `others_lines` is unchanged.
 - **Identity across a retitle** (S15 (a), a one-way consequence of the key):
   a host saved with a section retitled or removed drops that key's rows,
   stamp and layout; every person's pick of it (stored on the parent) then
@@ -23672,6 +23694,8 @@ The 422s, each before anything is written:
 | a food pick with no grams typed, or a recipe, on a not-routed reference line (S14; A10 a's amount-bearing alternative excepted) | `This line is made from a recipe that is not counted yet — skip the line if the recipe is made without it.` |
 | `apply_to_all` on a held reference line (a LINE hold) | `A held recipe line is decided in this recipe only.` |
 | `apply_to_all` on a routed row with no recipe decision in the request | `'apply_to_all' needs a recipe decision in this request — choose a recipe (child) or confirm the current one.` |
+| `confirmed` / `skipped` present and not a JSON boolean (`"true"`, `1`; Run 095 U53 — answered 200 with nothing done) | `'confirmed' must be true or false.` / `'skipped' must be true or false.` |
+| `fdc_id` not a finite whole number in 1…2147483647 (`1e400` was a 500, `170931.9` stored 170931; Run 095 U51) | `'fdc_id' must be a positive whole number.` |
 
 (The not-routed and the needs-a-recipe-decision texts are new beside the
 design's list; the owner may reword any.) `apply_to_all` on a ROUTED row —
@@ -24456,7 +24480,11 @@ the endpoint is unauthenticated and grants admin, and checking a code costs
 only a SHA-256, so it would otherwise be the cheapest thing in the API to
 guess at. Only a SHA-256 digest of the code is stored, so the printed line
 is the only place it can be read. Safe to run against a live server (no
-restart needed). Exit codes: 0 ok, 64 usage.
+restart needed). It never migrates: a database at an older schema than this
+build's (a running older build) is left untouched — one stderr line names
+both schema versions and says to run the recover of the build that is
+running, or to upgrade first (Run 095 U48). Exit codes: 0 ok, 1 older
+schema, 64 usage.
 
 `dart run salt_server:import <source-root> [--data-dir=PATH] [--legacy]` —
 bulk-imports a Recipe Extraction source root (`source.yaml`,

@@ -391,7 +391,9 @@ Future<Map<String, Object?>> matchesBody(
       // an apply-to-all from here would reach — and how many lines that is.
       // The own recipe only through a line its decision PUT could not
       // settle (v102, M98: a FOOD failure, or a decision unusable there).
-      'others': {for (final other in reach) other.recipeId}.length,
+      // RECIPES as the receipt counts them (v47 F3): a section is its
+      // host's (Run 095 U25: "in 52 recipes", then "Applied to 50").
+      'others': {for (final other in reach) hostOf(other.recipeId)}.length,
       'others_lines': reach.length,
       // The words FDC is asked for this line's candidates (after the
       // matcher's rewrites — "spices pepper black" for a pepper line), and
@@ -590,6 +592,14 @@ Future<AppliedToOthers?> applyMatchOverride(
   final child = body['child'];
   final section = body['section'];
   final share = body['share'];
+  // A flag of another type ("true", 1) matched no verb and answered 200
+  // with nothing done (Run 095 U53).
+  for (final flag in const ['confirmed', 'skipped']) {
+    final value = body[flag];
+    if (value != null && value is! bool) {
+      throw ValidationException("'$flag' must be true or false.");
+    }
+  }
   // The hold's ONE action table (RULE A v28, salt_shared `holdActions`;
   // Run 058 O7/S13, Opus critic 2): a decision the line's hold does not
   // accept is refused before anything is written — a confirm or typed
@@ -810,8 +820,12 @@ Future<AppliedToOthers?> applyMatchOverride(
           clearParts: true,
         );
   } else if (fdcId != null) {
-    if (fdcId is! num || fdcId <= 0) {
-      throw const ValidationException("'fdc_id' must be a positive number.");
+    // A finite whole id in FDC's int range: 1e400 threw on toInt() (a
+    // 500) and 170931.9 was truncated to 170931 (Run 095 U51).
+    if (fdcId is! num || fdcId % 1 != 0 || fdcId <= 0 || fdcId > 0x7fffffff) {
+      throw const ValidationException(
+        "'fdc_id' must be a positive whole number.",
+      );
     }
     // S14: a line made from a recipe takes no food — the sub-recipe gate
     // would derive a bare pick to 0 g, a silent no-op — unless its " or "

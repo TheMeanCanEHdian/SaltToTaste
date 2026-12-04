@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -6,6 +8,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:salt_app/core/api/logs_repository.dart';
+import 'package:salt_app/core/api/recipe_repository.dart'
+    show RepositoryException;
 import 'package:salt_app/core/theme/salt_theme.dart';
 import 'package:salt_app/core/util/timestamps.dart';
 import 'package:salt_app/core/widgets/salt_badge.dart';
@@ -473,6 +477,154 @@ void main() {
     expect(find.text('Page 2 of 3'), findsOneWidget);
     expect(find.text('Showing 51–100 of 124'), findsOneWidget);
   });
+
+  // The requests themselves: which answer is drawn, when the tab asks, and
+  // with what search. Over [_HeldLogs], whose answers land when the test
+  // gives them.
+
+  testWidgets('an older answer that lands after a newer one is dropped, an '
+      'error too: the records answer the filter the controls show', (
+    tester,
+  ) async {
+    final repository = _HeldLogs();
+    await _pump(tester, repository, 773, 1);
+    repository.answer(0, _entries);
+    await _land(tester);
+
+    // Error (a full-history scan, slow), then All (the tail, quick): the
+    // tail answers first, the scan last.
+    await tester.tap(find.text('Error'));
+    await tester.pump();
+    await tester.tap(find.text('All'));
+    await tester.pump();
+    expect(repository.calls.length, 3);
+    repository.answer(2, _entries);
+    await _land(tester);
+    repository.answer(1, _entries.sublist(0, 3));
+    await _land(tester);
+    expect(_footer(124), findsOneWidget);
+    expect(_footer(3), findsNothing);
+
+    // The same with an error that lands last.
+    await tester.tap(find.text('Warn'));
+    await tester.pump();
+    await tester.tap(find.text('All'));
+    await tester.pump();
+    repository.answer(4, _entries);
+    await _land(tester);
+    repository.calls[3].answer.completeError(
+      const RepositoryException('The server did not answer.'),
+    );
+    await _land(tester);
+    expect(find.text('The server did not answer.'), findsNothing);
+    expect(_footer(124), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a Live poll waits for the load in flight, and a search of '
+      'only spaces is no search', (tester) async {
+    final repository = _HeldLogs();
+    await _pump(tester, repository, 773, 1);
+    repository.answer(0, _entries);
+    await _land(tester);
+
+    await tester.tap(find.text('Live'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    expect(repository.calls.length, 2); // the first poll, unanswered
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 3));
+    expect(repository.calls.length, 2); // no poll stacked on it
+    repository.answer(1, _entries);
+    await _land(tester);
+    await tester.pump(const Duration(seconds: 3));
+    expect(repository.calls.length, 3); // answered: the next poll goes
+    repository.answer(2, _entries);
+    await tester.tap(find.text('Live'));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.enterText(_searchBox(tester), '   ');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(repository.calls.last.query, '');
+    expect(repository.calls.last.fullScan, isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a failed Live poll draws the error box with no pager and no '
+      'record count under it', (tester) async {
+    final repository = _HeldLogs();
+    await _pump(tester, repository, 773, 1);
+    repository.answer(0, _entries);
+    await _land(tester);
+    await tester.tap(find.text('Next'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Showing 51–100 of 124'), findsOneWidget);
+
+    await tester.tap(find.text('Live'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    repository.calls.last.answer.completeError(
+      const RepositoryException("Couldn't reach the server."),
+    );
+    await _land(tester);
+    expect(find.text("Couldn't reach the server."), findsOneWidget);
+    expect(find.text('Showing 51–100 of 124'), findsNothing);
+    expect(find.text('Prev'), findsNothing);
+    expect(find.text('Next'), findsNothing);
+    expect(find.textContaining('from the persisted log'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Refresh, turning Live on and Download search the text the box '
+      'shows, as Enter does', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (call) async => true,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        null,
+      ),
+    );
+    final repository = _HeldLogs();
+    await _pump(tester, repository, 773, 1);
+    repository.answer(0, _entries);
+    await _land(tester);
+
+    // Typed, not submitted: Refresh searches it, trimmed.
+    await tester.enterText(_searchBox(tester), ' backup ');
+    await tester.pump();
+    await tester.tap(find.byIcon(FLucideIcons.refreshCw));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(repository.calls.length, 2);
+    expect(repository.calls.last.query, 'backup');
+    expect(repository.calls.last.fullScan, isTrue);
+    repository.answer(1, _entries);
+    await _land(tester);
+
+    // Live: the box's new text is searched at once.
+    await tester.enterText(_searchBox(tester), 'nutrition');
+    await tester.pump();
+    await tester.tap(find.text('Live'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(repository.calls.length, 3);
+    expect(repository.calls.last.query, 'nutrition');
+    repository.answer(2, _entries);
+    await tester.tap(find.text('Live'));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Download: the file and the records both match the box.
+    await tester.enterText(_searchBox(tester), 'proxy');
+    await tester.pump();
+    await tester.tap(find.byIcon(FLucideIcons.download));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(repository.downloads, ['proxy']);
+    expect(repository.calls.length, 4);
+    expect(repository.calls.last.query, 'proxy');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }
 
 /// One toolbar frame: the [pane] and text [scale], and what is drawn there —
@@ -799,5 +951,66 @@ class _FakeLogs extends LogsRepository {
         'search',
       ],
     );
+  }
+}
+
+/// Lets an answer just given land and its frame draw: an error answer
+/// takes a second frame.
+Future<void> _land(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump();
+}
+
+/// The footer that counts [records].
+Finder _footer(int records) =>
+    find.textContaining('$records records from the persisted log');
+
+/// The search box's own text field, whatever it holds.
+Finder _searchBox(WidgetTester tester) => find.descendant(
+  of: find.byWidgetPredicate(
+    (widget) =>
+        widget is FTextField && widget.hint == 'Search message or request id',
+  ),
+  matching: find.byType(EditableText),
+);
+
+/// A repository whose answers land when the test gives them: each call's
+/// filters and its answer, in order; and each download's search.
+class _HeldLogs extends LogsRepository {
+  _HeldLogs() : super(Dio());
+
+  final calls =
+      <
+        ({
+          String? level,
+          String? query,
+          bool fullScan,
+          Completer<LogsPage> answer,
+        })
+      >[];
+  final downloads = <String?>[];
+
+  /// Answers call [index] with [items].
+  void answer(int index, List<LogEntry> items) => calls[index].answer.complete(
+    LogsPage(items: items, loggers: const ['backup', 'http', 'nutrition']),
+  );
+
+  @override
+  Future<LogsPage> getLogs({
+    String? level,
+    String? logger,
+    String? query,
+    int limit = 300,
+    bool fullScan = false,
+  }) {
+    final answer = Completer<LogsPage>();
+    calls.add((level: level, query: query, fullScan: fullScan, answer: answer));
+    return answer.future;
+  }
+
+  @override
+  Uri downloadUrl({String? level, String? logger, String? query}) {
+    downloads.add(query);
+    return super.downloadUrl(level: level, logger: logger, query: query);
   }
 }

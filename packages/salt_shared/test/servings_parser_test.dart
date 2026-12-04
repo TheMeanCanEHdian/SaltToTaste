@@ -233,6 +233,18 @@ void main() {
       expectServes('SERVES 4 - 6', 4, 6);
     });
 
+    test('a colon after the head word reads as the space (Run 095 U13)', () {
+      expectServes('Serves: 4', 4, 4);
+      expectServes('SERVES: 6 TO 8', 6, 8);
+      expectServes('Serves:4', 4, 4);
+      expectServes('SERVES :4', 4, 4);
+      expectYield('MAKES:12 MUFFINS', 12, 12);
+      expectYield('Makes: 12 muffins', 12, 12);
+      expect(wholeYieldCount('Makes: 12 muffins'), 12);
+      expect(yieldWordsOf('Makes: 12 muffins'), '12 muffins');
+      expect(yieldMeasureOf('MAKES: 2 CUPS'), (quantity: 2.0, unit: 'cup'));
+    });
+
     test('DOZEN multiplies before rounding', () {
       expectYield('MAKES 1½ DOZEN COOKIES', 18, 18);
       expectYield('MAKES 2 DOZEN COOKIES', 24, 24);

@@ -55,9 +55,10 @@ Future<Response> onRequest(RequestContext context, String rawId) async {
   }
   final body = await readJsonBody(context.request);
   final basis = body['serving_basis'];
-  if (basis is! num || basis < 1 || basis > 1000) {
+  // A fraction was truncated (1.9 stored 1, a per-batch label; Run 095 U11).
+  if (basis is! num || basis % 1 != 0 || basis < 1 || basis > 1000) {
     throw const ValidationException(
-      "'serving_basis' must be a number between 1 and 1000.",
+      "'serving_basis' must be a whole number between 1 and 1000.",
     );
   }
   if (db.nutritionFor(found.recipe.id) == null) {
