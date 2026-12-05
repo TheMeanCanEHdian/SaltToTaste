@@ -3,7 +3,8 @@ import 'package:logging/logging.dart';
 import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/exceptions.dart';
-import 'package:salt_server/src/nutrition/engine.dart' show saveRecipe;
+import 'package:salt_server/src/nutrition/engine.dart'
+    show cardLabelsOf, saveRecipe, syncCardFigures;
 import 'package:salt_server/src/services/library_io.dart';
 import 'package:salt_server/src/services/slugify.dart';
 import 'package:salt_shared/salt_shared.dart';
@@ -255,7 +256,13 @@ void deleteRecipe(
     throw NotFoundException('recipe not found: $key');
   }
   beforeDestructive?.call();
-  db.deleteRecipe(existing.id);
+  // Run 095 S2: a deleted library child leaves its readers stale (their
+  // `child_stamp` names a label no longer there) — their figures go too.
+  db.transaction(() {
+    final labels = cardLabelsOf(db, existing.id);
+    db.deleteRecipe(existing.id);
+    syncCardFigures(db, labels);
+  });
   deleteExport(config, existing.sourceSlug, existing.id);
   _log.info('Deleted recipe ${existing.id}');
 }

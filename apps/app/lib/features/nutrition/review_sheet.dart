@@ -95,7 +95,12 @@ class _ReviewSheetState extends State<_ReviewSheet>
     final matches = state.matches;
     // An apply-to-all in flight walks every other recipe; a decision made on
     // another row meanwhile would race its receipt.
-    final busy = state.overridingPosition != null || state.applying;
+    // A "stop using it" (Run 095 U30) re-matches other recipes as an apply
+    // does: the rows wait for it alike.
+    final busy =
+        state.overridingPosition != null ||
+        state.applying ||
+        state.withdrawing != null;
     // The row that just raised an offer (or holds its receipt) may have moved
     // into a collapsed group by the very decision that raised it.
     final spotlight = state.offer?.position ?? state.applied?.position;
@@ -210,6 +215,7 @@ class _ReviewSheetState extends State<_ReviewSheet>
                   offer: null,
                   applied: receipt,
                   applying: state.applying,
+                  withdrawn: state.withdrawn,
                   onApply: () {},
                   onDismiss: () {},
                   onDismissReceipt: context
@@ -624,22 +630,36 @@ class _MatchRowState extends State<_MatchRow> {
                 buildWhen: (previous, current) =>
                     previous.offer != current.offer ||
                     previous.applied != current.applied ||
-                    previous.applying != current.applying,
+                    previous.applying != current.applying ||
+                    previous.withdrawing != current.withdrawing ||
+                    previous.withdrawn != current.withdrawn,
                 builder: (context, state) {
                   final offer = offerIsFor(state.offer, m) ? state.offer : null;
                   final receipt = receiptIsFor(state.applied, m)
                       ? state.applied
                       : null;
-                  if (offer == null && receipt == null) {
+                  final running = withdrawingFrom(state, m);
+                  if (offer == null && receipt == null && running == null) {
                     return const SizedBox.shrink();
                   }
                   final cubit = context.read<NutritionCubit>();
+                  final decision = m.decision;
                   return Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: ApplyToAllStrip(
                       offer: offer,
                       applied: receipt,
                       applying: state.applying,
+                      withdrawn: state.withdrawn,
+                      withdrawing: running,
+                      decision: decision,
+                      onStopUsing: decision == null
+                          ? null
+                          : () => cubit.stopUsingDecision(
+                              m.position,
+                              raw: m.raw,
+                              lines: decision.lines,
+                            ),
                       onApply: cubit.applyToAll,
                       onDismiss: cubit.dismissOffer,
                       onDismissReceipt: cubit.dismissReceipt,
@@ -655,9 +675,13 @@ class _MatchRowState extends State<_MatchRow> {
                 // admin's work as if it had saved (review B5).
                 BlocListener<NutritionCubit, NutritionState>(
                   listenWhen: (previous, current) =>
-                      previous.overridingPosition == m.position &&
-                      current.overridingPosition == null &&
-                      current.error == null,
+                      (previous.overridingPosition == m.position &&
+                          current.overridingPosition == null &&
+                          current.error == null) ||
+                      // Its note's "Stop using it on …" (Run 095 U30 A4):
+                      // the strip under the row takes over.
+                      (withdrawingFrom(previous, m) == null &&
+                          withdrawingFrom(current, m) != null),
                   listener: (context, _) => setState(() => _fixOpen = false),
                   child: m.child != null
                       ? RecipeFixPanel(

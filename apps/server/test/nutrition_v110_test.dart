@@ -4,6 +4,8 @@
 // without SALT_CORPUS_DIR, and every corpus read sits inside a test body
 // (the loader never reads the corpus).
 // ignore_for_file: lines_longer_than_80_chars
+import 'dart:convert';
+
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/exceptions.dart';
 import 'package:salt_server/src/handlers/nutrition_handlers.dart';
@@ -405,10 +407,18 @@ void x2() {
       // Measured on the tip: fresh after the confirm's PUT, stale after
       // the compute (both at the skipped line's 591.13).
       expect(nutritionIsFresh(db, r), confirm, reason: '$confirm');
+      final label = db.nutritionFor(r.id)!;
       expect(
-        db.nutritionFor(r.id)!.caloriesPerServing,
+        ((jsonDecode(label.nutrientsJson) as Map)['energy'] as Map)['amount'],
         // RE-PIN (M105 batch, v118): crispy-orange-beef|11 "2 tablespoons grated fresh ginger" on 169231 at the record's tsp 2.0 g, 15.97 → 12.00 g (−3.18 kcal ÷ 4 servings): 591.13 → 590.33.
         closeTo(590.33, 0.005),
+        reason: '$confirm',
+      );
+      // Re-pinned 2026-12-04 (Run 095 S2): the card's column read 590.33
+      // both times; the stale label (after the compute) now shows none.
+      expect(
+        label.caloriesPerServing,
+        confirm ? closeTo(590.33, 0.005) : isNull,
         reason: '$confirm',
       );
     }

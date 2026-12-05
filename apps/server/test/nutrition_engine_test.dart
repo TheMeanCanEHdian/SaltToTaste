@@ -642,13 +642,19 @@ void main() {
 
           // A 1/12 slice of a rich chocolate bundt cake: the ballpark is
           // 350–650 kcal. Tighter bounds would pin FDC data, not our math.
-          final calories = row.caloriesPerServing;
+          // Re-pinned 2026-12-04 (Run 095 S2): the card's column was read
+          // here; the two rows written straight to the table are underived
+          // (no derivation reached them), so the label reads stale and the
+          // card shows none — the label's own energy carries the bounds.
+          expect(db.hasUnderivedRows(bundt.id), isTrue);
+          expect(row.caloriesPerServing, isNull);
+          final perServing =
+              jsonDecode(row.nutrientsJson) as Map<String, dynamic>;
+          final calories = (perServing['energy'] as Map)['amount'] as num?;
           expect(calories, isNotNull);
           expect(calories, greaterThan(350));
           expect(calories, lessThan(650));
 
-          final perServing =
-              jsonDecode(row.nutrientsJson) as Map<String, dynamic>;
           final fat = perServing['fat'] as Map<String, dynamic>;
           final carbs = perServing['carbs'] as Map<String, dynamic>;
           expect((fat['amount'] as num).toDouble(), greaterThan(10));

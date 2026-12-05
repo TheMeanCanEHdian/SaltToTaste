@@ -444,7 +444,8 @@ void main() {
     test('U7 CHECK (Run 058 O17(e) made the rebase move computed_at for the '
         "review queue's fingerprint): the recipe-review report a basis PUT "
         'leaves is the report a FRESH scan builds — the scan reads status '
-        'and counts, never what a rebase writes', () async {
+        'and counts (and, since 2026-12-04, Run 095 U1, the grams), never '
+        'what a rebase writes', () async {
       Map<String, dynamic> report() =>
           buildRecipeReviewReport(db, page: 1, limit: 500).toMap();
       final first = report();

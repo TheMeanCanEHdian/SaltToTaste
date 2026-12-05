@@ -1,0 +1,7803 @@
+{
+ "piperade_picked": {
+  "items": [
+   {
+    "position": 0,
+    "raw": "6 tablespoons extra-virgin olive oil",
+    "item": "extra-virgin olive oil",
+    "line_amount": "6 tablespoon",
+    "kcal_per_100g": 884.0,
+    "portions": [
+     {
+      "amount": 100.0,
+      "unit": "milliliter",
+      "description": "",
+      "grams": 90.7,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "extra-virgin olive oil",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 748608,
+     "description": "Oil, olive, extra virgin",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 80.4697656,
+     "gram_source": "portion",
+     "gram_basis": "6 tablespoon · USDA portion · nutrients of \"Oil, olive, salad or cooking\"",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 748608,
+      "description": "Oil, olive, extra virgin",
+      "data_type": "Foundation",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 1,
+    "raw": "1 large onion, cut into ½-inch pieces",
+    "item": "large onion",
+    "line_amount": "1",
+    "kcal_per_100g": 38.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "onion",
+      "description": "Edible",
+      "grams": 143.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": "racc",
+      "description": null,
+      "grams": 85.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "onion",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 790646,
+     "description": "Onions, yellow, raw",
+     "data_type": "Foundation",
+     "confidence": 0.9366666666666666,
+     "grams": 150.0,
+     "gram_source": "piece",
+     "gram_basis": "1 × 150 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 790646,
+      "description": "Onions, yellow, raw",
+      "data_type": "Foundation",
+      "confidence": 0.9366666666666666
+     },
+     {
+      "fdc_id": 170000,
+      "description": "Onions, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 2709795,
+      "description": "Onions, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 790577,
+      "description": "Onions, red, raw",
+      "data_type": "Foundation",
+      "confidence": 0.9066666666666666
+     },
+     {
+      "fdc_id": 1104962,
+      "description": "Onions, white, raw",
+      "data_type": "Foundation",
+      "confidence": 0.9066666666666666
+     },
+     {
+      "fdc_id": 2707633,
+      "description": "Bread, onion",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 170008,
+      "description": "Onions, sweet, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.8866666666666667
+     },
+     {
+      "fdc_id": 170007,
+      "description": "Onions, welsh, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.8866666666666667
+     }
+    ]
+   },
+   {
+    "position": 2,
+    "raw": "1 large bay leaf",
+    "item": "large bay leaf",
+    "line_amount": "1",
+    "kcal_per_100g": 313.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp, crumbled",
+      "grams": 1.8,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp, crumbled",
+      "grams": 0.6,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "bay leaf",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 170917,
+     "description": "Spices, bay leaf",
+     "data_type": "SR Legacy",
+     "confidence": 0.8666666666666667,
+     "grams": 0.0,
+     "gram_source": "discarded",
+     "gram_basis": "removed and discarded (step 2) — counted as 0 g",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 170917,
+      "description": "Spices, bay leaf",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     }
+    ]
+   },
+   {
+    "position": 3,
+    "raw": "Salt and pepper",
+    "item": "Salt and pepper",
+    "line_amount": null,
+    "kcal_per_100g": 0.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "teaspoon",
+      "description": "",
+      "grams": 6.1,
+      "fill": null
+     }
+    ],
+    "others": 2,
+    "others_lines": 2,
+    "candidates_query": "salt and pepper",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 746775,
+     "description": "Salt, table, iodized",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 12.2,
+     "gram_source": "portion",
+     "gram_basis": "from steps 1, 3: ½ teaspoon + 1 teaspoon + ½ teaspoon (no amount on the line)",
+     "status": "overridden",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 4,
+    "raw": "4 garlic cloves, minced",
+    "item": "garlic cloves",
+    "line_amount": "4",
+    "kcal_per_100g": 143.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "racc",
+      "description": null,
+      "grams": 85.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "garlic cloves",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 1104647,
+     "description": "Garlic, raw",
+     "data_type": "Foundation",
+     "confidence": 0.97,
+     "grams": 12.0,
+     "gram_source": "piece",
+     "gram_basis": "4 × 3 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 1104647,
+      "description": "Garlic, raw",
+      "data_type": "Foundation",
+      "confidence": 0.97
+     },
+     {
+      "fdc_id": 169230,
+      "description": "Garlic, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 2709786,
+      "description": "Garlic, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 171325,
+      "description": "Spices, garlic powder",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     },
+     {
+      "fdc_id": 2707626,
+      "description": "Garlic bread, NFS",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8566666666666667
+     },
+     {
+      "fdc_id": 2707627,
+      "description": "Garlic bread, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8233333333333334
+     },
+     {
+      "fdc_id": 2707629,
+      "description": "Garlic bread, with parmesan cheese, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8122222222222223
+     },
+     {
+      "fdc_id": 2707631,
+      "description": "Garlic bread, with melted cheese, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8122222222222223
+     }
+    ]
+   },
+   {
+    "position": 5,
+    "raw": "1 teaspoon minced fresh thyme",
+    "item": "minced fresh thyme",
+    "line_amount": "1 teaspoon",
+    "kcal_per_100g": 101.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 0.8,
+      "fill": 0.8
+     },
+     {
+      "amount": 0.5,
+      "unit": null,
+      "description": "tsp",
+      "grams": 0.4,
+      "fill": 0.8
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "thyme",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 173470,
+     "description": "Thyme, fresh",
+     "data_type": "SR Legacy",
+     "confidence": 0.9,
+     "grams": 0.8,
+     "gram_source": "portion",
+     "gram_basis": "1 teaspoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 173470,
+      "description": "Thyme, fresh",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 170938,
+      "description": "Spices, thyme, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     }
+    ]
+   },
+   {
+    "position": 6,
+    "raw": "2 teaspoons paprika",
+    "item": "paprika",
+    "line_amount": "2 teaspoon",
+    "kcal_per_100g": 282.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp",
+      "grams": 6.8,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 2.3,
+      "fill": 4.6
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "paprika",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 171329,
+     "description": "Spices, paprika",
+     "data_type": "SR Legacy",
+     "confidence": 0.9,
+     "grams": 4.6331847999999995,
+     "gram_source": "density",
+     "gram_basis": "2 teaspoon ≈ 10 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 171329,
+      "description": "Spices, paprika",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     }
+    ]
+   },
+   {
+    "position": 7,
+    "raw": "¾ teaspoon red pepper flakes",
+    "item": "red pepper flakes",
+    "line_amount": "3/4 teaspoon",
+    "kcal_per_100g": 318.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp",
+      "grams": 5.3,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 1.8,
+      "fill": 1.35
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "spices pepper red cayenne",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 170932,
+     "description": "Spices, pepper, red or cayenne",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 1.35,
+     "gram_source": "portion",
+     "gram_basis": "3/4 teaspoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 170932,
+      "description": "Spices, pepper, red or cayenne",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 8,
+    "raw": "3 red bell peppers (7 to 8 ounces each), stemmed, seeded, and cut into ⅜-inch strips",
+    "item": "red bell peppers (7 to 8 ounces each)",
+    "line_amount": "3",
+    "kcal_per_100g": 27.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "red bell peppers",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2258590,
+     "description": "Peppers, bell, red, raw",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 637.86375,
+     "gram_source": "weight",
+     "gram_basis": "3 × 213 g (printed 7–8 oz, the midpoint)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2258590,
+      "description": "Peppers, bell, red, raw",
+      "data_type": "Foundation",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 9,
+    "raw": "3 cubanelle peppers (3 to 4 ounces each), stemmed, seeded, and cut into ⅜-inch strips",
+    "item": "cubanelle peppers (3 to 4 ounces each)",
+    "line_amount": "3",
+    "kcal_per_100g": 27.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "cubanelle peppers",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 169394,
+     "description": "Pepper, banana, raw",
+     "data_type": "SR Legacy",
+     "confidence": 0.9533333333333334,
+     "grams": 297.66974999999996,
+     "gram_source": "weight",
+     "gram_basis": "3 × 99 g (printed 3–4 oz, the midpoint) · approximation (counted as Pepper, banana, raw)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 169394,
+      "description": "Pepper, banana, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.9533333333333334
+     },
+     {
+      "fdc_id": 2709802,
+      "description": "Peppers, banana, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.9433333333333334
+     },
+     {
+      "fdc_id": 2706747,
+      "description": "Pepper steak",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.16500000000000004
+     },
+     {
+      "fdc_id": 2710096,
+      "description": "Peppers, jalapenos",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.16500000000000004
+     },
+     {
+      "fdc_id": 168578,
+      "description": "Peppers, hungarian, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.16166666666666668
+     },
+     {
+      "fdc_id": 168576,
+      "description": "Peppers, jalapeno, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.16166666666666668
+     },
+     {
+      "fdc_id": 169395,
+      "description": "Peppers, serrano, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.16166666666666668
+     },
+     {
+      "fdc_id": 2709798,
+      "description": "Peppers, hot, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.15166666666666667
+     }
+    ]
+   },
+   {
+    "position": 10,
+    "raw": "1 (14-ounce) can whole peeled tomatoes, drained with ¼ cup juice reserved, chopped coarse",
+    "item": "(14-ounce) whole peeled tomatoes",
+    "line_amount": "1 can",
+    "kcal_per_100g": 19.1,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "whole tomatoes",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2685578,
+     "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+     "data_type": "Foundation",
+     "confidence": 0.8600000000000001,
+     "grams": 396.893,
+     "gram_source": "weight",
+     "gram_basis": "from the printed weight",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2685578,
+      "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+      "data_type": "Foundation",
+      "confidence": 0.8600000000000001
+     },
+     {
+      "fdc_id": 2708879,
+      "description": "Pasta, whole grain, with tomato-based sauce, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3100000000000001
+     },
+     {
+      "fdc_id": 2708885,
+      "description": "Pasta, whole grain, with tomato-based sauce and meat, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708880,
+      "description": "Pasta, whole grain, with tomato-based sauce, home recipe",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708891,
+      "description": "Pasta, whole grain, with tomato-based sauce and poultry, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708897,
+      "description": "Pasta, whole grain, with tomato-based sauce and seafood, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708881,
+      "description": "Pasta, whole grain, with tomato-based sauce, ready-to-heat",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3000000000000001
+     },
+     {
+      "fdc_id": 2708882,
+      "description": "Pasta, whole grain, with tomato-based sauce and added vegetables, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3000000000000001
+     }
+    ]
+   },
+   {
+    "position": 11,
+    "raw": "3 tablespoons minced fresh parsley",
+    "item": "minced fresh parsley",
+    "line_amount": "3 tablespoon",
+    "kcal_per_100g": 36.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 sprig",
+      "grams": 1.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 4.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 cup",
+      "grams": 60.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "parsley",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2709796,
+     "description": "Parsley, raw",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.91,
+     "grams": 11.250038040813564,
+     "gram_source": "portion",
+     "gram_basis": "3 tablespoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709796,
+      "description": "Parsley, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 170416,
+      "description": "Parsley, fresh",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 170486,
+      "description": "Parsley, freeze-dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 170930,
+      "description": "Spices, parsley, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 2709782,
+      "description": "Cilantro, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2709131,
+      "description": "Tabbouleh",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 170921,
+      "description": "Spices, coriander leaf, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 169997,
+      "description": "Coriander (cilantro) leaves, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 12,
+    "raw": "2 teaspoons sherry vinegar",
+    "item": "sherry vinegar",
+    "line_amount": "2 teaspoon",
+    "kcal_per_100g": 21.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 tablespoon",
+      "grams": 15.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 packet",
+      "grams": 9.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 30.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "sherry vinegar",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2709351,
+     "description": "Vinegar",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.5650000000000001,
+     "grams": 9.9564184,
+     "gram_source": "density",
+     "gram_basis": "2 teaspoon ≈ 10 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709351,
+      "description": "Vinegar",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.5650000000000001
+     },
+     {
+      "fdc_id": 172241,
+      "description": "Vinegar, balsamic",
+      "data_type": "SR Legacy",
+      "confidence": 0.47500000000000003
+     },
+     {
+      "fdc_id": 173469,
+      "description": "Vinegar, cider",
+      "data_type": "SR Legacy",
+      "confidence": 0.47500000000000003
+     },
+     {
+      "fdc_id": 172237,
+      "description": "Vinegar, distilled",
+      "data_type": "SR Legacy",
+      "confidence": 0.47500000000000003
+     },
+     {
+      "fdc_id": 172240,
+      "description": "Vinegar, red wine",
+      "data_type": "SR Legacy",
+      "confidence": 0.4116666666666666
+     },
+     {
+      "fdc_id": 2709821,
+      "description": "Cucumber salad made with cucumber and vinegar",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.10499999999999998
+     },
+     {
+      "fdc_id": 2710203,
+      "description": "Italian dressing, made with vinegar and oil",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 171417,
+      "description": "Salad dressing, home recipe, vinegar and oil",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 13,
+    "raw": "8 large eggs",
+    "item": "large eggs",
+    "line_amount": "8",
+    "kcal_per_100g": 148.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "egg",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 748967,
+     "description": "Eggs, Grade A, Large, egg whole",
+     "data_type": "Foundation",
+     "confidence": 0.92,
+     "grams": 400.0,
+     "gram_source": "piece",
+     "gram_basis": "8 × 50 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 748967,
+      "description": "Eggs, Grade A, Large, egg whole",
+      "data_type": "Foundation",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 174901,
+      "description": "Bagels, egg",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 172673,
+      "description": "Bread, egg",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 2707180,
+      "description": "Egg, Benedict",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707179,
+      "description": "Egg, creamed",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707181,
+      "description": "Egg, deviled",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2708602,
+      "description": "Taquito, egg",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 747997,
+      "description": "Eggs, Grade A, Large, egg white",
+      "data_type": "Foundation",
+      "confidence": 0.8400000000000001
+     }
+    ]
+   }
+  ],
+  "nutrition": {
+   "status": "complete",
+   "serving_basis": 4,
+   "basis_kind": "per_serving",
+   "basis_unit": null,
+   "yield_words": null,
+   "calories_per_serving": 432.56,
+   "per_serving": {
+    "energy": {
+     "label": "Calories",
+     "amount": 432.56,
+     "unit": "kcal",
+     "dv_percent": 22.0
+    },
+    "fat": {
+     "label": "Total Fat",
+     "amount": 31.08,
+     "unit": "g",
+     "dv_percent": 40.0,
+     "unread_share": 0.0061
+    },
+    "saturated": {
+     "label": "Saturated Fat",
+     "amount": 6.13,
+     "unit": "g",
+     "dv_percent": 31.0,
+     "filled_share": 0.0126
+    },
+    "trans": {
+     "label": "Trans Fat",
+     "amount": 0.04,
+     "unit": "g",
+     "unread_share": 0.6498,
+     "filled_share": 1.0
+    },
+    "monounsaturated": {
+     "label": "Monounsaturated Fat",
+     "amount": 18.37,
+     "unit": "g"
+    },
+    "polyunsaturated": {
+     "label": "Polyunsaturated Fat",
+     "amount": 4.24,
+     "unit": "g"
+    },
+    "cholesterol": {
+     "label": "Cholesterol",
+     "amount": 411.0,
+     "unit": "mg",
+     "dv_percent": 137.0,
+     "unread_share": 0.0061
+    },
+    "sodium": {
+     "label": "Sodium",
+     "amount": 1434.05,
+     "unit": "mg",
+     "dv_percent": 62.0,
+     "filled_share": 0.0004
+    },
+    "carbs": {
+     "label": "Total Carbohydrate",
+     "amount": 24.94,
+     "unit": "g",
+     "dv_percent": 9.0,
+     "unread_share": 0.0061
+    },
+    "fiber": {
+     "label": "Dietary Fiber",
+     "amount": 6.66,
+     "unit": "g",
+     "dv_percent": 24.0
+    },
+    "sugars": {
+     "label": "Total Sugars",
+     "amount": 13.28,
+     "unit": "g",
+     "unread_share": 0.002,
+     "filled_share": 0.6971
+    },
+    "protein": {
+     "label": "Protein",
+     "amount": 16.73,
+     "unit": "g",
+     "dv_percent": 33.0,
+     "unread_share": 0.0061
+    },
+    "vitamin_d": {
+     "label": "Vitamin D",
+     "amount": 2.46,
+     "unit": "µg",
+     "dv_percent": 12.0,
+     "unread_share": 0.0061
+    },
+    "calcium": {
+     "label": "Calcium",
+     "amount": 109.01,
+     "unit": "mg",
+     "dv_percent": 8.0,
+     "filled_share": 0.0498
+    },
+    "iron": {
+     "label": "Iron",
+     "amount": 4.25,
+     "unit": "mg",
+     "dv_percent": 24.0,
+     "filled_share": 0.012
+    },
+    "potassium": {
+     "label": "Potassium",
+     "amount": 995.96,
+     "unit": "mg",
+     "dv_percent": 21.0,
+     "filled_share": 0.0121
+    },
+    "vitamin_a": {
+     "label": "Vitamin A",
+     "amount": 240.52,
+     "unit": "µg",
+     "dv_percent": 27.0
+    },
+    "vitamin_c": {
+     "label": "Vitamin C",
+     "amount": 303.33,
+     "unit": "mg",
+     "dv_percent": 337.0
+    },
+    "vitamin_e": {
+     "label": "Vitamin E",
+     "amount": 3.86,
+     "unit": "mg",
+     "dv_percent": 26.0
+    },
+    "vitamin_k": {
+     "label": "Vitamin K",
+     "amount": 66.51,
+     "unit": "µg",
+     "dv_percent": 55.0
+    },
+    "thiamin_b1": {
+     "label": "Thiamin (B1)",
+     "amount": 0.23,
+     "unit": "mg",
+     "dv_percent": 19.0
+    },
+    "riboflavin_b2": {
+     "label": "Riboflavin (B2)",
+     "amount": 0.71,
+     "unit": "mg",
+     "dv_percent": 54.0
+    },
+    "niacin_b3": {
+     "label": "Niacin (B3)",
+     "amount": 2.74,
+     "unit": "mg",
+     "dv_percent": 17.0
+    },
+    "vitamin_b6": {
+     "label": "Vitamin B6",
+     "amount": 0.85,
+     "unit": "mg",
+     "dv_percent": 50.0
+    },
+    "folate_equivalent": {
+     "label": "Folate (DFE)",
+     "amount": 26.87,
+     "unit": "µg",
+     "dv_percent": 7.0
+    },
+    "folate_food": {
+     "label": "Folate (food)",
+     "amount": 26.87,
+     "unit": "µg"
+    },
+    "vitamin_b12": {
+     "label": "Vitamin B12",
+     "amount": 1.02,
+     "unit": "µg",
+     "dv_percent": 43.0
+    },
+    "magnesium": {
+     "label": "Magnesium",
+     "amount": 60.11,
+     "unit": "mg",
+     "dv_percent": 14.0
+    },
+    "phosphorus": {
+     "label": "Phosphorus",
+     "amount": 286.82,
+     "unit": "mg",
+     "dv_percent": 23.0
+    }
+   },
+   "total_grams": 2015.1,
+   "matched_count": 14,
+   "total_count": 14,
+   "low_confidence": 0,
+   "includes": [],
+   "partial": [],
+   "served_with": [],
+   "computed_at": "2026-12-04T20:03:58.996956Z"
+  }
+ },
+ "piperade_applied": {
+  "items": [
+   {
+    "position": 0,
+    "raw": "6 tablespoons extra-virgin olive oil",
+    "item": "extra-virgin olive oil",
+    "line_amount": "6 tablespoon",
+    "kcal_per_100g": 884.0,
+    "portions": [
+     {
+      "amount": 100.0,
+      "unit": "milliliter",
+      "description": "",
+      "grams": 90.7,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "extra-virgin olive oil",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 748608,
+     "description": "Oil, olive, extra virgin",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 80.4697656,
+     "gram_source": "portion",
+     "gram_basis": "6 tablespoon · USDA portion · nutrients of \"Oil, olive, salad or cooking\"",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 748608,
+      "description": "Oil, olive, extra virgin",
+      "data_type": "Foundation",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 1,
+    "raw": "1 large onion, cut into ½-inch pieces",
+    "item": "large onion",
+    "line_amount": "1",
+    "kcal_per_100g": 38.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "onion",
+      "description": "Edible",
+      "grams": 143.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": "racc",
+      "description": null,
+      "grams": 85.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "onion",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 790646,
+     "description": "Onions, yellow, raw",
+     "data_type": "Foundation",
+     "confidence": 0.9366666666666666,
+     "grams": 150.0,
+     "gram_source": "piece",
+     "gram_basis": "1 × 150 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 790646,
+      "description": "Onions, yellow, raw",
+      "data_type": "Foundation",
+      "confidence": 0.9366666666666666
+     },
+     {
+      "fdc_id": 170000,
+      "description": "Onions, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 2709795,
+      "description": "Onions, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 790577,
+      "description": "Onions, red, raw",
+      "data_type": "Foundation",
+      "confidence": 0.9066666666666666
+     },
+     {
+      "fdc_id": 1104962,
+      "description": "Onions, white, raw",
+      "data_type": "Foundation",
+      "confidence": 0.9066666666666666
+     },
+     {
+      "fdc_id": 2707633,
+      "description": "Bread, onion",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 170008,
+      "description": "Onions, sweet, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.8866666666666667
+     },
+     {
+      "fdc_id": 170007,
+      "description": "Onions, welsh, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.8866666666666667
+     }
+    ]
+   },
+   {
+    "position": 2,
+    "raw": "1 large bay leaf",
+    "item": "large bay leaf",
+    "line_amount": "1",
+    "kcal_per_100g": 313.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp, crumbled",
+      "grams": 1.8,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp, crumbled",
+      "grams": 0.6,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "bay leaf",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 170917,
+     "description": "Spices, bay leaf",
+     "data_type": "SR Legacy",
+     "confidence": 0.8666666666666667,
+     "grams": 0.0,
+     "gram_source": "discarded",
+     "gram_basis": "removed and discarded (step 2) — counted as 0 g",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 170917,
+      "description": "Spices, bay leaf",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     }
+    ]
+   },
+   {
+    "position": 3,
+    "raw": "Salt and pepper",
+    "item": "Salt and pepper",
+    "line_amount": null,
+    "kcal_per_100g": 0.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "teaspoon",
+      "description": "",
+      "grams": 6.1,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "decision": {
+     "fdc_id": 746775,
+     "description": "Salt, table, iodized",
+     "item": "Salt and pepper",
+     "lines": 2,
+     "recipes": 2
+    },
+    "candidates_query": "salt and pepper",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 746775,
+     "description": "Salt, table, iodized",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 12.2,
+     "gram_source": "portion",
+     "gram_basis": "from steps 1, 3: ½ teaspoon + 1 teaspoon + ½ teaspoon (no amount on the line)",
+     "status": "overridden",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 4,
+    "raw": "4 garlic cloves, minced",
+    "item": "garlic cloves",
+    "line_amount": "4",
+    "kcal_per_100g": 143.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "racc",
+      "description": null,
+      "grams": 85.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "garlic cloves",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 1104647,
+     "description": "Garlic, raw",
+     "data_type": "Foundation",
+     "confidence": 0.97,
+     "grams": 12.0,
+     "gram_source": "piece",
+     "gram_basis": "4 × 3 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 1104647,
+      "description": "Garlic, raw",
+      "data_type": "Foundation",
+      "confidence": 0.97
+     },
+     {
+      "fdc_id": 169230,
+      "description": "Garlic, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 2709786,
+      "description": "Garlic, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 171325,
+      "description": "Spices, garlic powder",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     },
+     {
+      "fdc_id": 2707626,
+      "description": "Garlic bread, NFS",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8566666666666667
+     },
+     {
+      "fdc_id": 2707627,
+      "description": "Garlic bread, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8233333333333334
+     },
+     {
+      "fdc_id": 2707629,
+      "description": "Garlic bread, with parmesan cheese, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8122222222222223
+     },
+     {
+      "fdc_id": 2707631,
+      "description": "Garlic bread, with melted cheese, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8122222222222223
+     }
+    ]
+   },
+   {
+    "position": 5,
+    "raw": "1 teaspoon minced fresh thyme",
+    "item": "minced fresh thyme",
+    "line_amount": "1 teaspoon",
+    "kcal_per_100g": 101.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 0.8,
+      "fill": 0.8
+     },
+     {
+      "amount": 0.5,
+      "unit": null,
+      "description": "tsp",
+      "grams": 0.4,
+      "fill": 0.8
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "thyme",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 173470,
+     "description": "Thyme, fresh",
+     "data_type": "SR Legacy",
+     "confidence": 0.9,
+     "grams": 0.8,
+     "gram_source": "portion",
+     "gram_basis": "1 teaspoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 173470,
+      "description": "Thyme, fresh",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 170938,
+      "description": "Spices, thyme, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     }
+    ]
+   },
+   {
+    "position": 6,
+    "raw": "2 teaspoons paprika",
+    "item": "paprika",
+    "line_amount": "2 teaspoon",
+    "kcal_per_100g": 282.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp",
+      "grams": 6.8,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 2.3,
+      "fill": 4.6
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "paprika",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 171329,
+     "description": "Spices, paprika",
+     "data_type": "SR Legacy",
+     "confidence": 0.9,
+     "grams": 4.6331847999999995,
+     "gram_source": "density",
+     "gram_basis": "2 teaspoon ≈ 10 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 171329,
+      "description": "Spices, paprika",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     }
+    ]
+   },
+   {
+    "position": 7,
+    "raw": "¾ teaspoon red pepper flakes",
+    "item": "red pepper flakes",
+    "line_amount": "3/4 teaspoon",
+    "kcal_per_100g": 318.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp",
+      "grams": 5.3,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 1.8,
+      "fill": 1.35
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "spices pepper red cayenne",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 170932,
+     "description": "Spices, pepper, red or cayenne",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 1.35,
+     "gram_source": "portion",
+     "gram_basis": "3/4 teaspoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 170932,
+      "description": "Spices, pepper, red or cayenne",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 8,
+    "raw": "3 red bell peppers (7 to 8 ounces each), stemmed, seeded, and cut into ⅜-inch strips",
+    "item": "red bell peppers (7 to 8 ounces each)",
+    "line_amount": "3",
+    "kcal_per_100g": 27.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "red bell peppers",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2258590,
+     "description": "Peppers, bell, red, raw",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 637.86375,
+     "gram_source": "weight",
+     "gram_basis": "3 × 213 g (printed 7–8 oz, the midpoint)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2258590,
+      "description": "Peppers, bell, red, raw",
+      "data_type": "Foundation",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 9,
+    "raw": "3 cubanelle peppers (3 to 4 ounces each), stemmed, seeded, and cut into ⅜-inch strips",
+    "item": "cubanelle peppers (3 to 4 ounces each)",
+    "line_amount": "3",
+    "kcal_per_100g": 27.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "cubanelle peppers",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 169394,
+     "description": "Pepper, banana, raw",
+     "data_type": "SR Legacy",
+     "confidence": 0.9533333333333334,
+     "grams": 297.66974999999996,
+     "gram_source": "weight",
+     "gram_basis": "3 × 99 g (printed 3–4 oz, the midpoint) · approximation (counted as Pepper, banana, raw)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 169394,
+      "description": "Pepper, banana, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.9533333333333334
+     },
+     {
+      "fdc_id": 2709802,
+      "description": "Peppers, banana, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.9433333333333334
+     },
+     {
+      "fdc_id": 2706747,
+      "description": "Pepper steak",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.16500000000000004
+     },
+     {
+      "fdc_id": 2710096,
+      "description": "Peppers, jalapenos",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.16500000000000004
+     },
+     {
+      "fdc_id": 168578,
+      "description": "Peppers, hungarian, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.16166666666666668
+     },
+     {
+      "fdc_id": 168576,
+      "description": "Peppers, jalapeno, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.16166666666666668
+     },
+     {
+      "fdc_id": 169395,
+      "description": "Peppers, serrano, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.16166666666666668
+     },
+     {
+      "fdc_id": 2709798,
+      "description": "Peppers, hot, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.15166666666666667
+     }
+    ]
+   },
+   {
+    "position": 10,
+    "raw": "1 (14-ounce) can whole peeled tomatoes, drained with ¼ cup juice reserved, chopped coarse",
+    "item": "(14-ounce) whole peeled tomatoes",
+    "line_amount": "1 can",
+    "kcal_per_100g": 19.1,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "whole tomatoes",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2685578,
+     "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+     "data_type": "Foundation",
+     "confidence": 0.8600000000000001,
+     "grams": 396.893,
+     "gram_source": "weight",
+     "gram_basis": "from the printed weight",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2685578,
+      "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+      "data_type": "Foundation",
+      "confidence": 0.8600000000000001
+     },
+     {
+      "fdc_id": 2708879,
+      "description": "Pasta, whole grain, with tomato-based sauce, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3100000000000001
+     },
+     {
+      "fdc_id": 2708885,
+      "description": "Pasta, whole grain, with tomato-based sauce and meat, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708880,
+      "description": "Pasta, whole grain, with tomato-based sauce, home recipe",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708891,
+      "description": "Pasta, whole grain, with tomato-based sauce and poultry, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708897,
+      "description": "Pasta, whole grain, with tomato-based sauce and seafood, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708881,
+      "description": "Pasta, whole grain, with tomato-based sauce, ready-to-heat",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3000000000000001
+     },
+     {
+      "fdc_id": 2708882,
+      "description": "Pasta, whole grain, with tomato-based sauce and added vegetables, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3000000000000001
+     }
+    ]
+   },
+   {
+    "position": 11,
+    "raw": "3 tablespoons minced fresh parsley",
+    "item": "minced fresh parsley",
+    "line_amount": "3 tablespoon",
+    "kcal_per_100g": 36.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 sprig",
+      "grams": 1.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 4.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 cup",
+      "grams": 60.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "parsley",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2709796,
+     "description": "Parsley, raw",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.91,
+     "grams": 11.250038040813564,
+     "gram_source": "portion",
+     "gram_basis": "3 tablespoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709796,
+      "description": "Parsley, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 170416,
+      "description": "Parsley, fresh",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 170486,
+      "description": "Parsley, freeze-dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 170930,
+      "description": "Spices, parsley, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 2709782,
+      "description": "Cilantro, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2709131,
+      "description": "Tabbouleh",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 170921,
+      "description": "Spices, coriander leaf, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 169997,
+      "description": "Coriander (cilantro) leaves, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 12,
+    "raw": "2 teaspoons sherry vinegar",
+    "item": "sherry vinegar",
+    "line_amount": "2 teaspoon",
+    "kcal_per_100g": 21.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 tablespoon",
+      "grams": 15.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 packet",
+      "grams": 9.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 30.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "sherry vinegar",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2709351,
+     "description": "Vinegar",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.5650000000000001,
+     "grams": 9.9564184,
+     "gram_source": "density",
+     "gram_basis": "2 teaspoon ≈ 10 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709351,
+      "description": "Vinegar",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.5650000000000001
+     },
+     {
+      "fdc_id": 172241,
+      "description": "Vinegar, balsamic",
+      "data_type": "SR Legacy",
+      "confidence": 0.47500000000000003
+     },
+     {
+      "fdc_id": 173469,
+      "description": "Vinegar, cider",
+      "data_type": "SR Legacy",
+      "confidence": 0.47500000000000003
+     },
+     {
+      "fdc_id": 172237,
+      "description": "Vinegar, distilled",
+      "data_type": "SR Legacy",
+      "confidence": 0.47500000000000003
+     },
+     {
+      "fdc_id": 172240,
+      "description": "Vinegar, red wine",
+      "data_type": "SR Legacy",
+      "confidence": 0.4116666666666666
+     },
+     {
+      "fdc_id": 2709821,
+      "description": "Cucumber salad made with cucumber and vinegar",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.10499999999999998
+     },
+     {
+      "fdc_id": 2710203,
+      "description": "Italian dressing, made with vinegar and oil",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 171417,
+      "description": "Salad dressing, home recipe, vinegar and oil",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 13,
+    "raw": "8 large eggs",
+    "item": "large eggs",
+    "line_amount": "8",
+    "kcal_per_100g": 148.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "egg",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 748967,
+     "description": "Eggs, Grade A, Large, egg whole",
+     "data_type": "Foundation",
+     "confidence": 0.92,
+     "grams": 400.0,
+     "gram_source": "piece",
+     "gram_basis": "8 × 50 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 748967,
+      "description": "Eggs, Grade A, Large, egg whole",
+      "data_type": "Foundation",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 174901,
+      "description": "Bagels, egg",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 172673,
+      "description": "Bread, egg",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 2707180,
+      "description": "Egg, Benedict",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707179,
+      "description": "Egg, creamed",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707181,
+      "description": "Egg, deviled",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2708602,
+      "description": "Taquito, egg",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 747997,
+      "description": "Eggs, Grade A, Large, egg white",
+      "data_type": "Foundation",
+      "confidence": 0.8400000000000001
+     }
+    ]
+   }
+  ],
+  "applied": {
+   "recipes": 2,
+   "lines": 2,
+   "failed": 0,
+   "completed": 0,
+   "completed_recipes": [],
+   "moved": 0,
+   "decided": 0,
+   "gone": 0,
+   "failed_lines": 0,
+   "unavailable": 0
+  },
+  "nutrition": {
+   "status": "complete",
+   "serving_basis": 4,
+   "basis_kind": "per_serving",
+   "basis_unit": null,
+   "yield_words": null,
+   "calories_per_serving": 432.56,
+   "per_serving": {
+    "energy": {
+     "label": "Calories",
+     "amount": 432.56,
+     "unit": "kcal",
+     "dv_percent": 22.0
+    },
+    "fat": {
+     "label": "Total Fat",
+     "amount": 31.08,
+     "unit": "g",
+     "dv_percent": 40.0,
+     "unread_share": 0.0061
+    },
+    "saturated": {
+     "label": "Saturated Fat",
+     "amount": 6.13,
+     "unit": "g",
+     "dv_percent": 31.0,
+     "filled_share": 0.0126
+    },
+    "trans": {
+     "label": "Trans Fat",
+     "amount": 0.04,
+     "unit": "g",
+     "unread_share": 0.6498,
+     "filled_share": 1.0
+    },
+    "monounsaturated": {
+     "label": "Monounsaturated Fat",
+     "amount": 18.37,
+     "unit": "g"
+    },
+    "polyunsaturated": {
+     "label": "Polyunsaturated Fat",
+     "amount": 4.24,
+     "unit": "g"
+    },
+    "cholesterol": {
+     "label": "Cholesterol",
+     "amount": 411.0,
+     "unit": "mg",
+     "dv_percent": 137.0,
+     "unread_share": 0.0061
+    },
+    "sodium": {
+     "label": "Sodium",
+     "amount": 1434.05,
+     "unit": "mg",
+     "dv_percent": 62.0,
+     "filled_share": 0.0004
+    },
+    "carbs": {
+     "label": "Total Carbohydrate",
+     "amount": 24.94,
+     "unit": "g",
+     "dv_percent": 9.0,
+     "unread_share": 0.0061
+    },
+    "fiber": {
+     "label": "Dietary Fiber",
+     "amount": 6.66,
+     "unit": "g",
+     "dv_percent": 24.0
+    },
+    "sugars": {
+     "label": "Total Sugars",
+     "amount": 13.28,
+     "unit": "g",
+     "unread_share": 0.002,
+     "filled_share": 0.6971
+    },
+    "protein": {
+     "label": "Protein",
+     "amount": 16.73,
+     "unit": "g",
+     "dv_percent": 33.0,
+     "unread_share": 0.0061
+    },
+    "vitamin_d": {
+     "label": "Vitamin D",
+     "amount": 2.46,
+     "unit": "µg",
+     "dv_percent": 12.0,
+     "unread_share": 0.0061
+    },
+    "calcium": {
+     "label": "Calcium",
+     "amount": 109.01,
+     "unit": "mg",
+     "dv_percent": 8.0,
+     "filled_share": 0.0498
+    },
+    "iron": {
+     "label": "Iron",
+     "amount": 4.25,
+     "unit": "mg",
+     "dv_percent": 24.0,
+     "filled_share": 0.012
+    },
+    "potassium": {
+     "label": "Potassium",
+     "amount": 995.96,
+     "unit": "mg",
+     "dv_percent": 21.0,
+     "filled_share": 0.0121
+    },
+    "vitamin_a": {
+     "label": "Vitamin A",
+     "amount": 240.52,
+     "unit": "µg",
+     "dv_percent": 27.0
+    },
+    "vitamin_c": {
+     "label": "Vitamin C",
+     "amount": 303.33,
+     "unit": "mg",
+     "dv_percent": 337.0
+    },
+    "vitamin_e": {
+     "label": "Vitamin E",
+     "amount": 3.86,
+     "unit": "mg",
+     "dv_percent": 26.0
+    },
+    "vitamin_k": {
+     "label": "Vitamin K",
+     "amount": 66.51,
+     "unit": "µg",
+     "dv_percent": 55.0
+    },
+    "thiamin_b1": {
+     "label": "Thiamin (B1)",
+     "amount": 0.23,
+     "unit": "mg",
+     "dv_percent": 19.0
+    },
+    "riboflavin_b2": {
+     "label": "Riboflavin (B2)",
+     "amount": 0.71,
+     "unit": "mg",
+     "dv_percent": 54.0
+    },
+    "niacin_b3": {
+     "label": "Niacin (B3)",
+     "amount": 2.74,
+     "unit": "mg",
+     "dv_percent": 17.0
+    },
+    "vitamin_b6": {
+     "label": "Vitamin B6",
+     "amount": 0.85,
+     "unit": "mg",
+     "dv_percent": 50.0
+    },
+    "folate_equivalent": {
+     "label": "Folate (DFE)",
+     "amount": 26.87,
+     "unit": "µg",
+     "dv_percent": 7.0
+    },
+    "folate_food": {
+     "label": "Folate (food)",
+     "amount": 26.87,
+     "unit": "µg"
+    },
+    "vitamin_b12": {
+     "label": "Vitamin B12",
+     "amount": 1.02,
+     "unit": "µg",
+     "dv_percent": 43.0
+    },
+    "magnesium": {
+     "label": "Magnesium",
+     "amount": 60.11,
+     "unit": "mg",
+     "dv_percent": 14.0
+    },
+    "phosphorus": {
+     "label": "Phosphorus",
+     "amount": 286.82,
+     "unit": "mg",
+     "dv_percent": 23.0
+    }
+   },
+   "total_grams": 2015.1,
+   "matched_count": 14,
+   "total_count": 14,
+   "low_confidence": 0,
+   "includes": [],
+   "partial": [],
+   "served_with": [],
+   "computed_at": "2026-12-04T20:03:59.169385Z"
+  }
+ },
+ "meatballs_decided": {
+  "items": [
+   {
+    "position": 0,
+    "raw": "1 cup chicken broth",
+    "item": "chicken broth",
+    "line_amount": "1 cup",
+    "kcal_per_100g": 6.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "cup",
+      "grams": 249.0,
+      "fill": 249.0
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "chicken broth",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:57Z",
+    "match": {
+     "fdc_id": 174536,
+     "description": "Soup, chicken broth, ready-to-serve",
+     "data_type": "SR Legacy",
+     "confidence": 0.8666666666666667,
+     "grams": 236.588,
+     "gram_source": "density",
+     "gram_basis": "1 cup ≈ 237 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 174536,
+      "description": "Soup, chicken broth, ready-to-serve",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     },
+     {
+      "fdc_id": 171542,
+      "description": "Soup, chicken broth, canned, condensed",
+      "data_type": "SR Legacy",
+      "confidence": 0.8200000000000001
+     },
+     {
+      "fdc_id": 172888,
+      "description": "Soup, chicken broth, less/reduced sodium, ready to serve",
+      "data_type": "SR Legacy",
+      "confidence": 0.7844444444444445
+     },
+     {
+      "fdc_id": 171609,
+      "description": "Soup, chicken broth, low sodium, canned",
+      "data_type": "SR Legacy",
+      "confidence": 0.7466666666666666
+     },
+     {
+      "fdc_id": 174551,
+      "description": "Soup, chicken broth, canned, prepared with equal volume water",
+      "data_type": "SR Legacy",
+      "confidence": 0.7244444444444444
+     },
+     {
+      "fdc_id": 171563,
+      "description": "Soup, chicken broth cubes, dry",
+      "data_type": "SR Legacy",
+      "confidence": 0.63
+     },
+     {
+      "fdc_id": 171562,
+      "description": "Soup, chicken broth or bouillon, dry",
+      "data_type": "SR Legacy",
+      "confidence": 0.63
+     },
+     {
+      "fdc_id": 171110,
+      "description": "Chicken, canned, no broth",
+      "data_type": "SR Legacy",
+      "confidence": 0.54
+     }
+    ]
+   },
+   {
+    "position": 1,
+    "raw": "½ ounce dried shiitake mushrooms",
+    "item": "dried shiitake mushrooms",
+    "line_amount": "1/2 ounce",
+    "kcal_per_100g": 296.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "dried shiitake mushrooms",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 168436,
+     "description": "Mushrooms, shiitake, dried",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 14.17475,
+     "gram_source": "weight",
+     "gram_basis": "from 1/2 ounce",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 168436,
+      "description": "Mushrooms, shiitake, dried",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 2,
+    "raw": "2 slices hearty white sandwich bread, torn into 1-inch pieces",
+    "item": "hearty white sandwich bread",
+    "line_amount": "2 slice",
+    "kcal_per_100g": 266.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice",
+      "grams": 29.0,
+      "fill": 58.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice crust not eaten",
+      "grams": 12.0,
+      "fill": 24.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "cup, cubes",
+      "grams": 35.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "cup, crumbs",
+      "grams": 45.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice, thin",
+      "grams": 20.0,
+      "fill": 40.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice, very thin",
+      "grams": 15.0,
+      "fill": 30.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice",
+      "grams": 25.0,
+      "fill": 50.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice, large",
+      "grams": 30.0,
+      "fill": 60.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice thin, crust not eaten",
+      "grams": 9.0,
+      "fill": 18.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "oz",
+      "grams": 28.35,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "bread white commercially prepared",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 174924,
+     "description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+     "data_type": "SR Legacy",
+     "confidence": 0.9142857142857144,
+     "grams": 81.0,
+     "gram_source": "piece",
+     "gram_basis": "2 slice × 40.5 g each · approximate (ATK: 10 ounces hearty white sandwich bread ≈ 7 slices)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 174924,
+      "description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+      "data_type": "SR Legacy",
+      "confidence": 0.9142857142857144
+     },
+     {
+      "fdc_id": 174925,
+      "description": "Bread, white, commercially prepared, toasted",
+      "data_type": "SR Legacy",
+      "confidence": 0.9000000000000001
+     },
+     {
+      "fdc_id": 172818,
+      "description": "Bread, white, commercially prepared, low sodium, no salt",
+      "data_type": "SR Legacy",
+      "confidence": 0.8400000000000001
+     },
+     {
+      "fdc_id": 172826,
+      "description": "Bread, white, commercially prepared, toasted, low sodium no salt",
+      "data_type": "SR Legacy",
+      "confidence": 0.768888888888889
+     }
+    ]
+   },
+   {
+    "position": 3,
+    "raw": "1 ounce Parmesan cheese, grated (½ cup), plus extra for serving",
+    "item": "Parmesan cheese",
+    "line_amount": "1 ounce",
+    "kcal_per_100g": 392.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "parmesan cheese",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 170848,
+     "description": "Cheese, parmesan, hard",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 28.3495,
+     "gram_source": "weight",
+     "gram_basis": "from 1 ounce",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 170848,
+      "description": "Cheese, parmesan, hard",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     },
+     {
+      "fdc_id": 2705730,
+      "description": "Cheese, Parmesan, hard",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.9900000000000001
+     },
+     {
+      "fdc_id": 325036,
+      "description": "Cheese, parmesan, grated",
+      "data_type": "Foundation",
+      "confidence": 0.36666666666666664
+     },
+     {
+      "fdc_id": 2259795,
+      "description": "Cheese, parmesan, grated, refrigerated",
+      "data_type": "Foundation",
+      "confidence": 0.3333333333333333
+     },
+     {
+      "fdc_id": 171247,
+      "description": "Cheese, parmesan, grated",
+      "data_type": "SR Legacy",
+      "confidence": 0.3166666666666667
+     },
+     {
+      "fdc_id": 173431,
+      "description": "Cheese, parmesan, shredded",
+      "data_type": "SR Legacy",
+      "confidence": 0.3166666666666667
+     },
+     {
+      "fdc_id": 2705728,
+      "description": "Cheese, Parmesan, dry grated",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.2733333333333334
+     },
+     {
+      "fdc_id": 2705731,
+      "description": "Cheese, Parmesan, dry grated, fat free",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.24000000000000005
+     }
+    ]
+   },
+   {
+    "position": 4,
+    "raw": "1 tablespoon chopped fresh parsley",
+    "item": "chopped fresh parsley",
+    "line_amount": "1 tablespoon",
+    "kcal_per_100g": 36.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 sprig",
+      "grams": 1.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 4.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 cup",
+      "grams": 60.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "parsley",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2709796,
+     "description": "Parsley, raw",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.91,
+     "grams": 3.750012680271188,
+     "gram_source": "portion",
+     "gram_basis": "1 tablespoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709796,
+      "description": "Parsley, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 170416,
+      "description": "Parsley, fresh",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 170486,
+      "description": "Parsley, freeze-dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 170930,
+      "description": "Spices, parsley, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 2709782,
+      "description": "Cilantro, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2709131,
+      "description": "Tabbouleh",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 170921,
+      "description": "Spices, coriander leaf, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 169997,
+      "description": "Coriander (cilantro) leaves, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 5,
+    "raw": "1½ teaspoons unflavored gelatin",
+    "item": "unflavored gelatin",
+    "line_amount": "1 1/2 teaspoon",
+    "kcal_per_100g": 335.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "package (1 oz)",
+      "grams": 28.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "envelope (1 tbsp)",
+      "grams": 7.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "gelatins dry powder unsweetened",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 169599,
+     "description": "Gelatins, dry powder, unsweetened",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 5.315531249999999,
+     "gram_source": "density",
+     "gram_basis": "1 1/2 teaspoon ≈ 7 mL · approximate (ATK: 2 teaspoons ≈ 1 packet; 1 package = ¼ ounce)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 169599,
+      "description": "Gelatins, dry powder, unsweetened",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 6,
+    "raw": "Salt and pepper",
+    "item": "Salt and pepper",
+    "line_amount": null,
+    "kcal_per_100g": 0.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "teaspoon",
+      "description": "",
+      "grams": 6.1,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "decision": {
+     "fdc_id": 746775,
+     "description": "Salt, table, iodized",
+     "item": "Salt and pepper",
+     "lines": 2,
+     "recipes": 2
+    },
+    "candidates_query": "salt and pepper",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 746775,
+     "description": "Salt, table, iodized",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 6.1,
+     "gram_source": "portion",
+     "gram_basis": "from step 2: 1 teaspoon (no amount on the line)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 7,
+    "raw": "4 anchovy fillets, rinsed, patted dry, and minced",
+    "item": "anchovy fillets",
+    "line_amount": "4",
+    "kcal_per_100g": 210.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 anchovy",
+      "grams": 4.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 can",
+      "grams": 45.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 85.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "anchovy fillets",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2706232,
+     "description": "Fish, anchovy",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.89,
+     "grams": 16.0,
+     "gram_source": "piece",
+     "gram_basis": "4 · USDA per-item weight",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2706232,
+      "description": "Fish, anchovy",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 174182,
+      "description": "Fish, anchovy, european, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.8700000000000001
+     },
+     {
+      "fdc_id": 2747652,
+      "description": "Anchovies, canned in olive oil, with salt, drained",
+      "data_type": "Foundation",
+      "confidence": 0.565
+     },
+     {
+      "fdc_id": 174183,
+      "description": "Fish, anchovy, european, canned in oil, drained solids",
+      "data_type": "SR Legacy",
+      "confidence": 0.5150000000000001
+     },
+     {
+      "fdc_id": 169068,
+      "description": "Vegetarian fillets",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2707478,
+      "description": "Vegetarian, fillet",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2706089,
+      "description": "Chicken fillet, breaded",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2707000,
+      "description": "Chicken fillet sandwich, NFS",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 8,
+    "raw": "1½ pounds 85 or 93 percent lean ground turkey",
+    "item": "85 or 93 percent lean ground turkey",
+    "line_amount": "1 1/2 pound",
+    "kcal_per_100g": 158.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "85 or 93 percent lean ground turkey",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2514747,
+     "description": "Turkey, ground, 93% lean/ 7% fat, raw",
+     "data_type": "Foundation",
+     "confidence": 0.7542857142857143,
+     "grams": 680.3879999999999,
+     "gram_source": "weight",
+     "gram_basis": "from 1 1/2 pound",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2514747,
+      "description": "Turkey, ground, 93% lean/ 7% fat, raw",
+      "data_type": "Foundation",
+      "confidence": 0.7542857142857143
+     },
+     {
+      "fdc_id": 172850,
+      "description": "Turkey, ground, 93% lean, 7% fat, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.7042857142857144
+     },
+     {
+      "fdc_id": 746785,
+      "description": "Turkey, ground, 93% lean, 7% fat, pan-broiled crumbles",
+      "data_type": "Foundation",
+      "confidence": 0.6088888888888889
+     },
+     {
+      "fdc_id": 174492,
+      "description": "Turkey, ground, 93% lean, 7% fat, patties, broiled",
+      "data_type": "SR Legacy",
+      "confidence": 0.5700000000000001
+     },
+     {
+      "fdc_id": 172851,
+      "description": "Turkey, ground, 93% lean, 7% fat, pan-broiled crumbles",
+      "data_type": "SR Legacy",
+      "confidence": 0.558888888888889
+     },
+     {
+      "fdc_id": 174493,
+      "description": "Turkey, ground, 85% lean, 15% fat, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.5457142857142858
+     },
+     {
+      "fdc_id": 2706133,
+      "description": "Turkey, ground",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.5
+     },
+     {
+      "fdc_id": 171505,
+      "description": "Turkey, Ground, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.4633333333333333
+     }
+    ]
+   },
+   {
+    "position": 9,
+    "raw": "1 large egg, lightly beaten",
+    "item": "large egg",
+    "line_amount": "1",
+    "kcal_per_100g": 148.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "egg",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 748967,
+     "description": "Eggs, Grade A, Large, egg whole",
+     "data_type": "Foundation",
+     "confidence": 0.92,
+     "grams": 50.0,
+     "gram_source": "piece",
+     "gram_basis": "1 × 50 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 748967,
+      "description": "Eggs, Grade A, Large, egg whole",
+      "data_type": "Foundation",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 174901,
+      "description": "Bagels, egg",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 172673,
+      "description": "Bread, egg",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 2707180,
+      "description": "Egg, Benedict",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707179,
+      "description": "Egg, creamed",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707181,
+      "description": "Egg, deviled",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2708602,
+      "description": "Taquito, egg",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 747997,
+      "description": "Eggs, Grade A, Large, egg white",
+      "data_type": "Foundation",
+      "confidence": 0.8400000000000001
+     }
+    ]
+   },
+   {
+    "position": 10,
+    "raw": "4 garlic cloves, minced",
+    "item": "garlic cloves",
+    "line_amount": "4",
+    "kcal_per_100g": 143.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "racc",
+      "description": null,
+      "grams": 85.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "garlic cloves",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 1104647,
+     "description": "Garlic, raw",
+     "data_type": "Foundation",
+     "confidence": 0.97,
+     "grams": 12.0,
+     "gram_source": "piece",
+     "gram_basis": "4 × 3 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 1104647,
+      "description": "Garlic, raw",
+      "data_type": "Foundation",
+      "confidence": 0.97
+     },
+     {
+      "fdc_id": 169230,
+      "description": "Garlic, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 2709786,
+      "description": "Garlic, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 171325,
+      "description": "Spices, garlic powder",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     },
+     {
+      "fdc_id": 2707626,
+      "description": "Garlic bread, NFS",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8566666666666667
+     },
+     {
+      "fdc_id": 2707627,
+      "description": "Garlic bread, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8233333333333334
+     },
+     {
+      "fdc_id": 2707629,
+      "description": "Garlic bread, with parmesan cheese, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8122222222222223
+     },
+     {
+      "fdc_id": 2707631,
+      "description": "Garlic bread, with melted cheese, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8122222222222223
+     }
+    ]
+   },
+   {
+    "position": 11,
+    "raw": "1 (14.5-ounce) can whole peeled tomatoes",
+    "item": "(14.5-ounce) whole peeled tomatoes",
+    "line_amount": "1 can",
+    "kcal_per_100g": 19.1,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "whole tomatoes",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2685578,
+     "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+     "data_type": "Foundation",
+     "confidence": 0.8600000000000001,
+     "grams": 411.06775,
+     "gram_source": "weight",
+     "gram_basis": "from the printed weight",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2685578,
+      "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+      "data_type": "Foundation",
+      "confidence": 0.8600000000000001
+     },
+     {
+      "fdc_id": 2708879,
+      "description": "Pasta, whole grain, with tomato-based sauce, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3100000000000001
+     },
+     {
+      "fdc_id": 2708885,
+      "description": "Pasta, whole grain, with tomato-based sauce and meat, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708880,
+      "description": "Pasta, whole grain, with tomato-based sauce, home recipe",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708891,
+      "description": "Pasta, whole grain, with tomato-based sauce and poultry, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708897,
+      "description": "Pasta, whole grain, with tomato-based sauce and seafood, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708881,
+      "description": "Pasta, whole grain, with tomato-based sauce, ready-to-heat",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3000000000000001
+     },
+     {
+      "fdc_id": 2708882,
+      "description": "Pasta, whole grain, with tomato-based sauce and added vegetables, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3000000000000001
+     }
+    ]
+   },
+   {
+    "position": 12,
+    "raw": "½ teaspoon dried oregano",
+    "item": "dried oregano",
+    "line_amount": "1/2 teaspoon",
+    "kcal_per_100g": 265.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp, leaves",
+      "grams": 1.0,
+      "fill": 0.5
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp, ground",
+      "grams": 1.8,
+      "fill": 0.9
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "dried oregano",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 171328,
+     "description": "Spices, oregano, dried",
+     "data_type": "SR Legacy",
+     "confidence": 0.9333333333333333,
+     "grams": 0.492892,
+     "gram_source": "density",
+     "gram_basis": "1/2 teaspoon ≈ 2 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 171328,
+      "description": "Spices, oregano, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.9333333333333333
+     }
+    ]
+   },
+   {
+    "position": 13,
+    "raw": "⅛ teaspoon red pepper flakes",
+    "item": "red pepper flakes",
+    "line_amount": "1/8 teaspoon",
+    "kcal_per_100g": 318.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp",
+      "grams": 5.3,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 1.8,
+      "fill": 0.225
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "spices pepper red cayenne",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 170932,
+     "description": "Spices, pepper, red or cayenne",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 0.225,
+     "gram_source": "portion",
+     "gram_basis": "1/8 teaspoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 170932,
+      "description": "Spices, pepper, red or cayenne",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 14,
+    "raw": "3 tablespoons extra-virgin olive oil",
+    "item": "extra-virgin olive oil",
+    "line_amount": "3 tablespoon",
+    "kcal_per_100g": 884.0,
+    "portions": [
+     {
+      "amount": 100.0,
+      "unit": "milliliter",
+      "description": "",
+      "grams": 90.7,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "extra-virgin olive oil",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 748608,
+     "description": "Oil, olive, extra virgin",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 40.2348828,
+     "gram_source": "portion",
+     "gram_basis": "3 tablespoon · USDA portion · nutrients of \"Oil, olive, salad or cooking\"",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 748608,
+      "description": "Oil, olive, extra virgin",
+      "data_type": "Foundation",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 15,
+    "raw": "2 tablespoons tomato paste",
+    "item": "tomato paste",
+    "line_amount": "2 tablespoon",
+    "kcal_per_100g": 88.53450625,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "racc",
+      "description": null,
+      "grams": 30.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "tomato paste",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2685580,
+     "description": "Tomato, paste, canned, without salt added",
+     "data_type": "Foundation",
+     "confidence": 0.8566666666666667,
+     "grams": 32.53096,
+     "gram_source": "density",
+     "gram_basis": "2 tablespoon ≈ 30 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2685580,
+      "description": "Tomato, paste, canned, without salt added",
+      "data_type": "Foundation",
+      "confidence": 0.8566666666666667
+     },
+     {
+      "fdc_id": 170459,
+      "description": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+      "data_type": "SR Legacy",
+      "confidence": 0.7707692307692309
+     }
+    ]
+   },
+   {
+    "position": 16,
+    "raw": "¼ cup chopped fresh basil",
+    "item": "chopped fresh basil",
+    "line_amount": "1/4 cup",
+    "kcal_per_100g": 23.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 cup",
+      "grams": 24.0,
+      "fill": 6.0
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 3.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 tablespoon",
+      "grams": 3.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 leaf",
+      "grams": 0.5,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "basil",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2709780,
+     "description": "Basil, raw",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.91,
+     "grams": 10.599964157221306,
+     "gram_source": "portion",
+     "gram_basis": "1/4 cup · USDA portion · chopped: 2.65 g per tablespoon — USDA SR 172232 \"Basil, fresh\" 'tbsp, chopped' × 2 = 5.3 g",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709780,
+      "description": "Basil, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 172232,
+      "description": "Basil, fresh",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 171317,
+      "description": "Spices, basil, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 171582,
+      "description": "Sauce, pesto, CLASSICO, basil pesto, ready-to-serve",
+      "data_type": "SR Legacy",
+      "confidence": 0.1785714285714286
+     },
+     {
+      "fdc_id": 171185,
+      "description": "Sauce, pesto, MEZZETTA, NAPA VALLEY BISTRO, basil pesto, ready-to-serve",
+      "data_type": "SR Legacy",
+      "confidence": 0.17000000000000004
+     },
+     {
+      "fdc_id": 2705818,
+      "description": "Mozzarella cheese, tomato, and basil, with oil and vinegar dressing",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.16500000000000004
+     },
+     {
+      "fdc_id": 171581,
+      "description": "Sauce, pesto, BUITONI, pesto with basil, ready-to-serve, refrigerated",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 17,
+    "raw": "Sugar",
+    "item": "Sugar",
+    "line_amount": null,
+    "kcal_per_100g": 385.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "sugar",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 746784,
+     "description": "Sugars, granulated",
+     "data_type": "Foundation",
+     "confidence": 0.95,
+     "grams": 0.0,
+     "gram_source": "unmeasured",
+     "gram_basis": "no amount on the line — counted as 0 g",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 746784,
+      "description": "Sugars, granulated",
+      "data_type": "Foundation",
+      "confidence": 0.95
+     },
+     {
+      "fdc_id": 170674,
+      "description": "Sugar, turbinado",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 169655,
+      "description": "Sugars, granulated",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 169658,
+      "description": "Sugars, maple",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 2710261,
+      "description": "Sugar, cinnamon",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2710257,
+      "description": "Sugar, NFS",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 168833,
+      "description": "Sugars, brown",
+      "data_type": "SR Legacy",
+      "confidence": 0.87
+     },
+     {
+      "fdc_id": 2710260,
+      "description": "Sugar, brown",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.86
+     }
+    ]
+   }
+  ],
+  "nutrition": {
+   "status": "complete",
+   "serving_basis": 4,
+   "basis_kind": "per_serving",
+   "basis_unit": null,
+   "yield_words": null,
+   "calories_per_serving": 517.28,
+   "per_serving": {
+    "energy": {
+     "label": "Calories",
+     "amount": 517.28,
+     "unit": "kcal",
+     "dv_percent": 26.0
+    },
+    "fat": {
+     "label": "Total Fat",
+     "amount": 30.93,
+     "unit": "g",
+     "dv_percent": 40.0,
+     "unread_share": 0.0037
+    },
+    "saturated": {
+     "label": "Saturated Fat",
+     "amount": 6.98,
+     "unit": "g",
+     "dv_percent": 35.0,
+     "filled_share": 0.0062
+    },
+    "trans": {
+     "label": "Trans Fat",
+     "amount": 0.2,
+     "unit": "g",
+     "unread_share": 0.3388,
+     "filled_share": 0.301
+    },
+    "monounsaturated": {
+     "label": "Monounsaturated Fat",
+     "amount": 13.51,
+     "unit": "g"
+    },
+    "polyunsaturated": {
+     "label": "Polyunsaturated Fat",
+     "amount": 6.19,
+     "unit": "g"
+    },
+    "cholesterol": {
+     "label": "Cholesterol",
+     "amount": 200.77,
+     "unit": "mg",
+     "dv_percent": 67.0,
+     "unread_share": 0.0037
+    },
+    "sodium": {
+     "label": "Sodium",
+     "amount": 1416.34,
+     "unit": "mg",
+     "dv_percent": 62.0,
+     "filled_share": 0.0004
+    },
+    "carbs": {
+     "label": "Total Carbohydrate",
+     "amount": 20.43,
+     "unit": "g",
+     "dv_percent": 7.0,
+     "unread_share": 0.0037
+    },
+    "fiber": {
+     "label": "Dietary Fiber",
+     "amount": 2.45,
+     "unit": "g",
+     "dv_percent": 9.0
+    },
+    "sugars": {
+     "label": "Total Sugars",
+     "amount": 5.14,
+     "unit": "g",
+     "filled_share": 0.5155
+    },
+    "protein": {
+     "label": "Protein",
+     "amount": 39.88,
+     "unit": "g",
+     "dv_percent": 80.0,
+     "unread_share": 0.0037
+    },
+    "vitamin_d": {
+     "label": "Vitamin D",
+     "amount": 1.23,
+     "unit": "µg",
+     "dv_percent": 6.0,
+     "unread_share": 0.0037,
+     "filled_share": 0.5534
+    },
+    "calcium": {
+     "label": "Calcium",
+     "amount": 209.37,
+     "unit": "mg",
+     "dv_percent": 16.0,
+     "filled_share": 0.0259
+    },
+    "iron": {
+     "label": "Iron",
+     "amount": 4.67,
+     "unit": "mg",
+     "dv_percent": 26.0,
+     "filled_share": 0.0109
+    },
+    "potassium": {
+     "label": "Potassium",
+     "amount": 869.3,
+     "unit": "mg",
+     "dv_percent": 18.0,
+     "filled_share": 0.0138
+    },
+    "vitamin_a": {
+     "label": "Vitamin A",
+     "amount": 49.87,
+     "unit": "µg",
+     "dv_percent": 6.0
+    },
+    "vitamin_c": {
+     "label": "Vitamin C",
+     "amount": 11.6,
+     "unit": "mg",
+     "dv_percent": 13.0
+    },
+    "vitamin_e": {
+     "label": "Vitamin E",
+     "amount": 1.73,
+     "unit": "mg",
+     "dv_percent": 12.0
+    },
+    "vitamin_k": {
+     "label": "Vitamin K",
+     "amount": 33.88,
+     "unit": "µg",
+     "dv_percent": 28.0
+    },
+    "thiamin_b1": {
+     "label": "Thiamin (B1)",
+     "amount": 0.15,
+     "unit": "mg",
+     "dv_percent": 12.0
+    },
+    "riboflavin_b2": {
+     "label": "Riboflavin (B2)",
+     "amount": 0.23,
+     "unit": "mg",
+     "dv_percent": 17.0
+    },
+    "niacin_b3": {
+     "label": "Niacin (B3)",
+     "amount": 2.46,
+     "unit": "mg",
+     "dv_percent": 15.0
+    },
+    "vitamin_b6": {
+     "label": "Vitamin B6",
+     "amount": 0.08,
+     "unit": "mg",
+     "dv_percent": 5.0
+    },
+    "folate_equivalent": {
+     "label": "Folate (DFE)",
+     "amount": 45.4,
+     "unit": "µg",
+     "dv_percent": 11.0
+    },
+    "folate_food": {
+     "label": "Folate (food)",
+     "amount": 15.83,
+     "unit": "µg"
+    },
+    "vitamin_b12": {
+     "label": "Vitamin B12",
+     "amount": 0.26,
+     "unit": "µg",
+     "dv_percent": 11.0
+    },
+    "magnesium": {
+     "label": "Magnesium",
+     "amount": 64.67,
+     "unit": "mg",
+     "dv_percent": 15.0
+    },
+    "phosphorus": {
+     "label": "Phosphorus",
+     "amount": 418.54,
+     "unit": "mg",
+     "dv_percent": 33.0
+    }
+   },
+   "total_grams": 1628.8,
+   "matched_count": 18,
+   "total_count": 18,
+   "low_confidence": 0,
+   "includes": [],
+   "partial": [],
+   "served_with": [],
+   "computed_at": "2026-12-04T20:03:59.208976Z"
+  }
+ },
+ "meatballs_withdrawn": {
+  "items": [
+   {
+    "position": 0,
+    "raw": "1 cup chicken broth",
+    "item": "chicken broth",
+    "line_amount": "1 cup",
+    "kcal_per_100g": 6.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "cup",
+      "grams": 249.0,
+      "fill": 249.0
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "chicken broth",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:57Z",
+    "match": {
+     "fdc_id": 174536,
+     "description": "Soup, chicken broth, ready-to-serve",
+     "data_type": "SR Legacy",
+     "confidence": 0.8666666666666667,
+     "grams": 236.588,
+     "gram_source": "density",
+     "gram_basis": "1 cup ≈ 237 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 174536,
+      "description": "Soup, chicken broth, ready-to-serve",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     },
+     {
+      "fdc_id": 171542,
+      "description": "Soup, chicken broth, canned, condensed",
+      "data_type": "SR Legacy",
+      "confidence": 0.8200000000000001
+     },
+     {
+      "fdc_id": 172888,
+      "description": "Soup, chicken broth, less/reduced sodium, ready to serve",
+      "data_type": "SR Legacy",
+      "confidence": 0.7844444444444445
+     },
+     {
+      "fdc_id": 171609,
+      "description": "Soup, chicken broth, low sodium, canned",
+      "data_type": "SR Legacy",
+      "confidence": 0.7466666666666666
+     },
+     {
+      "fdc_id": 174551,
+      "description": "Soup, chicken broth, canned, prepared with equal volume water",
+      "data_type": "SR Legacy",
+      "confidence": 0.7244444444444444
+     },
+     {
+      "fdc_id": 171563,
+      "description": "Soup, chicken broth cubes, dry",
+      "data_type": "SR Legacy",
+      "confidence": 0.63
+     },
+     {
+      "fdc_id": 171562,
+      "description": "Soup, chicken broth or bouillon, dry",
+      "data_type": "SR Legacy",
+      "confidence": 0.63
+     },
+     {
+      "fdc_id": 171110,
+      "description": "Chicken, canned, no broth",
+      "data_type": "SR Legacy",
+      "confidence": 0.54
+     }
+    ]
+   },
+   {
+    "position": 1,
+    "raw": "½ ounce dried shiitake mushrooms",
+    "item": "dried shiitake mushrooms",
+    "line_amount": "1/2 ounce",
+    "kcal_per_100g": 296.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "dried shiitake mushrooms",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 168436,
+     "description": "Mushrooms, shiitake, dried",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 14.17475,
+     "gram_source": "weight",
+     "gram_basis": "from 1/2 ounce",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 168436,
+      "description": "Mushrooms, shiitake, dried",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 2,
+    "raw": "2 slices hearty white sandwich bread, torn into 1-inch pieces",
+    "item": "hearty white sandwich bread",
+    "line_amount": "2 slice",
+    "kcal_per_100g": 266.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice",
+      "grams": 29.0,
+      "fill": 58.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice crust not eaten",
+      "grams": 12.0,
+      "fill": 24.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "cup, cubes",
+      "grams": 35.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "cup, crumbs",
+      "grams": 45.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice, thin",
+      "grams": 20.0,
+      "fill": 40.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice, very thin",
+      "grams": 15.0,
+      "fill": 30.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice",
+      "grams": 25.0,
+      "fill": 50.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice, large",
+      "grams": 30.0,
+      "fill": 60.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "slice thin, crust not eaten",
+      "grams": 9.0,
+      "fill": 18.0
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "oz",
+      "grams": 28.35,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "bread white commercially prepared",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 174924,
+     "description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+     "data_type": "SR Legacy",
+     "confidence": 0.9142857142857144,
+     "grams": 81.0,
+     "gram_source": "piece",
+     "gram_basis": "2 slice × 40.5 g each · approximate (ATK: 10 ounces hearty white sandwich bread ≈ 7 slices)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 174924,
+      "description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+      "data_type": "SR Legacy",
+      "confidence": 0.9142857142857144
+     },
+     {
+      "fdc_id": 174925,
+      "description": "Bread, white, commercially prepared, toasted",
+      "data_type": "SR Legacy",
+      "confidence": 0.9000000000000001
+     },
+     {
+      "fdc_id": 172818,
+      "description": "Bread, white, commercially prepared, low sodium, no salt",
+      "data_type": "SR Legacy",
+      "confidence": 0.8400000000000001
+     },
+     {
+      "fdc_id": 172826,
+      "description": "Bread, white, commercially prepared, toasted, low sodium no salt",
+      "data_type": "SR Legacy",
+      "confidence": 0.768888888888889
+     }
+    ]
+   },
+   {
+    "position": 3,
+    "raw": "1 ounce Parmesan cheese, grated (½ cup), plus extra for serving",
+    "item": "Parmesan cheese",
+    "line_amount": "1 ounce",
+    "kcal_per_100g": 392.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "parmesan cheese",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 170848,
+     "description": "Cheese, parmesan, hard",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 28.3495,
+     "gram_source": "weight",
+     "gram_basis": "from 1 ounce",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 170848,
+      "description": "Cheese, parmesan, hard",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     },
+     {
+      "fdc_id": 2705730,
+      "description": "Cheese, Parmesan, hard",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.9900000000000001
+     },
+     {
+      "fdc_id": 325036,
+      "description": "Cheese, parmesan, grated",
+      "data_type": "Foundation",
+      "confidence": 0.36666666666666664
+     },
+     {
+      "fdc_id": 2259795,
+      "description": "Cheese, parmesan, grated, refrigerated",
+      "data_type": "Foundation",
+      "confidence": 0.3333333333333333
+     },
+     {
+      "fdc_id": 171247,
+      "description": "Cheese, parmesan, grated",
+      "data_type": "SR Legacy",
+      "confidence": 0.3166666666666667
+     },
+     {
+      "fdc_id": 173431,
+      "description": "Cheese, parmesan, shredded",
+      "data_type": "SR Legacy",
+      "confidence": 0.3166666666666667
+     },
+     {
+      "fdc_id": 2705728,
+      "description": "Cheese, Parmesan, dry grated",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.2733333333333334
+     },
+     {
+      "fdc_id": 2705731,
+      "description": "Cheese, Parmesan, dry grated, fat free",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.24000000000000005
+     }
+    ]
+   },
+   {
+    "position": 4,
+    "raw": "1 tablespoon chopped fresh parsley",
+    "item": "chopped fresh parsley",
+    "line_amount": "1 tablespoon",
+    "kcal_per_100g": 36.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 sprig",
+      "grams": 1.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 4.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 cup",
+      "grams": 60.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "parsley",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2709796,
+     "description": "Parsley, raw",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.91,
+     "grams": 3.750012680271188,
+     "gram_source": "portion",
+     "gram_basis": "1 tablespoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709796,
+      "description": "Parsley, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 170416,
+      "description": "Parsley, fresh",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 170486,
+      "description": "Parsley, freeze-dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 170930,
+      "description": "Spices, parsley, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 2709782,
+      "description": "Cilantro, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2709131,
+      "description": "Tabbouleh",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 170921,
+      "description": "Spices, coriander leaf, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 169997,
+      "description": "Coriander (cilantro) leaves, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 5,
+    "raw": "1½ teaspoons unflavored gelatin",
+    "item": "unflavored gelatin",
+    "line_amount": "1 1/2 teaspoon",
+    "kcal_per_100g": 335.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "package (1 oz)",
+      "grams": 28.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "envelope (1 tbsp)",
+      "grams": 7.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "gelatins dry powder unsweetened",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 169599,
+     "description": "Gelatins, dry powder, unsweetened",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 5.315531249999999,
+     "gram_source": "density",
+     "gram_basis": "1 1/2 teaspoon ≈ 7 mL · approximate (ATK: 2 teaspoons ≈ 1 packet; 1 package = ¼ ounce)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 169599,
+      "description": "Gelatins, dry powder, unsweetened",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 6,
+    "raw": "Salt and pepper",
+    "item": "Salt and pepper",
+    "line_amount": null,
+    "kcal_per_100g": 0.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "cup",
+      "grams": 292.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 6.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp",
+      "grams": 18.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "dash",
+      "grams": 0.4,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "salt and pepper",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 173468,
+     "description": "Salt, table",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 6.0132824,
+     "gram_source": "density",
+     "gram_basis": "from step 2: 1 teaspoon (no amount on the line)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 7,
+    "raw": "4 anchovy fillets, rinsed, patted dry, and minced",
+    "item": "anchovy fillets",
+    "line_amount": "4",
+    "kcal_per_100g": 210.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 anchovy",
+      "grams": 4.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 can",
+      "grams": 45.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 85.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "anchovy fillets",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2706232,
+     "description": "Fish, anchovy",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.89,
+     "grams": 16.0,
+     "gram_source": "piece",
+     "gram_basis": "4 · USDA per-item weight",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2706232,
+      "description": "Fish, anchovy",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 174182,
+      "description": "Fish, anchovy, european, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.8700000000000001
+     },
+     {
+      "fdc_id": 2747652,
+      "description": "Anchovies, canned in olive oil, with salt, drained",
+      "data_type": "Foundation",
+      "confidence": 0.565
+     },
+     {
+      "fdc_id": 174183,
+      "description": "Fish, anchovy, european, canned in oil, drained solids",
+      "data_type": "SR Legacy",
+      "confidence": 0.5150000000000001
+     },
+     {
+      "fdc_id": 169068,
+      "description": "Vegetarian fillets",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2707478,
+      "description": "Vegetarian, fillet",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2706089,
+      "description": "Chicken fillet, breaded",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2707000,
+      "description": "Chicken fillet sandwich, NFS",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 8,
+    "raw": "1½ pounds 85 or 93 percent lean ground turkey",
+    "item": "85 or 93 percent lean ground turkey",
+    "line_amount": "1 1/2 pound",
+    "kcal_per_100g": 158.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "85 or 93 percent lean ground turkey",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2514747,
+     "description": "Turkey, ground, 93% lean/ 7% fat, raw",
+     "data_type": "Foundation",
+     "confidence": 0.7542857142857143,
+     "grams": 680.3879999999999,
+     "gram_source": "weight",
+     "gram_basis": "from 1 1/2 pound",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2514747,
+      "description": "Turkey, ground, 93% lean/ 7% fat, raw",
+      "data_type": "Foundation",
+      "confidence": 0.7542857142857143
+     },
+     {
+      "fdc_id": 172850,
+      "description": "Turkey, ground, 93% lean, 7% fat, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.7042857142857144
+     },
+     {
+      "fdc_id": 746785,
+      "description": "Turkey, ground, 93% lean, 7% fat, pan-broiled crumbles",
+      "data_type": "Foundation",
+      "confidence": 0.6088888888888889
+     },
+     {
+      "fdc_id": 174492,
+      "description": "Turkey, ground, 93% lean, 7% fat, patties, broiled",
+      "data_type": "SR Legacy",
+      "confidence": 0.5700000000000001
+     },
+     {
+      "fdc_id": 172851,
+      "description": "Turkey, ground, 93% lean, 7% fat, pan-broiled crumbles",
+      "data_type": "SR Legacy",
+      "confidence": 0.558888888888889
+     },
+     {
+      "fdc_id": 174493,
+      "description": "Turkey, ground, 85% lean, 15% fat, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.5457142857142858
+     },
+     {
+      "fdc_id": 2706133,
+      "description": "Turkey, ground",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.5
+     },
+     {
+      "fdc_id": 171505,
+      "description": "Turkey, Ground, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.4633333333333333
+     }
+    ]
+   },
+   {
+    "position": 9,
+    "raw": "1 large egg, lightly beaten",
+    "item": "large egg",
+    "line_amount": "1",
+    "kcal_per_100g": 148.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "egg",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 748967,
+     "description": "Eggs, Grade A, Large, egg whole",
+     "data_type": "Foundation",
+     "confidence": 0.92,
+     "grams": 50.0,
+     "gram_source": "piece",
+     "gram_basis": "1 × 50 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 748967,
+      "description": "Eggs, Grade A, Large, egg whole",
+      "data_type": "Foundation",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 174901,
+      "description": "Bagels, egg",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 172673,
+      "description": "Bread, egg",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 2707180,
+      "description": "Egg, Benedict",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707179,
+      "description": "Egg, creamed",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707181,
+      "description": "Egg, deviled",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2708602,
+      "description": "Taquito, egg",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 747997,
+      "description": "Eggs, Grade A, Large, egg white",
+      "data_type": "Foundation",
+      "confidence": 0.8400000000000001
+     }
+    ]
+   },
+   {
+    "position": 10,
+    "raw": "4 garlic cloves, minced",
+    "item": "garlic cloves",
+    "line_amount": "4",
+    "kcal_per_100g": 143.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "racc",
+      "description": null,
+      "grams": 85.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "garlic cloves",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 1104647,
+     "description": "Garlic, raw",
+     "data_type": "Foundation",
+     "confidence": 0.97,
+     "grams": 12.0,
+     "gram_source": "piece",
+     "gram_basis": "4 × 3 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 1104647,
+      "description": "Garlic, raw",
+      "data_type": "Foundation",
+      "confidence": 0.97
+     },
+     {
+      "fdc_id": 169230,
+      "description": "Garlic, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 2709786,
+      "description": "Garlic, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 171325,
+      "description": "Spices, garlic powder",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     },
+     {
+      "fdc_id": 2707626,
+      "description": "Garlic bread, NFS",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8566666666666667
+     },
+     {
+      "fdc_id": 2707627,
+      "description": "Garlic bread, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8233333333333334
+     },
+     {
+      "fdc_id": 2707629,
+      "description": "Garlic bread, with parmesan cheese, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8122222222222223
+     },
+     {
+      "fdc_id": 2707631,
+      "description": "Garlic bread, with melted cheese, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8122222222222223
+     }
+    ]
+   },
+   {
+    "position": 11,
+    "raw": "1 (14.5-ounce) can whole peeled tomatoes",
+    "item": "(14.5-ounce) whole peeled tomatoes",
+    "line_amount": "1 can",
+    "kcal_per_100g": 19.1,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "whole tomatoes",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2685578,
+     "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+     "data_type": "Foundation",
+     "confidence": 0.8600000000000001,
+     "grams": 411.06775,
+     "gram_source": "weight",
+     "gram_basis": "from the printed weight",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2685578,
+      "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+      "data_type": "Foundation",
+      "confidence": 0.8600000000000001
+     },
+     {
+      "fdc_id": 2708879,
+      "description": "Pasta, whole grain, with tomato-based sauce, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3100000000000001
+     },
+     {
+      "fdc_id": 2708885,
+      "description": "Pasta, whole grain, with tomato-based sauce and meat, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708880,
+      "description": "Pasta, whole grain, with tomato-based sauce, home recipe",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708891,
+      "description": "Pasta, whole grain, with tomato-based sauce and poultry, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708897,
+      "description": "Pasta, whole grain, with tomato-based sauce and seafood, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708881,
+      "description": "Pasta, whole grain, with tomato-based sauce, ready-to-heat",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3000000000000001
+     },
+     {
+      "fdc_id": 2708882,
+      "description": "Pasta, whole grain, with tomato-based sauce and added vegetables, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3000000000000001
+     }
+    ]
+   },
+   {
+    "position": 12,
+    "raw": "½ teaspoon dried oregano",
+    "item": "dried oregano",
+    "line_amount": "1/2 teaspoon",
+    "kcal_per_100g": 265.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp, leaves",
+      "grams": 1.0,
+      "fill": 0.5
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp, ground",
+      "grams": 1.8,
+      "fill": 0.9
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "dried oregano",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 171328,
+     "description": "Spices, oregano, dried",
+     "data_type": "SR Legacy",
+     "confidence": 0.9333333333333333,
+     "grams": 0.492892,
+     "gram_source": "density",
+     "gram_basis": "1/2 teaspoon ≈ 2 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 171328,
+      "description": "Spices, oregano, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.9333333333333333
+     }
+    ]
+   },
+   {
+    "position": 13,
+    "raw": "⅛ teaspoon red pepper flakes",
+    "item": "red pepper flakes",
+    "line_amount": "1/8 teaspoon",
+    "kcal_per_100g": 318.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp",
+      "grams": 5.3,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 1.8,
+      "fill": 0.225
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "spices pepper red cayenne",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 170932,
+     "description": "Spices, pepper, red or cayenne",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 0.225,
+     "gram_source": "portion",
+     "gram_basis": "1/8 teaspoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 170932,
+      "description": "Spices, pepper, red or cayenne",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 14,
+    "raw": "3 tablespoons extra-virgin olive oil",
+    "item": "extra-virgin olive oil",
+    "line_amount": "3 tablespoon",
+    "kcal_per_100g": 884.0,
+    "portions": [
+     {
+      "amount": 100.0,
+      "unit": "milliliter",
+      "description": "",
+      "grams": 90.7,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "extra-virgin olive oil",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 748608,
+     "description": "Oil, olive, extra virgin",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 40.2348828,
+     "gram_source": "portion",
+     "gram_basis": "3 tablespoon · USDA portion · nutrients of \"Oil, olive, salad or cooking\"",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 748608,
+      "description": "Oil, olive, extra virgin",
+      "data_type": "Foundation",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 15,
+    "raw": "2 tablespoons tomato paste",
+    "item": "tomato paste",
+    "line_amount": "2 tablespoon",
+    "kcal_per_100g": 88.53450625,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "racc",
+      "description": null,
+      "grams": 30.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "tomato paste",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2685580,
+     "description": "Tomato, paste, canned, without salt added",
+     "data_type": "Foundation",
+     "confidence": 0.8566666666666667,
+     "grams": 32.53096,
+     "gram_source": "density",
+     "gram_basis": "2 tablespoon ≈ 30 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2685580,
+      "description": "Tomato, paste, canned, without salt added",
+      "data_type": "Foundation",
+      "confidence": 0.8566666666666667
+     },
+     {
+      "fdc_id": 170459,
+      "description": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+      "data_type": "SR Legacy",
+      "confidence": 0.7707692307692309
+     }
+    ]
+   },
+   {
+    "position": 16,
+    "raw": "¼ cup chopped fresh basil",
+    "item": "chopped fresh basil",
+    "line_amount": "1/4 cup",
+    "kcal_per_100g": 23.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 cup",
+      "grams": 24.0,
+      "fill": 6.0
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 3.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 tablespoon",
+      "grams": 3.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 leaf",
+      "grams": 0.5,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "basil",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2709780,
+     "description": "Basil, raw",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.91,
+     "grams": 10.599964157221306,
+     "gram_source": "portion",
+     "gram_basis": "1/4 cup · USDA portion · chopped: 2.65 g per tablespoon — USDA SR 172232 \"Basil, fresh\" 'tbsp, chopped' × 2 = 5.3 g",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709780,
+      "description": "Basil, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 172232,
+      "description": "Basil, fresh",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 171317,
+      "description": "Spices, basil, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 171582,
+      "description": "Sauce, pesto, CLASSICO, basil pesto, ready-to-serve",
+      "data_type": "SR Legacy",
+      "confidence": 0.1785714285714286
+     },
+     {
+      "fdc_id": 171185,
+      "description": "Sauce, pesto, MEZZETTA, NAPA VALLEY BISTRO, basil pesto, ready-to-serve",
+      "data_type": "SR Legacy",
+      "confidence": 0.17000000000000004
+     },
+     {
+      "fdc_id": 2705818,
+      "description": "Mozzarella cheese, tomato, and basil, with oil and vinegar dressing",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.16500000000000004
+     },
+     {
+      "fdc_id": 171581,
+      "description": "Sauce, pesto, BUITONI, pesto with basil, ready-to-serve, refrigerated",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 17,
+    "raw": "Sugar",
+    "item": "Sugar",
+    "line_amount": null,
+    "kcal_per_100g": 385.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "sugar",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 746784,
+     "description": "Sugars, granulated",
+     "data_type": "Foundation",
+     "confidence": 0.95,
+     "grams": 0.0,
+     "gram_source": "unmeasured",
+     "gram_basis": "no amount on the line — counted as 0 g",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 746784,
+      "description": "Sugars, granulated",
+      "data_type": "Foundation",
+      "confidence": 0.95
+     },
+     {
+      "fdc_id": 170674,
+      "description": "Sugar, turbinado",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 169655,
+      "description": "Sugars, granulated",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 169658,
+      "description": "Sugars, maple",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 2710261,
+      "description": "Sugar, cinnamon",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2710257,
+      "description": "Sugar, NFS",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 168833,
+      "description": "Sugars, brown",
+      "data_type": "SR Legacy",
+      "confidence": 0.87
+     },
+     {
+      "fdc_id": 2710260,
+      "description": "Sugar, brown",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.86
+     }
+    ]
+   }
+  ],
+  "withdrawn": {
+   "recipes": 2,
+   "lines": 2,
+   "failed": 0,
+   "completed": 0,
+   "completed_recipes": [],
+   "moved": 0,
+   "decided": 0,
+   "gone": 0,
+   "failed_lines": 0,
+   "unavailable": 0
+  },
+  "nutrition": {
+   "status": "complete",
+   "serving_basis": 4,
+   "basis_kind": "per_serving",
+   "basis_unit": null,
+   "yield_words": null,
+   "calories_per_serving": 517.28,
+   "per_serving": {
+    "energy": {
+     "label": "Calories",
+     "amount": 517.28,
+     "unit": "kcal",
+     "dv_percent": 26.0
+    },
+    "fat": {
+     "label": "Total Fat",
+     "amount": 30.93,
+     "unit": "g",
+     "dv_percent": 40.0
+    },
+    "saturated": {
+     "label": "Saturated Fat",
+     "amount": 6.98,
+     "unit": "g",
+     "dv_percent": 35.0,
+     "filled_share": 0.0062
+    },
+    "trans": {
+     "label": "Trans Fat",
+     "amount": 0.2,
+     "unit": "g",
+     "unread_share": 0.3388,
+     "filled_share": 0.301
+    },
+    "monounsaturated": {
+     "label": "Monounsaturated Fat",
+     "amount": 13.51,
+     "unit": "g"
+    },
+    "polyunsaturated": {
+     "label": "Polyunsaturated Fat",
+     "amount": 6.19,
+     "unit": "g"
+    },
+    "cholesterol": {
+     "label": "Cholesterol",
+     "amount": 200.77,
+     "unit": "mg",
+     "dv_percent": 67.0
+    },
+    "sodium": {
+     "label": "Sodium",
+     "amount": 1408.82,
+     "unit": "mg",
+     "dv_percent": 61.0,
+     "filled_share": 0.0004
+    },
+    "carbs": {
+     "label": "Total Carbohydrate",
+     "amount": 20.43,
+     "unit": "g",
+     "dv_percent": 7.0
+    },
+    "fiber": {
+     "label": "Dietary Fiber",
+     "amount": 2.45,
+     "unit": "g",
+     "dv_percent": 9.0
+    },
+    "sugars": {
+     "label": "Total Sugars",
+     "amount": 5.14,
+     "unit": "g",
+     "filled_share": 0.5155
+    },
+    "protein": {
+     "label": "Protein",
+     "amount": 39.88,
+     "unit": "g",
+     "dv_percent": 80.0
+    },
+    "vitamin_d": {
+     "label": "Vitamin D",
+     "amount": 1.23,
+     "unit": "µg",
+     "dv_percent": 6.0,
+     "filled_share": 0.5534
+    },
+    "calcium": {
+     "label": "Calcium",
+     "amount": 208.97,
+     "unit": "mg",
+     "dv_percent": 16.0,
+     "filled_share": 0.026
+    },
+    "iron": {
+     "label": "Iron",
+     "amount": 4.67,
+     "unit": "mg",
+     "dv_percent": 26.0,
+     "filled_share": 0.0109
+    },
+    "potassium": {
+     "label": "Potassium",
+     "amount": 869.39,
+     "unit": "mg",
+     "dv_percent": 18.0,
+     "filled_share": 0.0138
+    },
+    "vitamin_a": {
+     "label": "Vitamin A",
+     "amount": 49.87,
+     "unit": "µg",
+     "dv_percent": 6.0
+    },
+    "vitamin_c": {
+     "label": "Vitamin C",
+     "amount": 11.6,
+     "unit": "mg",
+     "dv_percent": 13.0
+    },
+    "vitamin_e": {
+     "label": "Vitamin E",
+     "amount": 1.73,
+     "unit": "mg",
+     "dv_percent": 12.0
+    },
+    "vitamin_k": {
+     "label": "Vitamin K",
+     "amount": 33.88,
+     "unit": "µg",
+     "dv_percent": 28.0
+    },
+    "thiamin_b1": {
+     "label": "Thiamin (B1)",
+     "amount": 0.15,
+     "unit": "mg",
+     "dv_percent": 12.0
+    },
+    "riboflavin_b2": {
+     "label": "Riboflavin (B2)",
+     "amount": 0.23,
+     "unit": "mg",
+     "dv_percent": 17.0
+    },
+    "niacin_b3": {
+     "label": "Niacin (B3)",
+     "amount": 2.46,
+     "unit": "mg",
+     "dv_percent": 15.0
+    },
+    "vitamin_b6": {
+     "label": "Vitamin B6",
+     "amount": 0.08,
+     "unit": "mg",
+     "dv_percent": 5.0
+    },
+    "folate_equivalent": {
+     "label": "Folate (DFE)",
+     "amount": 45.4,
+     "unit": "µg",
+     "dv_percent": 11.0
+    },
+    "folate_food": {
+     "label": "Folate (food)",
+     "amount": 15.83,
+     "unit": "µg"
+    },
+    "vitamin_b12": {
+     "label": "Vitamin B12",
+     "amount": 0.26,
+     "unit": "µg",
+     "dv_percent": 11.0
+    },
+    "magnesium": {
+     "label": "Magnesium",
+     "amount": 64.68,
+     "unit": "mg",
+     "dv_percent": 15.0
+    },
+    "phosphorus": {
+     "label": "Phosphorus",
+     "amount": 418.54,
+     "unit": "mg",
+     "dv_percent": 33.0
+    }
+   },
+   "total_grams": 1628.7,
+   "matched_count": 18,
+   "total_count": 18,
+   "low_confidence": 0,
+   "includes": [],
+   "partial": [],
+   "served_with": [],
+   "computed_at": "2026-12-04T20:03:59.609958Z"
+  }
+ },
+ "piperade_withdrawn": {
+  "items": [
+   {
+    "position": 0,
+    "raw": "6 tablespoons extra-virgin olive oil",
+    "item": "extra-virgin olive oil",
+    "line_amount": "6 tablespoon",
+    "kcal_per_100g": 884.0,
+    "portions": [
+     {
+      "amount": 100.0,
+      "unit": "milliliter",
+      "description": "",
+      "grams": 90.7,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "extra-virgin olive oil",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 748608,
+     "description": "Oil, olive, extra virgin",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 80.4697656,
+     "gram_source": "portion",
+     "gram_basis": "6 tablespoon · USDA portion · nutrients of \"Oil, olive, salad or cooking\"",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 748608,
+      "description": "Oil, olive, extra virgin",
+      "data_type": "Foundation",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 1,
+    "raw": "1 large onion, cut into ½-inch pieces",
+    "item": "large onion",
+    "line_amount": "1",
+    "kcal_per_100g": 38.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "onion",
+      "description": "Edible",
+      "grams": 143.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": "racc",
+      "description": null,
+      "grams": 85.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "onion",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 790646,
+     "description": "Onions, yellow, raw",
+     "data_type": "Foundation",
+     "confidence": 0.9366666666666666,
+     "grams": 150.0,
+     "gram_source": "piece",
+     "gram_basis": "1 × 150 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 790646,
+      "description": "Onions, yellow, raw",
+      "data_type": "Foundation",
+      "confidence": 0.9366666666666666
+     },
+     {
+      "fdc_id": 170000,
+      "description": "Onions, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 2709795,
+      "description": "Onions, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 790577,
+      "description": "Onions, red, raw",
+      "data_type": "Foundation",
+      "confidence": 0.9066666666666666
+     },
+     {
+      "fdc_id": 1104962,
+      "description": "Onions, white, raw",
+      "data_type": "Foundation",
+      "confidence": 0.9066666666666666
+     },
+     {
+      "fdc_id": 2707633,
+      "description": "Bread, onion",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 170008,
+      "description": "Onions, sweet, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.8866666666666667
+     },
+     {
+      "fdc_id": 170007,
+      "description": "Onions, welsh, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.8866666666666667
+     }
+    ]
+   },
+   {
+    "position": 2,
+    "raw": "1 large bay leaf",
+    "item": "large bay leaf",
+    "line_amount": "1",
+    "kcal_per_100g": 313.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp, crumbled",
+      "grams": 1.8,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp, crumbled",
+      "grams": 0.6,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "bay leaf",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 170917,
+     "description": "Spices, bay leaf",
+     "data_type": "SR Legacy",
+     "confidence": 0.8666666666666667,
+     "grams": 0.0,
+     "gram_source": "discarded",
+     "gram_basis": "removed and discarded (step 2) — counted as 0 g",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 170917,
+      "description": "Spices, bay leaf",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     }
+    ]
+   },
+   {
+    "position": 3,
+    "raw": "Salt and pepper",
+    "item": "Salt and pepper",
+    "line_amount": null,
+    "kcal_per_100g": 0.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "teaspoon",
+      "description": "",
+      "grams": 6.1,
+      "fill": null
+     }
+    ],
+    "others": 2,
+    "others_lines": 2,
+    "candidates_query": "salt and pepper",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 746775,
+     "description": "Salt, table, iodized",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 12.2,
+     "gram_source": "portion",
+     "gram_basis": "from steps 1, 3: ½ teaspoon + 1 teaspoon + ½ teaspoon (no amount on the line)",
+     "status": "overridden",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 4,
+    "raw": "4 garlic cloves, minced",
+    "item": "garlic cloves",
+    "line_amount": "4",
+    "kcal_per_100g": 143.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": "racc",
+      "description": null,
+      "grams": 85.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "garlic cloves",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 1104647,
+     "description": "Garlic, raw",
+     "data_type": "Foundation",
+     "confidence": 0.97,
+     "grams": 12.0,
+     "gram_source": "piece",
+     "gram_basis": "4 × 3 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 1104647,
+      "description": "Garlic, raw",
+      "data_type": "Foundation",
+      "confidence": 0.97
+     },
+     {
+      "fdc_id": 169230,
+      "description": "Garlic, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 2709786,
+      "description": "Garlic, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 171325,
+      "description": "Spices, garlic powder",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     },
+     {
+      "fdc_id": 2707626,
+      "description": "Garlic bread, NFS",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8566666666666667
+     },
+     {
+      "fdc_id": 2707627,
+      "description": "Garlic bread, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8233333333333334
+     },
+     {
+      "fdc_id": 2707629,
+      "description": "Garlic bread, with parmesan cheese, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8122222222222223
+     },
+     {
+      "fdc_id": 2707631,
+      "description": "Garlic bread, with melted cheese, from fast food / restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.8122222222222223
+     }
+    ]
+   },
+   {
+    "position": 5,
+    "raw": "1 teaspoon minced fresh thyme",
+    "item": "minced fresh thyme",
+    "line_amount": "1 teaspoon",
+    "kcal_per_100g": 101.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 0.8,
+      "fill": 0.8
+     },
+     {
+      "amount": 0.5,
+      "unit": null,
+      "description": "tsp",
+      "grams": 0.4,
+      "fill": 0.8
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "thyme",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 173470,
+     "description": "Thyme, fresh",
+     "data_type": "SR Legacy",
+     "confidence": 0.9,
+     "grams": 0.8,
+     "gram_source": "portion",
+     "gram_basis": "1 teaspoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 173470,
+      "description": "Thyme, fresh",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 170938,
+      "description": "Spices, thyme, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     }
+    ]
+   },
+   {
+    "position": 6,
+    "raw": "2 teaspoons paprika",
+    "item": "paprika",
+    "line_amount": "2 teaspoon",
+    "kcal_per_100g": 282.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp",
+      "grams": 6.8,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 2.3,
+      "fill": 4.6
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "paprika",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 171329,
+     "description": "Spices, paprika",
+     "data_type": "SR Legacy",
+     "confidence": 0.9,
+     "grams": 4.6331847999999995,
+     "gram_source": "density",
+     "gram_basis": "2 teaspoon ≈ 10 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 171329,
+      "description": "Spices, paprika",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     }
+    ]
+   },
+   {
+    "position": 7,
+    "raw": "¾ teaspoon red pepper flakes",
+    "item": "red pepper flakes",
+    "line_amount": "3/4 teaspoon",
+    "kcal_per_100g": 318.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp",
+      "grams": 5.3,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tsp",
+      "grams": 1.8,
+      "fill": 1.35
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "spices pepper red cayenne",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 170932,
+     "description": "Spices, pepper, red or cayenne",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 1.35,
+     "gram_source": "portion",
+     "gram_basis": "3/4 teaspoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 170932,
+      "description": "Spices, pepper, red or cayenne",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 8,
+    "raw": "3 red bell peppers (7 to 8 ounces each), stemmed, seeded, and cut into ⅜-inch strips",
+    "item": "red bell peppers (7 to 8 ounces each)",
+    "line_amount": "3",
+    "kcal_per_100g": 27.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "red bell peppers",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2258590,
+     "description": "Peppers, bell, red, raw",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 637.86375,
+     "gram_source": "weight",
+     "gram_basis": "3 × 213 g (printed 7–8 oz, the midpoint)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2258590,
+      "description": "Peppers, bell, red, raw",
+      "data_type": "Foundation",
+      "confidence": 1.0
+     }
+    ]
+   },
+   {
+    "position": 9,
+    "raw": "3 cubanelle peppers (3 to 4 ounces each), stemmed, seeded, and cut into ⅜-inch strips",
+    "item": "cubanelle peppers (3 to 4 ounces each)",
+    "line_amount": "3",
+    "kcal_per_100g": 27.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "cubanelle peppers",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 169394,
+     "description": "Pepper, banana, raw",
+     "data_type": "SR Legacy",
+     "confidence": 0.9533333333333334,
+     "grams": 297.66974999999996,
+     "gram_source": "weight",
+     "gram_basis": "3 × 99 g (printed 3–4 oz, the midpoint) · approximation (counted as Pepper, banana, raw)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 169394,
+      "description": "Pepper, banana, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.9533333333333334
+     },
+     {
+      "fdc_id": 2709802,
+      "description": "Peppers, banana, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.9433333333333334
+     },
+     {
+      "fdc_id": 2706747,
+      "description": "Pepper steak",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.16500000000000004
+     },
+     {
+      "fdc_id": 2710096,
+      "description": "Peppers, jalapenos",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.16500000000000004
+     },
+     {
+      "fdc_id": 168578,
+      "description": "Peppers, hungarian, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.16166666666666668
+     },
+     {
+      "fdc_id": 168576,
+      "description": "Peppers, jalapeno, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.16166666666666668
+     },
+     {
+      "fdc_id": 169395,
+      "description": "Peppers, serrano, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.16166666666666668
+     },
+     {
+      "fdc_id": 2709798,
+      "description": "Peppers, hot, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.15166666666666667
+     }
+    ]
+   },
+   {
+    "position": 10,
+    "raw": "1 (14-ounce) can whole peeled tomatoes, drained with ¼ cup juice reserved, chopped coarse",
+    "item": "(14-ounce) whole peeled tomatoes",
+    "line_amount": "1 can",
+    "kcal_per_100g": 19.1,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "whole tomatoes",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2685578,
+     "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+     "data_type": "Foundation",
+     "confidence": 0.8600000000000001,
+     "grams": 396.893,
+     "gram_source": "weight",
+     "gram_basis": "from the printed weight",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2685578,
+      "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+      "data_type": "Foundation",
+      "confidence": 0.8600000000000001
+     },
+     {
+      "fdc_id": 2708879,
+      "description": "Pasta, whole grain, with tomato-based sauce, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3100000000000001
+     },
+     {
+      "fdc_id": 2708885,
+      "description": "Pasta, whole grain, with tomato-based sauce and meat, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708880,
+      "description": "Pasta, whole grain, with tomato-based sauce, home recipe",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708891,
+      "description": "Pasta, whole grain, with tomato-based sauce and poultry, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708897,
+      "description": "Pasta, whole grain, with tomato-based sauce and seafood, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.30444444444444446
+     },
+     {
+      "fdc_id": 2708881,
+      "description": "Pasta, whole grain, with tomato-based sauce, ready-to-heat",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3000000000000001
+     },
+     {
+      "fdc_id": 2708882,
+      "description": "Pasta, whole grain, with tomato-based sauce and added vegetables, restaurant",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.3000000000000001
+     }
+    ]
+   },
+   {
+    "position": 11,
+    "raw": "3 tablespoons minced fresh parsley",
+    "item": "minced fresh parsley",
+    "line_amount": "3 tablespoon",
+    "kcal_per_100g": 36.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 sprig",
+      "grams": 1.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 4.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 cup",
+      "grams": 60.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "parsley",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2709796,
+     "description": "Parsley, raw",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.91,
+     "grams": 11.250038040813564,
+     "gram_source": "portion",
+     "gram_basis": "3 tablespoon · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709796,
+      "description": "Parsley, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 170416,
+      "description": "Parsley, fresh",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 170486,
+      "description": "Parsley, freeze-dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 170930,
+      "description": "Spices, parsley, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.8066666666666666
+     },
+     {
+      "fdc_id": 2709782,
+      "description": "Cilantro, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 2709131,
+      "description": "Tabbouleh",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 170921,
+      "description": "Spices, coriander leaf, dried",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 169997,
+      "description": "Coriander (cilantro) leaves, raw",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 12,
+    "raw": "2 teaspoons sherry vinegar",
+    "item": "sherry vinegar",
+    "line_amount": "2 teaspoon",
+    "kcal_per_100g": 21.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 tablespoon",
+      "grams": 15.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 packet",
+      "grams": 9.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 30.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "sherry vinegar",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 2709351,
+     "description": "Vinegar",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.5650000000000001,
+     "grams": 9.9564184,
+     "gram_source": "density",
+     "gram_basis": "2 teaspoon ≈ 10 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709351,
+      "description": "Vinegar",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.5650000000000001
+     },
+     {
+      "fdc_id": 172241,
+      "description": "Vinegar, balsamic",
+      "data_type": "SR Legacy",
+      "confidence": 0.47500000000000003
+     },
+     {
+      "fdc_id": 173469,
+      "description": "Vinegar, cider",
+      "data_type": "SR Legacy",
+      "confidence": 0.47500000000000003
+     },
+     {
+      "fdc_id": 172237,
+      "description": "Vinegar, distilled",
+      "data_type": "SR Legacy",
+      "confidence": 0.47500000000000003
+     },
+     {
+      "fdc_id": 172240,
+      "description": "Vinegar, red wine",
+      "data_type": "SR Legacy",
+      "confidence": 0.4116666666666666
+     },
+     {
+      "fdc_id": 2709821,
+      "description": "Cucumber salad made with cucumber and vinegar",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.10499999999999998
+     },
+     {
+      "fdc_id": 2710203,
+      "description": "Italian dressing, made with vinegar and oil",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.0
+     },
+     {
+      "fdc_id": 171417,
+      "description": "Salad dressing, home recipe, vinegar and oil",
+      "data_type": "SR Legacy",
+      "confidence": 0.0
+     }
+    ]
+   },
+   {
+    "position": 13,
+    "raw": "8 large eggs",
+    "item": "large eggs",
+    "line_amount": "8",
+    "kcal_per_100g": 148.0,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "egg",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:03:58Z",
+    "match": {
+     "fdc_id": 748967,
+     "description": "Eggs, Grade A, Large, egg whole",
+     "data_type": "Foundation",
+     "confidence": 0.92,
+     "grams": 400.0,
+     "gram_source": "piece",
+     "gram_basis": "8 × 50 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 748967,
+      "description": "Eggs, Grade A, Large, egg whole",
+      "data_type": "Foundation",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 174901,
+      "description": "Bagels, egg",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 172673,
+      "description": "Bread, egg",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 2707180,
+      "description": "Egg, Benedict",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707179,
+      "description": "Egg, creamed",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707181,
+      "description": "Egg, deviled",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2708602,
+      "description": "Taquito, egg",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 747997,
+      "description": "Eggs, Grade A, Large, egg white",
+      "data_type": "Foundation",
+      "confidence": 0.8400000000000001
+     }
+    ]
+   }
+  ],
+  "withdrawn": {
+   "recipes": 2,
+   "lines": 2,
+   "failed": 0,
+   "completed": 0,
+   "completed_recipes": [],
+   "moved": 0,
+   "decided": 0,
+   "gone": 0,
+   "failed_lines": 0,
+   "unavailable": 0
+  },
+  "nutrition": {
+   "status": "complete",
+   "serving_basis": 4,
+   "basis_kind": "per_serving",
+   "basis_unit": null,
+   "yield_words": null,
+   "calories_per_serving": 432.56,
+   "per_serving": {
+    "energy": {
+     "label": "Calories",
+     "amount": 432.56,
+     "unit": "kcal",
+     "dv_percent": 22.0
+    },
+    "fat": {
+     "label": "Total Fat",
+     "amount": 31.08,
+     "unit": "g",
+     "dv_percent": 40.0,
+     "unread_share": 0.0061
+    },
+    "saturated": {
+     "label": "Saturated Fat",
+     "amount": 6.13,
+     "unit": "g",
+     "dv_percent": 31.0,
+     "filled_share": 0.0126
+    },
+    "trans": {
+     "label": "Trans Fat",
+     "amount": 0.04,
+     "unit": "g",
+     "unread_share": 0.6498,
+     "filled_share": 1.0
+    },
+    "monounsaturated": {
+     "label": "Monounsaturated Fat",
+     "amount": 18.37,
+     "unit": "g"
+    },
+    "polyunsaturated": {
+     "label": "Polyunsaturated Fat",
+     "amount": 4.24,
+     "unit": "g"
+    },
+    "cholesterol": {
+     "label": "Cholesterol",
+     "amount": 411.0,
+     "unit": "mg",
+     "dv_percent": 137.0,
+     "unread_share": 0.0061
+    },
+    "sodium": {
+     "label": "Sodium",
+     "amount": 1434.05,
+     "unit": "mg",
+     "dv_percent": 62.0,
+     "filled_share": 0.0004
+    },
+    "carbs": {
+     "label": "Total Carbohydrate",
+     "amount": 24.94,
+     "unit": "g",
+     "dv_percent": 9.0,
+     "unread_share": 0.0061
+    },
+    "fiber": {
+     "label": "Dietary Fiber",
+     "amount": 6.66,
+     "unit": "g",
+     "dv_percent": 24.0
+    },
+    "sugars": {
+     "label": "Total Sugars",
+     "amount": 13.28,
+     "unit": "g",
+     "unread_share": 0.002,
+     "filled_share": 0.6971
+    },
+    "protein": {
+     "label": "Protein",
+     "amount": 16.73,
+     "unit": "g",
+     "dv_percent": 33.0,
+     "unread_share": 0.0061
+    },
+    "vitamin_d": {
+     "label": "Vitamin D",
+     "amount": 2.46,
+     "unit": "µg",
+     "dv_percent": 12.0,
+     "unread_share": 0.0061
+    },
+    "calcium": {
+     "label": "Calcium",
+     "amount": 109.01,
+     "unit": "mg",
+     "dv_percent": 8.0,
+     "filled_share": 0.0498
+    },
+    "iron": {
+     "label": "Iron",
+     "amount": 4.25,
+     "unit": "mg",
+     "dv_percent": 24.0,
+     "filled_share": 0.012
+    },
+    "potassium": {
+     "label": "Potassium",
+     "amount": 995.96,
+     "unit": "mg",
+     "dv_percent": 21.0,
+     "filled_share": 0.0121
+    },
+    "vitamin_a": {
+     "label": "Vitamin A",
+     "amount": 240.52,
+     "unit": "µg",
+     "dv_percent": 27.0
+    },
+    "vitamin_c": {
+     "label": "Vitamin C",
+     "amount": 303.33,
+     "unit": "mg",
+     "dv_percent": 337.0
+    },
+    "vitamin_e": {
+     "label": "Vitamin E",
+     "amount": 3.86,
+     "unit": "mg",
+     "dv_percent": 26.0
+    },
+    "vitamin_k": {
+     "label": "Vitamin K",
+     "amount": 66.51,
+     "unit": "µg",
+     "dv_percent": 55.0
+    },
+    "thiamin_b1": {
+     "label": "Thiamin (B1)",
+     "amount": 0.23,
+     "unit": "mg",
+     "dv_percent": 19.0
+    },
+    "riboflavin_b2": {
+     "label": "Riboflavin (B2)",
+     "amount": 0.71,
+     "unit": "mg",
+     "dv_percent": 54.0
+    },
+    "niacin_b3": {
+     "label": "Niacin (B3)",
+     "amount": 2.74,
+     "unit": "mg",
+     "dv_percent": 17.0
+    },
+    "vitamin_b6": {
+     "label": "Vitamin B6",
+     "amount": 0.85,
+     "unit": "mg",
+     "dv_percent": 50.0
+    },
+    "folate_equivalent": {
+     "label": "Folate (DFE)",
+     "amount": 26.87,
+     "unit": "µg",
+     "dv_percent": 7.0
+    },
+    "folate_food": {
+     "label": "Folate (food)",
+     "amount": 26.87,
+     "unit": "µg"
+    },
+    "vitamin_b12": {
+     "label": "Vitamin B12",
+     "amount": 1.02,
+     "unit": "µg",
+     "dv_percent": 43.0
+    },
+    "magnesium": {
+     "label": "Magnesium",
+     "amount": 60.11,
+     "unit": "mg",
+     "dv_percent": 14.0
+    },
+    "phosphorus": {
+     "label": "Phosphorus",
+     "amount": 286.82,
+     "unit": "mg",
+     "dv_percent": 23.0
+    }
+   },
+   "total_grams": 2015.1,
+   "matched_count": 14,
+   "total_count": 14,
+   "low_confidence": 0,
+   "includes": [],
+   "partial": [],
+   "served_with": [],
+   "computed_at": "2026-12-04T20:03:59.169385Z"
+  }
+ },
+ "meatballs_unavailable": {
+  "items": [
+   {
+    "position": 0,
+    "raw": "1 cup chicken broth",
+    "item": "chicken broth",
+    "line_amount": "1 cup",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "chicken broth",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 174536,
+     "description": "Soup, chicken broth, ready-to-serve",
+     "data_type": "SR Legacy",
+     "confidence": 0.8666666666666667,
+     "grams": 236.588,
+     "gram_source": "density",
+     "gram_basis": "1 cup ≈ 237 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 1,
+    "raw": "½ ounce dried shiitake mushrooms",
+    "item": "dried shiitake mushrooms",
+    "line_amount": "1/2 ounce",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "dried shiitake mushrooms",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 168436,
+     "description": "Mushrooms, shiitake, dried",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 14.17475,
+     "gram_source": "weight",
+     "gram_basis": "from 1/2 ounce",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 2,
+    "raw": "2 slices hearty white sandwich bread, torn into 1-inch pieces",
+    "item": "hearty white sandwich bread",
+    "line_amount": "2 slice",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "bread white commercially prepared",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 174924,
+     "description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+     "data_type": "SR Legacy",
+     "confidence": 0.9142857142857144,
+     "grams": 81.0,
+     "gram_source": "piece",
+     "gram_basis": "2 slice × 40.5 g each · approximate (ATK: 10 ounces hearty white sandwich bread ≈ 7 slices)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 3,
+    "raw": "1 ounce Parmesan cheese, grated (½ cup), plus extra for serving",
+    "item": "Parmesan cheese",
+    "line_amount": "1 ounce",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "parmesan cheese",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 170848,
+     "description": "Cheese, parmesan, hard",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 28.3495,
+     "gram_source": "weight",
+     "gram_basis": "from 1 ounce",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 4,
+    "raw": "1 tablespoon chopped fresh parsley",
+    "item": "chopped fresh parsley",
+    "line_amount": "1 tablespoon",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "parsley",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 2709796,
+     "description": "Parsley, raw",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.91,
+     "grams": 3.750012680271188,
+     "gram_source": "portion",
+     "gram_basis": null,
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 5,
+    "raw": "1½ teaspoons unflavored gelatin",
+    "item": "unflavored gelatin",
+    "line_amount": "1 1/2 teaspoon",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "gelatins dry powder unsweetened",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 169599,
+     "description": "Gelatins, dry powder, unsweetened",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 5.315531249999999,
+     "gram_source": "density",
+     "gram_basis": "1 1/2 teaspoon ≈ 7 mL · approximate (ATK: 2 teaspoons ≈ 1 packet; 1 package = ¼ ounce)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 6,
+    "raw": "Salt and pepper",
+    "item": "Salt and pepper",
+    "line_amount": null,
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "salt and pepper",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 746775,
+     "description": "Salt, table, iodized",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 6.1,
+     "gram_source": "portion",
+     "gram_basis": "from step 2: 1 teaspoon (no amount on the line)",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 7,
+    "raw": "4 anchovy fillets, rinsed, patted dry, and minced",
+    "item": "anchovy fillets",
+    "line_amount": "4",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "anchovy fillets",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 2706232,
+     "description": "Fish, anchovy",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.89,
+     "grams": 16.0,
+     "gram_source": "piece",
+     "gram_basis": null,
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 8,
+    "raw": "1½ pounds 85 or 93 percent lean ground turkey",
+    "item": "85 or 93 percent lean ground turkey",
+    "line_amount": "1 1/2 pound",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "85 or 93 percent lean ground turkey",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 2514747,
+     "description": "Turkey, ground, 93% lean/ 7% fat, raw",
+     "data_type": "Foundation",
+     "confidence": 0.7542857142857143,
+     "grams": 680.3879999999999,
+     "gram_source": "weight",
+     "gram_basis": "from 1 1/2 pound",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 9,
+    "raw": "1 large egg, lightly beaten",
+    "item": "large egg",
+    "line_amount": "1",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "egg",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 748967,
+     "description": "Eggs, Grade A, Large, egg whole",
+     "data_type": "Foundation",
+     "confidence": 0.92,
+     "grams": 50.0,
+     "gram_source": "piece",
+     "gram_basis": "1 × 50 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 10,
+    "raw": "4 garlic cloves, minced",
+    "item": "garlic cloves",
+    "line_amount": "4",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "garlic cloves",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 1104647,
+     "description": "Garlic, raw",
+     "data_type": "Foundation",
+     "confidence": 0.97,
+     "grams": 12.0,
+     "gram_source": "piece",
+     "gram_basis": "4 × 3 g each",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 11,
+    "raw": "1 (14.5-ounce) can whole peeled tomatoes",
+    "item": "(14.5-ounce) whole peeled tomatoes",
+    "line_amount": "1 can",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "whole tomatoes",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 2685578,
+     "description": "Tomatoes, whole, canned, solids and liquids, with salt added",
+     "data_type": "Foundation",
+     "confidence": 0.8600000000000001,
+     "grams": 411.06775,
+     "gram_source": "weight",
+     "gram_basis": "from the printed weight",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 12,
+    "raw": "½ teaspoon dried oregano",
+    "item": "dried oregano",
+    "line_amount": "1/2 teaspoon",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "dried oregano",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 171328,
+     "description": "Spices, oregano, dried",
+     "data_type": "SR Legacy",
+     "confidence": 0.9333333333333333,
+     "grams": 0.492892,
+     "gram_source": "density",
+     "gram_basis": "1/2 teaspoon ≈ 2 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 13,
+    "raw": "⅛ teaspoon red pepper flakes",
+    "item": "red pepper flakes",
+    "line_amount": "1/8 teaspoon",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "spices pepper red cayenne",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 170932,
+     "description": "Spices, pepper, red or cayenne",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 0.225,
+     "gram_source": "portion",
+     "gram_basis": null,
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 14,
+    "raw": "3 tablespoons extra-virgin olive oil",
+    "item": "extra-virgin olive oil",
+    "line_amount": "3 tablespoon",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "extra-virgin olive oil",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 748608,
+     "description": "Oil, olive, extra virgin",
+     "data_type": "Foundation",
+     "confidence": 1.0,
+     "grams": 40.2348828,
+     "gram_source": "portion",
+     "gram_basis": "3 tablespoon ≈ 44 mL · nutrients of \"171413\"",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 15,
+    "raw": "2 tablespoons tomato paste",
+    "item": "tomato paste",
+    "line_amount": "2 tablespoon",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "tomato paste",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 2685580,
+     "description": "Tomato, paste, canned, without salt added",
+     "data_type": "Foundation",
+     "confidence": 0.8566666666666667,
+     "grams": 32.53096,
+     "gram_source": "density",
+     "gram_basis": "2 tablespoon ≈ 30 mL",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 16,
+    "raw": "¼ cup chopped fresh basil",
+    "item": "chopped fresh basil",
+    "line_amount": "1/4 cup",
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "basil",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 2709780,
+     "description": "Basil, raw",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.91,
+     "grams": 10.599964157221306,
+     "gram_source": "portion",
+     "gram_basis": null,
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   },
+   {
+    "position": 17,
+    "raw": "Sugar",
+    "item": "Sugar",
+    "line_amount": null,
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "sugar",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": 746784,
+     "description": "Sugars, granulated",
+     "data_type": "Foundation",
+     "confidence": 0.95,
+     "grams": 0.0,
+     "gram_source": "unmeasured",
+     "gram_basis": "no amount on the line — counted as 0 g",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   }
+  ],
+  "withdrawn": {
+   "recipes": 0,
+   "lines": 0,
+   "failed": 0,
+   "completed": 0,
+   "completed_recipes": [],
+   "moved": 0,
+   "decided": 0,
+   "gone": 0,
+   "failed_lines": 0,
+   "unavailable": 2
+  },
+  "nutrition": {
+   "status": "stale",
+   "stale_reason": "interrupted",
+   "serving_basis": 4,
+   "basis_kind": "per_serving",
+   "basis_unit": null,
+   "yield_words": null,
+   "calories_per_serving": 517.28,
+   "per_serving": {
+    "energy": {
+     "label": "Calories",
+     "amount": 517.28,
+     "unit": "kcal",
+     "dv_percent": 26.0
+    },
+    "fat": {
+     "label": "Total Fat",
+     "amount": 30.93,
+     "unit": "g",
+     "dv_percent": 40.0,
+     "unread_share": 0.0037
+    },
+    "saturated": {
+     "label": "Saturated Fat",
+     "amount": 6.98,
+     "unit": "g",
+     "dv_percent": 35.0,
+     "filled_share": 0.0062
+    },
+    "trans": {
+     "label": "Trans Fat",
+     "amount": 0.2,
+     "unit": "g",
+     "unread_share": 0.3388,
+     "filled_share": 0.301
+    },
+    "monounsaturated": {
+     "label": "Monounsaturated Fat",
+     "amount": 13.51,
+     "unit": "g"
+    },
+    "polyunsaturated": {
+     "label": "Polyunsaturated Fat",
+     "amount": 6.19,
+     "unit": "g"
+    },
+    "cholesterol": {
+     "label": "Cholesterol",
+     "amount": 200.77,
+     "unit": "mg",
+     "dv_percent": 67.0,
+     "unread_share": 0.0037
+    },
+    "sodium": {
+     "label": "Sodium",
+     "amount": 1416.34,
+     "unit": "mg",
+     "dv_percent": 62.0,
+     "filled_share": 0.0004
+    },
+    "carbs": {
+     "label": "Total Carbohydrate",
+     "amount": 20.43,
+     "unit": "g",
+     "dv_percent": 7.0,
+     "unread_share": 0.0037
+    },
+    "fiber": {
+     "label": "Dietary Fiber",
+     "amount": 2.45,
+     "unit": "g",
+     "dv_percent": 9.0
+    },
+    "sugars": {
+     "label": "Total Sugars",
+     "amount": 5.14,
+     "unit": "g",
+     "filled_share": 0.5155
+    },
+    "protein": {
+     "label": "Protein",
+     "amount": 39.88,
+     "unit": "g",
+     "dv_percent": 80.0,
+     "unread_share": 0.0037
+    },
+    "vitamin_d": {
+     "label": "Vitamin D",
+     "amount": 1.23,
+     "unit": "µg",
+     "dv_percent": 6.0,
+     "unread_share": 0.0037,
+     "filled_share": 0.5534
+    },
+    "calcium": {
+     "label": "Calcium",
+     "amount": 209.37,
+     "unit": "mg",
+     "dv_percent": 16.0,
+     "filled_share": 0.0259
+    },
+    "iron": {
+     "label": "Iron",
+     "amount": 4.67,
+     "unit": "mg",
+     "dv_percent": 26.0,
+     "filled_share": 0.0109
+    },
+    "potassium": {
+     "label": "Potassium",
+     "amount": 869.3,
+     "unit": "mg",
+     "dv_percent": 18.0,
+     "filled_share": 0.0138
+    },
+    "vitamin_a": {
+     "label": "Vitamin A",
+     "amount": 49.87,
+     "unit": "µg",
+     "dv_percent": 6.0
+    },
+    "vitamin_c": {
+     "label": "Vitamin C",
+     "amount": 11.6,
+     "unit": "mg",
+     "dv_percent": 13.0
+    },
+    "vitamin_e": {
+     "label": "Vitamin E",
+     "amount": 1.73,
+     "unit": "mg",
+     "dv_percent": 12.0
+    },
+    "vitamin_k": {
+     "label": "Vitamin K",
+     "amount": 33.88,
+     "unit": "µg",
+     "dv_percent": 28.0
+    },
+    "thiamin_b1": {
+     "label": "Thiamin (B1)",
+     "amount": 0.15,
+     "unit": "mg",
+     "dv_percent": 12.0
+    },
+    "riboflavin_b2": {
+     "label": "Riboflavin (B2)",
+     "amount": 0.23,
+     "unit": "mg",
+     "dv_percent": 17.0
+    },
+    "niacin_b3": {
+     "label": "Niacin (B3)",
+     "amount": 2.46,
+     "unit": "mg",
+     "dv_percent": 15.0
+    },
+    "vitamin_b6": {
+     "label": "Vitamin B6",
+     "amount": 0.08,
+     "unit": "mg",
+     "dv_percent": 5.0
+    },
+    "folate_equivalent": {
+     "label": "Folate (DFE)",
+     "amount": 45.4,
+     "unit": "µg",
+     "dv_percent": 11.0
+    },
+    "folate_food": {
+     "label": "Folate (food)",
+     "amount": 15.83,
+     "unit": "µg"
+    },
+    "vitamin_b12": {
+     "label": "Vitamin B12",
+     "amount": 0.26,
+     "unit": "µg",
+     "dv_percent": 11.0
+    },
+    "magnesium": {
+     "label": "Magnesium",
+     "amount": 64.67,
+     "unit": "mg",
+     "dv_percent": 15.0
+    },
+    "phosphorus": {
+     "label": "Phosphorus",
+     "amount": 418.54,
+     "unit": "mg",
+     "dv_percent": 33.0
+    }
+   },
+   "total_grams": 1628.8,
+   "matched_count": 18,
+   "total_count": 18,
+   "low_confidence": 0,
+   "includes": [],
+   "partial": [],
+   "served_with": [],
+   "computed_at": "2026-12-04T20:04:02.019804Z"
+  }
+ },
+ "boiled_decided": {
+  "items": [
+   {
+    "position": 0,
+    "raw": "6 ears corn, husks and silk removed",
+    "item": "corn",
+    "line_amount": "6 ear",
+    "kcal_per_100g": 86.0,
+    "portions": [
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 regular ear",
+      "grams": 105.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "Quantity not specified",
+      "grams": 75.0,
+      "fill": null
+     },
+     {
+      "amount": null,
+      "unit": null,
+      "description": "1 cup",
+      "grams": 150.0,
+      "fill": null
+     }
+    ],
+    "others": 1,
+    "others_lines": 1,
+    "decision": {
+     "fdc_id": 169217,
+     "description": "Corn, yellow, whole kernel, frozen, microwaved",
+     "item": "corn",
+     "lines": 1,
+     "recipes": 1
+    },
+    "candidates_query": "corn",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:04:03Z",
+    "match": {
+     "fdc_id": 2709783,
+     "description": "Corn, raw",
+     "data_type": "Survey (FNDDS)",
+     "confidence": 0.91,
+     "grams": 630.0,
+     "gram_source": "piece",
+     "gram_basis": "6 ear · USDA portion",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 2709783,
+      "description": "Corn, raw",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.91
+     },
+     {
+      "fdc_id": 2708195,
+      "description": "Corn nuts",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2709923,
+      "description": "Corn, creamed",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707044,
+      "description": "Corn dog",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2710073,
+      "description": "Relish, corn",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 2707823,
+      "description": "Tortilla, corn",
+      "data_type": "Survey (FNDDS)",
+      "confidence": 0.89
+     },
+     {
+      "fdc_id": 170288,
+      "description": "Corn grain, yellow",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     },
+     {
+      "fdc_id": 170289,
+      "description": "Corn bran, crude",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     }
+    ]
+   },
+   {
+    "position": 1,
+    "raw": "Unsalted butter, softened",
+    "item": "Unsalted butter",
+    "line_amount": null,
+    "kcal_per_100g": 717.0,
+    "portions": [
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "pat (1\" sq, 1/3\" high)",
+      "grams": 5.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "tbsp",
+      "grams": 14.2,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "stick",
+      "grams": 113.0,
+      "fill": null
+     },
+     {
+      "amount": 1.0,
+      "unit": null,
+      "description": "cup",
+      "grams": 227.0,
+      "fill": null
+     }
+    ],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "without salt butter",
+    "candidates_name_ingredient": true,
+    "candidates_cached_at": "2026-12-04T20:04:03Z",
+    "match": {
+     "fdc_id": 173430,
+     "description": "Butter, without salt",
+     "data_type": "SR Legacy",
+     "confidence": 1.0,
+     "grams": 0.0,
+     "gram_source": "unmeasured",
+     "gram_basis": "no amount on the line — counted as 0 g",
+     "status": "auto",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": [
+     {
+      "fdc_id": 173430,
+      "description": "Butter, without salt",
+      "data_type": "SR Legacy",
+      "confidence": 1.0
+     },
+     {
+      "fdc_id": 170155,
+      "description": "Seeds, sunflower seed butter, without salt",
+      "data_type": "SR Legacy",
+      "confidence": 0.92
+     },
+     {
+      "fdc_id": 172469,
+      "description": "Peanut butter, chunk style, without salt",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 172470,
+      "description": "Peanut butter, smooth style, without salt",
+      "data_type": "SR Legacy",
+      "confidence": 0.9
+     },
+     {
+      "fdc_id": 168588,
+      "description": "Nuts, almond butter, plain, without salt added",
+      "data_type": "SR Legacy",
+      "confidence": 0.8857142857142858
+     },
+     {
+      "fdc_id": 170163,
+      "description": "Nuts, cashew butter, plain, without salt added",
+      "data_type": "SR Legacy",
+      "confidence": 0.8857142857142858
+     },
+     {
+      "fdc_id": 169052,
+      "description": "Margarine-like, butter-margarine blend, 80% fat, stick, without salt",
+      "data_type": "SR Legacy",
+      "confidence": 0.8666666666666667
+     },
+     {
+      "fdc_id": 172344,
+      "description": "Butter, light, stick, without salt",
+      "data_type": "SR Legacy",
+      "confidence": 0.8600000000000001
+     }
+    ]
+   },
+   {
+    "position": 2,
+    "raw": "Salt and pepper",
+    "item": "Salt and pepper",
+    "line_amount": null,
+    "kcal_per_100g": null,
+    "portions": [],
+    "others": 0,
+    "others_lines": 0,
+    "candidates_query": "salt and pepper",
+    "candidates_name_ingredient": null,
+    "candidates_cached_at": null,
+    "match": {
+     "fdc_id": null,
+     "description": "Seasoning to taste — no measurable amount",
+     "data_type": null,
+     "confidence": 1.0,
+     "grams": null,
+     "gram_source": null,
+     "gram_basis": null,
+     "status": "confirmed",
+     "hold": null,
+     "hold_note": null,
+     "carried_from": null,
+     "child": null,
+     "parts": [],
+     "flag": null
+    },
+    "candidates": []
+   }
+  ],
+  "nutrition": {
+   "status": "complete",
+   "serving_basis": 4,
+   "basis_kind": "per_serving",
+   "basis_unit": null,
+   "yield_words": null,
+   "calories_per_serving": 135.45,
+   "per_serving": {
+    "energy": {
+     "label": "Calories",
+     "amount": 135.45,
+     "unit": "kcal",
+     "dv_percent": 7.0
+    },
+    "fat": {
+     "label": "Total Fat",
+     "amount": 2.13,
+     "unit": "g",
+     "dv_percent": 3.0
+    },
+    "saturated": {
+     "label": "Saturated Fat",
+     "amount": 0.51,
+     "unit": "g",
+     "dv_percent": 3.0
+    },
+    "monounsaturated": {
+     "label": "Monounsaturated Fat",
+     "amount": 0.68,
+     "unit": "g"
+    },
+    "polyunsaturated": {
+     "label": "Polyunsaturated Fat",
+     "amount": 0.77,
+     "unit": "g"
+    },
+    "cholesterol": {
+     "label": "Cholesterol",
+     "amount": 0.0,
+     "unit": "mg",
+     "dv_percent": 0.0
+    },
+    "sodium": {
+     "label": "Sodium",
+     "amount": 23.63,
+     "unit": "mg",
+     "dv_percent": 1.0
+    },
+    "carbs": {
+     "label": "Total Carbohydrate",
+     "amount": 29.45,
+     "unit": "g",
+     "dv_percent": 11.0
+    },
+    "fiber": {
+     "label": "Dietary Fiber",
+     "amount": 3.15,
+     "unit": "g",
+     "dv_percent": 11.0
+    },
+    "sugars": {
+     "label": "Total Sugars",
+     "amount": 9.86,
+     "unit": "g"
+    },
+    "protein": {
+     "label": "Protein",
+     "amount": 5.15,
+     "unit": "g",
+     "dv_percent": 10.0
+    },
+    "vitamin_d": {
+     "label": "Vitamin D",
+     "amount": 0.0,
+     "unit": "µg",
+     "dv_percent": 0.0
+    },
+    "calcium": {
+     "label": "Calcium",
+     "amount": 3.15,
+     "unit": "mg",
+     "dv_percent": 0.0
+    },
+    "iron": {
+     "label": "Iron",
+     "amount": 0.82,
+     "unit": "mg",
+     "dv_percent": 5.0
+    },
+    "potassium": {
+     "label": "Potassium",
+     "amount": 425.25,
+     "unit": "mg",
+     "dv_percent": 9.0
+    },
+    "vitamin_a": {
+     "label": "Vitamin A",
+     "amount": 14.18,
+     "unit": "µg",
+     "dv_percent": 2.0
+    },
+    "vitamin_c": {
+     "label": "Vitamin C",
+     "amount": 10.71,
+     "unit": "mg",
+     "dv_percent": 12.0
+    },
+    "vitamin_e": {
+     "label": "Vitamin E",
+     "amount": 0.11,
+     "unit": "mg",
+     "dv_percent": 1.0
+    },
+    "vitamin_k": {
+     "label": "Vitamin K",
+     "amount": 0.47,
+     "unit": "µg",
+     "dv_percent": 0.0
+    },
+    "thiamin_b1": {
+     "label": "Thiamin (B1)",
+     "amount": 0.24,
+     "unit": "mg",
+     "dv_percent": 20.0
+    },
+    "riboflavin_b2": {
+     "label": "Riboflavin (B2)",
+     "amount": 0.09,
+     "unit": "mg",
+     "dv_percent": 7.0
+    },
+    "niacin_b3": {
+     "label": "Niacin (B3)",
+     "amount": 2.79,
+     "unit": "mg",
+     "dv_percent": 17.0
+    },
+    "vitamin_b6": {
+     "label": "Vitamin B6",
+     "amount": 0.15,
+     "unit": "mg",
+     "dv_percent": 9.0
+    },
+    "folate_equivalent": {
+     "label": "Folate (DFE)",
+     "amount": 66.15,
+     "unit": "µg",
+     "dv_percent": 17.0
+    },
+    "folate_food": {
+     "label": "Folate (food)",
+     "amount": 66.15,
+     "unit": "µg"
+    },
+    "vitamin_b12": {
+     "label": "Vitamin B12",
+     "amount": 0.0,
+     "unit": "µg",
+     "dv_percent": 0.0
+    },
+    "magnesium": {
+     "label": "Magnesium",
+     "amount": 58.27,
+     "unit": "mg",
+     "dv_percent": 14.0
+    },
+    "phosphorus": {
+     "label": "Phosphorus",
+     "amount": 140.18,
+     "unit": "mg",
+     "dv_percent": 11.0
+    },
+    "trans": {
+     "label": "Trans Fat",
+     "amount": 0.0,
+     "unit": "g",
+     "unread_share": 1.0
+    }
+   },
+   "total_grams": 630.0,
+   "matched_count": 3,
+   "total_count": 3,
+   "low_confidence": 0,
+   "includes": [],
+   "partial": [],
+   "served_with": [],
+   "computed_at": "2026-12-04T20:04:03.278256Z"
+  }
+ }
+}

@@ -1,0 +1,908 @@
+{
+ "page=1&limit=1": {
+  "total": 314,
+  "categories": [
+   {
+    "id": "no_instructions",
+    "label": "No instructions",
+    "description": "The recipe has no method steps at all.",
+    "count": 27
+   },
+   {
+    "id": "unparsed_ingredients",
+    "label": "Unparsed ingredients",
+    "description": "An ingredient line starts with a quantity and a unit (e.g. “2 tablespoons juice”) but no amount could be parsed from it. Lines with an incidental number — a dimension like “1-inch dice” or equipment like “2 pie plates” — are not flagged.",
+    "count": 1
+   },
+   {
+    "id": "incomplete_nutrition",
+    "label": "Incomplete nutrition",
+    "description": "Nutrition was computed but some ingredient lines did not match a food, so the totals are partial (e.g. 12 of 13 matched).",
+    "count": 133
+   },
+   {
+    "id": "nothing_to_count",
+    "label": "Nothing to count",
+    "description": "Nutrition was computed, but the ingredient list has nothing the label can count, so the recipe shows no label.",
+    "count": 4
+   },
+   {
+    "id": "no_nutrition",
+    "label": "No nutrition data",
+    "description": "Nutrition has never been computed for this recipe.",
+    "count": 0
+   },
+   {
+    "id": "extraction_warnings",
+    "label": "Extraction warnings",
+    "description": "The extractor recorded a warning on this recipe (e.g. duplicate step numbering) that is worth a human glance.",
+    "count": 0
+   },
+   {
+    "id": "no_servings",
+    "label": "No servings",
+    "description": "The recipe has no numeric serving count, so per-serving nutrition cannot be computed.",
+    "count": 174
+   },
+   {
+    "id": "serves_mismatch",
+    "label": "Servings disagree",
+    "description": "The stored serving count disagrees with what the servings text says (e.g. the text was hand-edited to “SERVES 8” while the stored count still reads 6). A hand-set count on a text that states no servings at all is a deliberate override and is not flagged.",
+    "count": 0
+   }
+  ],
+  "items": [
+   {
+    "id": "atk-tv-2023-0747-100-percent-whole-wheat-pancakes",
+    "slug": "100-percent-whole-wheat-pancakes",
+    "title": "100 Percent Whole-Wheat Pancakes",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   }
+  ],
+  "page": 1,
+  "limit": 1
+ },
+ "page=1&limit=50": {
+  "total": 314,
+  "categories": [
+   {
+    "id": "no_instructions",
+    "label": "No instructions",
+    "description": "The recipe has no method steps at all.",
+    "count": 27
+   },
+   {
+    "id": "unparsed_ingredients",
+    "label": "Unparsed ingredients",
+    "description": "An ingredient line starts with a quantity and a unit (e.g. “2 tablespoons juice”) but no amount could be parsed from it. Lines with an incidental number — a dimension like “1-inch dice” or equipment like “2 pie plates” — are not flagged.",
+    "count": 1
+   },
+   {
+    "id": "incomplete_nutrition",
+    "label": "Incomplete nutrition",
+    "description": "Nutrition was computed but some ingredient lines did not match a food, so the totals are partial (e.g. 12 of 13 matched).",
+    "count": 133
+   },
+   {
+    "id": "nothing_to_count",
+    "label": "Nothing to count",
+    "description": "Nutrition was computed, but the ingredient list has nothing the label can count, so the recipe shows no label.",
+    "count": 4
+   },
+   {
+    "id": "no_nutrition",
+    "label": "No nutrition data",
+    "description": "Nutrition has never been computed for this recipe.",
+    "count": 0
+   },
+   {
+    "id": "extraction_warnings",
+    "label": "Extraction warnings",
+    "description": "The extractor recorded a warning on this recipe (e.g. duplicate step numbering) that is worth a human glance.",
+    "count": 0
+   },
+   {
+    "id": "no_servings",
+    "label": "No servings",
+    "description": "The recipe has no numeric serving count, so per-serving nutrition cannot be computed.",
+    "count": 174
+   },
+   {
+    "id": "serves_mismatch",
+    "label": "Servings disagree",
+    "description": "The stored serving count disagrees with what the servings text says (e.g. the text was hand-edited to “SERVES 8” while the stored count still reads 6). A hand-set count on a text that states no servings at all is a deliberate override and is not flagged.",
+    "count": 0
+   }
+  ],
+  "items": [
+   {
+    "id": "atk-tv-2023-0747-100-percent-whole-wheat-pancakes",
+    "slug": "100-percent-whole-wheat-pancakes",
+    "title": "100 Percent Whole-Wheat Pancakes",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0973-all-butter-double-crust-pie-dough",
+    "slug": "all-butter-double-crust-pie-dough",
+    "title": "All-Butter Double-Crust Pie Dough",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0788-all-purpose-cornbread",
+    "slug": "all-purpose-cornbread",
+    "title": "All-Purpose Cornbread",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0841-almond-biscotti",
+    "slug": "almond-biscotti",
+    "title": "Almond Biscotti",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0775-almond-granola-with-dried-fruit",
+    "slug": "almond-granola-with-dried-fruit",
+    "title": "Almond Granola with Dried Fruit",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0798-almost-no-knead-bread",
+    "slug": "almost-no-knead-bread",
+    "title": "Almost No-Knead Bread",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-1139-alu-parathas-punjabi-potato-stuffed-griddle-breads",
+    "slug": "alu-parathas-punjabi-potato-stuffed-griddle-breads",
+    "title": "Alu Parathas (Punjabi Potato-Stuffed Griddle Breads)",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "12 / 15 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0793-authentic-baguettes-at-home",
+    "slug": "authentic-baguettes-at-home",
+    "title": "Authentic Baguettes at Home",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-1113-baci-di-dama-italian-hazelnut-cookies",
+    "slug": "baci-di-dama-italian-hazelnut-cookies",
+    "title": "Baci di Dama (Italian Hazelnut Cookies)",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0851-baklava",
+    "slug": "baklava",
+    "title": "Baklava",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-1104-banana-muffins-with-coconut-and-macadamia",
+    "slug": "banana-muffins-with-coconut-and-macadamia",
+    "title": "Banana Muffins with Coconut and Macadamia",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0609-barbecued-pulled-pork",
+    "slug": "barbecued-pulled-pork",
+    "title": "Barbecued Pulled Pork",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "4 / 5 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0972-basic-double-crust-pie-dough",
+    "slug": "basic-double-crust-pie-dough",
+    "title": "Basic Double-Crust Pie Dough",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0350-beef-short-rib-ragu",
+    "slug": "beef-short-rib-ragu",
+    "title": "Beef Short Rib Ragu",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0218-beef-tenderloin-with-smoky-potatoes-and-persillade-relish",
+    "slug": "beef-tenderloin-with-smoky-potatoes-and-persillade-relish",
+    "title": "Beef Tenderloin with Smoky Potatoes and Persillade Relish",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "17 / 18 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0690-best-baked-potatoes",
+    "slug": "best-baked-potatoes",
+    "title": "Best Baked Potatoes",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "nothing_to_count",
+      "label": "Nothing to count",
+      "detail": "no ingredient lines"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0096-best-chicken-stew",
+    "slug": "best-chicken-stew",
+    "title": "Best Chicken Stew",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "16 / 17 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0289-best-crab-cakes",
+    "slug": "best-crab-cakes",
+    "title": "Best Crab Cakes",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "14 / 15 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0783-best-drop-biscuits",
+    "slug": "best-drop-biscuits",
+    "title": "Best Drop Biscuits",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0629-best-grilled-chicken-thighs",
+    "slug": "best-grilled-chicken-thighs",
+    "title": "Best Grilled Chicken Thighs",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "2 / 3 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0848-best-lemon-bars",
+    "slug": "best-lemon-bars",
+    "title": "Best Lemon Bars",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0310-best-old-fashioned-burgers",
+    "slug": "best-old-fashioned-burgers",
+    "title": "Best Old-Fashioned Burgers",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0838-best-shortbread",
+    "slug": "best-shortbread",
+    "title": "Best Shortbread",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0808-best-whole-wheat-sandwich-bread",
+    "slug": "best-whole-wheat-sandwich-bread",
+    "title": "Best Whole-Wheat Sandwich Bread",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0376-biang-biang-mian-flat-hand-pulled-noodles-with-chili-oil-vinaigrette",
+    "slug": "biang-biang-mian-flat-hand-pulled-noodles-with-chili-oil-vinaigrette",
+    "title": "Biang Biang Mian (Flat Hand-Pulled Noodles) with Chili Oil Vinaigrette",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "18 / 19 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0826-big-and-chewy-oatmeal-raisin-cookies",
+    "slug": "big-and-chewy-oatmeal-raisin-cookies",
+    "title": "Big and Chewy Oatmeal-Raisin Cookies",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0681-blanched-green-beans",
+    "slug": "blanched-green-beans",
+    "title": "Blanched Green Beans",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_instructions",
+      "label": "No instructions",
+      "detail": "no method steps"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0842-blondies",
+    "slug": "blondies",
+    "title": "Blondies",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0761-blueberry-muffins",
+    "slug": "blueberry-muffins",
+    "title": "Blueberry Muffins",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0755-blueberry-scones",
+    "slug": "blueberry-scones",
+    "title": "Blueberry Scones",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0703-boiled-potatoes-with-black-olive-tapenade",
+    "slug": "boiled-potatoes-with-black-olive-tapenade",
+    "title": "Boiled Potatoes with Black Olive Tapenade",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "5 / 6 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0125-braised-chicken-with-mustard-and-herbs",
+    "slug": "braised-chicken-with-mustard-and-herbs",
+    "title": "Braised Chicken with Mustard and Herbs",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "13 / 14 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0762-bran-muffins",
+    "slug": "bran-muffins",
+    "title": "Bran Muffins",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0664-bread-and-butter-pickles",
+    "slug": "bread-and-butter-pickles",
+    "title": "Bread-and-Butter Pickles",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0758-british-style-currant-scones",
+    "slug": "british-style-currant-scones",
+    "title": "British-Style Currant Scones",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0665-broiled-asparagus",
+    "slug": "broiled-asparagus",
+    "title": "Broiled Asparagus",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_instructions",
+      "label": "No instructions",
+      "detail": "no method steps"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0814-brown-sugar-cookies",
+    "slug": "brown-sugar-cookies",
+    "title": "Brown Sugar Cookies",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-1114-browned-butter-blondies",
+    "slug": "browned-butter-blondies",
+    "title": "Browned Butter Blondies",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-1189-bruschetta-with-artichoke-hearts-and-parmesan",
+    "slug": "bruschetta-with-artichoke-hearts-and-parmesan",
+    "title": "Bruschetta with Artichoke Hearts and Parmesan",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_instructions",
+      "label": "No instructions",
+      "detail": "no method steps"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0151-buffalo-wings",
+    "slug": "buffalo-wings",
+    "title": "Buffalo Wings",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "13 / 14 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0749-buttermilk-waffles",
+    "slug": "buttermilk-waffles",
+    "title": "Buttermilk Waffles",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0481-carne-deshebrada-shredded-beef-tacos",
+    "slug": "carne-deshebrada-shredded-beef-tacos",
+    "title": "Carne Deshebrada (Shredded Beef Tacos)",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "23 / 26 matched"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-1110-challah",
+    "slug": "challah",
+    "title": "Challah",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-1155-champagne-cocktail",
+    "slug": "champagne-cocktail",
+    "title": "Champagne Cocktail",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_instructions",
+      "label": "No instructions",
+      "detail": "no method steps"
+     },
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "3 / 4 matched"
+     },
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0471-cheesy-nachos-with-guacamole-and-salsa",
+    "slug": "cheesy-nachos-with-guacamole-and-salsa",
+    "title": "Cheesy Nachos with Guacamole and Salsa",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_instructions",
+      "label": "No instructions",
+      "detail": "no method steps"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0845-chewy-brownies",
+    "slug": "chewy-brownies",
+    "title": "Chewy Brownies",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0824-chewy-peanut-butter-cookies",
+    "slug": "chewy-peanut-butter-cookies",
+    "title": "Chewy Peanut Butter Cookies",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0814-chewy-sugar-cookies",
+    "slug": "chewy-sugar-cookies",
+    "title": "Chewy Sugar Cookies",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0387-chicago-style-deep-dish-pizza",
+    "slug": "chicago-style-deep-dish-pizza",
+    "title": "Chicago-Style Deep-Dish Pizza",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0061-chilled-soba-noodles-with-cucumber-snow-peas-and-radishes",
+    "slug": "chilled-soba-noodles-with-cucumber-snow-peas-and-radishes",
+    "title": "Chilled Soba Noodles with Cucumber, Snow Peas, and Radishes",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "incomplete_nutrition",
+      "label": "Incomplete nutrition",
+      "detail": "11 / 12 matched"
+     }
+    ]
+   }
+  ],
+  "page": 1,
+  "limit": 50
+ },
+ "page=1&limit=50&issue=nothing_to_count": {
+  "total": 314,
+  "categories": [
+   {
+    "id": "no_instructions",
+    "label": "No instructions",
+    "description": "The recipe has no method steps at all.",
+    "count": 27
+   },
+   {
+    "id": "unparsed_ingredients",
+    "label": "Unparsed ingredients",
+    "description": "An ingredient line starts with a quantity and a unit (e.g. “2 tablespoons juice”) but no amount could be parsed from it. Lines with an incidental number — a dimension like “1-inch dice” or equipment like “2 pie plates” — are not flagged.",
+    "count": 1
+   },
+   {
+    "id": "incomplete_nutrition",
+    "label": "Incomplete nutrition",
+    "description": "Nutrition was computed but some ingredient lines did not match a food, so the totals are partial (e.g. 12 of 13 matched).",
+    "count": 133
+   },
+   {
+    "id": "nothing_to_count",
+    "label": "Nothing to count",
+    "description": "Nutrition was computed, but the ingredient list has nothing the label can count, so the recipe shows no label.",
+    "count": 4
+   },
+   {
+    "id": "no_nutrition",
+    "label": "No nutrition data",
+    "description": "Nutrition has never been computed for this recipe.",
+    "count": 0
+   },
+   {
+    "id": "extraction_warnings",
+    "label": "Extraction warnings",
+    "description": "The extractor recorded a warning on this recipe (e.g. duplicate step numbering) that is worth a human glance.",
+    "count": 0
+   },
+   {
+    "id": "no_servings",
+    "label": "No servings",
+    "description": "The recipe has no numeric serving count, so per-serving nutrition cannot be computed.",
+    "count": 174
+   },
+   {
+    "id": "serves_mismatch",
+    "label": "Servings disagree",
+    "description": "The stored serving count disagrees with what the servings text says (e.g. the text was hand-edited to “SERVES 8” while the stored count still reads 6). A hand-set count on a text that states no servings at all is a deliberate override and is not flagged.",
+    "count": 0
+   }
+  ],
+  "items": [
+   {
+    "id": "atk-tv-2023-0690-best-baked-potatoes",
+    "slug": "best-baked-potatoes",
+    "title": "Best Baked Potatoes",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "nothing_to_count",
+      "label": "Nothing to count",
+      "detail": "no ingredient lines"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0929-latin-flan",
+    "slug": "latin-flan",
+    "title": "Latin Flan",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "no_instructions",
+      "label": "No instructions",
+      "detail": "no method steps"
+     },
+     {
+      "check": "nothing_to_count",
+      "label": "Nothing to count",
+      "detail": "no ingredient lines"
+     },
+     {
+      "check": "no_servings",
+      "label": "No servings",
+      "detail": "no serving count — per-serving nutrition can’t be computed"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0478-tacos-dorados-crispy-tacos",
+    "slug": "tacos-dorados-crispy-tacos",
+    "title": "Tacos Dorados (Crispy Tacos)",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "nothing_to_count",
+      "label": "Nothing to count",
+      "detail": "5 lines, nothing counted"
+     }
+    ]
+   },
+   {
+    "id": "atk-tv-2023-0556-thai-style-grilled-chicken-with-spicy-sweet-and-sour-dipping-sauce",
+    "slug": "thai-style-grilled-chicken-with-spicy-sweet-and-sour-dipping-sauce",
+    "title": "Thai-Style Grilled Chicken with Spicy Sweet-and-Sour Dipping Sauce",
+    "source": "the-complete-americas-test-kitchen-tv-show-cookbook-2001-2023",
+    "issues": [
+     {
+      "check": "nothing_to_count",
+      "label": "Nothing to count",
+      "detail": "1 line, nothing counted"
+     }
+    ]
+   }
+  ],
+  "page": 1,
+  "limit": 50
+ }
+}

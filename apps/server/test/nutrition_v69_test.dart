@@ -31,6 +31,7 @@
 // D1) 0154 re-saved with its bird's "12- to 14-pound" edited to "16- to
 // 18-pound" — a host-only edit the Giblet Pan Gravy's hash must see.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:logging/logging.dart';
@@ -5307,11 +5308,16 @@ void main() {
 
     /// The stored (status, kcal per serving, batch energy) of [file] (or
     /// its [section]).
+    // Re-pinned 2026-12-04 (Run 095 S2): the per-serving figure is the
+    // label's own energy (was the card's column, which a stale label — a
+    // parent computed here before its section — no longer carries).
     (String, String?, String) totalsOf(String file, {String? section}) {
       final n = db.nutritionFor(recipeIn(file, section).id)!;
       return (
         n.status,
-        n.caloriesPerServing?.toStringAsFixed(2),
+        (((jsonDecode(n.nutrientsJson) as Map)['energy'] as Map?)?['amount']
+                as num?)
+            ?.toStringAsFixed(2),
         _g2(batchTotalsOf(n)['energy'] ?? 0),
       );
     }
@@ -5499,6 +5505,16 @@ void main() {
       // RE-PIN (M102 batch, v115): its gravy's unbleached flour on 789951
       // (the v115 replay 715.58 → 715.30): was '715.58'.
       expect(totalsOf(_classicTurkey).$2, '715.30');
+      // Run 095 S2: computed here before its gravy section, the parent reads
+      // stale (`child_stamp`), so its card shows none.
+      final turkey = recipeIn(_classicTurkey, null);
+      expect(
+        (
+          nutritionIsFresh(db, turkey),
+          db.nutritionFor(turkey.id)!.caloriesPerServing,
+        ),
+        (false, null),
+      );
       // RE-PIN (M86 batch, v90, 958: 2258586 carrots, 2346405 celery, the
       // stuffing's 1750342 apples): was '1259.95'.
       // RE-PIN (fix103 batch, v103, U3: the stuffing's apples at the edible

@@ -14,7 +14,7 @@ import 'package:salt_server/src/nutrition/provider.dart';
 Future<Response> onRequest(RequestContext context, String rawId) async {
   final id = decodePathParam(rawId);
   requireGet(context);
-  requireUser(context);
+  final user = requireUser(context);
   final db = context.read<SaltDatabase>();
   final found = db.recipeByIdOrSlug(id);
   if (found == null) {
@@ -29,6 +29,8 @@ Future<Response> onRequest(RequestContext context, String rawId) async {
         found.recipe,
         context.request.uri.queryParameters['section'],
       ),
+      // Run 095 U30: an admin's body carries `decision`.
+      forAdmin: user.isAdmin,
     ),
   );
 }

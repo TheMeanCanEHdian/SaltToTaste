@@ -978,6 +978,10 @@ void main() {
     test('a 0 g total draws its row (RULING Q1, option (i)): a unit label in '
         "the unit format, a serving label '0g'", () {
       // latin-flan and homemade-ricotta-cheese, contract rows 37 and 47.
+      // The strings still compute the row (since 2026-12-04, the approved
+      // mockup docs/mockups/u1-nothing-counted.html: the PAGE draws the
+      // "Nothing to count" note instead for a label that counted nothing —
+      // latin-flan and tacos-dorados; the partial ricotta keeps its row).
       final flan = _contract.singleWhere((r) => r.$1 == 'latin-flan');
       final ricotta = _contract.singleWhere(
         (r) => r.$1 == 'homemade-ricotta-cheese',
@@ -1077,14 +1081,20 @@ void main() {
       expect(find.text('Amount per loaf'), findsOneWidget);
     });
 
-    testWidgets('latin-flan (0 g, RULING Q1 (i)): the widget draws the row', (
-      tester,
-    ) async {
+    // RE-PIN (since 2026-12-04, the approved mockup
+    // docs/mockups/u1-nothing-counted.html: a label that counted nothing
+    // draws the "Nothing to count" note in place of the label frame — Run
+    // 095 U1, reversing RULING Q1's row on the page). Was: 'Per batch',
+    // 'Serving size', '1 batch (0g)' and 'Amount per batch' each drawn once.
+    // yieldLabelStrings still computes '1 batch (0g)' (the A1 pins above).
+    testWidgets('latin-flan (0 g, RULING Q1 (i)): the widget draws the row — '
+        'since 2026-12-04 the "Nothing to count" note instead', (tester) async {
       await _pump(tester, _body(1, 'per_batch', 'batch', null, 0));
-      expect(find.text('Per batch'), findsOneWidget);
-      expect(find.text('Serving size'), findsOneWidget);
-      expect(find.text('1 batch (0g)'), findsOneWidget);
-      expect(find.text('Amount per batch'), findsOneWidget);
+      expect(find.text('Nothing to count'), findsOneWidget);
+      expect(find.text('Per batch'), findsNothing);
+      expect(find.text('Serving size'), findsNothing);
+      expect(find.text('1 batch (0g)'), findsNothing);
+      expect(find.text('Amount per batch'), findsNothing);
     });
   });
 

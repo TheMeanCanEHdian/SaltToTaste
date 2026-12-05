@@ -12,7 +12,11 @@
 // one for each of the five sets of label lines a body of the replayed
 // library lacks — three stored, two after a person's decision in the
 // gate's probe — and chraime#Tabil's stored body, which lacks a line
-// beside a marked one; cut the same way), or a contract golden.
+// beside a marked one; cut the same way — homemade-ricotta-cheese's keeps
+// its three counts, 0 of 4 matched and 4 low-confidence, as the deployed
+// library's GET gives them: since 2026-12-04, the approved mockup
+// docs/mockups/u1-nothing-counted.html, a 0 g label that needs no review
+// draws "Nothing to count", and a cut body read 0/0), or a contract golden.
 // SYNTHESIZED, each stated: A2's body at exactly 0.25 (no
 // share on disk is 0.2500), A3's 0-dp body (no marked 0-dp line on disk
 // prints 0 above 0 mg) and the batch's A6's older server's body (the share

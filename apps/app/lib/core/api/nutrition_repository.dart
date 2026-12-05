@@ -251,6 +251,46 @@ typedef MatchOverrideResult = ({
   MatchApplied? applied,
 });
 
+/// Run 095 U30: a person's FOOD decision on the line's ingredient while
+/// lines follow it (the matches body's `decision`, admin only): the food,
+/// the parsed item the apply offer names, and the followers — the engine's
+/// own lines on that food, or on the sibling record the decision put them
+/// on (a cut's own trim) — in lines and recipes.
+typedef MatchDecision = ({
+  int fdcId,
+  String description,
+  String? item,
+  int lines,
+  int recipes,
+});
+
+/// [MatchApplied] from its wire shape (`applied`, and U30's `withdrawn`).
+MatchApplied _receipt(Map<String, dynamic> applied) => (
+  recipes: (applied['recipes'] as num?)?.toInt() ?? 0,
+  lines: (applied['lines'] as num?)?.toInt() ?? 0,
+  failed: (applied['failed'] as num?)?.toInt() ?? 0,
+  completed: (applied['completed'] as num?)?.toInt() ?? 0,
+  completedRecipes: [
+    if (applied['completed_recipes'] is List)
+      for (final id in applied['completed_recipes'] as List) '$id',
+  ],
+  moved: (applied['moved'] as num?)?.toInt() ?? 0,
+  decided: (applied['decided'] as num?)?.toInt() ?? 0,
+  gone: (applied['gone'] as num?)?.toInt() ?? 0,
+  failedLines: (applied['failed_lines'] as num?)?.toInt() ?? 0,
+  unavailable: (applied['unavailable'] as num?)?.toInt() ?? 0,
+);
+
+MatchDecision? _decision(Object? json) => json is Map<String, dynamic>
+    ? (
+        fdcId: (json['fdc_id'] as num?)?.toInt() ?? 0,
+        description: json['description'] as String? ?? '',
+        item: json['item'] as String?,
+        lines: (json['lines'] as num?)?.toInt() ?? 0,
+        recipes: (json['recipes'] as num?)?.toInt() ?? 0,
+      )
+    : null;
+
 class IngredientMatch {
   const IngredientMatch({
     required this.position,
@@ -281,6 +321,7 @@ class IngredientMatch {
     this.child,
     this.parts = const [],
     this.flag,
+    this.decision,
   });
 
   factory IngredientMatch.fromJson(Map<String, dynamic> json) {
@@ -311,6 +352,7 @@ class IngredientMatch {
         lineAmount: lineAmount,
         portions: portions,
         kcalPer100g: kcalPer100g,
+        decision: _decision(json['decision']),
       );
     }
     return IngredientMatch(
@@ -344,6 +386,7 @@ class IngredientMatch {
       lineAmount: lineAmount,
       portions: portions,
       kcalPer100g: kcalPer100g,
+      decision: _decision(json['decision']),
     );
   }
 
@@ -443,6 +486,10 @@ class IngredientMatch {
   /// The engine's flag on the row ("approximation (…)", "approximate
   /// (rendered and drained; …)"), or null.
   final String? flag;
+
+  /// Run 095 U30: the ingredient's food decision while lines follow it
+  /// (admin bodies only); null otherwise — no note in the Fix editor.
+  final MatchDecision? decision;
 }
 
 /// The JSON objects of [value] when it is a list, else none.
@@ -924,32 +971,52 @@ class NutritionRepository {
       final data = _asMap(response.data);
       final applied = data['applied'];
       return (
-        matches: [
-          if (data['items'] is List)
-            for (final item in data['items'] as List<dynamic>)
-              IngredientMatch.fromJson(item as Map<String, dynamic>),
-        ],
-        applied: applied is Map<String, dynamic>
-            ? (
-                recipes: (applied['recipes'] as num?)?.toInt() ?? 0,
-                lines: (applied['lines'] as num?)?.toInt() ?? 0,
-                failed: (applied['failed'] as num?)?.toInt() ?? 0,
-                completed: (applied['completed'] as num?)?.toInt() ?? 0,
-                completedRecipes: [
-                  if (applied['completed_recipes'] is List)
-                    for (final id in applied['completed_recipes'] as List)
-                      '$id',
-                ],
-                moved: (applied['moved'] as num?)?.toInt() ?? 0,
-                decided: (applied['decided'] as num?)?.toInt() ?? 0,
-                gone: (applied['gone'] as num?)?.toInt() ?? 0,
-                failedLines: (applied['failed_lines'] as num?)?.toInt() ?? 0,
-                unavailable: (applied['unavailable'] as num?)?.toInt() ?? 0,
-              )
-            : null,
+        matches: _items(data),
+        applied: applied is Map<String, dynamic> ? _receipt(applied) : null,
       );
     }, notFoundMessage: 'Recipe not found.');
   }
+
+  /// Run 095 U30: stops using the food decision of line [position]'s
+  /// ingredient for every line that follows it (`{raw, withdraw: true}`;
+  /// the server reads the ingredient from the line). The refreshed rows and
+  /// the receipt (`withdrawn`, the apply's shape). [raw] is guarded as
+  /// every override is (`line_moved`). The request waits five minutes, not
+  /// the client's 20 s: the server recomputes the recipe of every line that
+  /// follows the decision before it answers (the owner gate, measured on
+  /// the library's copy at background priority: 17.2 s for onion's 252
+  /// recipes, 26.4 s for butter's 471 — past 20 s the app said the server
+  /// took too long while the server finished).
+  Future<({List<IngredientMatch> matches, MatchApplied withdrawn})>
+  withdrawDecision(
+    String idOrSlug,
+    int position, {
+    required String raw,
+    String? section,
+  }) {
+    return apiGuard(() async {
+      final response = await _dio.put<dynamic>(
+        '/api/v1/recipes/${_seg(idOrSlug)}/nutrition/matches/$position'
+        '${_section(section)}',
+        data: {'raw': raw, 'withdraw': true},
+        options: Options(receiveTimeout: const Duration(minutes: 5)),
+      );
+      final data = _asMap(response.data);
+      final withdrawn = data['withdrawn'];
+      return (
+        matches: _items(data),
+        withdrawn: _receipt(
+          withdrawn is Map<String, dynamic> ? withdrawn : const {},
+        ),
+      );
+    }, notFoundMessage: 'Recipe not found.');
+  }
+
+  static List<IngredientMatch> _items(Map<String, dynamic> data) => [
+    if (data['items'] is List)
+      for (final item in data['items'] as List<dynamic>)
+        IngredientMatch.fromJson(item as Map<String, dynamic>),
+  ];
 
   /// The FDC key state (never the key itself).
   Future<({bool configured, String? masked})> fdcKeyStatus() {

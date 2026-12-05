@@ -888,9 +888,10 @@ class SaltDatabase {
     return (items: _cardsFromRows(rows, viewerId: viewerId), total: total);
   }
 
-  /// Every recipe's stored doc plus its nutrition status, for the admin
-  /// recipe-review scan. `nutStatus == null` means nutrition was never
-  /// computed. Ordered by title so the review list is stable.
+  /// Every recipe's stored doc plus its nutrition status, line counts and
+  /// counted grams, for the admin recipe-review scan. `nutStatus == null`
+  /// means nutrition was never computed. Ordered by title so the review
+  /// list is stable.
   List<
     ({
       String id,
@@ -901,12 +902,14 @@ class SaltDatabase {
       String? nutStatus,
       int matched,
       int total,
+      double? grams,
     })
   >
   recipeReviewScanRows() {
     final rows = _db.select(
       'SELECT r.id, r.slug, r.source_slug AS source, r.title, r.doc, '
-      'n.status AS nut_status, n.matched_count, n.total_count '
+      'n.status AS nut_status, n.matched_count, n.total_count, '
+      'n.total_grams '
       'FROM recipes r LEFT JOIN recipe_nutrition n ON n.recipe_id = r.id '
       'ORDER BY r.title COLLATE NOCASE',
     );
@@ -921,6 +924,7 @@ class SaltDatabase {
           nutStatus: row['nut_status'] as String?,
           matched: (row['matched_count'] as int?) ?? 0,
           total: (row['total_count'] as int?) ?? 0,
+          grams: (row['total_grams'] as num?)?.toDouble(),
         ),
     ];
   }
@@ -931,10 +935,14 @@ class SaltDatabase {
   /// where the report reads, or deleted: a recipe write stamps
   /// `recipes.updated_at`, a compute stamps `recipe_nutrition.computed_at`
   /// (the two tables name their timestamp differently — nutrition has no
-  /// `updated_at`), and a delete moves the row count. A serving-basis change
-  /// stamps nothing (Run 095 U7): it writes no column the report reads
-  /// (status and counts). So the cache is never served stale beyond
-  /// same-second concurrent edits — immaterial for a data-quality view.
+  /// `updated_at`), and a delete moves the row count. The one writer of
+  /// `total_grams` (Run 095 U1's `nothing_to_count` reads it) is
+  /// [upsertRecipeNutrition], which stamps `computed_at` in the same
+  /// statement (the table-rebuild migrations copy it before any scan). A
+  /// serving-basis change stamps nothing (Run 095 U7): it writes no column
+  /// the report reads (status, counts and grams). So the cache is never
+  /// served stale beyond same-second concurrent edits — immaterial for a
+  /// data-quality view.
   /// Sub-millisecond: two counts and two maxes.
   String recipeReviewFingerprint() {
     final row = _db
@@ -1202,6 +1210,24 @@ class SaltDatabase {
     _prepared(
       'DELETE FROM ingredient_decisions WHERE item_key = ?',
     ).execute([itemKey]);
+  }
+
+  /// Run 095 U30: the rows a food decision on [itemKey] CAN be followed by
+  /// — every row of the key that is the engine's own (`auto`) and sits on a
+  /// food, in any recipe or section; never a person's row (`confirmed`,
+  /// `overridden`, `skipped`). By recipe and position. Which of them follow
+  /// the decision is the engine's reading (`decisionFollowersOf`: on the
+  /// decided record, or on the sibling record the decision lands on there).
+  List<IngredientMatchRow> engineFoodRowsOf(String itemKey) {
+    final rows = _prepared(
+      'SELECT recipe_id, position, raw, fdc_id, description, data_type, '
+      'confidence, grams, gram_source, status, updated_at, item_key, hold, '
+      'derived_seq, $_compositeColumns '
+      'FROM ingredient_matches WHERE item_key = ? '
+      "AND fdc_id IS NOT NULL AND status = 'auto' "
+      'ORDER BY recipe_id, position',
+    ).select([itemKey]);
+    return [for (final row in rows) IngredientMatchRow.fromRow(row)];
   }
 
   /// Every decision, oldest first.
@@ -2323,7 +2349,9 @@ class SaltDatabase {
     });
   }
 
-  /// Creates or replaces the computed nutrition for a recipe.
+  /// Creates or replaces the computed nutrition for a recipe. Run 095 S2:
+  /// its one caller, the engine's `recomputeTotals`, syncs the card figures
+  /// (`syncCardFigures`) in the same transaction.
   void upsertRecipeNutrition({
     required String recipeId,
     required int servingBasis,
@@ -2409,26 +2437,32 @@ class SaltDatabase {
   /// Ends a writer's mark ([markComputing]) on a path that writes no totals
   /// — taking its own one away when [owned], and when [stale] (it wrote
   /// rows the totals never counted: a throw) clearing the stamp, so the
-  /// recipe reads stale (`interrupted`) until a compute stamps it again.
+  /// recipe reads stale (`interrupted`) until a compute stamps it again —
+  /// and, with the stamp, the card's figure (Run 095 S2, the owner gate: a
+  /// sweep USDA stopped answering left 88 stale labels on a card with
+  /// their kcal); the next compute's totals show it again.
   void releaseComputing(
     String recipeId, {
     required bool owned,
     required bool stale,
   }) => _prepared(
-    'UPDATE recipe_nutrition SET computing = MAX(computing - ?, 0), '
-    'ingredients_hash = CASE WHEN ? AND ingredients_hash NOT LIKE '
+    'UPDATE recipe_nutrition SET computing = MAX(computing - ?1, 0), '
+    'ingredients_hash = CASE WHEN ?2 AND ingredients_hash NOT LIKE '
     "'$interruptedStamp%' THEN '$interruptedStamp' || ingredients_hash "
-    'ELSE ingredients_hash END WHERE recipe_id = ?',
+    'ELSE ingredients_hash END, calories_per_serving = CASE WHEN ?2 THEN '
+    'NULL ELSE calories_per_serving END WHERE recipe_id = ?3',
   ).execute([if (owned) 1 else 0, stale, recipeId]);
 
   /// The boot's reconciliation (migration 017): a mark still held belongs
   /// to a writer of the process that died — its stamp is cleared (stale,
-  /// `interrupted`) and the count reset. Returns how many recipes.
+  /// `interrupted`), its card figure with it (Run 095 S2, as
+  /// [releaseComputing]), and the count reset. Returns how many recipes.
   int resetInterruptedComputes() {
     _prepared(
       'UPDATE recipe_nutrition SET computing = 0, ingredients_hash = CASE '
       "WHEN ingredients_hash LIKE '$interruptedStamp%' THEN ingredients_hash "
-      "ELSE '$interruptedStamp' || ingredients_hash END WHERE computing > 0",
+      "ELSE '$interruptedStamp' || ingredients_hash END, "
+      'calories_per_serving = NULL WHERE computing > 0',
     ).execute([]);
     return _db.updatedRows;
   }
@@ -2463,8 +2497,9 @@ class SaltDatabase {
   /// the counts, the grams or the stamp (`ingredients_hash`, `layout_seq`).
   /// Nor `computed_at` (Run 095 U7): a parent's `child_stamp` is that stamp,
   /// and the child's batch totals a parent counts did not move. The
-  /// recipe-review report reads status and counts only, which a rebase never
-  /// moves, so its fingerprint ([recipeReviewFingerprint]) need not move.
+  /// recipe-review report reads status, counts and grams only, which a
+  /// rebase never moves, so its fingerprint ([recipeReviewFingerprint])
+  /// need not move.
   /// Run 095 U10: `basis_set` is [personSet] (the PUT: a count other than
   /// the recipe's own default). Run 095 U17: a card figure a save cleared
   /// ([showCardFigure]) stays cleared — the label is still stale.

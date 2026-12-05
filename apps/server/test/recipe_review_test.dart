@@ -1,13 +1,19 @@
 import 'dart:io';
 
+import 'package:logging/logging.dart';
+import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/exceptions.dart';
 import 'package:salt_server/src/handlers/admin_handlers.dart';
+import 'package:salt_server/src/nutrition/engine.dart';
+import 'package:salt_server/src/nutrition/provider.dart';
+import 'package:salt_server/src/services/import_service.dart';
 import 'package:salt_server/src/services/recipe_health.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:test/test.dart';
 
 import 'support/corpus.dart';
+import 'support/fdc_fixtures.dart';
 
 /// The admin recipe-review scan (#6/#7). Real corpus recipes are clean, so the
 /// defect cases introduce a single flaw into a real recipe (a real recipe minus
@@ -317,4 +323,195 @@ void main() {
       expect(count(after, 'no_instructions'), noStepsBefore + 1);
     });
   });
+
+  // Run 095 U1 (the approved mockup docs/mockups/u1-nothing-counted.html):
+  // "Nothing to count" — a stored row `complete` with 0 g counted. The four
+  // real recipes whose ingredient list holds nothing the label can count,
+  // computed through the engine: Tacos Dorados (five toppings with no
+  // amount) asks FDC, answered by the recorded fixtures; the Thai chicken
+  // (one equipment line), Best Baked Potatoes and Latin Flan (`ingredients:
+  // []`) ask nothing — a provider that refuses every request computes them.
+  // The three partial 0 g recipes and Ground Beef Tacos (complete, 20/20)
+  // on the fixtures.
+  group('nothing_to_count on real computed recipes (Run 095 U1)', () {
+    late Directory tempDir;
+    late SaltDatabase db;
+    final refusing = _Refusing();
+
+    Recipe recipe(String slug) => db.recipeByIdOrSlug(slug)!.recipe;
+
+    setUpAll(() async {
+      tempDir = Directory.systemTemp.createTempSync('salt_review_u1_');
+      final config = ServerConfig(
+        dataDir: tempDir.path,
+        logLevel: Level.WARNING,
+        trustProxy: false,
+      );
+      db = SaltDatabase.open(config.dbPath);
+      final root = Directory('${tempDir.path}/source')..createSync();
+      Directory('${root.path}/recipes').createSync();
+      for (final file in [..._asksFdc, ..._asksNothing, ..._counted]) {
+        File(
+          '$corpusRecipesDir/$file',
+        ).copySync('${root.path}/recipes/$file');
+      }
+      importSourceRoot(sourceRootPath: root.path, db: db, config: config);
+      final fixtures = FixtureProvider();
+      for (final file in [..._asksFdc, ..._counted]) {
+        expect(await matchAndCompute(db, fixtures, recipe(_slug(file))), null);
+      }
+      for (final file in _asksNothing) {
+        expect(await matchAndCompute(db, refusing, recipe(_slug(file))), null);
+      }
+    });
+
+    tearDownAll(() {
+      db.dispose();
+      tempDir.deleteSync(recursive: true);
+    });
+
+    Map<String, String> flagged(String check) => {
+      for (final item in buildRecipeReviewReport(
+        db,
+        page: 1,
+        limit: 100,
+        issue: check,
+      ).items)
+        item.slug: item.issues.singleWhere((i) => i.check == check).detail,
+    };
+
+    test('the three that ask nothing reached no provider', () {
+      expect(refusing.calls, 0);
+    });
+
+    test('each of the four is flagged with its detail; the three partial 0 g '
+        'recipes stay under Incomplete nutrition only; Ground Beef Tacos is '
+        'not flagged', () {
+      expect(flagged('nothing_to_count'), {
+        'tacos-dorados-crispy-tacos': '5 lines, nothing counted',
+        'thai-style-grilled-chicken-with-spicy-sweet-and-sour-dipping-sauce':
+            '1 line, nothing counted',
+        'best-baked-potatoes': 'no ingredient lines',
+        'latin-flan': 'no ingredient lines',
+      });
+      expect(flagged('incomplete_nutrition'), {
+        'homemade-ricotta-cheese': '0 / 4 matched',
+        'cold-brew-coffee-concentrate': '2 / 3 matched',
+        'sourdough-starter': '1 / 3 matched',
+      });
+      final report = buildRecipeReviewReport(db, page: 1, limit: 100);
+      final category = report.categories.singleWhere(
+        (c) => c.id == 'nothing_to_count',
+      );
+      expect(
+        (category.label, category.description, category.count),
+        (
+          'Nothing to count',
+          'Nutrition was computed, but the ingredient list has nothing the '
+              'label can count, so the recipe shows no label.',
+          4,
+        ),
+      );
+      // Right after Incomplete nutrition in the registry's order.
+      final ids = report.categories.map((c) => c.id).toList();
+      expect(
+        ids.indexOf('nothing_to_count'),
+        ids.indexOf('incomplete_nutrition') + 1,
+      );
+      // The stored rows the rule reads: the seven counted 0 g; Ground Beef
+      // Tacos is complete and counted grams.
+      for (final file in [..._asksFdc, ..._asksNothing, ..._counted.take(3)]) {
+        final row = db.nutritionFor(recipe(_slug(file)).id)!;
+        expect((row.totalGrams, row.nutrientsJson), (0, '{}'), reason: file);
+      }
+      expect(
+        db.nutritionFor(recipe('ground-beef-tacos').id)!.status,
+        'complete',
+      );
+      expect(
+        db.nutritionFor(recipe('ground-beef-tacos').id)!.totalGrams,
+        greaterThan(0),
+      );
+      expect(
+        report.items
+            .where((i) => i.slug == 'ground-beef-tacos')
+            .expand((i) => i.issues)
+            .map((i) => i.check),
+        isNot(contains('nothing_to_count')),
+      );
+    });
+
+    // Runs last: it edits a recipe.
+    test('the memoized scan follows a compute that changes the answer: Tacos '
+        'Dorados saved with the ingredient lines of Ground Beef Tacos (the '
+        'same book page) stays flagged until its Recompute', () async {
+      expect(
+        flagged('nothing_to_count'),
+        contains('tacos-dorados-crispy-tacos'),
+      );
+      final tacos = recipe('tacos-dorados-crispy-tacos');
+      final edited = tacos.copyWith(
+        ingredients: recipe('ground-beef-tacos').ingredients,
+      );
+      db.upsertRecipe(
+        edited,
+        sourceSlug: db.recipeByIdOrSlug(tacos.id)!.sourceSlug,
+        contentHash: contentHashOf(edited),
+      );
+      // Saved, not recomputed: the stored row still counted nothing.
+      expect(
+        flagged('nothing_to_count'),
+        contains('tacos-dorados-crispy-tacos'),
+      );
+      final fingerprint = db.recipeReviewFingerprint();
+      expect(
+        await matchAndCompute(db, FixtureProvider(), recipe(tacos.id)),
+        null,
+      );
+      expect(db.recipeReviewFingerprint(), isNot(fingerprint));
+      expect(db.nutritionFor(tacos.id)!.totalGrams, greaterThan(0));
+      expect(
+        flagged('nothing_to_count').keys,
+        isNot(contains('tacos-dorados-crispy-tacos')),
+      );
+      expect(flagged('nothing_to_count'), hasLength(3));
+    });
+  });
+}
+
+/// The corpus files of the Run 095 U1 group: the one of the four that asks
+/// FDC, the three that ask nothing, and the four that count something or
+/// need review.
+const _asksFdc = ['0478-tacos-dorados-crispy-tacos.yaml'];
+const _asksNothing = [
+  // ignore: no_adjacent_strings_in_list
+  '0556-thai-style-grilled-chicken-with-spicy-sweet-and-sour-'
+      'dipping-sauce.yaml',
+  '0690-best-baked-potatoes.yaml',
+  '0929-latin-flan.yaml',
+];
+const _counted = [
+  '0380-homemade-ricotta-cheese.yaml',
+  '0779-cold-brew-coffee-concentrate.yaml',
+  '0799-sourdough-starter.yaml',
+  '0478-ground-beef-tacos.yaml',
+];
+
+String _slug(String file) => file.substring(5, file.length - 5);
+
+/// A provider that refuses every request (no recorded answer, no network).
+class _Refusing implements NutritionProvider {
+  int calls = 0;
+
+  @override
+  Future<List<FdcCandidate>> search(String query) async {
+    calls++;
+    throw NutritionProviderException('refused: search "$query"');
+  }
+
+  @override
+  Future<FdcFood?> food(int fdcId) async {
+    calls++;
+    throw NutritionProviderException('refused: food $fdcId');
+  }
 }

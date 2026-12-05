@@ -647,6 +647,13 @@
       ],
       "others": 0,
       "others_lines": 0,
+      "decision": {
+        "fdc_id": 173430,
+        "description": "Butter, without salt",
+        "item": "unsalted butter",
+        "lines": 4,
+        "recipes": 4
+      },
       "candidates_query": "without salt butter",
       "candidates_name_ingredient": true,
       "candidates_cached_at": "<timestamp>",

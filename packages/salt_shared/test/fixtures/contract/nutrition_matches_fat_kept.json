@@ -91,6 +91,13 @@
       ],
       "others": 1,
       "others_lines": 1,
+      "decision": {
+        "fdc_id": 2707466,
+        "description": "Bacon bits",
+        "item": "bacon",
+        "lines": 2,
+        "recipes": 2
+      },
       "candidates_query": "pork cured bacon unprepared",
       "candidates_name_ingredient": true,
       "candidates_cached_at": "<timestamp>",
@@ -967,6 +974,13 @@
       ],
       "others": 0,
       "others_lines": 0,
+      "decision": {
+        "fdc_id": 173430,
+        "description": "Butter, without salt",
+        "item": "unsalted butter",
+        "lines": 8,
+        "recipes": 7
+      },
       "candidates_query": "without salt butter",
       "candidates_name_ingredient": true,
       "candidates_cached_at": "<timestamp>",

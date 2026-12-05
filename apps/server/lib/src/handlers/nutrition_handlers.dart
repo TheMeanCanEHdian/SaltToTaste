@@ -164,11 +164,13 @@ Future<Map<String, Object?>> foodSearchBody(
 
 /// `GET .../nutrition/matches` body: one entry per ingredient line with the
 /// stored decision and (for re-picking) the top-ranked candidates.
+/// [forAdmin] gates `decision` (Run 095 U30): a member's body is as before.
 Future<Map<String, Object?>> matchesBody(
   SaltDatabase db,
   NutritionProvider provider,
-  Recipe recipe,
-) async {
+  Recipe recipe, {
+  bool forAdmin = false,
+}) async {
   final lines = nutritionLines(recipe);
   // Each line's row as the next layout pairs it (in memory: a GET writes
   // nothing), so an edit since the last compute never shows a line
@@ -191,6 +193,12 @@ Future<Map<String, Object?>> matchesBody(
   // The library's titles and sections, read at most once for the body
   // (v41, F14): every reference line's child, flag and candidates.
   final memo = ResolverMemo(db);
+  // Run 095 U30: each key's decision and followers, read once a request.
+  final follows =
+      <
+        String,
+        ({IngredientDecisionRow decision, List<IngredientMatchRow> rows})?
+      >{};
   for (final (position, line) in lines.indexed) {
     var row = matches[position];
     // A person's decision shows what it derives on the recipe as it is now
@@ -396,6 +404,23 @@ Future<Map<String, Object?>> matchesBody(
       // host's (Run 095 U25: "in 52 recipes", then "Applied to 50").
       'others': {for (final other in reach) hostOf(other.recipeId)}.length,
       'others_lines': reach.length,
+      // Run 095 U30 (admin only): the key's FOOD decision while a line
+      // follows it ([decisionFollowersOf]) — its food, the parsed item the
+      // apply offer names, and the followers in lines and RECIPES (a section
+      // is its host's, as `others`); absent with no decision or no follower.
+      if (forAdmin && itemKey.isNotEmpty)
+        if (follows.putIfAbsent(
+              itemKey,
+              () => decisionFollowersOf(db, itemKey),
+            )
+            case (:final decision, :final rows) when rows.isNotEmpty)
+          'decision': {
+            'fdc_id': decision.fdcId,
+            'description': decision.description,
+            'item': line.item,
+            'lines': rows.length,
+            'recipes': {for (final r in rows) hostOf(r.recipeId)}.length,
+          },
       // The words FDC is asked for this line's candidates (after the
       // matcher's rewrites — "spices pepper black" for a pepper line), and
       // when it was last asked (the search cache never expires); null when
@@ -534,22 +559,7 @@ Future<AppliedToOthers?> applyMatchOverride(
   // The recipe [derivedOn] hashes ([recipe] is re-read below after a save).
   final hashedRecipe = recipe;
   final lines = nutritionLines(recipe);
-  // `raw`: the line text the client saw at [position]. A save since then
-  // moved it: 409 line_moved, naming where it is now; nothing is written.
-  final seen = body['raw'];
-  if (seen != null && seen is! String) {
-    throw const ValidationException("'raw' must be a string.");
-  }
-  if (seen is String &&
-      (position < 0 ||
-          position >= lines.length ||
-          lines[position].raw != seen)) {
-    throw LineMovedException(_nearestLineOf(lines, seen, position));
-  }
-  if (position < 0 || position >= lines.length) {
-    throw NotFoundException('No ingredient line at position $position.');
-  }
-  final line = lines[position];
+  final line = _lineSeen(lines, position, body['raw']);
   // What the line weighs and matches: a sub-recipe's eaten "plus" part
   // (0711's oil), as the compute weighs it.
   final weighed = weighedLine(recipe, line);
@@ -595,7 +605,7 @@ Future<AppliedToOthers?> applyMatchOverride(
   final share = body['share'];
   // A flag of another type ("true", 1) matched no verb and answered 200
   // with nothing done (Run 095 U53).
-  for (final flag in const ['confirmed', 'skipped']) {
+  for (final flag in const ['confirmed', 'skipped', 'withdraw']) {
     final value = body[flag];
     if (value != null && value is! bool) {
       throw ValidationException("'$flag' must be true or false.");
@@ -1198,6 +1208,70 @@ Future<AppliedToOthers?> applyMatchOverride(
     asPicked: asPicked,
   );
 }
+
+/// [lines]' line at [position] as the client saw it — `raw`, the text it
+/// read there: a save since moved it, 409 line_moved naming where it is now;
+/// nothing is written. No line there: 404.
+IngredientLine _lineSeen(
+  List<IngredientLine> lines,
+  int position,
+  Object? seen,
+) {
+  if (seen != null && seen is! String) {
+    throw const ValidationException("'raw' must be a string.");
+  }
+  if (seen is String &&
+      (position < 0 ||
+          position >= lines.length ||
+          lines[position].raw != seen)) {
+    throw LineMovedException(_nearestLineOf(lines, seen, position));
+  }
+  if (position < 0 || position >= lines.length) {
+    throw NotFoundException('No ingredient line at position $position.');
+  }
+  return lines[position];
+}
+
+/// Run 095 U30: `PUT …/matches/<pos>` `{raw, withdraw: true}` — stops using
+/// the FOOD decision of the line's ingredient on every line that follows it
+/// ([withdrawDecision]; the key is read from the line, never sent). The
+/// PUT's guards: `raw` ([_lineSeen]), one change per request; a compute
+/// already running for a follower's recipe is left to it (`moved`).
+Future<AppliedToOthers> withdrawLineDecision(
+  SaltDatabase db,
+  NutritionProvider fdc,
+  Recipe given,
+  int position,
+  Map<String, Object?> body,
+) async {
+  final recipe = nutritionRecipeOf(db, given.id)?.recipe ?? given;
+  final line = _lineSeen(nutritionLines(recipe), position, body['raw']);
+  for (final other in const [
+    'fdc_id',
+    'grams',
+    'confirmed',
+    'skipped',
+    'child',
+    'section',
+    'share',
+    'apply_to_all',
+  ]) {
+    if (body[other] != null) {
+      throw const ValidationException(withdrawAloneMessage);
+    }
+  }
+  return withdrawDecision(
+    db,
+    fdc,
+    lineKeyOf(line),
+    running: (id) => recipeComputeJobId(id) != null,
+  );
+}
+
+/// The 422 for `withdraw` carried with another change (Run 095 U30).
+const String withdrawAloneMessage =
+    "'withdraw' cannot be combined with another change — one decision per "
+    'request.';
 
 /// The 422 for a decision a held line's action table refuses
 /// ([holdActions]): only another food or a skip answers a food with no

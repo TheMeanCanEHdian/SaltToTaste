@@ -20,6 +20,8 @@ import 'package:dart_frog/dart_frog.dart' as frog;
 import 'package:logging/logging.dart';
 import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
+import 'package:salt_server/src/exceptions.dart';
+import 'package:salt_server/src/handlers/nutrition_handlers.dart';
 import 'package:salt_server/src/middleware/auth.dart';
 import 'package:salt_server/src/middleware/error_handler.dart';
 import 'package:salt_server/src/middleware/request_context.dart';
@@ -44,6 +46,9 @@ const String _pieHost = '0972-basic-double-crust-pie-dough.yaml';
 const String _quiche = '0742-quiche-lorraine.yaml';
 const String _allButter = '0973-all-butter-double-crust-pie-dough.yaml';
 const String _blueberry = '0979-blueberry-pie.yaml';
+const String _apple = '0977-classic-apple-pie.yaml';
+const String _deepDish = '0978-deep-dish-apple-pie.yaml';
+const String _blueberryId = 'atk-tv-2023-0979-blueberry-pie';
 const String _single = 'Basic Single-Crust Pie Dough';
 const String _flour = '1 tablespoon all-purpose flour';
 const String _sugar = '1 tablespoon sugar';
@@ -111,6 +116,35 @@ RecipeCard _card(SaltDatabase db, String id) => db
 /// Whether [id]'s label reads fresh, as the GET derives it.
 bool _fresh(SaltDatabase db, String id) =>
     nutritionIsFresh(db, nutritionRecipeOf(db, id)!.recipe);
+
+/// Every label's stored figure (the card's column), by id.
+Map<String, double?> _columns(SaltDatabase db) => {
+  for (final id in [...db.allRecipeIds(), ...db.sectionKeysWithNutrition()])
+    if (db.nutritionFor(id) case final row?) id: row.caloriesPerServing,
+};
+
+/// THE PROPERTY (Run 095 S2) over every label of [db]: a figure only on a
+/// label whose GET reads fresh, and a fresh label shows its stored energy.
+/// The labels breaking it (empty: it holds).
+List<String> _property(SaltDatabase db) => [
+  for (final id in _columns(db).keys)
+    if ((db.nutritionFor(id)!, _fresh(db, id)) case (final row, final fresh)
+        when (row.caloriesPerServing != null && !fresh) ||
+            (fresh &&
+                row.caloriesPerServing !=
+                    ((jsonDecode(row.nutrientsJson) as Map)['energy']
+                        as Map?)?['amount']))
+      '$id fresh $fresh figure ${row.caloriesPerServing}',
+];
+
+/// The card syncs' freshness reads so far ([syncCardFigures]).
+int _freshReads() => cardFreshReads;
+
+/// [id]'s label computed again on its own (a compute's write of totals).
+Future<void> _recompute(SaltDatabase db, String id) async => expect(
+  await matchAndCompute(db, _provider(), nutritionRecipeOf(db, id)!.recipe),
+  isNull,
+);
 
 /// [groups] with the line printing [from] edited to [to] at [quantity] (the
 /// line must exist).
@@ -456,8 +490,9 @@ void main() {
 
       test("a library child's edit: 0973's sugar line clears 0973's figure; "
           'blueberry-pie, which counts it, stays fresh and keeps 559.43 (P2); '
-          "the child's recompute then stales the parent, figure kept (STATED: "
-          'a compute, not a save — not built)', () async {
+          "the child's recompute then stales the parent and clears its "
+          'figure (Run 095 S2, 2026-12-04; lane S had pinned it kept: a '
+          'compute, not a save — not built then)', () async {
         final (db, config) = _open();
         final [child, parent] = await _computed(db, [_allButter, _blueberry]);
         expect(db.recipesReadingChildren([child.id]), [parent.id]);
@@ -481,9 +516,12 @@ void main() {
         );
         expect(_fresh(db, child.id), isTrue);
         expect(_column(db, child.id), isNotNull);
+        // Re-pinned 2026-12-04 (Run 095 S2): was (false, 559.43) — the
+        // figure a stale label kept; every write of totals now syncs its
+        // readers' figures.
         expect(
           (_fresh(db, parent.id), _column(db, parent.id)),
-          (false, 559.43),
+          (false, null),
         );
       });
 
@@ -568,6 +606,385 @@ void main() {
         await _edit(db, config, r.slug, {'servings': 'MAKES 3 LOAVES'});
         await _sweep(db);
         expect(_stored(db, r.id), (1, true));
+      });
+    },
+    skip: skipIfNoCorpus,
+  );
+
+  group(
+    'S2 — every write of totals syncs the card figure of its label and of '
+    'the labels reading it',
+    () {
+      test(
+        "a library child's recompute (no edit): its readers 0977 / 0978 "
+        '/ 0979 read stale and show none, the child keeps 3,026.12 and '
+        'pays no freshness hash (its own stamp is known here, its readers '
+        'are cleared by their child_stamp); a sweep restores every figure',
+        () async {
+          final (db, _) = _open();
+          final [child, ...readers] = await _computed(db, [
+            _allButter,
+            _apple,
+            _deepDish,
+            _blueberry,
+          ]);
+          expect(db.recipesReadingChildren([child.id]), [
+            for (final r in readers) r.id,
+          ]);
+          // The settled labels: a first sweep of these four is not their
+          // fixpoint on either tree (0977 556.24, then 556.21 — the deployed
+          // library's figure — and nothing more from a third).
+          await _sweep(db);
+          final before = _columns(db);
+          expect(
+            [for (final r in readers) before[r.id]],
+            [556.21, 593.23, 559.43],
+          );
+          final reads = _freshReads();
+          await _recompute(db, child.id);
+          expect(_freshReads() - reads, 0);
+          expect(
+            (_fresh(db, child.id), _column(db, child.id)),
+            (true, 3026.12),
+          );
+          expect(
+            [for (final r in readers) (_fresh(db, r.id), _column(db, r.id))],
+            [(false, null), (false, null), (false, null)],
+          );
+          expect(_card(db, _blueberryId).caloriesPerServing, isNull);
+          expect(_property(db), isEmpty);
+          await _sweep(db);
+          expect(_columns(db), before);
+          expect(_property(db), isEmpty);
+        },
+      );
+
+      test("a section's recompute: 0972's Basic Single-Crust Pie Dough "
+          'computed alone clears its reader quiche-lorraine (the host, no '
+          'reader, keeps 3,490.34); a sweep restores 513.36', () async {
+        final (db, _) = _open();
+        final [host, quiche] = await _computed(db, [_pieHost, _quiche]);
+        final section = sectionKeyOf(host.id, _single);
+        expect(db.recipesReadingChildren([section]), [quiche.id]);
+        final before = _columns(db);
+        await _recompute(db, section);
+        expect(
+          [
+            (_fresh(db, section), _column(db, section)),
+            (_fresh(db, host.id), _column(db, host.id)),
+            (_fresh(db, quiche.id), _column(db, quiche.id)),
+          ],
+          [(true, 1529.9), (true, 3490.34), (false, null)],
+        );
+        expect(_property(db), isEmpty);
+        await _sweep(db);
+        expect(_columns(db), before);
+        expect(_property(db), isEmpty);
+      });
+
+      test("a reader's own write while the section it reads is stale: 0972's "
+          'single-crust sugar line edited (quiche none), then a Confirm on '
+          "quiche's first matched line — its own hash is current, but the "
+          'section it reads is not — keeps its card empty; a sweep restores '
+          '519.33', () async {
+        final (db, config) = _open();
+        final [host, quiche] = await _computed(db, [_pieHost, _quiche]);
+        await _edit(db, config, host.slug, {
+          'subsections': [
+            for (final sub in host.subsections)
+              {
+                ...sub.toMap(),
+                if (sub.title == _single)
+                  'ingredients': _edited(
+                    sub.ingredients!,
+                    _sugar,
+                    '2 tablespoons sugar',
+                    '2',
+                  ),
+              },
+          ],
+        });
+        expect((_fresh(db, quiche.id), _column(db, quiche.id)), (false, null));
+        final first = db
+            .ingredientMatchesFor(quiche.id)
+            .firstWhere((row) => row.status == 'auto' && row.fdcId != null);
+        expect(
+          (first.position, first.raw),
+          (1, '8 ounces bacon (about 8 slices), cut into ½-inch pieces'),
+        );
+        await applyMatchOverride(
+          db,
+          _provider(),
+          nutritionRecipeOf(db, quiche.id)!.recipe,
+          first.position,
+          {'confirmed': true},
+        );
+        final saved = nutritionRecipeOf(db, quiche.id)!.recipe;
+        expect(
+          (
+            nutritionStampCurrent(db, saved),
+            db.hasUnderivedRows(quiche.id),
+            staleSectionsReadBy(db, saved, ResolverMemo(db)),
+          ),
+          (true, false, 'inputs'),
+        );
+        expect((_fresh(db, quiche.id), _column(db, quiche.id)), (false, null));
+        expect(_property(db), isEmpty);
+        await _sweep(db);
+        expect((_fresh(db, quiche.id), _column(db, quiche.id)), (true, 519.33));
+        expect(_property(db), isEmpty);
+      });
+
+      test("a person's Confirm after an edit: pumpkin-bread's title edited "
+          '(card none), then a Confirm of its first matched line — a plain '
+          'recompute stamping the totals stale — keeps the card empty (it '
+          'wrote 2,855.12 back before S2); a sweep restores it', () async {
+        final (db, config) = _open();
+        final [r] = await _computed(db, [_pumpkin]);
+        await _edit(db, config, r.slug, {'title': 'Spiced Pumpkin Bread'});
+        expect((_fresh(db, r.id), _column(db, r.id)), (false, null));
+        final first = db
+            .ingredientMatchesFor(r.id)
+            .firstWhere((row) => row.status == 'auto' && row.fdcId != null);
+        expect(
+          (first.position, first.raw),
+          (0, '5 tablespoons packed (2¼ ounces) light brown sugar'),
+        );
+        await applyMatchOverride(
+          db,
+          _provider(),
+          nutritionRecipeOf(db, r.id)!.recipe,
+          first.position,
+          {'confirmed': true},
+        );
+        expect(db.ingredientMatchesFor(r.id).first.status, 'confirmed');
+        final body = await _get(db, config, r.slug);
+        expect(
+          (body['status'], body['calories_per_serving']),
+          ('stale', 2855.12),
+        );
+        expect((_fresh(db, r.id), _column(db, r.id)), (false, null));
+        expect(_card(db, r.id).caloriesPerServing, isNull);
+        expect(_property(db), isEmpty);
+        await _sweep(db);
+        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
+        expect(_property(db), isEmpty);
+      });
+
+      test("a person's Confirm on a moved layout: pumpkin-bread's flour line "
+          'edited and reverted (the hash as before, the layout moved: GET '
+          'stale), then a Confirm of its first matched line keeps the card '
+          'empty; a sweep restores 2,855.12', () async {
+        final (db, config) = _open();
+        final [r] = await _computed(db, [_pumpkin]);
+        final seq = db.layoutSeqOf(r.id);
+        await _edit(db, config, r.slug, {
+          'ingredients': _edited(
+            r.ingredients,
+            _flour,
+            '2 tablespoons all-purpose flour',
+            '2',
+          ),
+        });
+        // A refused write (a malformed flag — the one synthesized input)
+        // still lays the rows out on the edited lines (nutrition_handlers'
+        // stated known limit): the layout moves, no totals are written.
+        await expectLater(
+          applyMatchOverride(
+            db,
+            _provider(),
+            nutritionRecipeOf(db, r.id)!.recipe,
+            0,
+            {'confirmed': 'yes'},
+          ),
+          throwsA(isA<ValidationException>()),
+        );
+        await _edit(db, config, r.slug, {
+          'ingredients': [for (final group in r.ingredients) group.toMap()],
+        });
+        final saved = nutritionRecipeOf(db, r.id)!.recipe;
+        expect(
+          (
+            db.nutritionFor(r.id)!.ingredientsHash ==
+                ingredientsHashOf(saved, ResolverMemo(db)),
+            db.layoutSeqOf(r.id) == seq,
+            _fresh(db, r.id),
+            _column(db, r.id),
+          ),
+          (true, false, false, null),
+        );
+        final first = db
+            .ingredientMatchesFor(r.id)
+            .firstWhere((row) => row.status == 'auto' && row.fdcId != null);
+        await applyMatchOverride(db, _provider(), saved, first.position, {
+          'confirmed': true,
+        });
+        expect((_fresh(db, r.id), _column(db, r.id)), (false, null));
+        expect(_property(db), isEmpty);
+        await _sweep(db);
+        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
+        expect(_property(db), isEmpty);
+      });
+
+      // The layout clause ALONE decides here (the owner gate, 2026-12-04;
+      // the code verifier's path — the test above is decided by the
+      // confirmed row's underived mark too): the parent's bacon line edited,
+      // a refused write laying its rows out, the edit reverted — the hash
+      // as before, the layout moved, no underived row; then a Confirm in
+      // the SECTION it reads re-reads the parent, a plain recompute that
+      // writes no decided row on it.
+      test("a parent re-read on a moved layout: quiche-lorraine's bacon line "
+          'edited, a refused write, reverted (GET stale: the layout moved), '
+          "then a Confirm in 0972's single-crust dough re-reads quiche — its "
+          'card stays empty; a sweep restores 513.36', () async {
+        const bacon = '8 ounces bacon (about 8 slices), cut into ½-inch pieces';
+        final (db, config) = _open();
+        final [host, quiche] = await _computed(db, [_pieHost, _quiche]);
+        final section = sectionKeyOf(host.id, _single);
+        final seq = db.layoutSeqOf(quiche.id);
+        await _edit(db, config, quiche.slug, {
+          'ingredients': _edited(
+            quiche.ingredients,
+            bacon,
+            bacon.replaceFirst('8 ounces', '10 ounces'),
+            '10',
+          ),
+        });
+        await expectLater(
+          applyMatchOverride(
+            db,
+            _provider(),
+            nutritionRecipeOf(db, quiche.id)!.recipe,
+            1,
+            {'confirmed': 'yes'},
+          ),
+          throwsA(isA<ValidationException>()),
+        );
+        await _edit(db, config, quiche.slug, {
+          'ingredients': [
+            for (final group in quiche.ingredients) group.toMap(),
+          ],
+        });
+        final saved = nutritionRecipeOf(db, quiche.id)!.recipe;
+        expect(
+          (
+            db.nutritionFor(quiche.id)!.ingredientsHash ==
+                ingredientsHashOf(saved, ResolverMemo(db)),
+            db.layoutSeqOf(quiche.id) == seq,
+            db.hasUnderivedRows(quiche.id),
+            _fresh(db, quiche.id),
+            _column(db, quiche.id),
+          ),
+          (true, false, false, false, null),
+        );
+        final first = db
+            .ingredientMatchesFor(section)
+            .firstWhere((row) => row.status == 'auto' && row.fdcId != null);
+        await applyMatchOverride(
+          db,
+          _provider(),
+          nutritionRecipeOf(db, section)!.recipe,
+          first.position,
+          {'confirmed': true},
+        );
+        expect((_fresh(db, quiche.id), _column(db, quiche.id)), (false, null));
+        expect(_property(db), isEmpty);
+        await _sweep(db);
+        expect((_fresh(db, quiche.id), _column(db, quiche.id)), (true, 513.36));
+        expect(_property(db), isEmpty);
+      });
+
+      test("an apply-to-all reaching a library child: blueberry-pie's sugar "
+          'picked to brown sugar for every recipe reaches 0973 (its child); '
+          "the child's write clears its readers' figures; a sweep restores "
+          'every reader to its own fresh label', () async {
+        final (db, _) = _open();
+        final [child, ...readers] = await _computed(db, [
+          _allButter,
+          _apple,
+          _deepDish,
+          _blueberry,
+        ]);
+        final applied = await applyMatchOverride(
+          db,
+          _provider(),
+          nutritionRecipeOf(db, _blueberryId)!.recipe,
+          4,
+          {'fdc_id': 168833, 'apply_to_all': true},
+        );
+        expect((applied?.recipes, applied?.lines), (2, 2));
+        expect(db.ingredientMatchesFor(child.id)[3].fdcId, 168833);
+        final labels = [child.id, for (final r in readers) r.id];
+        expect(
+          [
+            for (final id in labels) (_fresh(db, id), _column(db, id)),
+          ],
+          <(bool, double?)>[
+            (true, 3025.5),
+            (false, null),
+            (false, null),
+            (false, null),
+          ],
+        );
+        expect(_property(db), isEmpty);
+        await _sweep(db);
+        expect(
+          [
+            for (final id in labels) (_fresh(db, id), _column(db, id)),
+          ],
+          <(bool, double?)>[
+            (true, 3025.5),
+            (true, 555.12),
+            (true, 593.15),
+            (true, 558.42),
+          ],
+        );
+        expect(_property(db), isEmpty);
+      });
+
+      test("a library child's delete: 0973 deleted through the editor's "
+          'service leaves its readers 0977 / 0978 / 0979 stale (their '
+          'child_stamp names no label) and shows none; a sweep re-reads '
+          'them', () async {
+        final (db, config) = _open();
+        final [child, ...readers] = await _computed(db, [
+          _allButter,
+          _apple,
+          _deepDish,
+          _blueberry,
+        ]);
+        deleteRecipe(db, config, child.id);
+        expect(db.nutritionFor(child.id), isNull);
+        expect(
+          [for (final r in readers) (_fresh(db, r.id), _column(db, r.id))],
+          [(false, null), (false, null), (false, null)],
+        );
+        expect(_property(db), isEmpty);
+        await _sweep(db);
+        expect(
+          [for (final r in readers) (_fresh(db, r.id), _column(db, r.id))],
+          <(bool, double?)>[(true, 177.94), (true, 214.96), (true, 181.17)],
+        );
+        expect(_property(db), isEmpty);
+      });
+
+      // The owner gate (2026-12-04): the boot's reconciliation stales a
+      // label a dead process was writing — with the stamp goes the figure.
+      test("the boot's reset: pumpkin-bread marked computing (a writer the "
+          'process died on — the one synthesized state), then '
+          '`resetInterruptedComputes` — its label reads stale and its card '
+          'shows none; a sweep restores 2,855.12', () async {
+        final (db, _) = _open();
+        final [r] = await _computed(db, [_pumpkin]);
+        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
+        expect(db.markComputing(r.id), isTrue);
+        expect(db.resetInterruptedComputes(), 1);
+        expect((_fresh(db, r.id), _column(db, r.id)), (false, null));
+        expect(_card(db, r.id).caloriesPerServing, isNull);
+        expect(_property(db), isEmpty);
+        await _sweep(db);
+        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
+        expect(_property(db), isEmpty);
       });
     },
     skip: skipIfNoCorpus,

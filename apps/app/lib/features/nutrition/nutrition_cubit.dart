@@ -97,6 +97,8 @@ final class NutritionState {
     this.offer,
     this.applied,
     this.applying = false,
+    this.withdrawing,
+    this.withdrawn = false,
     this.error,
   });
 
@@ -124,6 +126,14 @@ final class NutritionState {
   /// An apply-to-all request is in flight.
   final bool applying;
 
+  /// Run 095 U30: a "stop using it" in flight — the line it was asked from
+  /// and the lines the person was told it re-matches; null otherwise.
+  final ({int position, String raw, int lines})? withdrawing;
+
+  /// Run 095 U30: the shown receipt ([applied]) is a withdrawal's ("Back on
+  /// the engine's own match"), not an apply's.
+  final bool withdrawn;
+
   /// Last failure message (surfaced inline; cleared on the next action).
   final String? error;
 
@@ -141,6 +151,9 @@ final class NutritionState {
     ApplyReceipt? applied,
     bool clearApplied = false,
     bool? applying,
+    ({int position, String raw, int lines})? withdrawing,
+    bool clearWithdrawing = false,
+    bool? withdrawn,
     String? error,
     bool clearError = false,
   }) => NutritionState(
@@ -155,6 +168,9 @@ final class NutritionState {
     offer: clearOffer ? null : (offer ?? this.offer),
     applied: clearApplied ? null : (applied ?? this.applied),
     applying: applying ?? this.applying,
+    withdrawing: clearWithdrawing ? null : (withdrawing ?? this.withdrawing),
+    // A receipt gone is no withdrawal's; a new apply receipt says false.
+    withdrawn: clearApplied ? false : (withdrawn ?? this.withdrawn),
     error: clearError ? null : (error ?? this.error),
   );
 }
@@ -250,6 +266,15 @@ bool receiptIsFor(ApplyReceipt? receipt, IngredientMatch m) =>
 /// twin lines).
 bool offerIsFor(ApplyOffer? offer, IngredientMatch m) =>
     offer != null && offer.position == m.position && offer.raw == m.raw;
+
+/// Run 095 U30: the lines a "stop using it" asked from row [m] re-matches,
+/// while it runs; null for any other row (placed as [offerIsFor] places).
+int? withdrawingFrom(NutritionState state, IngredientMatch m) {
+  final w = state.withdrawing;
+  return w != null && w.position == m.position && w.raw == m.raw
+      ? w.lines
+      : null;
+}
 
 /// Drives one recipe's label: load, compute, serving basis, and the review
 /// sheet's match overrides.
@@ -651,7 +676,7 @@ class NutritionCubit extends Cubit<NutritionState> {
   /// admin can retry or dismiss it.
   Future<void> applyToAll() async {
     final offer = state.offer;
-    if (offer == null || state.applying) {
+    if (offer == null || state.applying || state.withdrawing != null) {
       return;
     }
     emit(state.copyWith(applying: true, clearError: true));
@@ -717,9 +742,97 @@ class NutritionCubit extends Cubit<NutritionState> {
         clearOffer: kept == null,
         applied: receipt,
         clearApplied: receipt == null,
+        withdrawn: false,
         error: newer != null && kept == null ? _withdrawn(newer) : null,
       ),
     );
+  }
+
+  /// Run 095 U30: stops using the food decision of row [position]'s
+  /// ingredient — the Fix editor's note, or "Undo" on an apply receipt —
+  /// for every line that follows it ([lines]: the count the question said).
+  /// While it runs the strip under the row says so ([NutritionState
+  /// .withdrawing]); its receipt then stands where an apply receipt stands,
+  /// replacing one shown, until dismissed. A failure keeps what was shown
+  /// and says why ([raw] guarded as an override is: `line_moved` reloads).
+  Future<void> stopUsingDecision(
+    int position, {
+    required String raw,
+    required int lines,
+  }) async {
+    if (state.withdrawing != null ||
+        state.applying ||
+        state.overridingPosition != null) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        withdrawing: (position: position, raw: raw, lines: lines),
+        clearError: true,
+      ),
+    );
+    final ({List<IngredientMatch> matches, MatchApplied withdrawn}) result;
+    try {
+      result = await _repository.withdrawDecision(
+        idOrSlug,
+        position,
+        raw: raw,
+        section: section,
+      );
+    } on RepositoryException catch (exception) {
+      if (isClosed) {
+        return;
+      }
+      emit(state.copyWith(clearWithdrawing: true, error: exception.message));
+      if (exception.code == ApiErrorCodes.lineMoved) {
+        await _reloadMatchesKeepingError();
+      }
+      return;
+    }
+    if (isClosed) {
+      return;
+    }
+    final w = result.withdrawn;
+    final receipt = receiptOnReload((
+      position: position,
+      raw: raw,
+      recipes: w.recipes,
+      lines: w.lines,
+      failed: w.failed,
+      completed: w.completed,
+      completedRecipes: w.completedRecipes,
+      moved: w.moved,
+      decided: w.decided,
+      gone: w.gone,
+      failedLines: w.failedLines,
+      unavailable: w.unavailable,
+    ), result.matches);
+    emit(
+      state.copyWith(
+        matches: result.matches,
+        clearWithdrawing: true,
+        applied: receipt,
+        withdrawn: true,
+      ),
+    );
+    try {
+      final nutrition = await _repository.nutrition(idOrSlug, section: section);
+      if (isClosed) {
+        return;
+      }
+      emit(state.copyWith(nutrition: nutrition));
+    } on RepositoryException catch (exception) {
+      if (isClosed) {
+        return;
+      }
+      emit(
+        state.copyWith(
+          error:
+              'Saved, but refreshing the label failed: '
+              '${exception.message}',
+        ),
+      );
+    }
   }
 
   /// Drops the pending offer. A failed apply's error goes with the offer it

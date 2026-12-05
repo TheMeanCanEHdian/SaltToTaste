@@ -183,7 +183,16 @@ void main() {
       expect(db.nutritionFor('r1')!.caloriesPerServing, isNull);
       db.fdcFoodCachePut(171413, jsonEncode((await food(171413)).toJson()));
       recomputeTotals(db, recipe, servingBasis: 1);
-      expect(db.nutritionFor('r1')!.caloriesPerServing, closeTo(884, 0.01));
+      // Re-pinned 2026-12-04 (Run 095 S2): the card's column held the 884;
+      // a recipe never computed is stamped stale by a plain recompute, so
+      // its card shows none — the label's own energy carries the 884.
+      final label = db.nutritionFor('r1')!;
+      expect(label.ingredientsHash, '');
+      expect(label.caloriesPerServing, isNull);
+      expect(
+        ((jsonDecode(label.nutrientsJson) as Map)['energy'] as Map)['amount'],
+        closeTo(884, 0.01),
+      );
     });
 
     test('the guard: a record with no energy and a macro missing publishes '

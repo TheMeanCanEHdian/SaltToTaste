@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SaltToTaste — U30 stop using a decided food</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --maroon: #960000; --maroon-hover: #7d1420; --rose: #8c4242;
+    --chip: #f6e4e4; --chip-text: #7d1420; --ink: #23201f; --muted: #6d6763;
+    --line: #e7e2de; --bg: #faf7f4; --panel: #fdfbf9; --neutral: #efecea;
+    --ok-bg: #e8f3e4; --ok-ink: #2c5a1e; --warn-bg: #fdf1e2; --warn-ink: #8a5a12;
+    --err-bg: #fbe9e9; --err-ink: #8a1212; --info-bg: #e2eFec; --info-ink: #1f5c52;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; padding-bottom: 80px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 24px; }
+  h1 { font-size: 22px; color: var(--maroon); }
+  h2 { font-size: 17px; color: var(--maroon); margin: 26px 0 8px; }
+  .lede { color: var(--ink); font-size: 14.5px; max-width: 880px; margin-top: 8px; }
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); font-weight: 700; margin: 46px 0 12px; }
+  .note { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; max-width: 880px; }
+  .note b { color: var(--ink); }
+  .foot { font-size: 11.5px; color: var(--muted); margin-top: 8px; max-width: 880px; }
+  ul.facts { font-size: 13.5px; max-width: 880px; margin: 0 0 12px 20px; }
+  ul.facts li { margin: 4px 0; }
+  .row2 { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .cap { font-size: 12px; font-weight: 700; color: var(--rose); margin: 0 0 8px; }
+  .new { background: #fff6c8; box-shadow: inset 0 0 0 1px #e8d36a; border-radius: 3px; }
+  /* A new word on a solid maroon button: white text stays readable, the mark is a yellow underline. */
+  .b.primary .new { background: transparent; box-shadow: inset 0 -2px 0 #ffe27a; border-radius: 0; color: inherit; }
+  table.spec { border-collapse: collapse; font-size: 13px; max-width: 900px; background: #fff; }
+  table.spec td, table.spec th { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+  table.spec th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  table.spec td:first-child { font-weight: 700; white-space: nowrap; }
+  .opt { border-left: 4px solid var(--rose); padding-left: 16px; margin-top: 10px; }
+  .opt.rec { border-left-color: var(--maroon); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 8px; background: var(--maroon); color: #fff; vertical-align: 2px; margin-left: 6px; }
+
+  /* ===== the app, drawn from the widget code (line height 1.0 unless set) ===== */
+  .app { line-height: 1.0; font-size: 13px; }
+  .dialog { background: #fff; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.14); width: 760px; max-width: 100%; overflow: hidden; }
+  .phone { width: 375px; background: #8a8582; border-radius: 26px; padding: 40px 0 0; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+  .phone .bsheet { background: #fff; border-radius: 18px 18px 0 0; min-height: 300px; overflow: hidden; }
+  .s-head { display: flex; align-items: center; padding: 16px 12px 10px 20px; }
+  .s-head .t { font-size: 17px; font-weight: 700; }
+  .s-head .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .s-head .x { margin-left: auto; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; color: var(--ink); }
+  .s-head .x svg { width: 19px; height: 19px; }
+  .grp { font-size: 12px; font-weight: 700; color: var(--muted); padding: 10px 18px; display: flex; align-items: center; gap: 6px; }
+  .grp svg { width: 14px; height: 14px; }
+  .mrow { box-shadow: inset 0 1px 0 var(--line); padding: 12px 18px; }
+  .mrow .top { display: flex; align-items: flex-start; gap: 10px; }
+  .mrow .raw { flex: 1; font-size: 13.5px; font-weight: 700; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 3px 7px; white-space: nowrap; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .badge.neutral { background: var(--neutral); color: var(--muted); }
+  .cur { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cur .m { font-size: 12.5px; color: var(--muted); }
+  .cur .f { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+  .cur .a { font-size: 12px; color: var(--muted); }
+  .dt { font-size: 11px; font-weight: 600; color: var(--muted); border-radius: 6px; padding: 1px 6px; box-shadow: inset 0 0 0 1px var(--line); }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .b { font: 600 13px 'Open Sans', system-ui, sans-serif; line-height: 1.0; border-radius: 8px; padding: 8px 12px; display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); border: 0; white-space: nowrap; }
+  .b.primary { background: var(--maroon); color: #fff; box-shadow: none; }
+  .b.ghost { background: transparent; box-shadow: none; color: var(--ink); }
+  .b.secondary { background: var(--neutral); box-shadow: none; }
+  .b[disabled] { opacity: .5; }
+  .b svg { width: 14px; height: 14px; flex: none; }
+  .b.sm { font-size: 12px; padding: 6px 9px; }
+  /* FixPanel: panel colour, hairline, radius 10 */
+  .fix { margin-top: 8px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); border-radius: 10px; overflow: hidden; }
+  .fix .capt { padding: 9px 12px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .cand { display: flex; align-items: center; padding: 9px 12px; box-shadow: inset 0 1px 0 var(--line); font-size: 12.5px; }
+  .cand.sel { background: var(--chip); }
+  .cand .ck { width: 20px; color: var(--maroon); }
+  .cand .ck svg { width: 15px; height: 15px; }
+  .cand .d { flex: 1; }
+  .cand.sel .d { font-weight: 600; }
+  .cand .r { font-size: 11px; color: var(--muted); margin-left: 8px; white-space: nowrap; }
+  .cand.ph .d { color: var(--muted); font-style: italic; }
+  .cline { display: flex; align-items: center; gap: 6px; padding: 5px 8px 6px 12px; box-shadow: inset 0 1px 0 var(--line); font-size: 11.5px; color: var(--muted); }
+  .cline svg { width: 12px; height: 12px; }
+  .cline .sp { flex: 1; }
+  .srow { display: flex; gap: 8px; padding: 10px 12px; box-shadow: inset 0 1px 0 var(--line); }
+  .field { flex: 1; background: #fff; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); padding: 9px 10px; font-size: 13px; color: var(--muted); }
+  .editor { padding: 11px 12px 12px; box-shadow: inset 0 1px 0 var(--line); }
+  .editor .k { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .amt { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+  .amt .field { flex: none; width: 92px; color: var(--ink); }
+  .seg { display: inline-flex; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .seg span { padding: 7px 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .seg span.on { background: var(--maroon); color: #fff; }
+  .btnrow { display: flex; gap: 8px; margin-top: 11px; }
+
+  /* ApplyToAllStrip: hairline 1.5, radius 12; Column under 560 px */
+  .strip { margin-top: 8px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line); overflow: hidden; background: #fff; }
+  .strip .body { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; }
+  .strip .ic svg { width: 17px; height: 17px; display: block; }
+  .strip .tx { flex: 1; font-size: 13px; }
+  .strip .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .strip .ft { padding: 7px 14px 9px; font-size: 12px; color: var(--muted); box-shadow: inset 0 1px 0 var(--line); }
+  .strip.narrow .body { flex-direction: column; align-items: stretch; gap: 10px; }
+  .strip.narrow .line1 { display: flex; gap: 12px; align-items: center; }
+  .strip.narrow .acts { justify-content: flex-end; }
+
+  /* the proposed decision note inside the Fix editor (new) */
+  .dnote { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fff; box-shadow: inset 0 -1px 0 var(--line); }
+  .dnote .ic svg { width: 15px; height: 15px; color: var(--muted); display: block; }
+  .dnote .tx { flex: 1; font-size: 12.5px; color: var(--ink); }
+  .dnote.narrow { flex-wrap: wrap; }
+  .dnote.narrow .acts { width: 100%; display: flex; justify-content: flex-end; }
+  .confirm { padding: 12px; background: #fff; box-shadow: inset 0 -1px 0 var(--line); }
+  .confirm .q { font-size: 13.5px; font-weight: 700; }
+  .confirm .w { font-size: 12.5px; color: var(--ink); margin-top: 6px; }
+  .confirm .btnrow { justify-content: flex-start; flex-wrap: wrap; }
+  .ok { color: var(--maroon); } .bad { color: var(--err-ink); } .mute { color: var(--muted); }
+  .spin svg { color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+  <symbol id="i-copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 15 2 2 4-4"/><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+</svg>
+<div class="wrap">
+  <h1>U30 — taking back a food chosen for every line of an ingredient</h1>
+
+  <div class="eyebrow">1 · The ask</div>
+  <p class="lede">Today, once an admin picks a food on a line, that pick becomes the food for the other lines of the same
+  ingredient across the library that nobody chose a food for, and nothing in the app can take it back: in the salt example below, 55 "Salt and
+  pepper" lines in 55 recipes stay on <b>Salt, table, iodized</b> for good, and the only way out is to pick yet another
+  food and apply that. I propose one quiet control inside the Fix editor of any line of that ingredient — <b>"Stop using
+  it for every line…"</b> — which first says how many lines in how many recipes it changes, then puts those lines back
+  on the engine's own match and shows a receipt like the apply-to-all one. You are deciding where the control lives
+  (A, B or C below) and its words.</p>
+  <p class="foot">Figures are from one example in the server's own tests (v134: a pick of 746775 "Salt, table,
+  iodized" on line 4 "Salt and pepper" (stored as line 3) of <i>Eggs Pipérade</i>, applied to all; the food and grams are the test's). The count, 55 lines in 55 recipes, is counted on a copy of the library as deployed today: every other "Salt and pepper" line the engine put on Salt, table, which is what such an apply reaches (the offer itself was not run for this drawing, so the app's own figure may differ by a line or two); the library itself holds
+  <b>0</b> decisions (query on a copy), so nobody can see this state in the live app yet.</p>
+
+  <div class="eyebrow">2 · Today</div>
+  <h2>Where a decision shows today — read from the code</h2>
+  <ul class="facts">
+    <li><b>A decision is made by every pick or confirm of a food</b>, not only by "Apply to …": the server stores it the
+      moment the pick is saved. "Apply to …" only pushes it out <i>now</i>; every later compute pushes it out anyway.</li>
+    <li><b>A line that follows a decision looks exactly like an automatic one.</b> In the recipe's "Ingredient matches"
+      sheet it reads <span class="badge ok">counted</span> and "matched to <b>Salt, table, iodized</b>"; in its Fix editor
+      the food reads "current · 100%". The engine's own salt match before the decision reads the same "current · 100%"
+      (its score is 1.0 in the library copy). Nothing says the food came from a person's decision.</li>
+    <li><b>The Fix editor never says it.</b> The sheet's data carries no "decided" mark for a line; the only "decided"
+      words in the app are a green <span class="badge ok">decided</span> badge on an ingredient row of the admin
+      <i>Recipe review</i> queue — and that row exists only while some line of the ingredient is still flagged. After
+      the salt apply every line counts, so the badge never shows.</li>
+    <li><b>The only way back today</b> is the apply offer's own footnote: <i>"Reversible: pick a different food here and
+      apply again."</i> That makes a <i>new</i> decision; it never returns the lines to the engine's own choice.</li>
+  </ul>
+  <p class="note">So the control has no existing home: the proposal must also <b>say</b> that a decision exists, in the
+  one place a person looks at a line's food closely — the Fix editor ("Adjust…" on a counted line).</p>
+
+  <h2>Desktop — the sheet of a recipe the salt decision reached, Fix editor open</h2>
+  <p class="note"><i>Italian-Style Turkey Meatballs</i>, line 7 "Salt and pepper" (stored as line 6), after the apply:
+  the server's test pins it at 746775, 6.1 g, USDA household portion. Admin view; a member sees the same row with no
+  buttons and no editor.</p>
+  <div class="app dialog">
+    <div class="s-head"><div><div class="t">Ingredient matches</div><div class="sub">18 lines · 18 counting · computed 2026-12-04</div></div><span class="x"><svg><use href="#i-x"/></svg></span></div>
+    <div class="grp"><svg><use href="#i-chev"/></svg><span style="width:8px;height:8px;border-radius:50%;background:var(--ok-ink);display:inline-block"></span><span style="color:var(--ink);font-size:13px">Counted — looks good</span><span>18</span></div>
+    <div class="mrow">
+      <div class="top"><span class="raw">1½ teaspoons unflavored gelatin</span><span class="badge ok">counted</span></div>
+      <div class="cur"><span class="m">matched to <span class="f">Gelatins, dry powder, unsweetened</span></span><span class="dt">SR Legacy</span><span class="a">· 5.3 g · volume estimate</span></div>
+      <div class="bar"><button class="b"><svg><use href="#i-sliders"/></svg>Adjust…</button><button class="b"><svg><use href="#i-ban"/></svg>Skip</button></div>
+    </div>
+    <div class="mrow">
+      <div class="top"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+      <div class="cur"><span class="m">matched to <span class="f">Salt, table, iodized</span></span><span class="dt">Foundation</span><span class="a">· 6.1 g · USDA household portion</span></div>
+      <div class="bar"><button class="b"><svg><use href="#i-x"/></svg>Close</button><button class="b"><svg><use href="#i-ban"/></svg>Skip</button></div>
+      <div class="fix">
+        <div class="capt">Change the match &amp; set the amount</div>
+        <div class="cand sel"><span class="ck"><svg><use href="#i-check"/></svg></span><span class="d">Salt, table, iodized</span><span class="r">current · 100%</span></div>
+        <div class="cand ph"><span class="ck"></span><span class="d">the line's other cached USDA candidates (not drawn)</span></div>
+        <div class="cline"><svg><use href="#i-clock"/></svg><span class="sp">FDC · cached …</span><button class="b ghost sm"><svg><use href="#i-refresh"/></svg>Search live</button></div>
+        <div class="srow"><span class="field">Search USDA for a better match…</span><button class="b"><svg><use href="#i-search"/></svg>Search</button></div>
+        <div class="editor"><div class="k">Amount</div>
+          <div class="amt"><span class="field">6.1</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+          <div class="btnrow"><button class="b primary" disabled>Save match &amp; amount</button><button class="b ghost">Cancel</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Not drawn: the List / Guided switch, the other 16 rows, the grey "amount: …" line under the food and
+  the "currently: …" line in the editor (their text is worked out per request and was not checked), the age on the
+  cache line. Strings: review_sheet.dart, match_fix_panel.dart (list in the notes file).</p>
+  <h2>Phone — the same line, the sheet slides up from the bottom</h2>
+  <div class="row2">
+    <div class="app phone"><div class="bsheet">
+      <div class="s-head"><div><div class="t">Ingredient matches</div><div class="sub">18 lines · 18 counting · computed 2026-12-04</div></div><span class="x"><svg><use href="#i-x"/></svg></span></div>
+      <div class="mrow">
+        <div class="top"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+        <div class="cur"><span class="m">matched to <span class="f">Salt, table, iodized</span></span><span class="dt">Foundation</span><span class="a">· 6.1 g · USDA household portion</span></div>
+        <div class="bar"><button class="b"><svg><use href="#i-x"/></svg>Close</button><button class="b"><svg><use href="#i-ban"/></svg>Skip</button></div>
+        <div class="fix">
+          <div class="capt">Change the match &amp; set the amount</div>
+          <div class="cand sel"><span class="ck"><svg><use href="#i-check"/></svg></span><span class="d">Salt, table, iodized</span><span class="r">current · 100%</span></div>
+          <div class="srow"><span class="field">Search USDA for a better match…</span><button class="b"><svg><use href="#i-search"/></svg>Search</button></div>
+          <div class="editor"><div class="k">Amount</div>
+            <div class="amt"><span class="field">6.1</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+            <div class="btnrow"><button class="b primary" disabled>Save match &amp; amount</button><button class="b ghost">Cancel</button></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div style="max-width:520px">
+      <p class="cap">The offer as it reads today — its last sentence is the only "way back"</p>
+      <div class="app strip" style="max-width:520px">
+        <div class="body" style="flex-direction:column;align-items:stretch;gap:10px">
+          <div style="display:flex;gap:12px;align-items:center"><span class="ic ok"><svg><use href="#i-copy-check"/></svg></span><span class="tx"><b>55 other lines</b> of <b>Salt and pepper</b>, in 55 recipes, are still waiting on this decision.</span></div>
+          <div class="acts" style="justify-content:flex-end"><button class="b primary"><svg><use href="#i-copy-check"/></svg>Apply to 55 lines</button><button class="b ghost">Not now</button></div>
+        </div>
+        <div class="ft">Sets this food on their unreviewed Salt and pepper lines, each with its own amount, and recomputes their labels. Lines someone already decided are left alone. Reversible: pick a different food here and apply again.</div>
+      </div>
+      <p class="foot">apply_to_all_strip.dart: the offer (lines 218–228), its button (250), its footnote (269–272).
+      The label "Salt and pepper" is the line's parsed ingredient (library copy: the parsed item of both lines reads "Salt and pepper").</p>
+    </div>
+  </div>
+  <p class="foot">The phone drawing leaves out the candidate placeholder and cache line drawn above; they sit in the same places.</p>
+
+  <div class="eyebrow">3 · The proposal</div>
+  <p class="note">Yellow marks every new or changed word (on a maroon button: a yellow underline). All three options need the same new server work: a way to
+  remove the decision (it re-matches every line of the ingredient that nobody decided by hand, recipe by recipe) and
+  its receipt. They differ in where the control sits.</p>
+
+  <div class="opt rec">
+  <h2>A — in the Fix editor, above the food list <span class="tag">recommended</span></h2>
+  <p class="note">A one-line note opens the Fix editor of <b>any</b> line whose ingredient has a decision: it says the
+  decision exists, which food, and how many lines follow it. Its button is a plain grey outline — it deletes no one's
+  work (lines a person decided keep their food), so it is not the red-tinted destructive kind. The commit button in the
+  confirm step is the solid maroon primary, as "Apply to …" is.</p>
+
+  <p class="cap">A1 · Desktop — a line that follows a decision: the note and its control</p>
+  <div class="app dialog">
+    <div class="mrow" style="box-shadow:none">
+      <div class="top"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+      <div class="cur"><span class="m">matched to <span class="f">Salt, table, iodized</span></span><span class="dt">Foundation</span><span class="a">· 6.1 g · USDA household portion</span></div>
+      <div class="bar"><button class="b"><svg><use href="#i-x"/></svg>Close</button><button class="b"><svg><use href="#i-ban"/></svg>Skip</button></div>
+      <div class="fix">
+        <div class="dnote"><span class="ic"><svg><use href="#i-users"/></svg></span><span class="tx new">A person's decision: 55 <b>Salt and pepper</b> lines in 55 recipes use <b>Salt, table, iodized</b>.</span><button class="b sm"><span class="new">Stop using it for every line…</span></button></div>
+        <div class="capt">Change the match &amp; set the amount</div>
+        <div class="cand sel"><span class="ck"><svg><use href="#i-check"/></svg></span><span class="d">Salt, table, iodized</span><span class="r">current · 100%</span></div>
+        <div class="cand ph"><span class="ck"></span><span class="d">the line's other cached USDA candidates — as today</span></div>
+        <div class="srow"><span class="field">Search USDA for a better match…</span><button class="b"><svg><use href="#i-search"/></svg>Search</button></div>
+        <div class="editor"><div class="k">Amount</div>
+          <div class="amt"><span class="field">6.1</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+          <div class="btnrow"><button class="b primary" disabled>Save match &amp; amount</button><button class="b ghost">Cancel</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">The same note shows on the line the person picked by hand (Eggs Pipérade's "Salt and pepper"): its
+  pick is the decision. There the control changes the other lines only; this line keeps its pick.</p>
+  <div class="row2" style="margin-top:22px">
+    <div>
+      <p class="cap">A2 · A line with no decision — no note, no control (the editor is today's)</p>
+      <div class="app dialog" style="width:520px">
+        <div class="mrow" style="box-shadow:none">
+          <div class="top"><span class="raw">1½ teaspoons unflavored gelatin</span><span class="badge ok">counted</span></div>
+          <div class="cur"><span class="m">matched to <span class="f">Gelatins, dry powder, unsweetened</span></span><span class="dt">SR Legacy</span><span class="a">· 5.3 g · volume estimate</span></div>
+          <div class="bar"><button class="b"><svg><use href="#i-x"/></svg>Close</button><button class="b"><svg><use href="#i-ban"/></svg>Skip</button></div>
+          <div class="fix">
+            <div class="capt">Change the match &amp; set the amount</div>
+            <div class="cand sel"><span class="ck"><svg><use href="#i-check"/></svg></span><span class="d">Gelatins, dry powder, unsweetened</span><span class="r">current · 100%</span></div>
+            <div class="cand ph"><span class="ck"></span><span class="d">… as today</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="foot">Every line in today's library is in this state (0 decisions).</p>
+    </div>
+    <div>
+      <p class="cap">A3 · The confirm step — the note turns into the question, counts first</p>
+      <div class="app dialog" style="width:520px">
+        <div class="mrow" style="box-shadow:none">
+          <div class="top"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+          <div class="fix">
+            <div class="confirm">
+              <div class="q new">Stop using Salt, table, iodized for Salt and pepper lines?</div>
+              <div class="w new"><b>55 lines in 55 recipes</b> go back to the engine's own match, and their labels are recomputed. Lines a person decided themselves keep their food.</div>
+              <div class="btnrow"><button class="b primary"><span class="new">Stop using it on 55 lines</span></button><button class="b ghost">Cancel</button></div>
+            </div>
+            <div class="capt" style="opacity:.5">Change the match &amp; set the amount</div>
+          </div>
+        </div>
+      </div>
+      <p class="foot">No pop-up: the question stands where the note stood. Cancel puts the note back.</p>
+    </div>
+  </div>
+
+  <div class="row2" style="margin-top:22px">
+    <div>
+      <p class="cap">A4 · While it runs — the editor closes; the strip under the row says what is happening</p>
+      <div class="app dialog" style="width:520px">
+        <div class="mrow" style="box-shadow:none">
+          <div class="top"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+          <div class="cur"><span class="m">matched to <span class="f">Salt, table, iodized</span></span><span class="dt">Foundation</span><span class="a">· 6.1 g · USDA household portion</span></div>
+          <div class="bar"><button class="b"><svg><use href="#i-sliders"/></svg>Adjust…</button><button class="b"><svg><use href="#i-ban"/></svg>Skip</button></div>
+          <div class="strip"><div class="body"><span class="ic spin"><svg><use href="#i-loader"/></svg></span><span class="tx new">Re-matching <b>55 lines</b>…</span><div class="acts"><button class="b primary" disabled><svg><use href="#i-loader"/></svg><span class="new">Re-matching…</span></button></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">A5 · The receipt — every line went back</p>
+      <div class="app dialog" style="width:520px">
+        <div class="mrow" style="box-shadow:none">
+          <div class="top"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+          <div class="cur"><span class="m">matched to <span class="f">Salt, table</span></span><span class="dt">SR Legacy</span><span class="a">· 6.0 g · volume estimate</span></div>
+          <div class="bar"><button class="b"><svg><use href="#i-sliders"/></svg>Adjust…</button><button class="b"><svg><use href="#i-ban"/></svg>Skip</button></div>
+          <div class="strip"><div class="body"><span class="ic ok"><svg><use href="#i-circle-check"/></svg></span><span class="tx"><span class="new">Back on the engine's own match:</span> <b>55 recipes</b> (55 lines). Their labels are recomputed.</span><div class="acts"><button class="b ghost"><svg><use href="#i-x"/></svg>Dismiss</button></div></div></div>
+        </div>
+      </div>
+      <p class="foot">The row above the receipt is A7: the line's own state afterwards. "Salt, table · 6.0 g · volume
+      estimate" is what the engine gave this line before the decision (library copy: 173468, 6.01 g, density); that a
+      re-match lands on exactly the same row was <b>not checked</b>.</p>
+    </div>
+  </div>
+  <p class="cap" style="margin-top:22px">A6 · The receipt when some lines could not be re-matched (the USDA food service unreachable) — today's shortfall wording, one new reason</p>
+  <div class="row2">
+    <div class="app strip" style="width:560px">
+      <div class="body"><span class="ic ok"><svg><use href="#i-circle-check"/></svg></span><span class="tx"><span class="new">Back on the engine's own match:</span> <b><i>n</i> recipes</b> (<i>n</i> lines). Their labels are recomputed. <span class="new"><i>n</i> lines not re-matched (USDA unavailable; left for the next compute).</span></span><div class="acts"><button class="b ghost"><svg><use href="#i-x"/></svg>Dismiss</button></div></div>
+    </div>
+    <div class="app strip" style="width:560px">
+      <div class="body"><span class="ic bad"><svg><use href="#i-alert"/></svg></span><span class="tx"><span class="new">Back on the engine's own match:</span> <b><i>n</i> recipes</b> (<i>n</i> lines). <b><i>n</i> recipes</b> could not be recomputed — their lines are set, their labels will refresh at the next compute. Details are in the server log.</span><div class="acts"><button class="b ghost"><svg><use href="#i-x"/></svg>Dismiss</button></div></div>
+    </div>
+  </div>
+  <p class="foot"><i>n</i> stands for the server's count: a failure cannot be measured on a library copy, so no figure is
+  drawn. The other shortfall reasons the apply receipt already says ("decided meanwhile", "now another ingredient or
+  gone", "failed", "changed meanwhile and were left for their next compute") are reused word for word. What a line not
+  re-matched shows until its next compute was <b>not checked</b> (most likely Salt, table, iodized, with no note in its editor: the decision is gone).</p>
+
+  <p class="cap" style="margin-top:22px">A8 · Phone — the note, the question, the receipt (the strip stacks its button under the text below 560 px, as today)</p>
+  <div class="row2">
+    <div class="app phone"><div class="bsheet">
+      <div class="mrow" style="box-shadow:none">
+        <div class="top"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+        <div class="cur"><span class="m">matched to <span class="f">Salt, table, iodized</span></span><span class="dt">Foundation</span><span class="a">· 6.1 g · USDA household portion</span></div>
+        <div class="bar"><button class="b"><svg><use href="#i-x"/></svg>Close</button><button class="b"><svg><use href="#i-ban"/></svg>Skip</button></div>
+        <div class="fix">
+          <div class="dnote narrow"><span class="ic"><svg><use href="#i-users"/></svg></span><span class="tx new">A person's decision: 55 <b>Salt and pepper</b> lines in 55 recipes use <b>Salt, table, iodized</b>.</span><div class="acts"><button class="b sm"><span class="new">Stop using it for every line…</span></button></div></div>
+          <div class="capt">Change the match &amp; set the amount</div>
+          <div class="cand sel"><span class="ck"><svg><use href="#i-check"/></svg></span><span class="d">Salt, table, iodized</span><span class="r">current · 100%</span></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="app phone"><div class="bsheet">
+      <div class="mrow" style="box-shadow:none">
+        <div class="top"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+        <div class="fix">
+          <div class="confirm">
+            <div class="q new">Stop using Salt, table, iodized for Salt and pepper lines?</div>
+            <div class="w new"><b>55 lines in 55 recipes</b> go back to the engine's own match, and their labels are recomputed. Lines a person decided themselves keep their food.</div>
+            <div class="btnrow"><button class="b primary"><span class="new">Stop using it on 55 lines</span></button><button class="b ghost">Cancel</button></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div class="app phone"><div class="bsheet">
+      <div class="mrow" style="box-shadow:none">
+        <div class="top"><span class="raw">Salt and pepper</span><span class="badge ok">counted</span></div>
+        <div class="cur"><span class="m">matched to <span class="f">Salt, table</span></span><span class="dt">SR Legacy</span><span class="a">· 6.0 g · volume estimate</span></div>
+        <div class="bar"><button class="b"><svg><use href="#i-sliders"/></svg>Adjust…</button><button class="b"><svg><use href="#i-ban"/></svg>Skip</button></div>
+        <div class="strip narrow"><div class="body"><div class="line1"><span class="ic ok"><svg><use href="#i-circle-check"/></svg></span><span class="tx"><span class="new">Back on the engine's own match:</span> <b>55 recipes</b> (55 lines). Their labels are recomputed.</span></div><div class="acts"><button class="b ghost"><svg><use href="#i-x"/></svg>Dismiss</button></div></div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <table class="spec" style="margin-top:18px">
+    <tr><td>New words on screen</td><td>
+      "A person's decision: <i>{n}</i> <i>{ingredient}</i> lines in <i>{n}</i> recipes use <i>{food}</i>." ·
+      "Stop using it for every line…" ·
+      "Stop using <i>{food}</i> for <i>{ingredient}</i> lines?" ·
+      "<i>{n}</i> lines in <i>{n}</i> recipes go back to the engine's own match, and their labels are recomputed. Lines a person decided themselves keep their food." ·
+      "Stop using it on <i>{n}</i> lines" · "Re-matching <i>{n}</i> lines…" · "Re-matching…" ·
+      "Back on the engine's own match:" (then today's " <i>{n}</i> recipes (<i>{n}</i> lines). Their labels are recomputed.") ·
+      "<i>{n}</i> lines not re-matched (USDA unavailable; left for the next compute)". One line / one recipe read "1 line", "1 recipe" as today.</td></tr>
+    <tr><td>What it costs</td><td>A new server route (remove one ingredient's decision and re-match its lines, with a receipt) and one new field on the recipe's matches (the decision's food, its ingredient and its count), plus the app note. No migration.</td></tr>
+    <tr><td>What stays as today</td><td>The closed row, its badge and buttons; the apply offer and its receipt; the queue; everything a member sees (members never open the Fix editor).</td></tr>
+  </table>
+  </div>
+
+  <div class="opt">
+  <h2>B — an "Undo" on the apply receipt only</h2>
+  <p class="note">The receipt that appears after "Apply to 55 lines" gains an Undo. It asks the same question as A3
+  inside the strip, then shows the same receipt as A5. Nothing is added to the Fix editor.</p>
+  <div class="row2">
+    <div>
+      <p class="cap">B1 · The apply receipt, with Undo (desktop)</p>
+      <div class="app strip" style="width:620px"><div class="body"><span class="ic ok"><svg><use href="#i-circle-check"/></svg></span><span class="tx">Applied to <b>55 recipes</b> (55 lines). Their labels are recomputed.</span><div class="acts"><button class="b"><svg><use href="#i-undo"/></svg><span class="new">Undo</span></button><button class="b ghost"><svg><use href="#i-x"/></svg>Dismiss</button></div></div></div>
+    </div>
+    <div>
+      <p class="cap">B2 · After Undo and its question — the receipt is replaced</p>
+      <div class="app strip" style="width:520px"><div class="body"><span class="ic ok"><svg><use href="#i-circle-check"/></svg></span><span class="tx"><span class="new">Back on the engine's own match:</span> <b>55 recipes</b> (55 lines). Their labels are recomputed.</span><div class="acts"><button class="b ghost"><svg><use href="#i-x"/></svg>Dismiss</button></div></div></div>
+    </div>
+  </div>
+  <table class="spec" style="margin-top:14px">
+    <tr><td>New words on screen</td><td>"Undo", and A's question, button, running and receipt words.</td></tr>
+    <tr><td>What it costs</td><td>The same new server route as A, addressed by the line the receipt stands under (the app is never sent an ingredient's key today, so the server reads it from that line); no new field on the matches. App: one button on the receipt. No migration.</td></tr>
+    <tr><td>What stays as today</td><td>The Fix editor, the closed row, the queue, the member view.</td></tr>
+    <tr><td>Why not first</td><td>The receipt lives only until Dismiss or until the sheet closes. A decision made by a plain pick (no apply) has no receipt at all, and every later compute still spreads it — so most decisions could never be taken back.</td></tr>
+  </table>
+  </div>
+
+  <div class="opt">
+  <h2>C — both: A's note in the Fix editor and B's Undo on the receipt</h2>
+  <p class="note">A1–A8 as drawn, plus B1's Undo. Two doors to one action; the words are A's plus "Undo". Costs A's
+  server work plus B's one button. Worth it only if you expect to regret an apply in the same minute often — the Fix
+  editor already reaches the same action one tap ("Adjust…") away from the receipt.</p>
+  </div>
+
+  <div class="eyebrow">4 · What does not change, and three questions</div>
+  <ul class="facts">
+    <li>A pick or a confirm still makes the decision, and "Apply to …" still pushes it out; its offer, receipt and
+      footnote keep their words.</li>
+    <li>A line someone decided by hand keeps its food after a withdrawal — including the line where the decision was
+      picked (Eggs Pipérade's "Salt and pepper" stays on Salt, table, iodized, 12.2 g).</li>
+    <li>Members see nothing new. The admin Recipe review queue is unchanged (its "decided" badge stays as it is).</li>
+    <li>No button in this proposal is the red-tinted destructive kind: nothing a person did is deleted.</li>
+  </ul>
+  <table class="spec">
+    <tr><th>Question</th><th>Point at</th><th>My recommendation first</th></tr>
+    <tr><td>1. Where does the control live?</td><td>A1 vs B1 vs both</td><td><b>A</b> — the Fix editor, where the food is looked at; it works for every decision, not only the one just applied. B and C are the alternatives.</td></tr>
+    <tr><td>2. Which words on the button?</td><td>A1's button</td><td><b>"Stop using it for every line…"</b> — says what happens. The alternative is "Withdraw this decision…", shorter but it names a thing the app never names elsewhere.</td></tr>
+    <tr><td>3. Should the closed row also say it follows a decision?</td><td>A1's row (unchanged)</td><td><b>No</b> — keep the row as today (it reads "counted" either way); the note appears once the editor is open. Yes would add a small word under the food on every such row.</td></tr>
+  </table>
+  <p class="foot">Sources: the strings and figures are listed in u30-withdraw-decision_notes.md. Server facts:
+  review095 fix/measure_m1.md "U30 — FACTS"; the salt example: apps/server/test/nutrition_v134_p_test.dart (U21
+  neighbours) and the deployed library copy.</p>
+</div>
+</body>
+</html>

@@ -52,6 +52,7 @@ class NutritionPanel extends StatelessWidget {
           ? _EmptyState(isAdmin: isAdmin, state: state)
           : const SizedBox.shrink();
     }
+    final nothing = nothingCounted(nutrition);
     final badge = _MatchBadge(
       nutrition: nutrition,
       isAdmin: isAdmin,
@@ -64,19 +65,25 @@ class NutritionPanel extends StatelessWidget {
         if (nutrition.status == 'stale')
           _StaleBanner(state: state, isAdmin: isAdmin),
         if (badgeFirst) ...[badge, const SizedBox(height: 10)],
+        // A label that counted nothing (Run 095 U1) draws the note in the
+        // label's place, faded the same way when stale.
         Opacity(
           opacity: nutrition.status == 'stale' ? 0.55 : 1,
-          child: _FdaLabel(
-            nutrition: nutrition,
-            initiallyExpanded: startExpanded,
-          ),
+          child: nothing
+              ? _NothingToCount(isAdmin: isAdmin)
+              : _FdaLabel(
+                  nutrition: nutrition,
+                  initiallyExpanded: startExpanded,
+                ),
         ),
         const SizedBox(height: 10),
         if (!badgeFirst) ...[badge, const SizedBox(height: 4)],
-        Text(
-          labelMarkStrings(nutrition).source,
-          style: const TextStyle(fontSize: 11.5, color: SaltColors.muted),
-        ),
+        // Nothing was computed from USDA when nothing was counted.
+        if (!nothing)
+          Text(
+            labelMarkStrings(nutrition).source,
+            style: const TextStyle(fontSize: 11.5, color: SaltColors.muted),
+          ),
         // The child recipes the totals read (v41), for members too.
         if (includesLine(nutrition) case final includes?)
           Text(
@@ -115,6 +122,74 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _EmptyBox(
+      children: [
+        const Text(
+          'No nutrition data yet',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          isAdmin
+              ? 'Match ingredients against USDA FoodData Central to '
+                    'build the label.'
+              : 'Nutrition has not been computed for this recipe yet.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13, color: SaltColors.muted),
+        ),
+        if (isAdmin) ...[
+          const SizedBox(height: 12),
+          FButton(
+            mainAxisSize: MainAxisSize.min,
+            onPress: state.computing
+                ? null
+                : () => context.read<NutritionCubit>().compute(),
+            prefix: state.computing
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(FLucideIcons.zap, size: 17),
+            child: Text(state.computing ? 'Computing…' : 'Compute'),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            "Uses the server's FDC key · cached ingredients are free",
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 11.5, color: SaltColors.muted),
+          ),
+        ],
+        if (state.error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              state.error!,
+              style: const TextStyle(
+                fontSize: 12.5,
+                color: SaltColors.errInk,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The empty states' box: panel fill, hairline border, radius 12, a
+/// centered column (the mockup's empty-panel; no extra heading — the narrow
+/// layout already titles the section).
+class _EmptyBox extends StatelessWidget {
+  const _EmptyBox({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
@@ -123,63 +198,67 @@ class _EmptyState extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
-        // Mockup's empty-panel: a centered notice, no extra heading (the
-        // narrow layout already titles the section).
         crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const Text(
-            'No nutrition data yet',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            isAdmin
-                ? 'Match ingredients against USDA FoodData Central to '
-                      'build the label.'
-                : 'Nutrition has not been computed for this recipe yet.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: SaltColors.muted),
-          ),
-          if (isAdmin) ...[
-            const SizedBox(height: 12),
-            FButton(
-              mainAxisSize: MainAxisSize.min,
-              onPress: state.computing
-                  ? null
-                  : () => context.read<NutritionCubit>().compute(),
-              prefix: state.computing
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(FLucideIcons.zap, size: 17),
-              child: Text(state.computing ? 'Computing…' : 'Compute'),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              "Uses the server's FDC key · cached ingredients are free",
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11.5, color: SaltColors.muted),
-            ),
-          ],
-          if (state.error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                state.error!,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  color: SaltColors.errInk,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-        ],
+        children: children,
       ),
+    );
+  }
+}
+
+/// Whether a computed label counted nothing (Run 095 U1): it exists, needs
+/// no review (every line matched, none low-confidence), weighed exactly 0 g
+/// and holds no per-serving value. Tacos Dorados (five toppings with no
+/// amount), Thai-Style Grilled Chicken (one equipment line), Best Baked
+/// Potatoes and Latin Flan (no ingredient lines). A label never computed
+/// (`none`), one that counted something, and one that needs review (the
+/// partial 0 g homemade-ricotta-cheese, cold-brew-coffee-concentrate and
+/// sourdough-starter) are not.
+bool nothingCounted(RecipeNutrition nutrition) =>
+    nutrition.exists &&
+    !nutrition.needsReview &&
+    nutrition.totalGrams == 0 &&
+    nutrition.perServing.isEmpty;
+
+/// The note drawn in place of a label that counted nothing (Run 095 U1, the
+/// approved mockup docs/mockups/u1-nothing-counted.html, option A): the
+/// empty state's box, its heading and sentence; admins also read what to do,
+/// under a hairline.
+class _NothingToCount extends StatelessWidget {
+  const _NothingToCount({required this.isAdmin});
+
+  final bool isAdmin;
+
+  @override
+  Widget build(BuildContext context) {
+    return _EmptyBox(
+      children: [
+        const Text(
+          'Nothing to count',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'This recipe’s ingredient list has nothing the label can count, so '
+          'there is no nutrition label.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: SaltColors.muted),
+        ),
+        if (isAdmin)
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(top: 10),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: SaltColors.hairline)),
+            ),
+            child: const Text(
+              'The list looks incomplete. Add the ingredients and their '
+              'amounts with Edit, then Recompute.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: SaltColors.muted),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -328,10 +407,21 @@ class _MatchBadge extends StatelessWidget {
     } else if (!complete) {
       label = '$label — review';
     }
+    // Run 095 U1: a label that counted nothing is not a green result — the
+    // same words, grey with an "i".
+    final nothing = nothingCounted(nutrition);
     final badge = SaltBadge(
       label,
-      tone: complete ? SaltBadgeTone.ok : SaltBadgeTone.warn,
-      icon: complete ? FLucideIcons.circleCheck : FLucideIcons.triangleAlert,
+      tone: nothing
+          ? SaltBadgeTone.neutral
+          : complete
+          ? SaltBadgeTone.ok
+          : SaltBadgeTone.warn,
+      icon: nothing
+          ? FLucideIcons.info
+          : complete
+          ? FLucideIcons.circleCheck
+          : FLucideIcons.triangleAlert,
       onTap: () => showReviewSheet(context, isAdmin: isAdmin, parent: parent),
       semanticHint: 'Opens ingredient review',
       expand: fullWidth,

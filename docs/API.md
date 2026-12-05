@@ -300,7 +300,10 @@ and may only be combined with `and`; recipes without computed nutrition
 never match (since Run 095 U15/U17, 2026-12-04: nor a recipe whose label is
 `partial` — simple-farro, 1 of 2 lines counted, no longer leads
 `calories:<400` at 0 kcal — nor one whose label a save left stale, until
-its next compute; the count, the rows and the sort all read the same join,
+its next compute; since Run 095 S2, 2026-12-04, nor one ANY write of totals
+left stale — a library child or a section its totals read recomputed, a
+person's write on a label already stale, its child deleted — until its own
+next compute; the count, the rows and the sort all read the same join,
 so `total` agrees with the pages). User terms are compiled into FTS5 as quoted literals;
 MATCH syntax cannot be injected.
 
@@ -322,7 +325,9 @@ computed; since Run 095 U15/U17, 2026-12-04: also null while the label is
 `partial`, and from a save that leaves the label stale — the recipe's own,
 its sections', or a recipe whose totals count either — until the next
 compute; a save that leaves a label fresh, or reverts it to fresh, shows
-the stored figure), `favorite` (the **caller's** favorite flag), `variation_count`
+the stored figure; since Run 095 S2, 2026-12-04: also null after ANY write
+of totals that leaves the label stale — its own or one its rows read —
+and after its library child is deleted), `favorite` (the **caller's** favorite flag), `variation_count`
 (how many `variation` subsections the recipe carries — the card badge).
 
 ### `POST /api/v1/recipes` (admin, full scope)
@@ -503,7 +508,13 @@ filters); each `categories[i].count` is per-issue. `issue` narrows `items` (and
 their pagination) to one category — an unknown id is a 422. Current checks:
 `no_instructions`, `unparsed_ingredients` (a line starting with a quantity + a
 measurement unit that parsed no amount — dimensions and equipment are not
-flagged), `incomplete_nutrition` (nutrition `partial`), `no_nutrition`
+flagged), `incomplete_nutrition` (nutrition `partial`), `nothing_to_count` (since
+2026-12-04, Run 095 U1, the approved mockup docs/mockups/u1-nothing-counted.html:
+the stored nutrition row is `complete` and its `total_grams` is exactly 0 —
+the label counted nothing, so the recipe page draws "Nothing to count" in
+place of a label; a `partial` 0 g row stays under `incomplete_nutrition`
+only; `detail` by the row's `total_count`: "no ingredient lines" (0), "1
+line, nothing counted", "N lines, nothing counted"), `no_nutrition`
 (never computed), `extraction_warnings`, `no_servings`. The set is an open
 registry, so categories can be added without an API shape change.
 
@@ -971,7 +982,12 @@ them from the body alone: the header "Per serving · serves N" when
 makes {yield_words}"; on a `per_batch` label with words the grey line "The
 recipe makes {yield_words}."; the serving size "Ng", or "1 {unit} (Ng)"
 when `basis_unit` is set (drawn whenever `total_grams` and the basis are —
-a 0 g total reads "1 batch (0g)" as "0g" did) — but "1 {unit}" alone, no
+a 0 g total reads "1 batch (0g)" as "0g" did; since 2026-12-04, the approved
+mockup docs/mockups/u1-nothing-counted.html: the page draws no label at all
+for a body that counted nothing — `complete` or `stale`, every line matched
+and none low-confidence, `total_grams` exactly 0, no `per_serving` value —
+but a "Nothing to count" note in its place, its badge grey, no source line)
+— but "1 {unit}" alone, no
 grams, when the unit is a cup or a jar (since Run 095 U3, 2026-12-04: the
 owner's "Unit only" — the grams are the summed raw ingredient weights
 before any cook-down, so "1 cup (546g)" read as a wrong density); the
@@ -1148,7 +1164,8 @@ the first compute's basis stuck forever. A yield is not a serving count — it n
 is a better starting divisor than the batch, and this endpoint is how an
 admin overrides it. A basis change never clears `stale` — only a full
 `…/nutrition/compute` re-match does (since Run 095 U17, 2026-12-04: nor
-does it give a card a figure a save cleared; the body's
+does it give a card a figure a save — since Run 095 S2, any write that
+staled the label — cleared; the body's
 `calories_per_serving` is the label's own, divided as ever). `422` before the first compute. The
 basis is read when the totals are stamped, after the compute's awaits, so a
 save of `serves` during a first compute is the basis it stamps under. A
@@ -1324,6 +1341,9 @@ never stored counted at the printed weight because a yield could not be
 fetched.
 
 ### `GET /api/v1/recipes/{idOrSlug}/nutrition/matches`
+
+**Run 095 U30:** an admin's items carry `decision` (a key's food decision
+and its followers) — see the match PUT's "stop using a decided food".
 
 **Matcher v44, sections as children** (the owner's 2026-10-06 rulings S1–S15
 on prep43/design_v2.md, all as recommended — S12 (a-i), S14 (a), S15 (a);
@@ -5554,6 +5574,85 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v136 (three builds that followed the Run 095/096 review — U1: a label
+that counted nothing is a note, not an all-zero label; U30: an admin can stop
+using a decided food; S2: after ANY compute no stale label keeps its card kcal;
+matcherVersion STAYS 115: no matcher rule, no stored match row and no label
+total moves; no migration, no FDC request, no salt_shared lib file, no new
+package; NOT deployed).** THE RULINGS: the owner's approval of 2026-12-04 of
+the two mockups — docs/mockups/u1-nothing-counted.html (option A) and
+docs/mockups/u30-withdraw-decision.html (option C: the note and "Stop using it
+for every line…" in the Fix editor AND "Undo" on the apply receipt); S2, and
+the gate's changes below, by the orchestrator under the standing matcher
+authorization of 2026-10-07. WHERE EACH RULE IS WRITTEN: U1 — the
+recipe-review report's `nothing_to_count` category and the notes dated
+2026-12-04 at the nutrition GET's label strings (search
+"u1-nothing-counted"); U30 — "Run 095 U30 (2026-12-04): stop using a decided
+food" at the match PUT; S2 — the bullet "Run 095 S2" of "Matcher v135" below.
+
+- **The owner gate's own changes (2026-12-04), each from a check a lane built
+  apart could not make.**
+  (G1, U30) A FOLLOWER is also a line the decision put on a SIBLING record. A
+  meat cut's decision is stored as the record bought (`decisionRecordOf`) and
+  each line takes its own trim record (`carriedFoodOf`): the pick of 173128 on
+  new-englandstyle-home-corned-beef-and-cabbage|6 is stored as 174057 and,
+  applied, lands on onion-braised-beef-brisket|0 as 173128. Read by the decided
+  record alone (the lane), no line followed that decision — no note, no Undo —
+  and a withdrawal left brisket|0 on 173128 under a fresh label (the engine's
+  own match: 168743). `decisionFollowersOf` now reads the key's engine rows on
+  the decided record OR on the record the decision's moves land on for their
+  line (`_leftOnItsRecord`, the predicate the apply's reach already uses). On
+  the deployed library's copy: the field reads 3 lines in 3 recipes
+  (home-corned-beef-with-vegetables|0 and
+  braised-brisket-with-pomegranate-cumin-and-cilantro|0 sit on 173128 by the
+  engine's own match and count as following, as every line already on a
+  confirmed food does), the withdrawal answers 3 / 3, and only the picked line
+  and its label differ from the pre-pick copy. The gate's probe — 96 pick or
+  confirm + apply-to-all + withdraw cases over the 16 keys with three or more
+  engine rows on more than one record, each on its own copy, no FDC answer:
+  the lane's code left 1 line of ANOTHER recipe behind (the brisket), the
+  gated code none; the 6 rows that differ either way are other lines of the
+  PICKED recipe (a frying oil's share, which follows the pick that stays).
+  The verifier round ran the two keys left — two rows on two records each,
+  "bone-in turkey thigh" and "chicken leg quarter" — as 12 cases: none left
+  behind.
+  (G2, U30) The app's request waits five minutes for the withdrawal's answer
+  (`NutritionRepository.withdrawDecision`; the client's default receive
+  timeout is 20 s): one request recomputes every follower's recipe — measured
+  at background priority 4.6 s for the salt decision's 55 recipes, 17.2 s for
+  the onion decision's 252, 26.4 s for the 471 behind a Confirm of unsalted
+  butter.
+  (G3, S2) A label a failed or killed pass stamps `interrupted`
+  (`releaseComputing(stale: true)`, the boot's `resetInterruptedComputes`)
+  loses its card figure in the same statement — the class S2 was ruled for,
+  which the lane had left as a stated limit. Step 3 measured, after a sweep
+  USDA stopped answering, 99 stale labels keeping their figure, 88 of them on
+  a card; the same outage on the gated tree (8 cached foods and 4 searches
+  deleted, a provider failing GLOBAL, scope `all`: `failed`, 1,103 done, 95
+  failed, 1 request): 104 labels stale, 100 of them stamped `interrupted`,
+  NONE with a figure; the answers put back and a sweep: every row and every
+  label column, the card's included, equal to the copy's.
+  (G4, tests) The label's own layout clause is pinned (quiche-lorraine re-read
+  on a moved layout stays none; the clause dropped reads 513.36 on a stale
+  label); the boot reset is pinned (pumpkin-bread 2,855.12 → none → a sweep
+  2,855.12); nutrition_v91_test.dart P1 is re-pinned (its setUp recomputes
+  fried-rice's shared Basic White Rice section alone, so fried-rice reads
+  stale: its card none, its label's energy 697.16).
+- **The lanes together (measured on the gated tree, the deployed library's
+  copy).** A withdrawal — as an apply-to-all — that recomputes a LIBRARY CHILD
+  leaves the recipes reading that child stale until their own compute (the
+  v132 limit: a whole-recipe ingredient's readers are not re-read); since S2
+  their cards show no kcal meanwhile: 5 labels after the butter withdrawal
+  (classic-apple-pie, deep-dish-apple-pie and summer-berry-pie among them), 0
+  after the salt and the onion withdrawals. THE PROPERTY (no stale label with
+  a figure; every fresh label's figure is its stored energy) holds over all
+  1,342 labels after every apply and every withdrawal above (the gate read it
+  after the salt, onion and butter applies and after each withdrawal; the
+  verifier round after the brisket and corn applies too). The replay of
+  the tree on the reference snapshot equals the v134 set (rows, records,
+  sections, calls, notes, buckets, line sums; the panel dump md5 3ac7d35f…).
+- **Stated limits:** docs/KNOWN-GAPS.md, the lines marked "v136".
+
 **Matcher v135 (the Run 095/096 fix batch, step 3 — four built lanes: the card's
 kcal (U15, U17) and the count pin (U10); a cup or jar label (U3); a decision
 does not strand a weighed line (U24, rule N1); a sweep goes on from the caches
@@ -5639,7 +5738,62 @@ number.)**
   matcherVersion bump every label is stale until the deploy's sweep and keeps
   its figure; a save that touches such a label clears it (it is stale), and the
   sweep restores it. (1) is the next lane (S2); until it ships it is a line of
-  docs/KNOWN-GAPS.md.
+  docs/KNOWN-GAPS.md. (Since Run 095 S2, 2026-12-04: (1) is BUILT — the rule
+  below; its KNOWN-GAPS line goes. (2) and (3) stand.)
+
+- **Run 095 S2 — every write of totals syncs the card (the owner's "No
+  figure", finished; server only, no migration, matcherVersion STAYS 115, no
+  contract golden moves).** THE RULE: after ANY write of a label's totals, the
+  card figure of that label and of every label whose rows read it agrees with
+  the nutrition GET — stale → none, fresh → the label's stored per-serving
+  energy. ONE writer of totals exists (`upsertRecipeNutrition`, called only by
+  `recomputeTotals`: a compute, a person's write, an apply-to-all target, a
+  parent's re-read); in the same transaction it syncs the label's readers
+  (`syncCardFigures` over `recipesReadingChildren([label])` — the loop
+  `saveRecipe` had, extracted; `saveRecipe` and the editor's delete call it
+  too, over `cardLabelsOf`: the recipe, its sections, their readers, read
+  before the write) and then the label itself WITHOUT a second hash: its stamp
+  was just made from these inputs, so it shows a figure only when that stamp
+  is a hash (not '', not waiting on USDA), its layout is current, no row is
+  underived and no section it reads is stale. A reader reads
+  `hasUnderivedRows` first (one statement: one whose `child_stamp` the new
+  `computed_at` left behind is stale with no hash) and only then the rest of
+  `nutritionIsFresh`. A recipe DELETE now clears its readers too (their
+  `child_stamp` names no label). Real rows pinned (recorded answers): 0973
+  recomputed → 0977 / 0978 / 0979 none (stale), 0973 keeps 3,026.12, NO
+  freshness hash; a sweep restores 556.21 / 593.23 / 559.43. 0972's Basic
+  Single-Crust Pie Dough computed alone → quiche-lorraine none, host 3,490.34
+  kept; a sweep restores. That section's sugar line edited, then a Confirm on
+  quiche's bacon line (its own hash current, the section stale) → none; a
+  sweep → 519.33. pumpkin-bread's title edited, then a Confirm of "5
+  tablespoons packed (2¼ ounces) light brown sugar" → card none (GET stale at
+  2,855.12; it wrote 2,855.12 back before); a sweep → 2,855.12. 0979's sugar
+  picked to brown sugar for all (2 recipes, 2 lines) reaches 0973 → 0973
+  3,025.5, its three readers none; a sweep → 555.12 / 593.15 / 558.42. 0973
+  deleted → its readers none; a sweep → 177.94 / 214.96 / 181.17. On a copy of
+  the deployed library (md5 36e1dae0…): a full `all` sweep (NoNet) leaves
+  every row, label AND card figure equal to the unswept copy (rows 14,567,
+  labels 1,342) on both trees, with NO freshness hash added (68.3 s at
+  background priority; the base 65.4 / 62.9 s); the 46-recipe apply-to-all
+  of 0014's line 7 to 746784: no hash, 2.46 s (base 2.08–2.34 s).
+  THE OWNER GATE (2026-12-04; G3 of "Matcher v136" above): a label a failed
+  or killed pass stamps `interrupted` loses its figure with the stamp
+  (`releaseComputing(stale: true)`, the boot's `resetInterruptedComputes`).
+  LEFT (stated, docs/KNOWN-GAPS.md): a recipe reading a SECTION that a failed
+  pass left interrupted OUTSIDE a sweep (a person's write that throws, a
+  withdrawal USDA stops answering, the boot's reset of a section a stopped
+  server was computing; a sweep computes the host after its sections — the
+  verifier round measured one label in each of two synthesized states:
+  tamales keeps 722.33 beside its interrupted Red Chile Chicken Filling,
+  restaurant-style-herb-sauce-for-pan-seared-steaks 107.46 beside its Sauce
+  Base), a held row a cache gain re-opens (`unholdOn`), a reader two levels
+  down (a section reading a library child, itself read: no library recipe has
+  one), and, as before, the window between a matcher-version bump and its
+  sweep (docs/KNOWN-GAPS.md, v135).
+  Tests: nutrition_v135_s_test.dart (the S2 group, the property over every
+  label after each action; lane S's "559.43 kept" re-pinned to none; the
+  gate's two: the layout clause, the boot reset), nutrition_v135_u47_test.dart
+  P1 (the interrupted label's figure).
 
 - **U3 — a cup or jar label prints no grams (app only).** THE RULE (the owner's
   "Unit only", 2026-12-04): the label's Serving size row of a recipe whose
@@ -6063,7 +6217,8 @@ briefs fix/f3/briefs/. This section cites symbols, never a line number.)**
   row keeps the child's `computed_at` as its `child_stamp`, so a basis PUT on
   a sub-recipe turned every parent stale over batch totals that did not move.
   `rebaseRecipeNutrition` no longer writes the stamp; the recipe-review report
-  reads a row's status and counts alone, which a rebase never writes, so its
+  reads a row's status and counts alone (and its grams, since 2026-12-04, Run
+  095 U1's `nothing_to_count`), which a rebase never writes, so its
   fingerprint (`recipeReviewFingerprint`) need not move. Reach: 14 routed rows
   in 14 parents over 6 library recipes (a section takes no basis PUT). A real
   recompute of the child still stales its parents.
@@ -9441,7 +9596,12 @@ This section cites symbols, never a line number.)**
   pound (0g)", sourdough-starter "1 cup (0g)" — "1 cup" since Run 095 U3,
   2026-12-04) and "0g" on a serving label
   (tacos-dorados-crispy-tacos, thai-style-grilled-chicken-with-spicy-sweet-
-  and-sour-dipping-sauce, best-baked-potatoes). REMOVED: the "per batch"
+  and-sour-dipping-sauce, best-baked-potatoes) (since 2026-12-04, the
+  approved mockup docs/mockups/u1-nothing-counted.html: `yieldLabelStrings`
+  still computes these, but the PAGE draws no label for the four that
+  counted nothing — latin-flan, tacos-dorados-crispy-tacos, the Thai chicken
+  and best-baked-potatoes: a "Nothing to count" note in its place; the
+  three partial ones keep their row). REMOVED: the "per batch"
   tag, `perBatchYieldLine` and the label's `yieldText` plumbing. The 70
   recipes of the page read its strings exactly (the 70 headers, the 8
   example labels' four strings: 0 differences, built API bodies against
@@ -24349,6 +24509,68 @@ would. `skipped` does not travel: it is a call about
 one recipe's line, not about the item.
 
 ### `PUT /api/v1/recipes/{idOrSlug}/nutrition/matches/{pos}` (admin, full scope)
+
+**Run 095 U30 (2026-12-04): stop using a decided food** (the approved
+mockup `u30-withdraw-decision.html`, option C; no migration, no
+`matcherVersion` change). A key's FOLLOWERS (engine.dart
+`decisionFollowersOf`, the one reading every part below uses) are, for an
+ingredient key with a stored decision WITH A FOOD, its rows that are the
+engine's own (`auto`) and sit on the decided record — or (the owner gate,
+2026-12-04; G1 of "Matcher v136") on the sibling record the decision's moves
+land on for their line (`_leftOnItsRecord`, the apply reach's own reading: a
+meat cut's decision is stored as the record bought and each line takes its
+own trim record; a skin, shell or can-liquid step likewise) —, in any recipe
+or section; never a person's row (`confirmed`, `overridden`, `skipped`; the
+line the pick was made on included), nor a line rule N1 kept on its own
+record. A line the engine's own match already put on such a record counts as
+following (after a Confirm: every engine line of the key already on the
+confirmed food). A RECIPE decision is never stored (A1 b) and has none.
+- **The matches GET and this PUT's body, admin only:** each item of a key
+  with a food decision and at least one follower carries `decision`:
+  `{fdc_id, description}` (the decision's food as stored), `item` (the line's
+  parsed item — what the apply offer names), `lines` and `recipes` (the
+  followers; RECIPES by host, as `others`). Absent with no decision or no
+  follower. A member's body is unchanged byte for byte. Its cost: one
+  `ingredient_decisions` read per distinct key and, per decided key, one read
+  of the key's engine rows (each row off the decided record tested by
+  `_leftOnItsRecord`), memoised for the request (Italian-Style Turkey
+  Meatballs on the deployed library's copy, the salt decision applied, six
+  alternating reads at background priority: admin 72–174 ms, member 68–101
+  ms; the lane measured 75–83 ms for both).
+- **`{raw, withdraw: true}`** (the key is read from the line at `{pos}`;
+  `raw` guarded as every PUT — 409 `line_moved`): deletes the key's decision
+  first, then puts every follower back on the engine's own match by the
+  compute itself — `matchAndCompute` of each recipe or section holding one
+  (sections first), and the parents a section's new totals complete re-read
+  as the apply re-reads them. A person's row is never touched; a recipe whose
+  compute is already running is left to it (`moved`). The answer is the
+  matches body plus `withdrawn`, in `applied`'s shape: `recipes` / `lines`
+  the followers re-matched; `unavailable` a follower whose re-match FDC could
+  not serve (the compute keeps its row — the decided food — for the next
+  compute; a GLOBAL failure stops the requests, the rest computed from the
+  caches); `decided`, `gone`, `moved`, `failed` / `failed_lines` as the
+  apply's. No decision with a food: nothing done, every count 0 (a second
+  admin's request). Measured on the deployed library's copy, after the v134
+  salt example (746775 picked on eggs-piperade|3 and applied: 55 lines in 55
+  recipes, 0 FDC requests): the field reads 55 / 55, the withdrawal answers
+  55 / 55, 0 FDC requests (caches as they are), 3.9 s, and every stored row
+  and label of the 1,340 ids equals the pre-pick copy's but eggs-piperade's
+  own line (the person's pick: 746775, 12.2 g) and its label. The owner gate
+  re-measured it on the gated tree (4.6 s at background priority) and added:
+  the onion decision (1104962 picked on eggs-piperade|1 and applied: 260 lines
+  in 252 recipes) withdrawn 260 / 252 in 17.2 s, the picked line and its label
+  alone differing; a Confirm of "3 tablespoons unsalted butter" in
+  carrot-ginger-soup's Buttery Croutons (173430: 553 lines in 471 recipes
+  follow) withdrawn 553 / 471 in 26.4 s, the confirmed row alone differing —
+  and 5 labels left stale with no card figure, recipes reading a recomputed
+  library child (the v132 limit; "Matcher v136", the lanes together); the
+  brisket decision ("Matcher v136", G1) 3 / 3. The app waits five minutes for
+  the answer (G2).
+- **422s:** `withdraw` not a JSON boolean — `'withdraw' must be true or
+  false.`; `withdraw: true` with any of `fdc_id`, `grams`, `confirmed`,
+  `skipped`, `child`, `section`, `share`, `apply_to_all` — `'withdraw'
+  cannot be combined with another change — one decision per request.`
+  (`withdraw: false` is no verb.)
 
 **Matcher v41: a recipe for a reference line.** Two body keys beside
 `fdc_id` / `grams`: `child` (a library recipe's slug or id) and `share`

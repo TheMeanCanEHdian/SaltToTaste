@@ -18,11 +18,13 @@ class RecipeHealth {
 
 /// The bit of the nutrition row a check needs.
 class NutritionSummary {
-  /// The match [status] plus [matched]/[total] line counts.
+  /// The match [status] plus [matched]/[total] line counts and the
+  /// [grams] the totals counted.
   const NutritionSummary({
     required this.status,
     required this.matched,
     required this.total,
+    this.grams,
   });
 
   /// `partial` (some lines unmatched) or `complete`.
@@ -33,6 +35,10 @@ class NutritionSummary {
 
   /// Total ingredient lines considered.
   final int total;
+
+  /// The grams the totals counted (`total_grams`; null on a row that
+  /// stored none).
+  final double? grams;
 }
 
 /// One recipe data-quality check.
@@ -105,6 +111,14 @@ const List<RecipeCheck> recipeChecks = [
     evaluate: _incompleteNutrition,
   ),
   RecipeCheck(
+    id: 'nothing_to_count',
+    label: 'Nothing to count',
+    description:
+        'Nutrition was computed, but the ingredient list has nothing the '
+        'label can count, so the recipe shows no label.',
+    evaluate: _nothingToCount,
+  ),
+  RecipeCheck(
     id: 'no_nutrition',
     label: 'No nutrition data',
     description: 'Nutrition has never been computed for this recipe.',
@@ -161,6 +175,26 @@ String? _incompleteNutrition(RecipeHealth h) {
     return null;
   }
   return '${n.matched} / ${n.total} matched';
+}
+
+/// Run 095 U1 (the approved mockup docs/mockups/u1-nothing-counted.html):
+/// the stored row says every line is accounted (`complete`) and 0 g was
+/// counted, so the page draws the "Nothing to count" note in place of a
+/// label. NOT the same rule as the app's `nothingCounted`: it reads neither
+/// the unreviewed low-confidence count (kept in `ingredient_matches`, not in
+/// this row) nor `per_serving` — on the deployed library no recipe sits
+/// between the two (2026-12-04). A `partial` 0 g row stays under
+/// [_incompleteNutrition] only. The detail is by the row's line count.
+String? _nothingToCount(RecipeHealth h) {
+  final n = h.nutrition;
+  if (n == null || n.status != 'complete' || n.grams != 0) {
+    return null;
+  }
+  return switch (n.total) {
+    0 => 'no ingredient lines',
+    1 => '1 line, nothing counted',
+    final lines => '$lines lines, nothing counted',
+  };
 }
 
 String? _noNutrition(RecipeHealth h) =>
@@ -238,6 +272,7 @@ _ReviewScan _reviewScan(SaltDatabase db) {
               status: row.nutStatus!,
               matched: row.matched,
               total: row.total,
+              grams: row.grams,
             ),
     );
     final issues = <RecipeReviewIssue>[];

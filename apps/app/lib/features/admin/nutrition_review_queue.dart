@@ -955,8 +955,12 @@ bool queueShouldAdvance(NutritionState previous, NutritionState current) {
   final settled = current.offer == null && current.applied == null;
   final fixLanded =
       previous.overridingPosition != null && current.overridingPosition == null;
+  // A withdrawal's receipt (Run 095 U30) settles no line of the queue: it
+  // changed the OTHER lines, so dismissing it keeps the pane here.
   final offerClosed =
-      (previous.offer != null || previous.applied != null) && settled;
+      (previous.offer != null ||
+          (previous.applied != null && !previous.withdrawn)) &&
+      settled;
   return (fixLanded && settled) || offerClosed;
 }
 
@@ -1063,6 +1067,7 @@ class _FixPaneBody extends StatelessWidget {
                   offer: null,
                   applied: receipt,
                   applying: state.applying,
+                  withdrawn: state.withdrawn,
                   onApply: () {},
                   onDismiss: () {},
                   onDismissReceipt: cubit.dismissReceipt,
@@ -1111,7 +1116,10 @@ class _FixContentState extends State<_FixContent> {
     final state = widget.state;
     final cubit = context.read<NutritionCubit>();
     final held = isHeldLine(match);
-    final busy = state.overridingPosition != null || state.applying;
+    final busy =
+        state.overridingPosition != null ||
+        state.applying ||
+        state.withdrawing != null;
     final bucket = matchBucketOf(match);
     final amountFirst = confirmsWithAmount(match);
     void confirm() =>
@@ -1243,12 +1251,27 @@ class _FixContentState extends State<_FixContent> {
             const SizedBox(height: 12),
             FinishesSplit(line: line, match: match, waiting: waiting),
           ],
-          if (offer != null || receipt != null) ...[
+          if (offer != null ||
+              receipt != null ||
+              state.withdrawing != null) ...[
             const SizedBox(height: 12),
             ApplyToAllStrip(
               offer: offer,
               applied: receipt,
               applying: state.applying,
+              // Run 095 U30: the pane's cubit is this line's, so a
+              // withdrawal in flight is the one its note asked.
+              withdrawn: state.withdrawn,
+              withdrawing: state.withdrawing?.lines,
+              decision: match.decision,
+              onStopUsing: switch (match.decision) {
+                final d? => () => cubit.stopUsingDecision(
+                  match.position,
+                  raw: match.raw,
+                  lines: d.lines,
+                ),
+                null => null,
+              },
               onApply: cubit.applyToAll,
               onDismiss: cubit.dismissOffer,
               onDismissReceipt: cubit.dismissReceipt,

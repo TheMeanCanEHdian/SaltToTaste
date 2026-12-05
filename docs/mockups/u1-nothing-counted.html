@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Label That Counted Nothing</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --bg: #faf8f7; --surface: #ffffff; --fg: #231c1b; --muted: #6b5f5d; --line: #e4dcda;
+    --accent: #960000; --accent-soft: #f6e9e8; --ok: #2f6b3a; --chip: #efe9e7; --hl: #fff3c4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: 'Open Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.55; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 22px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0; }
+  h2 { font-size: 18px; margin: 0; }
+  h3 { font-size: 15px; margin: 0; }
+  p { margin: 0; max-width: 72ch; }
+  .lede { color: var(--muted); }
+  .ask { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 16px; border-radius: 4px; display: flex; flex-direction: column; gap: 8px; }
+  .ask b { color: var(--accent); }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .kicker { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  figure.pair { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+  figcaption { font-size: 13px; color: var(--muted); }
+  figcaption b { color: var(--fg); }
+  .cols { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .cap { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .cap.prop { color: var(--ok); }
+  .opt-head { display: flex; flex-direction: column; gap: 4px; }
+  .rec { color: var(--ok); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; max-width: 76ch; }
+  .words { background: var(--hl); color: #231c1b; padding: 0 3px; border-radius: 2px; }
+  .foot { color: var(--muted); font-size: 12px; }
+  table { border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .scroll { overflow-x: auto; max-width: 100%; }
+  /* App surfaces: always the app's light theme. Text line height 1.0 unless the widget sets one. */
+  .app { --ink: #23201f; --amuted: #6d6763; --hair: #e7e2de; --panel: #fdfbf9; color: var(--ink); background: #fff; line-height: 1; font-family: 'Open Sans', sans-serif; }
+  .rail { width: 464px; max-width: 100%; display: flex; flex-direction: column; }
+  .photo { height: 70px; background: repeating-linear-gradient(45deg,#ece6e3 0 8px,#f4efed 8px 16px); color: var(--amuted); font-size: 11px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .phone { width: 375px; max-width: 100%; border-radius: 26px; box-shadow: inset 0 0 0 8px #2b2523; padding: 22px 28px 26px; display: flex; flex-direction: column; }
+  .phone .above { color: var(--amuted); font-size: 11px; font-style: italic; margin-bottom: 28px; }
+  .stitle { color: #960000; font-size: 14px; letter-spacing: 1.4px; font-weight: 700; margin-bottom: 10px; }
+  .g10 { height: 10px; flex: none; } .g4 { height: 4px; flex: none; }
+  /* SaltBadge: radius 6, 11.5px w700, line height 1.0; tappable = 12/6 padding, 1px border at 22% toward the ink, chevron. */
+  .badge { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; border-radius: 6px; padding: 6px 12px; font-size: 11.5px; font-weight: 700; line-height: 1; }
+  .badge.full { align-self: stretch; }
+  .badge.full .t { flex: 1; }
+  .badge .chev { margin-left: 1px; }
+  .badge.ok { background: #e8f3e4; color: #2c5a1e; box-shadow: inset 0 0 0 1px #bfd1b8; }
+  .badge.neutral { background: #efecea; color: #6d6763; box-shadow: inset 0 0 0 1px #d2cfcc; }
+  .badge svg { width: 13px; height: 13px; flex: none; }
+  .badge svg.chev { width: 14px; height: 14px; }
+  svg.i { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .src { font-size: 11.5px; color: var(--amuted); line-height: 1; }
+  .adminline { font-size: 13px; color: var(--amuted); }
+  /* The facts label: black on white, Arimo, 12.5px, line height 1.35 (set by the widget). Border 1.5px drawn inset (takes no room). */
+  .nf { background: #fff; color: #000; box-shadow: inset 0 0 0 1.5px #000; padding: 10px 12px 12px; font-family: 'Arimo', Arial, Helvetica, sans-serif; font-size: 12.5px; line-height: 1.35; }
+  .nf-title { font-size: 26px; font-weight: 700; line-height: 1.05; -webkit-text-stroke: .6px #000; }
+  .nf-size { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+  .r8 { height: 8px; background: #000; margin: 4px 0; }
+  .nf-amount { font-size: 10.5px; font-weight: 700; }
+  .nf-cal { display: flex; justify-content: space-between; align-items: flex-end; font-weight: 700; }
+  .nf-cal span:first-child { font-size: 21px; -webkit-text-stroke: .4px #000; }
+  .nf-cal span:last-child { font-size: 30px; line-height: 1; -webkit-text-stroke: .5px #000; }
+  .nf-part { margin-top: 4px; padding-top: 3px; border-top: 1px solid #000; font-size: 11px; }
+  .nf-fade { margin-top: 6px; border-top: 1px solid #000; padding-top: 4px; color: #777; font-size: 10.5px; font-style: italic; }
+  .nf-bar { margin-top: 8px; border-top: 1px solid #000; padding: 6px 0 0; display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; line-height: 1; }
+  .nf-bar svg { width: 15px; height: 15px; }
+  /* The empty-state box the app already draws (panel fill, hairline, radius 12), reused for option A. */
+  .empty { background: var(--panel); box-shadow: inset 0 0 0 1px var(--hair); border-radius: 12px; padding: 14px 16px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .empty .h { font-size: 14px; font-weight: 700; }
+  .empty .b { font-size: 13px; color: var(--amuted); margin-top: 6px; line-height: 1; }
+  .empty .a { font-size: 13px; color: var(--amuted); margin-top: 10px; line-height: 1; padding-top: 10px; box-shadow: inset 0 1px 0 var(--hair); align-self: stretch; }
+  .who { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .rv { display: flex; flex-direction: column; gap: 0; width: 560px; max-width: 100%; }
+  .rv-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; box-shadow: inset 0 -1px 0 var(--hair); font-size: 14px; }
+  .chip { font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 3px 9px; background: #efecea; color: #6d6763; white-space: nowrap; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="ic-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="ic-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+<div class="wrap">
+  <div class="kicker">SaltToTaste · U1 · label mockup · 2026-12-04 · for approval, nothing is built</div>
+  <h1>A recipe with nothing to count should not show an empty label with a green tick</h1>
+  <div class="ask">
+    <p><b>What is wrong today.</b> Four recipes in the library have an ingredient list that holds nothing the label can count — Tacos Dorados lists only five toppings with no amounts, Best Baked Potatoes lists no ingredients at all — yet each shows a green “5/5 ingredients matched” (or “0/0”) above a label that reads “Serving size 0g” and “Calories —”.</p>
+    <p><b>What I propose.</b> Option A: no label for these four — a quiet note in its place that says there is nothing to count, a grey badge instead of the green one, and, for you as admin, one line pointing at Edit.</p>
+    <p><b>What you are deciding.</b> A or B (or neither), the exact words, and the three small questions at the end.</p>
+  </div>
+
+  <section>
+    <div class="kicker">The four recipes</div>
+    <p>The cause is the recipe document, not the matcher: each list lost its real ingredients when the book was extracted. Every figure below is from the library as it is deployed today.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Recipe</th><th>What its ingredient list holds</th><th>Badge today</th><th>Label today</th></tr></thead>
+      <tbody>
+        <tr><td>Tacos Dorados (Crispy Tacos)</td><td>5 toppings with no amount (lettuce, tomato, sour cream, jalapeño slices, hot sauce); the steps use beef, tortillas, oil and spices the list does not name</td><td>5/5 ingredients matched (green)</td><td>Per serving · serves 4 · Serving size 0g · Calories —</td></tr>
+        <tr><td>Thai-Style Grilled Chicken with Spicy Sweet-and-Sour Dipping Sauce</td><td>1 line: “1 disposable aluminum roasting pan (if using charcoal)” — equipment</td><td>1/1 ingredients matched (green)</td><td>Per serving · serves 4 · Serving size 0g · Calories —</td></tr>
+        <tr><td>Best Baked Potatoes</td><td>nothing (the steps and three topping variations remain)</td><td>0/0 ingredients matched (green)</td><td>Per serving · serves 4 · Serving size 0g · Calories —</td></tr>
+        <tr><td>Latin Flan</td><td>nothing; no steps, no servings — the recipe sits in a variation titled “CHECK BACK FOR FINAL”</td><td>0/0 ingredients matched (green)</td><td>Per batch · Serving size 1 batch (0g) · Calories —</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot">Recipe cards and list rows already show no calorie figure for these four (none is stored). That stays.</p>
+  </section>
+
+  <section>
+    <div class="kicker">Today</div>
+    <h2>What the recipe page draws now</h2>
+    <p>Members and admins see exactly the same thing. These labels have no “Full nutrition facts” bar: there is nothing below Calories to fold, so the collapsed and expanded label are the same drawing.</p>
+    <figure class="pair"><figcaption><b>Tacos Dorados (Crispy Tacos)</b> — 5 of 5 lines “matched”, all with no amount</figcaption>
+      <div class="cols">
+        <div><div class="cap">Desktop · right rail, under the photo</div>
+          <div class="app rail"><div class="photo">recipe photo (shortened here)</div>
+            <div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>0g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>—</span></div></div>
+            <div class="g10"></div>
+            <span class="badge ok"><svg class="i"><use href="#ic-check"/></svg><span class="t">5/5 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span>
+            <div class="g4"></div><div class="src">Computed from USDA FoodData Central</div>
+          </div></div>
+        <div><div class="cap">Phone · after the steps</div>
+          <div class="app phone"><div class="above">… ingredients and steps above</div><div class="stitle">NUTRITION</div>
+            <span class="badge ok full"><svg class="i"><use href="#ic-check"/></svg><span class="t">5/5 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span>
+            <div class="g10"></div>
+            <div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>0g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>—</span></div></div>
+            <div class="g10"></div><div class="src">Computed from USDA FoodData Central</div>
+          </div></div>
+      </div>
+    </figure>
+    <figure class="pair"><figcaption><b>Best Baked Potatoes</b> — an empty ingredient list, 0 of 0</figcaption>
+      <div class="cols">
+        <div><div class="cap">Desktop · right rail, under the photo</div>
+          <div class="app rail"><div class="photo">recipe photo (shortened here)</div>
+            <div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>0g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>—</span></div></div>
+            <div class="g10"></div>
+            <span class="badge ok"><svg class="i"><use href="#ic-check"/></svg><span class="t">0/0 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span>
+            <div class="g4"></div><div class="src">Computed from USDA FoodData Central</div>
+          </div></div>
+        <div><div class="cap">Phone · after the steps</div>
+          <div class="app phone"><div class="above">… steps and the three toppings above</div><div class="stitle">NUTRITION</div>
+            <span class="badge ok full"><svg class="i"><use href="#ic-check"/></svg><span class="t">0/0 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span>
+            <div class="g10"></div>
+            <div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>0g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>—</span></div></div>
+            <div class="g10"></div><div class="src">Computed from USDA FoodData Central</div>
+          </div></div>
+      </div>
+    </figure>
+    <figure class="pair"><figcaption><b>For contrast: Ground Beef Tacos</b> (same book page) — a normal complete label, 20 of 20. Unchanged by every option below.</figcaption>
+      <div class="cols">
+        <div><div class="cap">Desktop · right rail (no photo: the label opens expanded)</div>
+          <div class="app rail">
+            <div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>230g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>401</span></div><div class="nf-fade">% Daily Value*, Total Fat, Sodium, … the rest of the label, unchanged</div><div class="nf-bar">Hide details <svg class="i" style="transform:rotate(180deg)"><use href="#ic-down"/></svg></div></div>
+            <div class="g10"></div>
+            <span class="badge ok"><svg class="i"><use href="#ic-check"/></svg><span class="t">20/20 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span>
+            <div class="g4"></div><div class="src">Computed from USDA FoodData Central. Some amounts use a similar food’s figures.</div>
+          </div></div>
+      </div>
+    </figure>
+  </section>
+  <section>
+    <div class="opt-head"><div class="rec">Option A · recommended</div><h2>No label — a quiet note in its place</h2>
+    <p>The label frame goes away for these recipes, because a frame with “0g” and “—” still looks like a measurement. The app's existing pale empty box (the one an admin sees today on a recipe never computed) says why, in one sentence. The badge turns grey with an “i” instead of the green tick; it still opens the ingredient list. You, as admin, get one more line that points at Edit. For Latin Flan this replaces the “1 batch (0g)” row kept in the per-loaf label round (2026-11-22).</p></div>
+    <figure class="pair"><figcaption><b>Tacos Dorados (Crispy Tacos)</b> — 5 of 5, none with an amount</figcaption>
+      <div class="cols">
+        <div><div class="cap prop">Desktop · member</div>
+          <div class="app rail"><div class="photo">recipe photo (shortened here)</div>
+            <div class="empty"><div class="h">Nothing to count</div><div class="b">This recipe’s ingredient list has nothing the label can count, so there is no nutrition label.</div></div>
+            <div class="g10"></div><span class="badge neutral"><svg class="i"><use href="#ic-info"/></svg><span class="t">5/5 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span>
+          </div></div>
+        <div><div class="cap prop">Desktop · admin</div>
+          <div class="app rail"><div class="photo">recipe photo (shortened here)</div>
+            <div class="empty"><div class="h">Nothing to count</div><div class="b">This recipe’s ingredient list has nothing the label can count, so there is no nutrition label.</div><div class="a">The list looks incomplete. Add the ingredients and their amounts with Edit, then Recompute.</div></div>
+            <div class="g10"></div><span class="badge neutral"><svg class="i"><use href="#ic-info"/></svg><span class="t">5/5 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span>
+          </div></div>
+      </div>
+      <div class="cols">
+        <div><div class="cap prop">Phone · member</div>
+          <div class="app phone"><div class="above">… ingredients and steps above</div><div class="stitle">NUTRITION</div>
+            <span class="badge neutral full"><svg class="i"><use href="#ic-info"/></svg><span class="t">5/5 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span><div class="g10"></div><div class="empty"><div class="h">Nothing to count</div><div class="b">This recipe’s ingredient list has nothing the label can count, so there is no nutrition label.</div></div>
+          </div></div>
+        <div><div class="cap prop">Phone · admin</div>
+          <div class="app phone"><div class="above">… ingredients and steps above</div><div class="stitle">NUTRITION</div>
+            <span class="badge neutral full"><svg class="i"><use href="#ic-info"/></svg><span class="t">5/5 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span><div class="g10"></div><div class="empty"><div class="h">Nothing to count</div><div class="b">This recipe’s ingredient list has nothing the label can count, so there is no nutrition label.</div><div class="a">The list looks incomplete. Add the ingredients and their amounts with Edit, then Recompute.</div></div>
+          </div></div>
+      </div>
+    </figure>
+    <figure class="pair"><figcaption><b>Best Baked Potatoes</b> — an empty list, 0 of 0 (the same note; for its badge see the note under the questions)</figcaption>
+      <div class="cols">
+        <div><div class="cap prop">Desktop · admin</div>
+          <div class="app rail"><div class="photo">recipe photo (shortened here)</div>
+            <div class="empty"><div class="h">Nothing to count</div><div class="b">This recipe’s ingredient list has nothing the label can count, so there is no nutrition label.</div><div class="a">The list looks incomplete. Add the ingredients and their amounts with Edit, then Recompute.</div></div>
+            <div class="g10"></div><span class="badge neutral"><svg class="i"><use href="#ic-info"/></svg><span class="t">0/0 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span>
+          </div></div>
+        <div><div class="cap prop">Phone · member</div>
+          <div class="app phone"><div class="above">… steps and the three toppings above</div><div class="stitle">NUTRITION</div>
+            <span class="badge neutral full"><svg class="i"><use href="#ic-info"/></svg><span class="t">0/0 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span><div class="g10"></div><div class="empty"><div class="h">Nothing to count</div><div class="b">This recipe’s ingredient list has nothing the label can count, so there is no nutrition label.</div></div>
+          </div></div>
+      </div>
+    </figure>
+    <div>
+      <h3>New words on screen</h3>
+      <ul>
+        <li>Heading: <span class="words">Nothing to count</span></li>
+        <li>Everyone: <span class="words">This recipe’s ingredient list has nothing the label can count, so there is no nutrition label.</span></li>
+        <li>Admin only: <span class="words">The list looks incomplete. Add the ingredients and their amounts with Edit, then Recompute.</span></li>
+        <li>No other new words. The badge keeps its words (“5/5 ingredients matched”); only its colour (grey) and icon (“i”) change. The line “Computed from USDA FoodData Central” is not shown, because nothing was.</li>
+      </ul>
+    </div>
+    <p><b>What it costs:</b> app only — no server change, no migration, no new request to USDA.</p>
+    <p><b>What stays as today:</b> every other recipe’s label and badge; the Edit button at the top of the page; tapping the badge opens the same ingredient list; recipe cards show no calories for these four. After you edit a recipe, the yellow “Ingredients changed since this was computed.” bar and its Recompute button appear above the note, as they do above a label today.</p>
+  </section>
+  <section>
+    <div class="opt-head"><div class="kicker">Option B</div><h2>Keep the label, add a line where “Partial: …” goes</h2>
+    <p>The label stays as today, with one black line under Calories in the same place a partial label prints “Partial: …”. The badge turns grey as in A. The admin line takes the place of the “Computed from USDA FoodData Central” line: under the badge on a computer, under the label on a phone. “Serving size 0g” and “Calories —” stay on screen.</p></div>
+    <figure class="pair"><figcaption><b>Tacos Dorados (Crispy Tacos)</b></figcaption>
+      <div class="cols">
+        <div><div class="cap">Desktop · member</div>
+          <div class="app rail"><div class="photo">recipe photo (shortened here)</div><div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>0g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>—</span></div><div class="nf-part">Nothing counted: this recipe’s ingredient list has nothing the label can count.</div></div><div class="g10"></div><span class="badge neutral"><svg class="i"><use href="#ic-info"/></svg><span class="t">5/5 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span></div></div>
+        <div><div class="cap">Desktop · admin</div>
+          <div class="app rail"><div class="photo">recipe photo (shortened here)</div><div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>0g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>—</span></div><div class="nf-part">Nothing counted: this recipe’s ingredient list has nothing the label can count.</div></div><div class="g10"></div><span class="badge neutral"><svg class="i"><use href="#ic-info"/></svg><span class="t">5/5 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span><div class="g4"></div><div class="adminline">The list looks incomplete. Add the ingredients and their amounts with Edit, then Recompute.</div></div></div>
+      </div>
+      <div class="cols">
+        <div><div class="cap">Phone · member</div>
+          <div class="app phone"><div class="above">… ingredients and steps above</div><div class="stitle">NUTRITION</div><span class="badge neutral full"><svg class="i"><use href="#ic-info"/></svg><span class="t">5/5 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span><div class="g10"></div><div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>0g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>—</span></div><div class="nf-part">Nothing counted: this recipe’s ingredient list has nothing the label can count.</div></div></div></div>
+        <div><div class="cap">Phone · admin</div>
+          <div class="app phone"><div class="above">… ingredients and steps above</div><div class="stitle">NUTRITION</div><span class="badge neutral full"><svg class="i"><use href="#ic-info"/></svg><span class="t">5/5 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span><div class="g10"></div><div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>0g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>—</span></div><div class="nf-part">Nothing counted: this recipe’s ingredient list has nothing the label can count.</div></div><div class="g4"></div><div class="adminline">The list looks incomplete. Add the ingredients and their amounts with Edit, then Recompute.</div></div></div>
+      </div>
+    </figure>
+    <figure class="pair"><figcaption><b>Best Baked Potatoes</b> — 0 of 0</figcaption>
+      <div class="cols">
+        <div><div class="cap">Desktop · admin</div>
+          <div class="app rail"><div class="photo">recipe photo (shortened here)</div><div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>0g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>—</span></div><div class="nf-part">Nothing counted: this recipe’s ingredient list has nothing the label can count.</div></div><div class="g10"></div><span class="badge neutral"><svg class="i"><use href="#ic-info"/></svg><span class="t">0/0 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span><div class="g4"></div><div class="adminline">The list looks incomplete. Add the ingredients and their amounts with Edit, then Recompute.</div></div></div>
+        <div><div class="cap">Phone · member</div>
+          <div class="app phone"><div class="above">… steps and the three toppings above</div><div class="stitle">NUTRITION</div><span class="badge neutral full"><svg class="i"><use href="#ic-info"/></svg><span class="t">0/0 ingredients matched</span><svg class="i chev"><use href="#ic-chev"/></svg></span><div class="g10"></div><div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-size"><span>Serving size</span><span>0g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>—</span></div><div class="nf-part">Nothing counted: this recipe’s ingredient list has nothing the label can count.</div></div></div></div>
+      </div>
+    </figure>
+    <div>
+      <h3>New words on screen</h3>
+      <ul>
+        <li>On the label, everyone: <span class="words">Nothing counted: this recipe’s ingredient list has nothing the label can count.</span></li>
+        <li>Admin only, under the badge: <span class="words">The list looks incomplete. Add the ingredients and their amounts with Edit, then Recompute.</span></li>
+        <li>Badge grey with “i”, its words unchanged; the “Computed from USDA FoodData Central” line is not shown.</li>
+      </ul>
+    </div>
+    <p><b>What it costs:</b> app only — no server change, no migration.</p>
+    <p><b>What stays as today:</b> the label frame with “Serving size 0g” and “Calories —” (the per-loaf label round of 2026-11-22 kept the “0g” row on recipes that count nothing); everything else as in A.</p>
+    <p><b>Why I do not recommend it:</b> a black-and-white facts label reads as a measurement at a glance, even with the line; “0g” and “—” still sit in it.</p>
+  </section>
+  <section>
+    <div class="opt-head"><div class="kicker">Optional add-on · with A or B, or on its own</div><h2>List these recipes on the Recipe review page</h2>
+    <p>Recipe review already lists recipes the server flags (“No instructions”, “Incomplete nutrition”, “No servings”…). One more category would let you find these and repair them. Latin Flan already shows there under “No instructions” and “No servings”; the other three show nowhere today.</p></div>
+    <div class="cols">
+      <div><div class="cap prop">Recipe review · Recipes tab · one new category (sketch of the rows)</div>
+        <div class="app rv">
+          <div class="rv-row"><span>Tacos Dorados (Crispy Tacos)<br><span class="src">5 lines, nothing counted</span></span><span class="chip">Nothing to count</span></div>
+          <div class="rv-row"><span>Thai-Style Grilled Chicken with Spicy Sweet-and-Sour Dipping Sauce<br><span class="src">1 line, nothing counted</span></span><span class="chip">Nothing to count</span></div>
+          <div class="rv-row"><span>Best Baked Potatoes<br><span class="src">no ingredient lines</span></span><span class="chip">Nothing to count</span></div>
+          <div class="rv-row"><span>Latin Flan<br><span class="src">no ingredient lines</span></span><span class="chip">Nothing to count</span></div>
+        </div></div>
+    </div>
+    <div>
+      <h3>New words on screen</h3>
+      <ul>
+        <li>Category name: <span class="words">Nothing to count</span></li>
+        <li>Its explanation (in “What each category means”): <span class="words">Nutrition was computed, but the ingredient list has nothing the label can count, so the recipe shows no label.</span></li>
+        <li>Per recipe: <span class="words">5 lines, nothing counted</span> / <span class="words">1 line, nothing counted</span> / <span class="words">no ingredient lines</span></li>
+      </ul>
+    </div>
+    <p><b>What it costs:</b> a small server change (one new check in the list of checks, plus reading one more stored number for it: the grams counted); the app needs nothing new — an unknown category already shows as a grey chip. No migration.</p>
+  </section>
+
+  <section>
+    <div class="kicker">What does not change</div>
+    <ul>
+      <li>Every other recipe’s label and badge look exactly as today (see Ground Beef Tacos above).</li>
+      <li>Recipe cards and list rows: no calorie figure for these four, as today.</li>
+      <li>The recipe documents themselves: nothing is repaired automatically. Fixing the four lists is your edit (or a re-extraction), and then a Recompute.</li>
+      <li>Recipes never computed keep today’s “No nutrition data yet” box for admins and nothing for members.</li>
+      <li>Three other recipes also count nothing today, but still have lines waiting for a match (Homemade Ricotta Cheese 0/4, Cold-Brew Coffee Concentrate 2/3, Sourdough Starter 1/3): they keep today’s label and their “— review” badge, since matching those lines is their fix.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="kicker">Three questions</div>
+    <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:80ch">
+      <li><b>A or B?</b> Recommended: <b>A</b> — no frame that looks like a measurement.</li>
+      <li><b>Members: the note, or nothing at all</b> (as for a recipe never computed)? Recommended: <b>the note</b>, as drawn — on a phone the “NUTRITION” heading is already on the page, and a heading over nothing is worse than one sentence.</li>
+      <li><b>Add “Nothing to count” to Recipe review?</b> Recommended: <b>yes</b> — three of the four are findable nowhere else.</li>
+    </ol>
+    <p class="foot">The badge on an empty list reads “0/0 ingredients matched” in grey in both options; I kept it so all four follow one rule. If you would rather it disappear on an empty list, say so — no new words either way.</p>
+  </section>
+
+  <p class="foot">Redrawn from apps/app/lib/features/nutrition/nutrition_label.dart, apps/app/lib/features/recipes/detail/recipe_detail_page.dart and apps/app/lib/core/widgets/salt_badge.dart at 0bb167f; figures from the deployed library (tip_library.db, 2026-12-04). Photo areas are shortened; the desktop rail is drawn at its full 464 px width.</p>
+</div>
+</body>
+</html>

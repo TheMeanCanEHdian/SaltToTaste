@@ -218,6 +218,13 @@ void main() {
             .singleWhere((m) => m.position == 1);
         final pitaBefore = _stored(path, [_pita]);
         final pitaStamp = _stamp(path, _pita);
+        final pitaLabel = db.nutritionFor(_pita)!;
+        final pitaCard = '$_pita|${pitaLabel.servingBasis}|';
+        expect(pitaLabel.caloriesPerServing, isNotNull);
+        expect(
+          pitaBefore,
+          contains('$pitaCard${pitaLabel.caloriesPerServing}|'),
+        );
         final down = _Down();
         final job = await _sweep(db, down);
         // P1: no request after the first failure, every id visited (P6).
@@ -250,13 +257,20 @@ void main() {
           ('confirmed', yeastBefore.updatedAt, yeastBefore.derivedSeq),
           reason: 'the decided row: no write',
         );
-        // What 0806's pass wrote: its stamp cleared, nothing else.
+        // What 0806's pass wrote: its stamp cleared and, with it, its card
+        // figure (re-pinned 2026-12-04, Run 095 S2's owner gate: a label
+        // left `interrupted` shows no kcal on a card), nothing else.
         expect(
           _stored(path, [_pita]),
-          pitaBefore.replaceFirst(
-            '|$pitaStamp|',
-            '|${SaltDatabase.interruptedStamp}$pitaStamp|',
-          ),
+          pitaBefore
+              .replaceFirst(
+                '|$pitaStamp|',
+                '|${SaltDatabase.interruptedStamp}$pitaStamp|',
+              )
+              .replaceFirst(
+                '$pitaCard${pitaLabel.caloriesPerServing}|',
+                '${pitaCard}null|',
+              ),
         );
         expect(bulkScopeIds(db, BulkScope.stale), [_chicken, _pita]);
       },

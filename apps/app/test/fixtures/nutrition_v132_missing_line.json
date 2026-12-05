@@ -308,7 +308,10 @@
   "basis_unit": "pound",
   "yield_words": "about 2 pounds (4 cups)",
   "total_grams": 0.0,
-  "per_serving": {}
+  "per_serving": {},
+  "matched_count": 0,
+  "total_count": 4,
+  "low_confidence": 4
  },
  "chraime#Tabil": {
   "status": "complete",

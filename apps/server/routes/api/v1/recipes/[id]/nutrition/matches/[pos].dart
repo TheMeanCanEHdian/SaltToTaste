@@ -46,24 +46,39 @@ Future<Response> onRequest(
     context.request.uri.queryParameters['section'],
   );
   final provider = context.read<NutritionProvider>();
-  final AppliedToOthers? applied;
+  // Run 095 U30: `{raw, withdraw: true}` stops using the line's ingredient
+  // decision ([withdrawLineDecision]); its receipt is `withdrawn`.
+  final withdraw = body['withdraw'] == true;
+  AppliedToOthers? applied;
+  AppliedToOthers? withdrawn;
   try {
-    applied = await applyMatchOverride(
-      db,
-      provider,
-      target,
-      position,
-      body,
-      decidedBy: user.id,
-    );
+    if (withdraw) {
+      withdrawn = await withdrawLineDecision(
+        db,
+        provider,
+        target,
+        position,
+        body,
+      );
+    } else {
+      applied = await applyMatchOverride(
+        db,
+        provider,
+        target,
+        position,
+        body,
+        decidedBy: user.id,
+      );
+    }
   } on NutritionProviderException catch (exception) {
     throw ValidationException(exception.message);
   }
   final recipe = nutritionRecipeOf(db, target.id)?.recipe ?? target;
   return Response.json(
     body: {
-      ...await matchesBody(db, provider, recipe),
+      ...await matchesBody(db, provider, recipe, forAdmin: user.isAdmin),
       if (applied != null) 'applied': appliedJson(applied),
+      if (withdrawn != null) 'withdrawn': appliedJson(withdrawn),
     },
   );
 }

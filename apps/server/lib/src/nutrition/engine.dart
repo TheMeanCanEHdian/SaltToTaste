@@ -15978,31 +15978,63 @@ UpsertOutcome saveRecipe(
     return outcome; // upsertRecipe's own no-op, before any read below.
   }
   db.transaction(() {
-    final keys = [
-      recipe.id,
-      for (final key in db.sectionKeysWithNutrition())
-        if (hostOf(key) == recipe.id) key,
-    ];
-    final labels = {...keys, ...db.recipesReadingChildren(keys)};
+    final labels = cardLabelsOf(db, recipe.id);
     outcome = db.upsertRecipe(
       recipe,
       sourceSlug: sourceSlug,
       contentHash: contentHash,
     );
-    if (outcome == UpsertOutcome.unchanged) {
-      return;
+    if (outcome != UpsertOutcome.unchanged) {
+      syncCardFigures(db, labels);
     }
-    final memo = ResolverMemo(db);
-    for (final id in labels) {
+  });
+  return outcome;
+}
+
+/// The labels a save or a delete of [recipeId]'s document can stale: its
+/// own, its sections' and those of every recipe whose rows read either
+/// ([SaltDatabase.recipesReadingChildren]) — read BEFORE the write (a
+/// retitled or deleted section's stamp goes with it).
+Set<String> cardLabelsOf(SaltDatabase db, String recipeId) {
+  final keys = [
+    recipeId,
+    for (final key in db.sectionKeysWithNutrition())
+      if (hostOf(key) == recipeId) key,
+  ];
+  return {...keys, ...db.recipesReadingChildren(keys)};
+}
+
+/// How many [nutritionIsFresh] reads [syncCardFigures] paid (Run 095 S2's
+/// cost pin; apart from RULE C's [stepIndexCounts] families).
+@visibleForTesting
+int cardFreshReads = 0;
+
+/// Run 095 U17 + S2: the card figure of each label of [ids] synced to the
+/// GET's own freshness ([nutritionIsFresh]): a stale one shows none, a fresh
+/// one its stored figure ([SaltDatabase.showCardFigure]). One transaction
+/// (joining the caller's). The underived half ([SaltDatabase.hasUnderivedRows]:
+/// a reader whose `child_stamp` a child's new stamp left behind) is read
+/// first — one statement, no hash; the rest of [nutritionIsFresh] only when
+/// it holds (the same conjunction, in a cheaper order).
+void syncCardFigures(SaltDatabase db, Iterable<String> ids) {
+  final memo = ResolverMemo(db);
+  db.transaction(() {
+    for (final id in ids) {
       if ((db.nutritionFor(id), nutritionRecipeOf(db, id)?.recipe) case (
         final row?,
         final saved?,
       )) {
-        db.showCardFigure(id, shown: nutritionIsFresh(db, saved, row, memo));
+        final underived = db.hasUnderivedRows(id);
+        if (!underived) {
+          cardFreshReads++;
+        }
+        db.showCardFigure(
+          id,
+          shown: !underived && nutritionIsFresh(db, saved, row, memo),
+        );
       }
     }
   });
-  return outcome;
 }
 
 /// Matches every ingredient line of [recipe] against FDC and computes the
@@ -19617,37 +19649,61 @@ bool recomputeTotals(
           !stampHash.startsWith(_unavailableStamp)
       ? (_unavailableStampOf(stampHash), null)
       : (stampHash, stampSeq);
-  db.upsertRecipeNutrition(
-    recipeId: recipe.id,
-    servingBasis: basis,
-    // A request basis is a person's (the stepper's count); a stored flag
-    // stays set.
-    basisSet: servingBasis != null || (stored?.basisSet ?? false),
-    caloriesPerServing: calories,
-    nutrientsJson: jsonEncode(perServing),
-    totalGrams: double.parse(totalGrams.toStringAsFixed(1)),
-    matchedCount: contributing > lines.length ? lines.length : contributing,
-    totalCount: lines.length,
-    status: status,
-    ingredientsHash: hash,
-    layoutSeq: layoutSeq,
-    totalsJson: jsonEncode(totals),
-    lineSumsJson: sumsKnown
-        ? jsonEncode({
-            for (final MapEntry(:key, value: s) in sums.entries)
-              key: {
-                'u': s[0],
-                'b': s[1],
-                'f': s[2],
-                'a': s[3],
-                'fg': s[4],
-                'hg': s[5],
-              },
-          })
-        : null,
-    underived: underived,
-    ending: ending,
-  );
+  // The totals and the figures in ONE transaction: no state between them.
+  db.transaction(() {
+    db.upsertRecipeNutrition(
+      recipeId: recipe.id,
+      servingBasis: basis,
+      // A request basis is a person's (the stepper's count); a stored flag
+      // stays set.
+      basisSet: servingBasis != null || (stored?.basisSet ?? false),
+      caloriesPerServing: calories,
+      nutrientsJson: jsonEncode(perServing),
+      totalGrams: double.parse(totalGrams.toStringAsFixed(1)),
+      matchedCount: contributing > lines.length ? lines.length : contributing,
+      totalCount: lines.length,
+      status: status,
+      ingredientsHash: hash,
+      layoutSeq: layoutSeq,
+      totalsJson: jsonEncode(totals),
+      lineSumsJson: sumsKnown
+          ? jsonEncode({
+              for (final MapEntry(:key, value: s) in sums.entries)
+                key: {
+                  'u': s[0],
+                  'b': s[1],
+                  'f': s[2],
+                  'a': s[3],
+                  'fg': s[4],
+                  'hg': s[5],
+                },
+            })
+          : null,
+      underived: underived,
+      ending: ending,
+    );
+    // Run 095 S2 (the owner's "No figure", 2026-12-04): EVERY write of totals
+    // — a compute, a person's write, an apply-to-all target, a parent's
+    // re-read — syncs the card figure of this label and of every label whose
+    // rows read it: a plain recompute stamping an edited recipe stale shows
+    // none, and this write's new `computed_at` leaves each reader's
+    // `child_stamp` behind (stale until its own compute restores it;
+    // [syncCardFigures]). This label's stamp half is known here, never
+    // hashed twice: a stamp that is no hash ('', waiting on USDA) is stale;
+    // any other was just hashed from these inputs (the plain recompute's
+    // `currentHash`, the compute's gate) — current while its layout is; the
+    // rest is [nutritionIsFresh]'s own two halves.
+    syncCardFigures(db, db.recipesReadingChildren([recipe.id]));
+    db.showCardFigure(
+      recipe.id,
+      shown:
+          hash.isNotEmpty &&
+          !hash.startsWith(_unavailableStamp) &&
+          layoutSeq == db.layoutSeqOf(recipe.id) &&
+          !db.hasUnderivedRows(recipe.id) &&
+          staleSectionsReadBy(db, now, children) == null,
+    );
+  });
   _log.info(
     'Nutrition for ${recipe.id}: $status, '
     '$contributing/${lines.length} lines, '
@@ -23743,6 +23799,190 @@ applyDecisionToOthers(
     completedRecipes: completed,
     moved: moved,
     decided: decidedMeanwhile,
+    gone: gone,
+    failedLines: failedLines,
+    unavailable: unavailable,
+  );
+}
+
+/// Run 095 U30: the rows that follow [itemKey]'s FOOD decision — the ONE
+/// reading the matches GET's `decision` counts, the app's question repeats
+/// and `withdraw` acts on: the key's `auto` rows, in any recipe or section
+/// ([SaltDatabase.engineFoodRowsOf]), that sit on the decided record — or
+/// (the owner gate, 2026-12-04) on the sibling record the decision's moves
+/// land on for their line ([_leftOnItsRecord], the reach's own reading: a
+/// decision names the record bought, [decisionRecordOf], and each line
+/// takes its own trim or skin record, [carriedFoodOf]). Read by the
+/// decided record alone, onion-braised-beef-brisket|0 — put on 173128 by
+/// the brisket decision stored as 174057 — had no note, no Undo, and
+/// stayed on 173128 after the decision was taken back (the library's
+/// copy). A person's row is never one (the line the pick was made on
+/// included), nor a line rule N1 kept on its own record (it never took the
+/// food). Null when the key has no decision with a food (a RECIPE decision
+/// is never stored, A1 b).
+/// ponytail: a decision kept `as_picked` moves no line, yet a row on a
+/// sibling record its moves WOULD land on is read as following it — one
+/// recompute too many, never a line left behind.
+({IngredientDecisionRow decision, List<IngredientMatchRow> rows})?
+decisionFollowersOf(SaltDatabase db, String itemKey) {
+  final decision = itemKey.isEmpty ? null : db.decisionFor(itemKey);
+  final fdcId = decision?.fdcId;
+  if (decision == null || fdcId == null) {
+    return null;
+  }
+  final reads = ReachMemo();
+  return (
+    decision: decision,
+    rows: [
+      for (final row in db.engineFoodRowsOf(itemKey))
+        if (row.fdcId == fdcId || _leftOnItsRecord(db, row, fdcId, reads)) row,
+    ],
+  );
+}
+
+/// Run 095 U30: takes back a person's FOOD decision on [itemKey] — the
+/// decision row deleted first (so no compute carries it again), then every
+/// follower ([decisionFollowersOf]) put back on the engine's own match by
+/// the compute itself: [matchAndCompute] of each recipe or section holding
+/// one (sections first, the bulk order), and the parents a section's new
+/// totals complete re-read as the apply re-reads them ([_completedBy]). A
+/// person's row is never touched. The receipt is the apply's shape
+/// ([applyDecisionToOthers]): `lines` / `recipes` the lines re-matched
+/// (RECIPES by host); the rest by the apply's reasons — `gone` (its recipe
+/// deleted, or no line of its text or key left), `moved` (a compute of its
+/// recipe already running — the single-flight, [running] — or its recipe
+/// saved meanwhile: left for its next compute), `decided` (a person decided
+/// the line meanwhile), `failedLines` (its recipe failed, counted in
+/// `failed`) and `unavailable` (its re-match could not be read: FDC failed
+/// and the compute kept the row as it was — the engine's failure path — for
+/// the next compute). A GLOBAL failure stops the requests, not the
+/// withdrawal: the rest is computed from the caches alone ([cacheOnly], as
+/// the sweep goes on, Run 095 U47). No decision with a food: nothing is
+/// done, every count 0 (a second admin's request after the first's).
+Future<
+  ({
+    int recipes,
+    int lines,
+    int failed,
+    int completed,
+    List<String> completedRecipes,
+    int moved,
+    int decided,
+    int gone,
+    int failedLines,
+    int unavailable,
+  })
+>
+withdrawDecision(
+  SaltDatabase db,
+  NutritionProvider fdc,
+  String itemKey, {
+  bool Function(String id)? running,
+}) async {
+  final follows = decisionFollowersOf(db, itemKey);
+  final byRecipe = <String, List<IngredientMatchRow>>{};
+  for (final row in follows?.rows ?? const <IngredientMatchRow>[]) {
+    byRecipe.putIfAbsent(row.recipeId, () => []).add(row);
+  }
+  if (follows != null) {
+    db.deleteDecision(itemKey);
+  }
+  var provider = jobProvider(fdc);
+  var lines = 0;
+  var failed = 0;
+  var failedLines = 0;
+  var moved = 0;
+  var decided = 0;
+  var gone = 0;
+  var unavailable = 0;
+  final reached = <String>{};
+  final completed = <String>[];
+  for (final id in [
+    for (final id in byRecipe.keys)
+      if (hostOf(id) != id) id,
+    for (final id in byRecipe.keys)
+      if (hostOf(id) == id) id,
+  ]) {
+    final followers = byRecipe[id]!;
+    final String? before;
+    NutritionProviderException? failure;
+    try {
+      final found = nutritionRecipeOf(db, id)?.recipe;
+      if (found == null) {
+        gone += followers.length;
+        continue;
+      }
+      if (running?.call(id) ?? false) {
+        moved += followers.length;
+        continue;
+      }
+      before = db.nutritionFor(id)?.status;
+      try {
+        failure = await matchAndCompute(db, provider, found);
+      } on NutritionProviderException catch (error) {
+        failure = error; // A failed search stops the pass (stamp cleared).
+      }
+      // A recipe that will not decode must not stop the rest (as the
+      // apply): counted and logged; a programming Error propagates.
+    } on Exception catch (error) {
+      failed += 1;
+      failedLines += followers.length;
+      _log.warning('withdraw of "$itemKey" failed for $id: $error');
+      continue;
+    }
+    if (failure?.scope == FailureScope.global) {
+      provider = cacheOnly;
+    }
+    final stored = nutritionRecipeOf(db, id)?.recipe;
+    final current = stored != null && nutritionStampCurrent(db, stored);
+    final now = {
+      for (final row in db.ingredientMatchesFor(id)) row.position: row,
+    };
+    var back = 0;
+    for (final follower in followers) {
+      final row = now[follower.position];
+      if (row == null || row.raw != follower.raw) {
+        // Laid out elsewhere or gone: the apply's reading of a target not
+        // found at its turn.
+        if (stored != null &&
+            nutritionLines(stored).any(
+              (l) => l.raw == follower.raw || lineKeyOf(l) == itemKey,
+            )) {
+          moved += 1;
+        } else {
+          gone += 1;
+        }
+      } else if (isDecidedRow(row)) {
+        decided += 1;
+      } else if (sameMatchRow(row, follower) && failure != null) {
+        // ponytail: a follower whose re-match equals its carried row (the
+        // decision WAS the engine's own pick, at its score) reads not
+        // re-matched when another line of its recipe failed; tell rows
+        // apart by the failing line if that ever matters.
+        unavailable += 1;
+      } else if (sameMatchRow(row, follower) && !current) {
+        moved += 1; // A save during the compute: nothing was written.
+      } else {
+        back += 1;
+      }
+    }
+    if (back == 0) {
+      continue;
+    }
+    reached.add(hostOf(id));
+    lines += back;
+    for (final done in await _completedBy(db, provider, id, before)) {
+      if (!completed.contains(done)) completed.add(done);
+    }
+  }
+  return (
+    recipes: reached.length,
+    lines: lines,
+    failed: failed,
+    completed: completed.length,
+    completedRecipes: completed,
+    moved: moved,
+    decided: decided,
     gone: gone,
     failedLines: failedLines,
     unavailable: unavailable,

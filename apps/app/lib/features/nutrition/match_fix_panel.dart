@@ -19,6 +19,8 @@ import 'package:salt_app/core/api/recipe_repository.dart'
     show RepositoryException;
 import 'package:salt_app/core/theme/salt_theme.dart';
 import 'package:salt_app/core/util/relative_age.dart';
+import 'package:salt_app/features/nutrition/apply_to_all_strip.dart'
+    show DecisionNote;
 import 'package:salt_app/features/nutrition/nutrition_cubit.dart';
 import 'package:salt_app/features/settings/nutrition_tab.dart' show thousands;
 
@@ -1577,15 +1579,33 @@ class _FixPanelState extends State<FixPanel> {
         editor,
       ];
     }
+    final decision = m.decision;
     return Container(
       decoration: BoxDecoration(
         color: SaltColors.panel,
         border: Border.all(color: SaltColors.hairline),
         borderRadius: BorderRadius.circular(10),
       ),
+      // The note's white fill stays inside the rounded corners.
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: body,
+        children: [
+          // Run 095 U30 A1: lines follow a person's food decision on this
+          // ingredient (the admin body's `decision`).
+          if (decision != null)
+            DecisionNote(
+              decision: decision,
+              raw: m.raw,
+              busy: widget.busy,
+              onStop: () => cubit.stopUsingDecision(
+                m.position,
+                raw: m.raw,
+                lines: decision.lines,
+              ),
+            ),
+          ...body,
+        ],
       ),
     );
   }

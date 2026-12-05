@@ -354,10 +354,24 @@ void main() {
         gramBasisFor(db, line, row, recipe: recipe),
         'from the recipe Basic White Rice: 402 g, 1,487 kcal',
       );
+      // Re-pinned 2026-12-04 (Run 095 S2, the owner gate): the per-serving
+      // figure is the label's own energy (was the card's column). The
+      // group's setUp computes this section AGAIN, alone, for
+      // red-beans-and-rice — so fried-rice reads stale (`child_stamp`) and
+      // its card shows none.
       final n = db.nutritionFor(recipe.id)!;
       expect(
-        (n.status, n.caloriesPerServing?.toStringAsFixed(2)),
+        (
+          n.status,
+          (((jsonDecode(n.nutrientsJson) as Map)['energy'] as Map?)?['amount']
+                  as num?)
+              ?.toStringAsFixed(2),
+        ),
         ('complete', '697.16'),
+      );
+      expect(
+        (nutritionIsFresh(db, recipe), n.caloriesPerServing),
+        (false, null),
       );
     });
 
