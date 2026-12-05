@@ -1594,7 +1594,12 @@ class SaltDatabase {
   /// parent with no open line of its own whose every incomplete child is a
   /// section in `solo` under ONE group (`short` the worst of them). A parent is
   /// credited once, and never beside itself (it has no flagged row, so it
-  /// is in no `solo`).
+  /// is in no `solo`). R132 (2026-12-04): the decision re-reads a whole
+  /// RECIPE's readers in its request as it does a section's parents, so a
+  /// child that is a whole recipe credits its readers the same way — when
+  /// that child is credited itself (in `solo`, waiting on no child of its
+  /// own: the first arm's own test; a section never waits, `pend` holds
+  /// main recipes only).
   static final String _reviewFinishCte =
       '$_reviewFlaggedCte, '
       'members AS (SELECT * FROM flagged WHERE '
@@ -1621,7 +1626,8 @@ class SaltDatabase {
       'WHERE recipe_id = host_id '
       'AND recipe_id NOT IN (SELECT pid FROM pend) '
       'UNION ALL SELECT p.pid, MIN(s.gkey), MAX(s.short) FROM pend p '
-      'LEFT JOIN solo s ON s.recipe_id = p.cid AND s.recipe_id <> s.host_id '
+      'LEFT JOIN solo s ON s.recipe_id = p.cid '
+      'AND s.recipe_id NOT IN (SELECT pid FROM pend) '
       'WHERE p.pid NOT IN (SELECT recipe_id FROM flagged '
       'WHERE bucket IN ($flaggedBucketsSql)) '
       'GROUP BY p.pid '

@@ -2,6 +2,9 @@
 // the `@override` annotation inside that class — so those two methods can't
 // carry it.
 // ignore_for_file: annotate_overrides
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,7 +28,8 @@ void expectRawSent(NutritionState state, int position, String? raw) => expect(
 
 /// Seeds match state and never touches the network.
 class _SeededCubit extends NutritionCubit {
-  _SeededCubit(NutritionState s) : super(NutritionRepository(Dio()), 'slug') {
+  _SeededCubit(NutritionState s, {String? section})
+    : super(NutritionRepository(Dio()), 'slug', section: section) {
     emit(s);
   }
 
@@ -105,11 +109,22 @@ class _FlowCubit extends _SeededCubit {
 class _SearchRepo extends NutritionRepository {
   _SearchRepo() : super(Dio());
 
-  final List<({String query, bool fresh})> searches = [];
+  final List<
+    ({
+      String query,
+      bool fresh,
+      ({String recipe, int position, String? section})? line,
+    })
+  >
+  searches = [];
 
   @override
-  Future<FoodSearch> searchFoods(String query, {bool fresh = false}) async {
-    searches.add((query: query, fresh: fresh));
+  Future<FoodSearch> searchFoods(
+    String query, {
+    bool fresh = false,
+    ({String recipe, int position, String? section})? line,
+  }) async {
+    searches.add((query: query, fresh: fresh, line: line));
     return (
       items: const [
         MatchCandidate(
@@ -128,10 +143,71 @@ class _SearchRepo extends NutritionRepository {
   }
 }
 
+/// Answers a LINE search as the server answers a line the matcher never
+/// asks FDC for (no item, water-like, not a food) whose words were once
+/// searched: nothing asked, no items, the stored answer's age.
+class _NoAskRepo extends _SearchRepo {
+  _NoAskRepo(this.storedAt);
+
+  final DateTime storedAt;
+
+  @override
+  Future<FoodSearch> searchFoods(
+    String query, {
+    bool fresh = false,
+    ({String recipe, int position, String? section})? line,
+  }) async {
+    searches.add((query: query, fresh: fresh, line: line));
+    return (
+      items: const <MatchCandidate>[],
+      query: query,
+      cached: true,
+      cachedAt: storedAt,
+    );
+  }
+}
+
+/// Records every request's URI and answers each as a live search would
+/// (the shape the server sends) — the wire the panel's searches go out on.
+class _WireAdapter implements HttpClientAdapter {
+  final List<Uri> requests = [];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options.uri);
+    return ResponseBody.fromString(
+      jsonEncode({
+        'items': [
+          {
+            'fdc_id': 170931,
+            'description': 'Spices, pepper, black',
+            'data_type': 'SR Legacy',
+            'confidence': 1.0,
+          },
+        ],
+        'query': 'spices pepper black',
+        'cached': false,
+        'cached_at': DateTime.now().toUtc().toIso8601String(),
+      }),
+      200,
+      headers: {
+        'content-type': ['application/json'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 /// Answers the apply-to-all offer offline: records the tap and emits the
 /// receipt the real cubit would emit from the server's `applied` counts.
 class _ApplyCubit extends _SeededCubit {
-  _ApplyCubit(super.s);
+  _ApplyCubit(super.s, {super.section});
 
   int applies = 0;
   int dismissals = 0;
@@ -851,7 +927,15 @@ void main() {
 
     await tester.tap(find.text('Search live'));
     await tester.pumpAndSettle();
-    expect(repo.searches, [(query: 'spices pepper black', fresh: true)]);
+    // Run 095 U19 + U20: the LINE is sent (the cubit's recipe, the row's
+    // position), the box shows its query.
+    expect(repo.searches, [
+      (
+        query: 'spices pepper black',
+        fresh: true,
+        line: (recipe: 'slug', position: 10, section: null),
+      ),
+    ]);
     expect(find.textContaining('live, just now'), findsOneWidget);
     expect(
       find.text('Search live'),
@@ -859,6 +943,166 @@ void main() {
       reason: 'nothing to refresh',
     );
     expect(find.text('Spices, pepper, black'), findsOneWidget);
+  });
+
+  testWidgets("a no-ask line's Search live claims no search: the server "
+      'asked nothing (cached, no items), so no "No USDA foods matched" header '
+      'and the line keeps its stored age (Run 095 U19 + U20, F2)', (
+    tester,
+  ) async {
+    // Library: 60 lines like "6 cups wood chips, soaked …" (0174|3) show
+    // "Search live" over a stored answer with hits the line never reads.
+    final storedAt = DateTime.now().subtract(const Duration(days: 21));
+    final matches = [
+      for (final m in _matches)
+        if (m.position == 10)
+          IngredientMatch(
+            position: 10,
+            raw: m.raw,
+            item: 'wood chips',
+            description: 'No FoodData Central match',
+            status: 'unmatched',
+            candidatesQuery: 'wood chips',
+            candidatesCachedAt: storedAt,
+          )
+        else
+          m,
+    ];
+    final repo = _NoAskRepo(storedAt);
+    final cubit = _ApplyCubit(_state().copyWith(matches: matches));
+    tester.view.physicalSize = const Size(1000, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      RepositoryProvider<NutritionRepository>.value(
+        value: repo,
+        child: MaterialApp(
+          theme: buildMaterialTheme(buildForuiTheme()),
+          builder: (context, child) =>
+              FTheme(data: buildForuiTheme(), child: child!),
+          home: BlocProvider<NutritionCubit>.value(
+            value: cubit,
+            child: Builder(
+              builder: (ctx) => Scaffold(
+                body: Center(
+                  child: FButton(
+                    onPress: () => showReviewSheet(ctx, isAdmin: true),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Find a match'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Search live'));
+    await tester.pumpAndSettle();
+    expect(repo.searches, [
+      (
+        query: 'wood chips',
+        fresh: true,
+        line: (recipe: 'slug', position: 10, section: null),
+      ),
+    ]);
+    expect(find.text('No USDA foods matched that term.'), findsNothing);
+    expect(find.textContaining('cached 3 wk ago'), findsOneWidget);
+    expect(find.textContaining('live, just now'), findsNothing);
+
+    // A TYPED term's cached empty answer still says so (the library holds
+    // 'mirin' as a cached answer with no hits).
+    await tester.enterText(find.byType(FTextField).first, 'mirin');
+    await tester.tap(find.text('Search'));
+    await tester.pumpAndSettle();
+    expect(repo.searches.last.line, isNull);
+    expect(find.text('No USDA foods matched that term.'), findsOneWidget);
+  });
+
+  testWidgets("a line's Search live sends the LINE on the wire — recipe, "
+      'position, section — and no q; a typed search sends q and no line '
+      '(Run 095 U19 + U20)', (tester) async {
+    // A section's line: both hosts (the review sheet and Recipe review's
+    // pane) give the panel a NutritionCubit of the line's recipe and
+    // section, which the match PUT names too.
+    final matches = [
+      for (final m in _matches)
+        if (m.position == 10)
+          IngredientMatch(
+            position: 10,
+            raw: m.raw,
+            item: 'escarole',
+            description: 'No FoodData Central match',
+            status: 'unmatched',
+            candidatesQuery: 'spices pepper black',
+            candidatesCachedAt: DateTime.now().subtract(
+              const Duration(days: 21),
+            ),
+          )
+        else
+          m,
+    ];
+    final adapter = _WireAdapter();
+    final repo = NutritionRepository(
+      Dio(BaseOptions(baseUrl: 'http://test.local'))
+        ..httpClientAdapter = adapter,
+    );
+    final cubit = _ApplyCubit(
+      _state().copyWith(matches: matches),
+      section: 'Soy-Mustard Glaze',
+    );
+    tester.view.physicalSize = const Size(1000, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      RepositoryProvider<NutritionRepository>.value(
+        value: repo,
+        child: MaterialApp(
+          theme: buildMaterialTheme(buildForuiTheme()),
+          builder: (context, child) =>
+              FTheme(data: buildForuiTheme(), child: child!),
+          home: BlocProvider<NutritionCubit>.value(
+            value: cubit,
+            child: Builder(
+              builder: (ctx) => Scaffold(
+                body: Center(
+                  child: FButton(
+                    onPress: () => showReviewSheet(ctx, isAdmin: true),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Find a match'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Search live'));
+    await tester.pumpAndSettle();
+    expect(adapter.requests.single.path, '/api/v1/nutrition/search');
+    expect(adapter.requests.single.queryParameters, {
+      'recipe': 'slug',
+      'position': '10',
+      'section': 'Soy-Mustard Glaze',
+      'fresh': 'true',
+    });
+    // The box and the header read as they did: the line's query.
+    expect(find.text('Results for "spices pepper black"'), findsOneWidget);
+    expect(find.textContaining('live, just now'), findsOneWidget);
+
+    await tester.enterText(find.byType(FTextField).first, 'pepper');
+    await tester.tap(find.text('Search'));
+    await tester.pumpAndSettle();
+    expect(adapter.requests.last.queryParameters, {'q': 'pepper'});
   });
 
   testWidgets("the results line's Search live re-asks the search it names, "
@@ -918,14 +1162,18 @@ void main() {
     await tester.enterText(find.byType(FTextField).first, 'pepper');
     await tester.tap(find.text('Search'));
     await tester.pumpAndSettle();
-    expect(repo.searches, [(query: 'pepper', fresh: false)]);
+    expect(repo.searches, [(query: 'pepper', fresh: false, line: null)]);
     expect(find.textContaining('“spices pepper black”'), findsOneWidget);
     expect(find.textContaining('cached 1 mo ago'), findsOneWidget);
     // The box drifts; the line still speaks for the search that made it.
     await tester.enterText(find.byType(FTextField).first, 'zucchini');
     await tester.tap(find.text('Search live').last);
     await tester.pumpAndSettle();
-    expect(repo.searches.last, (query: 'spices pepper black', fresh: true));
+    expect(repo.searches.last, (
+      query: 'spices pepper black',
+      fresh: true,
+      line: null,
+    ), reason: "the typed search's own term, never the line");
     expect(find.textContaining('live, just now'), findsOneWidget);
   });
 

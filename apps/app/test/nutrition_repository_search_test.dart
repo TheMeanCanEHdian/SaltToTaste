@@ -66,6 +66,38 @@ void main() {
     expect(live.items.single.description, 'Spices, pepper, black');
   });
 
+  test('a LINE search sends recipe, position (and section) and no q '
+      '(Run 095 U19 + U20)', () async {
+    final adapter = _Adapter();
+    final repository = NutritionRepository(
+      Dio(BaseOptions(baseUrl: 'http://test.local'))
+        ..httpClientAdapter = adapter,
+    );
+    await repository.searchFoods(
+      'spices pepper black',
+      fresh: true,
+      line: (recipe: 'best-beef-stew', position: 7, section: null),
+    );
+    await repository.searchFoods(
+      'spices pepper black',
+      line: (
+        recipe: 'glazed-salmon',
+        position: 2,
+        section: 'Soy-Mustard Glaze',
+      ),
+    );
+    expect(adapter.requests[0].queryParameters, {
+      'recipe': 'best-beef-stew',
+      'position': '7',
+      'fresh': 'true',
+    });
+    expect(adapter.requests[1].queryParameters, {
+      'recipe': 'glazed-salmon',
+      'position': '2',
+      'section': 'Soy-Mustard Glaze',
+    });
+  });
+
   test("a matches line's cache fields parse from the wire shape", () {
     final raw = golden('nutrition_matches')['items'] as List<dynamic>;
     final line = {

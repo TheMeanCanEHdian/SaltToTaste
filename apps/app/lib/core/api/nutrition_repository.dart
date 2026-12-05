@@ -912,11 +912,28 @@ class NutritionRepository {
   /// [MatchCandidate.fdcId] back through [overrideMatch].
   /// Searches FDC for [query] through the server's search cache; [fresh]
   /// bypasses the cache and replaces its row (one FDC request).
-  Future<FoodSearch> searchFoods(String query, {bool fresh = false}) {
+  /// Run 095 U19 + U20: with [line] — a recipe's (or its [section]'s) line
+  /// at [position] — the LINE's own search is sent instead (its cache key,
+  /// ranked as the line) and [query] is not: the "Search live" under a
+  /// line's candidates.
+  Future<FoodSearch> searchFoods(
+    String query, {
+    bool fresh = false,
+    ({String recipe, int position, String? section})? line,
+  }) {
     return apiGuard(() async {
       final response = await _dio.get<dynamic>(
         '/api/v1/nutrition/search',
-        queryParameters: {'q': query, if (fresh) 'fresh': 'true'},
+        queryParameters: {
+          if (line == null)
+            'q': query
+          else ...{
+            'recipe': line.recipe,
+            'position': '${line.position}',
+            if (line.section != null) 'section': line.section,
+          },
+          if (fresh) 'fresh': 'true',
+        },
       );
       final data = _asMap(response.data);
       return (

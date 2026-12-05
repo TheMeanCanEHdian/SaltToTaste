@@ -894,10 +894,13 @@ void main() {
         expect(_property(db), isEmpty);
       });
 
+      // RE-PIN (R132, 2026-12-04): a PERSON'S act — the apply re-reads the
+      // child's readers in its request (was: each read stale and showed
+      // none until the sweep; the sweep's figures are now the act's own).
       test("an apply-to-all reaching a library child: blueberry-pie's sugar "
           'picked to brown sugar for every recipe reaches 0973 (its child); '
-          "the child's write clears its readers' figures; a sweep restores "
-          'every reader to its own fresh label', () async {
+          "the child's readers are re-read in the same request, each fresh "
+          'with its figure; a sweep moves none', () async {
         final (db, _) = _open();
         final [child, ...readers] = await _computed(db, [
           _allButter,
@@ -921,9 +924,9 @@ void main() {
           ],
           <(bool, double?)>[
             (true, 3025.5),
-            (false, null),
-            (false, null),
-            (false, null),
+            (true, 555.12),
+            (true, 593.15),
+            (true, 558.42),
           ],
         );
         expect(_property(db), isEmpty);

@@ -132,12 +132,23 @@ Map<String, Object?> nutritionBody(
 /// `GET /api/v1/nutrition/search` body: ranked FDC candidates for an
 /// admin-typed term, in the same shape as a line's `candidates` so the review
 /// sheet can reuse one row widget.
+///
+/// Run 095 U19 + U20: with [line] — a recipe (or section) as the matches
+/// GET reads it, and a line's position in it — [query] is not read: the
+/// answer is the line's own ([candidatesForLine] on its [weighedLine], in
+/// its recipe): the cache key the line reads (the GET's `candidates_query`),
+/// ranked with the line's own flags, and `fresh` replaces THAT row. No line
+/// at the position: 404, as the PUT says it ([_lineSeen]).
 Future<Map<String, Object?>> foodSearchBody(
   SaltDatabase db,
   NutritionProvider provider,
   String query, {
   bool fresh = false,
+  ({Recipe recipe, int position})? line,
 }) async {
+  if (line != null) {
+    return _lineSearchBody(db, provider, line.recipe, line.position, fresh);
+  }
   // What the cache held BEFORE this search decides whether the answer was
   // served from it; the entry afterwards says when it was fetched.
   final key = searchQueryFor(normalizeItem(query));
@@ -159,6 +170,53 @@ Future<Map<String, Object?>> foodSearchBody(
     'query': key,
     'cached': before != null && !fresh,
     'cached_at': after?.fetchedAt,
+  };
+}
+
+/// [foodSearchBody] for the line at [position] of [recipe]: the key, the
+/// list and the cache line the matches GET gives that line. A line the
+/// engine never asks FDC for (no item, water-like, not a food) answers no
+/// items and spends no request: nothing is live, so `cached` says whether a
+/// stored answer stands.
+Future<Map<String, Object?>> _lineSearchBody(
+  SaltDatabase db,
+  NutritionProvider provider,
+  Recipe recipe,
+  int position,
+  bool fresh,
+) async {
+  final line = _lineSeen(nutritionLines(recipe), position, null);
+  final weighed = weighedLine(recipe, line);
+  final normalized = normalizeItem(lineItemOf(weighed));
+  // The matches GET's `candidates_query` for this line.
+  final key = lineKeyOf(line).isEmpty
+      ? null
+      : lineSearchFor(db, normalized, lineKeyOf(weighed)).answer;
+  final before = key == null ? null : db.fdcSearchCacheEntry(key);
+  final asks =
+      normalized.isNotEmpty &&
+      !isWaterLike(normalized) &&
+      !isNonFood(normalized);
+  final ranked = await candidatesForLine(
+    db,
+    provider,
+    weighed,
+    recipe: recipe,
+    fresh: fresh,
+  );
+  return {
+    'items': [
+      for (final candidate in ranked)
+        {
+          'fdc_id': candidate.candidate.fdcId,
+          'description': candidate.candidate.description,
+          'data_type': candidate.candidate.dataType,
+          'confidence': candidate.confidence,
+        },
+    ],
+    'query': key,
+    'cached': before != null && !(fresh && asks),
+    'cached_at': key == null ? null : db.fdcSearchCacheEntry(key)?.fetchedAt,
   };
 }
 
@@ -1176,14 +1234,13 @@ Future<AppliedToOthers?> applyMatchOverride(
   // parents routed to it in this request ([recomputeParentsOf]) — the
   // queue's `finishes` credits them. Its host is the decided line's own
   // recipe (as the queue's promise reads it): any other parent it
-  // completed is in the apply's receipt.
+  // completed is in the apply's receipt. R132 (2026-12-04): a whole
+  // RECIPE's decision re-reads the recipes reading it the same way.
   final host = hostOf(recipe.id);
-  final parentsDone = host == recipe.id
-      ? const <String>[]
-      : [
-          for (final id in await recomputeParentsOf(db, provider, recipe.id))
-            if (id != host) id,
-        ];
+  final parentsDone = [
+    for (final id in await recomputeParentsOf(db, provider, recipe.id))
+      if (id != host) id,
+  ];
 
   if (recipeApply) {
     return applyRecipeToOthers(

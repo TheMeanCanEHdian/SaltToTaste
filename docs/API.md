@@ -574,7 +574,11 @@ to the RECIPES it would finish: a parent routed to the section (no hold,
 not skipped) with no open line of its own, whose every incomplete child is
 a section whose open lines all sit in that ONE group — each such parent
 once, named in `finishes_recipes`; `last_open` counts them whatever the
-grams. The banner's `finishable` and `open_recipes` read the same credit:
+grams. R132 (2026-12-04): a parent routed to a whole RECIPE is credited the
+same way, when that recipe is credited itself (its open lines all in the
+group, no incomplete routed child of its own) — the decision now re-reads
+a whole recipe's readers in its request, as it re-reads a section's
+parents. The banner's `finishable` and `open_recipes` read the same credit:
 `finishable` is the sum of the groups' `finishes`, and `open_recipes`
 counts recipes — a recipe with an open line of its own, or one routed to a
 section that has one — never a section. A line item's `finishes` is 0 on a
@@ -3319,7 +3323,9 @@ under its own words (FNDDS 2710095 "Peppers, hot, pickled", unflagged) — a
 rank-as, not a rewrite: the phrase is the cached answer the Thai chiles
 read, and a "Search live" asks the rewrite of a row's `candidates_query`,
 so as a rewrite key it would re-ask the pickled answer on every Thai chile
-row. The four Thai chile rewrites onto that answer became rank-as reads of
+row (2026-12-04, Run 095 U19 + U20: a row's "Search live" now sends the
+LINE and asks its `candidates_query` itself, never its rewrite — see
+`GET /api/v1/nutrition/search`; a TYPED term is still rewritten). The four Thai chile rewrites onto that answer became rank-as reads of
 it (a rank-as key is never a rewrite target), same landing, and a live
 search on any of these rows asks the answer it reads; rank-as `herbes de
 provence` → 170938
@@ -5574,6 +5580,93 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v137 (two builds that followed the Run 095/096 review — U19 + U20: a
+line's "Search live" asks and ranks as the line itself; R132: a person's act on
+a recipe other recipes use whole re-reads those recipes in the same request;
+matcherVersion STAYS 115: no matcher rule, and a compute moves no stored match
+row and no label total; no migration, no new string, no FDC request, no
+salt_shared lib file, no new package, no contract golden moves; NOT
+deployed).** THE RULINGS: all three by the orchestrator under the standing
+matcher authorization of 2026-10-07 (U19 and U20 are findings of Run 095; R132
+is the "v132" readers line of docs/KNOWN-GAPS.md, section 1, Real recipes).
+WHERE EACH RULE IS WRITTEN: U19 + U20 — "`GET
+/api/v1/nutrition/search?recipe=…`" (the LINE search) and the note dated
+2026-12-04 at the term search's `fresh`; R132 — "R132 (2026-12-04) — a whole
+RECIPE's readers are re-read the same way" at the match PUT's receipt, the
+credit sentence at the grouped queue's `finishes`, and a note dated 2026-12-04
+at every sentence that stated the v132 limit.
+
+- **U19 + U20, what was wrong (the lane's data verifier, on a copy of the
+  deployed library).** The app's "Search live" under a line's candidates sent
+  the line's `candidates_query` as a typed term. (U19) A term is re-keyed: on
+  25 lines, in 7 pairs of keys, the press asked and replaced another cache row
+  than the one the line reads (`mirin` asked `wine dessert dry`; a mirin line
+  reads `sherry`), so it spent a request and the line's list did not change.
+  (U20) A term is ranked as typed, with none of the line's flags and not in
+  its recipe: on 530 of the 13,890 lines whose list is not empty the list led
+  with another record than the sheet's (519 of them by the line's flags
+  alone) — 172 of them "unbleached" flour lines led by the bleached record.
+  Now the app sends the LINE and the server answers
+  `candidatesForLine` on the weighed line in its recipe, the list the matches
+  GET gives. A typed term is unchanged.
+- **R132, what was wrong.** Six library recipes are used whole by 14 others
+  ("1 recipe Chunky Guacamole"). A skip, pick, Confirm or amount on a line of
+  one of the six recomputed it and left its readers stale, their cards with no
+  kcal, until their own compute; so did an apply-to-all or a withdrawal that
+  reached one (5 labels after the butter withdrawal of "Matcher v136"). Now
+  the request re-reads them (`recomputeParentsOf`, as for a section's
+  parents) and counts those it completes; a compute alone re-reads none, as
+  before.
+- **The owner gate (2026-12-04), the two lanes together on the merged tree
+  (the deployed library's copy: 1,342 labels, 14,567 lines; a provider that
+  counts and refuses).** The two patches merged with no conflict.
+  (Every line) The line search of all 14,567 lines against the matches GET's
+  own list: 14,340 the same, 0 differ; the other 227 lines' answers were never
+  fetched, so the search asked for each (227 calls, all refused) — the
+  docs/KNOWN-GAPS.md line on a line search without `fresh`. The library after
+  the run equals the copy (rows, labels, stored searches).
+  (Each of the 6 recipes read whole) A `fresh` line search that is served the
+  stored answer again asks the line's own key once and nothing else; a skip,
+  then an un-skip, of the child's first counted line through the PUT: after
+  each, every reader fresh, no stale label with a card figure and no fresh
+  label whose figure is not its stored energy over all 1,342, and the line
+  search equal to the sheet on every line of the child and of its readers (169
+  lines, 0 differ), 0 requests; after the un-skip the library equals the copy;
+  the line's "Search live" pressed again, then each reader computed: nothing
+  moves (rows and labels equal the copy, 0 requests).
+  (One proof per rule) Eleven gate mutants, each killed by a value: `fresh` on
+  a line not passed on (Expected ['sherry'], Actual []); the body's `query`
+  taken from the term's key ('sherry' / 'mirin'); the plain line ranked in
+  place of the weighed one (50 / 51 requests); the recipe not passed to the
+  ranking; a negative `position` let through (the 422 became a 404); the app's
+  "Search live" sending the term; the app claiming a search on a line that is
+  never searched; the PUT's re-read removed; the apply and withdrawal loops'
+  re-read removed; the re-read kept but its recipes dropped from the receipt;
+  the promise's credit of a whole recipe's readers removed (4 / 1).
+  (The replay) The tree on the reference snapshot equals the v134 set in both
+  orders (rows, records, sections, calls, notes, buckets, line sums; the panel
+  dump md5 3ac7d35f…). The gate changed no lib file, so no verifier round
+  followed it; each lane had its own two rounds (code, and data on the
+  library's copy), both ending PASS.
+- **What it costs.** `recomputeParentsOf` now runs after every person's act on
+  a recipe and reads `ingredient_matches` by `child_recipe_id`, which has no
+  index: 2.8 ms a recipe on 14,567 rows, about 1.3 s of the butter
+  withdrawal's 471 recipes (the R132 data verifier's measure). An index at the
+  next migration; none was added for this alone.
+- **Carried from the review of "Matcher v133" (Run 093/094).** An older branch
+  held five lines of that review that never reached this file. Each was
+  checked against today's code, and the check put to a refuter: the pepper
+  pick on
+  a "Salt and pepper" line was fixed by v134 (U21) and is dropped; two
+  sentences of the "Matcher v121" block were stale and carry dated notes (Z3);
+  three are lines of docs/KNOWN-GAPS.md (Z5 and Z6, states no library holds;
+  Z2, a test gap, measured again by the gate: with the pick rule and the kosher
+  gate both broken the server suite without the corpus still passes, +1,743
+  ~2,618).
+- **Stated limits:** docs/KNOWN-GAPS.md, the ten lines marked "v137"; its
+  "v132" readers line is reworded (a person's act re-reads them; a compute
+  alone does not).
+
 **Matcher v136 (three builds that followed the Run 095/096 review — U1: a label
 that counted nothing is a note, not an all-zero label; U30: an admin can stop
 using a decided food; S2: after ANY compute no stale label keeps its card kcal;
@@ -5641,7 +5734,9 @@ food" at the match PUT; S2 — the bullet "Run 095 S2" of "Matcher v135" below.
 - **The lanes together (measured on the gated tree, the deployed library's
   copy).** A withdrawal — as an apply-to-all — that recomputes a LIBRARY CHILD
   leaves the recipes reading that child stale until their own compute (the
-  v132 limit: a whole-recipe ingredient's readers are not re-read); since S2
+  v132 limit: a whole-recipe ingredient's readers are not re-read — R132,
+  2026-12-04: they are now, in the request that recomputes the child: see the
+  match PUT's receipt, "R132"); since S2
   their cards show no kcal meanwhile: 5 labels after the butter withdrawal
   (classic-apple-pie, deep-dish-apple-pie and summer-berry-pie among them), 0
   after the salt and the onion withdrawals. THE PROPERTY (no stale label with
@@ -5769,7 +5864,9 @@ number.)**
   tablespoons packed (2¼ ounces) light brown sugar" → card none (GET stale at
   2,855.12; it wrote 2,855.12 back before); a sweep → 2,855.12. 0979's sugar
   picked to brown sugar for all (2 recipes, 2 lines) reaches 0973 → 0973
-  3,025.5, its three readers none; a sweep → 555.12 / 593.15 / 558.42. 0973
+  3,025.5, its three readers none; a sweep → 555.12 / 593.15 / 558.42 (R132,
+  2026-12-04: the apply now re-reads them in its request — 555.12 / 593.15 /
+  558.42 fresh at once; the sweep moves none). 0973
   deleted → its readers none; a sweep → 177.94 / 214.96 / 181.17. On a copy of
   the deployed library (md5 36e1dae0…): a full `all` sweep (NoNet) leaves
   every row, label AND card figure equal to the unswept copy (rows 14,567,
@@ -6890,7 +6987,9 @@ This section cites symbols, never a line number.)**
   salsa keeps its stored totals, and so its sums, after a skip on
   chunky-guacamole|0; 98 such states with the child's own changed), where every
   recipe routing to a decided SECTION whose state changed was rewritten (452 of
-  452). THE APP: the REAL `labelMarkStrings` (a scratch flutter test, not
+  452). (R132, 2026-12-04: a decision on a whole recipe now re-reads the
+  recipes reading it in its request — `recomputeParentsOf`, as for a section;
+  cheesy-nachos reads fresh after that skip, its |6 on the child's new totals.) THE APP: the REAL `labelMarkStrings` (a scratch flutter test, not
   committed) over 12,412 bodies, the 1,342 stored and the 11,070 after a
   decision — 160,476 drawn lines: each line's amount, %, spoken label, the
   footnote lines and the line under the label equal the gate's own reading of
@@ -7101,8 +7200,9 @@ This section cites symbols, never a line number.)**
   skip then an un-skip, a pick with grams, a recompute or an apply-to-all:
   2,299 sequences and 10,704 states on each tree; the gate's model equals the
   stored sums on 10,320 of them, and the other 384 are states of 14 recipes
-  that route to one of 6 picked recipes, which a decision on that recipe leaves
-  as stored (found on the way, above; the same on the base); nothing throws,
+  that route to one of 6 picked recipes, which a decision on that recipe left
+  as stored (found on the way, above; the same on the base; R132, 2026-12-04:
+  a decision on that recipe now re-reads them in its request); nothing throws,
   base against tip 0 differing records (P2's 9.15 g among them), and no line is
   marked that 1A with its exclusions and 3A would not mark. A BODY THAT LACKS A
   LINE (on this batch's tree; since Matcher v134, Run 095 U4, a line with a
@@ -13073,7 +13173,12 @@ counts — never a line number.)**
   almost-hands-free-risotto-with-parmesan-and-herbs|4: Confirm → `confirmed`,
   4.51 g, the step basis; a pick of 746775 → `overridden`, NO grams — as on
   every shipped R-H1 line (ultimate-grilled-pizza|4 picked: `overridden`, no
-  grams) and as on the base's rule row; typed 5 g → `overridden` `override`
+  grams) and as on the base's rule row (DATED NOTE (v133 / v134,
+  2026-12-04; Run 093/094 Z3): no longer so — since Matcher v133 a pick
+  keeps a weight the steps print, and this pick of 746775 stores 4.57 g
+  `portion` (the pin in nutrition_v121_test.dart); since v134 (Run 095
+  U21) a pick of a NON-salt record on a seasoning line stores no grams.
+  The live contract is the match PUT's RULE A paragraph); typed 5 g → `overridden` `override`
   5.00 g "entered by hand"; skip → `skipped`, its 4.51 g kept on the row,
   uncounted. On the same line with no steps (the rule row): Confirm leaves the
   rule row; the pick is the same; typed grams are refused ("Pick a matching
@@ -13195,7 +13300,9 @@ counts — never a line number.)**
   the salt-bed / ice-bath ending approved 2026-11-23; the 22 salt rows with no
   written dish share stay held); a person's own pick of
   another record on a moved line stores no grams, as on every amount-less
-  line.
+  line (DATED NOTE (v133 / v134, 2026-12-04; Run 093/094 Z3): true since
+  v134 of a NON-salt record only — a pick of a salt record keeps the
+  steps' print; RULE A at the match PUT).
 - **GATE-P (R15)** — sw5–sw13 with sw8r, sw9, sw10, the tip's sweep scripts on
   both, 12 shards, each tree on ITS OWN replayed database (the base 412d9d5's
   and the tip's replay of snapshot 33; `out2/sweeps/`): sw5 32,659, sw6
@@ -24361,8 +24468,10 @@ one portion fills, and lists the rest for reference),
 just the candidates shown — holds no record naming the ingredient, or the
 answer was empty: the list is hopeless, not mis-ranked; null when FDC was
 never asked), `candidates_cached_at` (when FDC was last asked them, null
-if never — the search cache never expires on its own; the admin search
-endpoint's `fresh=true` replaces it), `item` (the parsed ingredient item VERBATIM — it can carry
+if never — the search cache never expires on its own; the admin LINE
+search's `fresh=true` replaces it — 2026-12-04, Run 095 U19: a typed term's
+`fresh=true` replaces it only when the term keys to the line's own answer),
+`item` (the parsed ingredient item VERBATIM — it can carry
 the line's parenthetical, e.g. `(1 1/2 sticks) unsalted butter`; a client
 wanting a bare name strips parentheticals, as the app does; null when the
 line has none), `others`: how many recipes hold an undecided line
@@ -24542,7 +24651,8 @@ confirmed food). A RECIPE decision is never stored (A1 b) and has none.
   first, then puts every follower back on the engine's own match by the
   compute itself — `matchAndCompute` of each recipe or section holding one
   (sections first), and the parents a section's new totals complete re-read
-  as the apply re-reads them. A person's row is never touched; a recipe whose
+  as the apply re-reads them (R132, 2026-12-04: and the recipes reading a
+  recomputed whole recipe). A person's row is never touched; a recipe whose
   compute is already running is left to it (`moved`). The answer is the
   matches body plus `withdrawn`, in `applied`'s shape: `recipes` / `lines`
   the followers re-matched; `unavailable` a follower whose re-match FDC could
@@ -24563,7 +24673,8 @@ confirmed food). A RECIPE decision is never stored (A1 b) and has none.
   carrot-ginger-soup's Buttery Croutons (173430: 553 lines in 471 recipes
   follow) withdrawn 553 / 471 in 26.4 s, the confirmed row alone differing —
   and 5 labels left stale with no card figure, recipes reading a recomputed
-  library child (the v132 limit; "Matcher v136", the lanes together); the
+  library child (the v132 limit; "Matcher v136", the lanes together — R132,
+  2026-12-04: 0 left stale, measured under the receipt's "R132"); the
   brisket decision ("Matcher v136", G1) 3 / 3. The app waits five minutes for
   the answer (G2).
 - **422s:** `withdraw` not a JSON boolean — `'withdraw' must be true or
@@ -25171,6 +25282,34 @@ copy of the v46 replay library (cache only, 0 requests): pork-tenderloin|3
 banner 76 / 209); gado-gado|0 confirmed with `apply_to_all` →
 `completed_recipes` [pork, chicken] (was the two section keys), both stored
 `complete` and fresh, the banner 73 / 206.
+**R132 (2026-12-04) — a whole RECIPE's readers are re-read the same way.** A
+recipe can use ANOTHER WHOLE RECIPE as an ingredient ("1 recipe Chunky
+Guacamole": its row routes to that recipe, `child_recipe_id`). A request that
+recomputes such a recipe through a person's act — this PUT in every form (a
+pick, a Confirm, an amount, a skip and an un-skip, a recipe choice), either
+apply-to-all, the withdrawal (`withdraw: true`) — now re-reads the recipes
+reading it in that request (`recomputeParentsOf`, the one mechanism a section
+uses): their rows on it re-derived (its new total grams × the share, its new
+stamp), their totals recomputed, so they read fresh and their card shows its
+kcal (before, they read stale with no card kcal until their own compute: the
+v132 limit). Those that turn `complete` are counted as a section's parents
+are: in `completed` / `completed_recipes` (a reader of the decided line's own
+recipe too — it is not the line's own recipe), and the grouped queue's credit
+promises them the same way ("`finishes`" above). A COMPUTE re-reads no
+reader (a bulk job computes children before parents; `matchAndCompute` alone
+leaves them stale), nor does a save, rescan or import of the child; one level
+(a reader's own readers are not re-read — no library recipe has one).
+Measured on a copy of the deployed library (1,342 labels; 6 recipes read whole
+by 14; a provider that counts and refuses): a skip then an un-skip of each
+child's first counted line leaves every reader fresh with its figure after
+each (cheesy-nachos 1,040.9 → 809.09 → 1,040.9 kcal with chunky-guacamole's
+avocados skipped and back), the library after the un-skip equal to the copy's,
+0 requests; the Confirm of carrot-ginger-soup's Buttery Croutons butter then
+its withdrawal (553 lines / 471 recipes) leaves 0 labels stale (was 5), the
+library equal to the copy's but the confirmed row, 0 requests, 22.5 to
+34.7 s at background priority as the machine's load allowed (the tree
+before it 29.2 to 37.4 s; the v136 gate 26.4 s); a sweep of every label moves no
+row and no label and runs `recomputeParentsOf` 0 times.
 The decision itself needs no FDC call when the food is in a cached search
 answer and its grams need no food detail no cache holds, so it lands with no
 key set or the hourly budget spent. Grams that need one — a volume or count
@@ -25195,8 +25334,11 @@ description, data_type, confidence}], query, cached, cached_at}` (top 8;
 `cached` whether this answer was served from the search cache, `cached_at`
 when FDC was last asked it — the cache never expires on its own). Pass
 `fresh=true` to bypass the cache and replace its row with a live answer
-(one FDC request; the next compute of any line with that item sees it
-too; a live answer with NO hits is reported but does not replace a stored
+(one FDC request; it replaces the row of the term's own key — `query` —
+which the next compute of a line reads only when that is the line's own
+answer: a rank-as item reads another row (typed `mirin` replaces 'mirin';
+a mirin line reads 'sherry'). The LINE search below always replaces the
+row the line reads (2026-12-04, Run 095 U19 + U20). A live answer with NO hits is reported but does not replace a stored
 answer that had some — the cache never expires and an empty row counts as
 a hit, so it would blank every line with that item for good) — the manual escape hatch
 for when the matcher searched the wrong words and none of a line's
@@ -25222,6 +25364,34 @@ rewrites of phrases FDC files elsewhere (pepper as a spice: `pepper`,
 records; brand liqueurs and spirits — Grand Marnier, Calvados, spiced rum,
 bourbon — search the generic liqueur, brandy, rum and whiskey entries). `422` for a blank term,
 one over 120 characters, or when no FDC API key is configured.
+
+### `GET /api/v1/nutrition/search?recipe={id-or-slug}&position={n}&section={title}&fresh=` (admin, full scope)
+
+A LINE's own search (2026-12-04, Run 095 U19 + U20): `recipe` + `position`
+(+ `section`, a section's line, as the matches routes take it) name the
+line, and `q` is then neither required nor read. The answer is the line's
+own — what `GET …/nutrition/matches` lists as its `candidates`: the cache
+row the line reads (`query` = its `candidates_query`, `cached_at` = its
+`candidates_cached_at`), ranked with the line's own flags (canned,
+skin-on, skinless, unbleached, the fresh-over-cured, lean-and-fat and
+trim moves) in its recipe; `fresh=true` replaces THAT row (the no-hits
+rule above holds). Before it, the app's "Search live" sent the row's
+`candidates_query` as a term, which was re-keyed (`mirin` reads `sherry`;
+the term asked `wine dessert dry` and replaced that row, never the line's)
+and ranked with no flags (`¼ cup unbleached all-purpose flour` led with the
+bleached record). A line the matcher never searches (no item, water-like,
+not a food) answers `items: []` and spends no request, its `query` and
+`cached_at` as the matches GET gives them (`query` null for no item) and
+`cached` true when a stored answer stands. `404` for an unknown recipe or
+section (`recipe not found: …`, `No section with that title.`) or a
+position past the last line (`No ingredient line at position N.`), `422`
+for a missing, non-integer or negative `position` (`Position must be a non-negative
+index.`) — the matches routes' own failures; the guards (admin, full
+scope, not cross-site, the FDC key) are the term search's. No `raw` guard:
+a save between the list and the press can make the search read another
+line; the pick that follows is guarded by the PUT's `line_moved`. A typed
+term (`q`, no `recipe`) is unchanged: the person's own words, ranked as
+typed, with no line's flags.
 
 ### `POST /api/v1/nutrition/bulk` (admin, full scope)
 

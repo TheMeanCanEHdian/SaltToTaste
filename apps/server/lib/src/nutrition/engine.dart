@@ -20172,13 +20172,16 @@ bool _singlePortionYield(String? servings) {
 /// never spend the FDC request budget or block on the rate limiter.
 /// v72 (batch M74): with the [recipe] the line is in, as the compute ranks
 /// it ([trimDepthRecord]'s step-printed trim) — the GET sheet leads with
-/// the row's record.
+/// the row's record. Run 095 U19 + U20: [fresh] (off the cache-only path)
+/// asks FDC again and replaces the line's OWN answer row ([_cachedSearch]) —
+/// the search route's "Search live" for a line.
 Future<List<RankedCandidate>> candidatesForLine(
   SaltDatabase db,
   NutritionProvider provider,
   IngredientLine line, {
   bool cacheOnly = false,
   Recipe? recipe,
+  bool fresh = false,
 }) async {
   final normalized = normalizeItem(lineItemOf(line));
   if (normalized.isEmpty || isWaterLike(normalized) || isNonFood(normalized)) {
@@ -20200,7 +20203,12 @@ Future<List<RankedCandidate>> candidatesForLine(
         FdcCandidate.fromJson(entry as Map<String, dynamic>),
     ];
   } else {
-    candidates = await _cachedSearch(db, provider, search.answer);
+    candidates = await _cachedSearch(
+      db,
+      provider,
+      search.answer,
+      fresh: fresh,
+    );
   }
   return trimDepthRecord(
     line.raw,
@@ -21156,7 +21164,8 @@ List<IngredientMatchRow> recipeReach(
 /// (a person's decision meanwhile stands, counted `decided`), each recipe
 /// laid out first and its totals recomputed. The receipt is
 /// [applyDecisionToOthers]'s (v47: recipes only, [alsoCompleted] seeding
-/// it; a reached section's parents recomputed, [recomputeParentsOf]).
+/// it; a reached section's parents — R132: a reached recipe's readers —
+/// recomputed, [recomputeParentsOf]).
 Future<
   ({
     int recipes,
@@ -23269,6 +23278,14 @@ IngredientMatchRow _childRowOf(
 /// then its totals under its own in-progress mark, the stamp kept (its own
 /// inputs did not move). Returns the parents whose stored status turned
 /// `complete`, by id — recipes, never a key.
+///
+/// R132 (2026-12-04): [key] may as well be a whole RECIPE a person's act
+/// recomputed (a decision on one of its lines, an apply-to-all or a
+/// withdrawal reaching it) — its readers ("1 recipe Chunky Guacamole") are
+/// re-read the same way, a pick of it and an engine route alike. One level:
+/// a re-read reader's own readers are not re-read. Never a compute's
+/// business: a bulk job orders children before parents, and
+/// [matchAndCompute] / [recomputeTotals] re-read no reader.
 Future<List<String>> recomputeParentsOf(
   SaltDatabase db,
   NutritionProvider provider,
@@ -23336,20 +23353,22 @@ Future<List<String>> recomputeParentsOf(
 
 /// What one target a request recomputed completed, by RECIPE (v47, F3):
 /// [id] itself when it is a recipe whose stored status turned `complete`
-/// from [before]; for a SECTION key, the parents its new totals completed
-/// ([recomputeParentsOf]) — a section is not a recipe, and its key never
-/// reaches the wire.
+/// from [before] (a section is not a recipe, and its key never reaches the
+/// wire), then the recipes reading [id] that its new totals completed
+/// ([recomputeParentsOf]) — a section's parents, and since R132
+/// (2026-12-04) a whole recipe's readers, re-read in this request alike.
 Future<List<String>> _completedBy(
   SaltDatabase db,
   NutritionProvider provider,
   String id,
   String? before,
-) async => hostOf(id) != id
-    ? await recomputeParentsOf(db, provider, id)
-    : [
-        if (before != 'complete' && db.nutritionFor(id)?.status == 'complete')
-          id,
-      ];
+) async => [
+  if (hostOf(id) == id &&
+      before != 'complete' &&
+      db.nutritionFor(id)?.status == 'complete')
+    id,
+  ...await recomputeParentsOf(db, provider, id),
+];
 
 /// Lands [decided] — a person's decision on [itemKey] made on the line
 /// [excluding] — on every other undecided line with that item (other
@@ -23395,13 +23414,17 @@ Future<List<String>> _completedBy(
 /// decided line's own recipe is settled by its PUT first (v102, M98:
 /// [settleKeyInRecipe]), so it completes in the PUT's totals; it is
 /// reached here only through an own line the settle could not write (a
-/// FOOD failure, or a decision unusable on that line).
+/// FOOD failure, or a decision unusable on that line) — or, since R132,
+/// as a reader of a whole recipe this apply reached and completed.
 /// v47 (F3, Run 062 O3 / Run 061 S5): RECIPES only, never a section key —
 /// a reached section line counts its HOST in `recipes`, and what it
 /// completes is the parents routed to the section, recomputed in this
 /// request ([recomputeParentsOf]); [alsoCompleted] seeds `completedRecipes`
 /// (the parents the decided SECTION line's own write completed, its host
-/// excepted — the PUT's).
+/// excepted — the PUT's). R132 (2026-12-04): a reached whole RECIPE's
+/// readers likewise — re-read in this request, and counted (with the
+/// readers of the decided line's own recipe, through [alsoCompleted]) when
+/// they turned `complete`.
 Future<
   ({
     int recipes,
@@ -23844,8 +23867,9 @@ decisionFollowersOf(SaltDatabase db, String itemKey) {
 /// decision row deleted first (so no compute carries it again), then every
 /// follower ([decisionFollowersOf]) put back on the engine's own match by
 /// the compute itself: [matchAndCompute] of each recipe or section holding
-/// one (sections first, the bulk order), and the parents a section's new
-/// totals complete re-read as the apply re-reads them ([_completedBy]). A
+/// one (sections first, the bulk order), and the recipes reading each one
+/// (a section's parents; R132: a whole recipe's readers) re-read as the
+/// apply re-reads them ([_completedBy]). A
 /// person's row is never touched. The receipt is the apply's shape
 /// ([applyDecisionToOthers]): `lines` / `recipes` the lines re-matched
 /// (RECIPES by host); the rest by the apply's reasons — `gone` (its recipe

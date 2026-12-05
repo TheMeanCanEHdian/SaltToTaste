@@ -1062,10 +1062,12 @@ class _FixPanelState extends State<FixPanel> {
         : null;
   }
 
-  /// The words a live search for this line asks: the server's own query
-  /// (already normalized and rewritten, so the answer lands under the same
-  /// cache key the line reads), falling back to the item and then the raw
-  /// line — capped at the search route's 120-character limit.
+  /// The words a live search for this line shows in the box: the server's
+  /// own query (the cache key the line reads), falling back to the item and
+  /// then the raw line — capped at the search route's 120-character limit.
+  /// The search itself sends the LINE (Run 095 U19 + U20: the term was
+  /// re-keyed and ranked without the line's flags), so it refreshes the very
+  /// answer the line reads.
   static String _lineTerm(IngredientMatch m) {
     final term = m.candidatesQuery ?? m.item ?? m.raw;
     return term.length > 120 ? term.substring(0, 120) : term;
@@ -1074,7 +1076,13 @@ class _FixPanelState extends State<FixPanel> {
   bool _searching = false;
   String? _searchError;
 
-  Future<void> _runSearch({String? term, bool fresh = false}) async {
+  /// [line]: search the panel's own LINE ([NutritionCubit]'s recipe and
+  /// section, the match's position — what its PUT names), not the box.
+  Future<void> _runSearch({
+    String? term,
+    bool fresh = false,
+    bool line = false,
+  }) async {
     final query = (term ?? _term.text).trim();
     if (query.isEmpty || _searching) {
       return;
@@ -1087,15 +1095,27 @@ class _FixPanelState extends State<FixPanel> {
       _searchError = null;
     });
     try {
+      final cubit = context.read<NutritionCubit>();
       final found = await context.read<NutritionRepository>().searchFoods(
         query,
         fresh: fresh,
+        line: line
+            ? (
+                recipe: cubit.idOrSlug,
+                position: widget.match.position,
+                section: cubit.section,
+              )
+            : null,
       );
       if (!mounted) {
         return;
       }
       setState(() {
-        _results = found.items;
+        // A line the matcher never asks FDC for answers cached with no
+        // items: nothing was searched, so no header claims a search.
+        _results = line && found.cached && found.items.isEmpty
+            ? null
+            : found.items;
         _search = found;
         _searching = false;
       });
@@ -1345,7 +1365,7 @@ class _FixPanelState extends State<FixPanel> {
           live: _lineSearch != null && !_lineSearch!.cached,
           onSearchLive: busy || _searching
               ? null
-              : () => _runSearch(term: _lineTerm(m), fresh: true),
+              : () => _runSearch(term: _lineTerm(m), fresh: true, line: true),
         ),
       SearchRow(
         controller: _term,
