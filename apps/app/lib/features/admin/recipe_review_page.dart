@@ -230,18 +230,87 @@ class _RecipesList extends StatelessWidget {
     );
   }
 
+  static const _detailGap = 8.0;
+  static const _detailStyle = TextStyle(
+    fontSize: 12.5,
+    height: 1.3,
+    color: SaltColors.muted,
+  );
+
+  /// The widest a problem's chip may be in a row [width] wide: all but the
+  /// gap and its [detail]'s longest word (so the detail never breaks inside
+  /// a word), and never less than half of what the gap leaves. A chip wider
+  /// than that wraps inside its own pill instead of pushing the detail out
+  /// of the tile.
+  static double _chipRoom(BuildContext context, double width, String detail) {
+    if (detail.isEmpty) return width;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: detail,
+        style: DefaultTextStyle.of(context).style.merge(_detailStyle),
+      ),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    )..layout();
+    final longestWord = painter.minIntrinsicWidth;
+    painter.dispose();
+    final room = width - _detailGap;
+    return room - longestWord > room / 2 ? room - longestWord : room / 2;
+  }
+
   FTile _reviewTile(BuildContext context, RecipeReviewItem item) {
     return FTile(
       title: Text(item.title),
+      // One row per problem, in the server's order: its chip, then the
+      // server's detail in grey, wrapping under its own first word (never
+      // cut — the tile's subtitle defaults to an ellipsis, so the detail sets
+      // its own overflow).
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 6),
-        child: Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final issue in item.issues)
-              SaltBadge(issue.label, tone: _issueTone(issue.check)),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [
+              for (final issue in item.issues)
+                Row(
+                  // The detail's first line sits on the chip label's baseline
+                  // at any text scale.
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: _chipRoom(
+                          context,
+                          constraints.maxWidth,
+                          issue.detail,
+                        ),
+                      ),
+                      // A bounded chip wraps its label (the subtitle's
+                      // ellipsis would cut it).
+                      child: DefaultTextStyle.merge(
+                        overflow: TextOverflow.visible,
+                        child: SaltBadge(
+                          issue.label,
+                          tone: _issueTone(issue.check),
+                        ),
+                      ),
+                    ),
+                    if (issue.detail.isNotEmpty) ...[
+                      const SizedBox(width: _detailGap),
+                      Flexible(
+                        child: Text(
+                          issue.detail,
+                          overflow: TextOverflow.visible,
+                          style: _detailStyle,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
       suffix: const Icon(FLucideIcons.chevronRight, color: SaltColors.muted),
