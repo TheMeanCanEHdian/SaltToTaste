@@ -56,8 +56,8 @@ void main() {
   test('matcherVersion 115', () {
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
-    // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
-    expect(matcherVersion, 116);
+    // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
+    expect(matcherVersion, 117);
   });
   synthesized();
   group(
@@ -750,11 +750,14 @@ const _v121 = [
     3.0066412,
     'from step 2: ½ teaspoon (no amount on the line) · not counted: 1½ tablespoons the steps drain off or discard',
   ),
+  // RE-PIN (v139 batch, 2026-12-10, lane S (b'')): step 2's ½ teaspoon
+  // drains over a bowl and step 3 uses "the tomato juices" — counted (was
+  // 1.5033206, "from step 1: ¼ teaspoon … not counted: ½ teaspoon …").
   (
     '0047-panzanella-italian-bread-salad.yaml',
     2,
-    1.5033206,
-    'from step 1: ¼ teaspoon (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard',
+    4.5099618,
+    'from steps 1, 2: ¼ teaspoon + ½ teaspoon (no amount on the line)',
   ),
   (
     '0103-cuban-style-black-beans-and-rice.yaml',
@@ -984,7 +987,11 @@ const _ownMention = {
 // and strudel lose theirs), eight fewer all-dropped, four more medium
 // prints on a weighed line (measured; which four NOT CHECKED) (was (600,
 // 201, 203, 53, 8, 71, 38)).
-const _census = (600, 209, 211, 56, 8, 63, 42);
+// RE-PIN (v139 batch, 2026-12-10, lane S (b'')): one fewer line with a
+// clause — panzanella-italian-bread-salad|2 counts its step-2 ½ teaspoon
+// (caught over a bowl, "into the tomato juices"); nothing else moves
+// (measured; was (600, 209, 211, 56, 8, 63, 42)).
+const _census = (600, 209, 211, 55, 8, 63, 42);
 
 /// The 36 recipes' kcal a serving on these fixtures — the same on 8e86d7a
 /// (measured).

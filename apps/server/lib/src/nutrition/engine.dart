@@ -14712,6 +14712,13 @@ DiscardedMedium? _printedSaltMedium(
 /// mushroom bisque's "Reserve liquid". (e') only when S itself names a
 /// liquid — carne adovada's discarded soak is the chiles', not the pork's
 /// dry salt.
+/// v139 (2026-12-10, KNOWN-GAPS v131 line, panzanella|2): (b'') arm (b) is
+/// also off when the drain's liquid is CAUGHT and then USED — R drains
+/// over a bowl ([_saltCaught]: "a colander set over a bowl") AND a later
+/// sentence uses the juices of a food S names ([_saltJuices]: "into the
+/// tomato juices"). Both halves: a salted vegetable drained over a bowl
+/// whose liquid no later sentence uses (mediterranean-chopped-salad|2)
+/// stays dropped.
 bool _lostSaltPrint(Recipe recipe, _StepRead p) {
   final index = _stepIndexOf(recipe);
   // Key: none — the tables read the index's own sentences alone.
@@ -14736,19 +14743,39 @@ bool _lostSaltPrint(Recipe recipe, _StepRead p) {
     }
     return last;
   });
+  // The foods S names: salt, water and pepper are no food's. Late: read
+  // only when an arm asks (the heads' memo is no cost of the other arms).
+  late final foods =
+      (_namedHeadsAt(recipe)[(p.step, p.sentence)] ?? const <String>{}).where(
+        (h) => !const {'salt', 'water', 'pepper'}.contains(h),
+      );
   bool ownDrain() =>
       inRest(t.drain) ||
       t.drain[t.back[at]] < t.start.last ||
-      (_namedHeadsAt(recipe)[(p.step, p.sentence)] ?? const <String>{}).any(
-        (h) =>
-            !const {'salt', 'water', 'pepper'}.contains(h) &&
-            (drainHeads()[h] ?? -1) >= at,
-      );
+      foods.any((h) => (drainHeads()[h] ?? -1) >= at);
+  // (b'') the last sentence using each head's juices ("into the tomato
+  // juices"), once.
+  // Key: none — read off the index's own sentences alone.
+  Map<String, int> juiceHeads() => index.memo(#lostSaltJuiceHeads, () {
+    final last = <String, int>{};
+    for (final (k, x) in t.where.indexed) {
+      for (final m in _saltJuices.allMatches(index.sentences[x.$1][x.$2])) {
+        for (final head in _namedHeadsAt(recipe)[x] ?? const <String>{}) {
+          if (_names(m[1]!, head)) {
+            last[head] = k;
+          }
+        }
+      }
+    }
+    return last;
+  });
 
   final reserve = t.reserve[at];
   return (_saltLiquid.hasMatch(s) && ownDrain()) ||
       (inRest(t.lost) &&
-          !(reserve < end && t.pourOff[reserve] >= t.start.last)) ||
+          !(reserve < end && t.pourOff[reserve] >= t.start.last) &&
+          !(inRest(t.caught) &&
+              foods.any((h) => (juiceHeads()[h] ?? -1) > at))) ||
       (inRest(t.crumb) && after(t.coat)) ||
       (_saltMeat.hasMatch(s) && after(t.skin)) ||
       ((_saltLiquid.hasMatch(s) || _saltLeftLiquid.hasMatch(s)) &&
@@ -14770,6 +14797,7 @@ bool _lostSaltPrint(Recipe recipe, _StepRead p) {
   List<int> back,
   List<int> reserve,
   List<int> pourOff,
+  List<int> caught,
   List<(int, int)> where,
 })
 _lostSaltTablesOf(_StepIndex index) {
@@ -14801,6 +14829,7 @@ _lostSaltTablesOf(_StepIndex index) {
     back: next(_saltBack.hasMatch),
     reserve: next(_saltReserveWhole.hasMatch),
     pourOff: next(_saltPourOff.hasMatch),
+    caught: next(_saltCaught.hasMatch),
     where: where,
   );
 }
@@ -14817,6 +14846,14 @@ final RegExp _saltReserveWhole = RegExp(
 final RegExp _saltPourOff = RegExp(
   r'\bpour(?:s|ing)? off\b|\bdiscard (?:any )?(?:extra|remaining|remainder)\b',
 );
+
+/// v139 (b''): a drain over a bowl that catches the liquid.
+final RegExp _saltCaught = RegExp(
+  r'\bset over (?:a |the )?(?:[a-z-]+ )?bowl\b',
+);
+
+/// v139 (b''): a food's juices — the one or two words before name it.
+final RegExp _saltJuices = RegExp(r'\b((?:[a-z-]+ )?[a-z-]+) juices\b');
 
 final RegExp _saltLiquid = RegExp(r'\b(?:water|wine|brine)\b');
 final RegExp _saltDrain = RegExp(r'\bdrain(?:s|ing)?\b');
@@ -18687,7 +18724,7 @@ bool _weighs(IngredientMatchRow row) => row.grams != null && row.hold == null;
 /// holds it.
 List<RankedCandidate> _rankedCached(SaltDatabase db, IngredientLine line) {
   final normalized = normalizeItem(lineItemOf(line));
-  if (normalized.isEmpty || isWaterLike(normalized) || isNonFood(normalized)) {
+  if (!asksFdc(normalized)) {
     return const [];
   }
   final search = lineSearchFor(db, normalized, lineKeyOf(line));
@@ -20299,7 +20336,7 @@ Future<List<RankedCandidate>> candidatesForLine(
   bool fresh = false,
 }) async {
   final normalized = normalizeItem(lineItemOf(line));
-  if (normalized.isEmpty || isWaterLike(normalized) || isNonFood(normalized)) {
+  if (!asksFdc(normalized)) {
     return const [];
   }
   final search = lineSearchFor(

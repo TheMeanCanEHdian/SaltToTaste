@@ -446,7 +446,7 @@
       "portions": [],
       "others": 0,
       "others_lines": 0,
-      "candidates_query": "ice water",
+      "candidates_query": null,
       "candidates_name_ingredient": null,
       "candidates_cached_at": null,
       "match": {

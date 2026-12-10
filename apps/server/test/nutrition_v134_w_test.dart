@@ -112,8 +112,8 @@ String? _on(IngredientLine line, FdcFood? food) {
 
 void main() {
   test('matcherVersion 115 (v134: a rank and stored weights move)', () {
-    // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
-    expect(matcherVersion, 116);
+    // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
+    expect(matcherVersion, 117);
   });
 
   test("U37: 'country-style bread' reads the 'crusty bread' rank-as pair; "

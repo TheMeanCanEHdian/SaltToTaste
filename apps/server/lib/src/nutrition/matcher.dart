@@ -220,7 +220,11 @@ const Map<String, String> _synonyms = {
 /// v116: matcher v138 (the real-recipe known gaps) — stored weights move
 /// (twelve step-printed salts the recipe eats, fava beans shelled, canned
 /// butter beans drained), so every computed recipe reads stale at the deploy.
-const int matcherVersion = 116;
+/// v117: matcher v139 (three leftovers of the known-gaps triage) — two
+/// stored rows move (the panzanella's second step-printed salt, the
+/// oil-packed tuna on the light-tuna record), so every computed recipe reads
+/// stale at the deploy.
+const int matcherVersion = 117;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).
@@ -742,6 +746,16 @@ bool isNonFood(String normalizedItem) =>
     // filled, steamed and unwrapped, never eaten; it sat below the gate on
     // "Corn, dried (Navajo)" (167631, 0.3167). The banana-leaf class.
     normalizedItem.contains('corn husk');
+
+/// Whether the matcher asks FDC for a line of this normalized item: one with
+/// an item that is neither water-like nor equipment. The one test the
+/// candidates, the line search and the matches GET's search keys share (v139
+/// H: the GET reported an old cached search — and a dead "Search live" — for
+/// lines the matcher never searches).
+bool asksFdc(String normalizedItem) =>
+    normalizedItem.isNotEmpty &&
+    !isWaterLike(normalizedItem) &&
+    !isNonFood(normalizedItem);
 
 /// Seasoning a recipe adds "to taste": with no amount on the line it
 /// contributes nothing measurable, and FDC's search for it returns bell
@@ -1689,8 +1703,14 @@ const Map<String, (String, String)> _rankAs = {
     'bone-in chicken leg quarters',
     'chicken leg meat and skin raw',
   ),
-  // 175157 publishes a drained can (178 g) and 3 oz.
-  'oil-packed tuna': ('oil-packed tuna', 'tuna white canned in oil drained'),
+  // v139 (2026-12-10): ranked as the LIGHT tuna, 173708 (was the white,
+  // 175157): the one library line's recipe was developed with Tonnino's
+  // fillets in olive oil — yellowfin by retailer listings, and "white" is
+  // albacore alone (docs/API.md "Matcher v139" names both sources) — and
+  // 173708 publishes vitamin D and its own 'can (12.5 oz), drained'
+  // 321 g. A person may still pick 175157 (it still weighs
+  // drained: grams.dart `_drainedCanShares`).
+  'oil-packed tuna': ('oil-packed tuna', 'tuna light canned in oil drained'),
   // 171903 publishes "cup (8 fl oz)" 253 g.
   'sweetened cranberry juice': (
     'cranberries',

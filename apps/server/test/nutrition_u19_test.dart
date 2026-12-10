@@ -467,11 +467,17 @@ void main() {
       );
 
       test('a line the matcher never searches (water) answers no items and '
-          'asks nothing, even fresh: its query and cached_at as the matches '
-          'GET gives them, cached when a stored answer stands', () async {
+          'asks nothing, even fresh: its query the key its words read, '
+          'cached when a stored answer stands', () async {
         for (final position in [16]) {
           final line = await sheetLine(_stew, position);
+          expect(line['raw'], '½ cup water');
           expect(line['candidates'], isEmpty, reason: '${line['raw']}');
+          // Re-pinned v139 (H, 2026-12-10): the matches GET reports no search
+          // for a line the matcher never searches (it gave 'water' here);
+          // the line search still names the key, as before.
+          expect(line['candidates_query'], isNull);
+          expect(line['candidates_cached_at'], isNull);
           final asked = provider.asked.length;
           final (status, body) = await get(
             lineSearch(_stew, position, fresh: true),
@@ -479,9 +485,9 @@ void main() {
           expect(status, HttpStatus.ok, reason: '$body');
           expect(provider.asked.length, asked, reason: '${line['raw']}');
           expect(body['items'], isEmpty);
-          expect(body['query'], line['candidates_query']);
-          expect(body['cached_at'], line['candidates_cached_at']);
-          expect(body['cached'], line['candidates_cached_at'] != null);
+          expect(body['query'], 'water');
+          expect(body['cached_at'], isNull);
+          expect(body['cached'], isFalse);
         }
       });
 

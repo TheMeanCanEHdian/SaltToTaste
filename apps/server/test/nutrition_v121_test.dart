@@ -190,8 +190,8 @@ void main() {
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
-    // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
-    expect(matcherVersion, 116);
+    // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
+    expect(matcherVersion, 117);
   });
   group('v121 (M108: measured step salt)', skip: skipIfNoCorpus, () {
     arms();
@@ -622,7 +622,12 @@ void property() {
         // the four whose grams and basis move (pasta-alla-norcina|0,
         // shepherds-pie|2, carne-adovada|1, apple-strudel|5) (was
         // 13b5c39a…).
-        'f780df885ecb1a6b738236144950d267a220491f550f00b1fa40a5d713ff4114',
+        // RE-PIN (v139 batch, 2026-12-10, lane S (b'')): one line moves —
+        // panzanella-italian-bread-salad|2 "1.50 from step 1: ¼ teaspoon …
+        // not counted: ½ teaspoon …" → "4.51 from steps 1, 2: ¼ teaspoon +
+        // ½ teaspoon (no amount on the line)"; the list diffed line by line
+        // on both trees, nothing else (was f780df88…).
+        'ff4a07f8ac70ba968c9c16a04a9d701726639779452b3d385c9a7e20456278ee',
       );
     },
     timeout: const Timeout(Duration(minutes: 3)),

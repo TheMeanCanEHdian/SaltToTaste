@@ -390,8 +390,12 @@ const List<_Row> _oils = [
   ),
 ];
 
-/// C6b: the drained white tuna (mutant: the share dropped reads 0467|14 at
-/// 368.54).
+/// C6b: the drained tuna. RE-PIN (v139, 2026-12-10): the line's engine
+/// match is the LIGHT tuna 173708 (the recipe's own yellowfin), weighed by
+/// its OWN drained can — the same 333.84 g, unflagged; was 175157 at
+/// 620.94 kcal with the borrowed share's flag. C6b's own pin (175157's
+/// borrowed share; mutant: the share dropped reads 368.54) is now the
+/// line weighed alone on 175157 below.
 const List<_Row> _tuna = [
   // v82: 368.54 g, 685.49 kcal (weight)
   (
@@ -399,11 +403,11 @@ const List<_Row> _tuna = [
     null,
     14,
     '2 (6½-ounce) jars oil-packed tuna, drained',
-    175157,
+    173708,
     'weight',
     '333.84',
-    '620.94',
-    "2 × 184 g (printed weight) × 0.906 drained · approximate (drained weight: FDC's oil-packed light tuna can, 321 g of 12.5 oz)",
+    '661.00',
+    '2 × 184 g (printed weight) · drained (USDA can portion)',
   ),
 ];
 
@@ -567,8 +571,8 @@ void main() {
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
-    // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
-    expect(matcherVersion, 116);
+    // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
+    expect(matcherVersion, 117);
   });
 
   group('matcher v84 (batch M82) — whole recipes', skip: skipIfNoCorpus, () {
@@ -805,6 +809,21 @@ void main() {
           789890,
           '159.47',
           'from 5 ounce + 2 tablespoons all-purpose flour',
+        ),
+        // C6b (moved here in v139, 2026-12-10: the line's engine match is
+        // now 173708, above — 0467 IS recorded; this row weighs the line on
+        // the record its engine match no longer is): a person's pick of SR
+        // 175157 on 0467|14 still weighs drained, by 173708's borrowed share
+        // (the share dropped: 368.54; the pick through the handler:
+        // nutrition_v139_t_test.dart).
+        (
+          'C6b',
+          '0467-pan-bagnat-provencal-tuna-sandwich.yaml',
+          14,
+          '2 (6½-ounce) jars oil-packed tuna, drained',
+          175157,
+          '333.84',
+          "2 × 184 g (printed weight) × 0.906 drained · approximate (drained weight: FDC's oil-packed light tuna can, 321 g of 12.5 oz)",
         ),
         // C6b converse: tuna in water, no "drained" (SR 175158 recorded from
         // snapshot 29; its replay row 340.19 g, unchanged).

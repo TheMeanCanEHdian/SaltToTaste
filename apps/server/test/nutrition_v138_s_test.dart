@@ -215,11 +215,16 @@ const _neighbours = [
     '1.500 from step 6: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon $_drained',
   ),
   // Left by R-A: the juices are named only in the NEXT step.
+  // RE-PIN (v139 batch, 2026-12-10, lane S (b'')): step 2's ½ teaspoon
+  // drains into "a colander set over a bowl" and step 3 whisks the
+  // dressing "into the tomato juices" — counted (was '1.503 from step 1:
+  // ¼ teaspoon (no amount on the line) · not counted: ½ teaspoon $_drained';
+  // nutrition_v139_s_test.dart pins it).
   (
     '0047-panzanella-italian-bread-salad.yaml',
     null,
     2,
-    '1.503 from step 1: ¼ teaspoon (no amount on the line) · not counted: ½ teaspoon $_drained',
+    '4.510 from steps 1, 2: ¼ teaspoon + ½ teaspoon (no amount on the line)',
   ),
   // M1 keeps the true losses decided at their OWN mention.
   (

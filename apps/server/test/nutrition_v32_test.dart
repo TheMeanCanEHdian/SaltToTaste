@@ -197,14 +197,18 @@ const List<(String, int, String, int?, String?, String, String?)> _rows = [
   // RE-PIN (M82 batch, v84, C6b): SR 175157 publishes no sized drained
   // portion, so the jars keep SR 173708's drained share (321 g of 12.5 oz,
   // 0.906): was 368.54, '2 × 184 g (printed weight)' (the v84 replay's row).
+  // RE-PIN (v139, 2026-12-10): the rule ranks as the LIGHT tuna (the
+  // recipe's own yellowfin) — 173708 weighs by its OWN drained can, the
+  // same 333.84 g, unflagged: was 175157 with the borrowed share's flag
+  // (the 175157 pick keeps it: nutrition_v139_t_test.dart).
   (
     '0467-pan-bagnat-provencal-tuna-sandwich.yaml',
     14,
     '2 (6½-ounce) jars oil-packed tuna, drained',
-    175157,
+    173708,
     '333.84',
     'counted',
-    "2 × 184 g (printed weight) × 0.906 drained · approximate (drained weight: FDC's oil-packed light tuna can, 321 g of 12.5 oz)",
+    '2 × 184 g (printed weight) · drained (USDA can portion)',
   ),
   (
     '0553-pad-thai.yaml',

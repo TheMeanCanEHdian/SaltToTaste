@@ -136,7 +136,8 @@ Map<String, Object?> nutritionBody(
 /// Run 095 U19 + U20: with [line] — a recipe (or section) as the matches
 /// GET reads it, and a line's position in it — [query] is not read: the
 /// answer is the line's own ([candidatesForLine] on its [weighedLine], in
-/// its recipe): the cache key the line reads (the GET's `candidates_query`),
+/// its recipe): the cache key the line reads (the GET's `candidates_query`
+/// on a line that [asksFdc] — since v139, 2026-12-10, null on the others),
 /// ranked with the line's own flags, and `fresh` replaces THAT row. No line
 /// at the position: 404, as the PUT says it ([_lineSeen]).
 Future<Map<String, Object?>> foodSearchBody(
@@ -177,7 +178,9 @@ Future<Map<String, Object?>> foodSearchBody(
 /// list and the cache line the matches GET gives that line. A line the
 /// engine never asks FDC for (no item, water-like, not a food) answers no
 /// items and spends no request: nothing is live, so `cached` says whether a
-/// stored answer stands.
+/// stored answer stands (since v139, 2026-12-10, H: the matches GET reports
+/// null keys for such a line — [asksFdc] — while this body still names the
+/// key its words read).
 Future<Map<String, Object?>> _lineSearchBody(
   SaltDatabase db,
   NutritionProvider provider,
@@ -188,15 +191,12 @@ Future<Map<String, Object?>> _lineSearchBody(
   final line = _lineSeen(nutritionLines(recipe), position, null);
   final weighed = weighedLine(recipe, line);
   final normalized = normalizeItem(lineItemOf(weighed));
-  // The matches GET's `candidates_query` for this line.
+  // The matches GET's `candidates_query` for this line (when it [asksFdc]).
   final key = lineKeyOf(line).isEmpty
       ? null
       : lineSearchFor(db, normalized, lineKeyOf(weighed)).answer;
   final before = key == null ? null : db.fdcSearchCacheEntry(key);
-  final asks =
-      normalized.isNotEmpty &&
-      !isWaterLike(normalized) &&
-      !isNonFood(normalized);
+  final asks = asksFdc(normalized);
   final ranked = await candidatesForLine(
     db,
     provider,
@@ -397,14 +397,13 @@ Future<Map<String, Object?>> matchesBody(
     // The weighed line's key, as the compute reads it: a plus line's own
     // key ("crispy onion") would miss the answer its eaten plural item
     // reads through the sibling key ('onion' for "reserved onions") and
-    // report "onions", uncached (Run 049).
-    final search = itemKey.isEmpty
+    // report "onions", uncached (Run 049). v139 (H): none for a line the
+    // matcher never searches ([asksFdc]) — an old cached answer on it read
+    // as a search a "Search live" could refresh, and the press did nothing.
+    final normalized = normalizeItem(lineItemOf(weighed));
+    final search = itemKey.isEmpty || !asksFdc(normalized)
         ? null
-        : lineSearchFor(
-            db,
-            normalizeItem(lineItemOf(weighed)),
-            lineKeyOf(weighed),
-          );
+        : lineSearchFor(db, normalized, lineKeyOf(weighed));
     final query = search?.answer;
     // The picked record's USDA portions, from the cache alone (a search hit
     // stand-in has none): what the fix sheet's amount block offers. (`line:`
@@ -482,7 +481,9 @@ Future<Map<String, Object?>> matchesBody(
       // The words FDC is asked for this line's candidates (after the
       // matcher's rewrites — "spices pepper black" for a pepper line), and
       // when it was last asked (the search cache never expires); null when
-      // the line has nothing searchable / was never asked.
+      // the line has nothing searchable / was never asked — since v139
+      // (2026-12-10, H) also on a line the matcher never searches (water-
+      // like, not a food), whatever an old cache entry holds; null all three.
       'candidates_query': query,
       // False when the answer holds no record of the food at all — a list
       // that is hopeless, not mis-ranked; null when never searched.

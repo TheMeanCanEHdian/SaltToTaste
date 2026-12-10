@@ -2890,7 +2890,11 @@ longer B stays one, list or not: "chicken or beef or vegetable broth" is
 never a whole chicken), or the singular
 `pork tenderloin` whose cached answer a "pork tenderloins" line reads (a
 line the rewrites changed never reads its singular form's answer); null
-when the line has nothing searchable; since matcher v14 (checkpoint 8; v17
+when the line has nothing searchable (since v139, 2026-12-10: also on a
+line the matcher never searches, water-like or not a food, whatever an
+old cache entry holds for its words; `candidates_name_ingredient` and
+`candidates_cached_at` are then null too, so no "Search live" is offered
+for a search that can only answer nothing); since matcher v14 (checkpoint 8; v17
 today) it rewrites,
 each to a cached answer whose top record is the named one: `thick-cut
 bacon` → `pork cured bacon unprepared`; `cilantro leaves and stems` and
@@ -3100,7 +3104,16 @@ v32 (the live step) also `chicken leg quarters`, `bone-in chicken leg quarters`
 refuse yield published — leg 344 g, drumstick 111 g, thigh 185 g, back
 49 g — so the printed gross weight, labelled approximate); `oil-packed
 tuna` → `tuna white canned in oil drained` (175157; "2 (6½-ounce) jars"
-stays the printed 368.54 g); `sweetened cranberry juice` (reads
+stays the printed 368.54 g — since v84, C6b: 333.84 g, the drained share)
+(since v139, 2026-12-10: → `tuna light canned
+in oil drained`, SR 173708 "Fish, tuna, light, canned in oil, drained
+solids" — the recipe's own fish, Tonnino's fillets in olive oil, is
+yellowfin by retailer listings ("Matcher v139"), so not white tuna, and
+the record publishes vitamin D; the jars weigh
+333.84 g by 173708's own 'can (12.5 oz), drained' 321 g, unflagged, and
+pan-bagnat's label reads 732.94 → 742.96 kcal a serving, vitamin D 0.88 →
+6.47 µg, sodium 1,550.99 → 1,567.68 mg; 175157 stays offered and a pick
+of it still weighs drained, C6b below); `sweetened cranberry juice` (reads
 `cranberries`) → `cranberry juice cocktail bottled` (171903, `cup (8 fl
 oz)` 253 g); `dried onions` (reads `onions`) → `onions dehydrated flakes`
 (170002, tbsp 5 g); `jarred pimentos` → `pimento canned` (168559, cup
@@ -5612,6 +5625,135 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v139 (three leftovers of the 2026-12-09 triage that need no ruling
+from the owner — S: the last of the twelve eaten step-printed salt amounts the
+v138 triage named is counted; T: the `oil-packed tuna` line ranks as light
+tuna in oil; H: the matches GET reports no cached search for a line the
+matcher never searches, so its dead "Search live" is gone. matcherVersion 116
+→ 117: 2 stored rows and 2 labels move; seven contract goldens move (nine
+`candidates_query` values → null); no app file, no migration, no new string,
+no FDC request, no salt_shared lib file, no new package; NOT deployed).** THE
+RULINGS: all by the orchestrator under the standing matcher authorization of
+2026-10-07 — what the triage of 2026-12-09 left that needs no ruling. Two
+facts come from outside the repository, both read by the orchestrator on
+2026-12-10: Tonnino's tuna fillets in olive oil are yellowfin (retailer
+listings), and the US standard of identity for canned tuna keeps "white" for
+albacore (21 CFR 161.190, the 2012 edition), so a yellowfin fillet is not
+white tuna. WHERE EACH RULE IS WRITTEN: S — the notes dated 2026-12-10 in
+"Matcher v121" (the `_lostSaltPrint` arms), "Matcher v131" and "Matcher v138",
+beside each sentence that named the panzanella print; T — the note in the
+matcher v32 rewrite list, the one in "Matcher v93" (Q7 (ii)) and the one at
+C6b; H — the matches GET's `candidates_query` / `candidates_cached_at`
+descriptions and the line search's `query` sentence.
+
+- **S — the last eaten step-printed salt (KNOWN-GAPS "v131", the panzanella
+  line).** `_lostSaltPrint`'s arm (b) drops a print when the rest of its step
+  drains. (b'') It is also off when the drained liquid is CAUGHT and then
+  USED, both halves: the rest of the step drains over a bowl (`_saltCaught`:
+  "set over", an optional "a" or "the", at most one more word, "bowl"), and a
+  later sentence names the "juices" of a food the print's own sentence names
+  (`_saltJuices`: the one or two words before "juices" must name a line head
+  that the print's sentence names too; salt, water and pepper are no food's).
+  Each half is a table look-up built once per recipe (RULE C).
+  panzanella-italian-bread-salad|2: step 2 tosses the tomatoes with ½ teaspoon
+  salt and drains them in "a colander set over a bowl", step 3 whisks the
+  dressing "into the tomato juices", step 4 adds the tomatoes — the row is
+  1.50 → 4.51 g on 173468 (1.5033 → 4.5100; basis "from steps 1, 2: ¼ teaspoon
+  + ½ teaspoon (no amount on the line)"), and the label reads sodium 849.66 →
+  1,140.99 mg a serving (4 servings); the salt record's own trace minerals
+  move the calcium, magnesium and potassium lines by less than 0.2 mg a
+  serving (iron only in the unrounded totals), energy stays 574.33 kcal. THE
+  CLASS: the lane's probe over the recipes and sections of all 1,342 labels
+  counts 364 seasoning-salt step prints, arm (b) firing on 71 (the lane's
+  count, not re-counted by its verifier); exactly one flips. The lane's
+  verifier compared, with its own probe, every salt line of every corpus
+  recipe and section on the two trees: one line differs, this one. Neighbours
+  that do not move: mediterranean-chopped-salad|2, crispy-potato-latkes|2 and
+  the cabbage's ½ teaspoon of chinese-pork-dumplings|3 stay dropped (a salted
+  vegetable whose salted water no step keeps — the unrinsed-draw question is
+  the owner's); cherry-tomato-salad-with-feta-and-olives|2 stays counted
+  (v138). The person path: a pick of 173468 on the line, then a Confirm, then
+  a Recompute job keeps 4.51 g at every step (the gate's probe). STATED, NOT
+  BUILT: a drain caught under other words ("set in a bowl", "placed over a
+  bowl"), and caught juices a later step discards — no library recipe has
+  either with juices used later (docs/KNOWN-GAPS.md section 2); a caught
+  liquid the steps call "liquid" and keep a part of
+  (cuban-style-black-beans-and-rice|0) is the partly-kept question, the
+  owner's.
+- **T — `oil-packed tuna` ranks as light tuna in oil.** The rewrite keeps
+  reading the cached `oil-packed tuna` answer and ranks it as `tuna light
+  canned in oil drained` (was `tuna white …`). One library line reads it,
+  pan-bagnat-provencal-tuna-sandwich|14 "2 (6½-ounce) jars oil-packed tuna,
+  drained", and its recipe says "We developed this recipe with Tonnino Tuna
+  Fillets in Olive Oil": yellowfin, so not white tuna (the two outside facts
+  above). The line moves from SR 175157 to SR 173708 "Fish, tuna, light,
+  canned in oil, drained solids", at the same 333.84 g — now by 173708's own
+  'can (12.5 oz), drained' 321 g (basis "2 × 184 g (printed weight) · drained
+  (USDA can portion)", the existing string), no longer by a share borrowed
+  from it and flagged approximate. 173708 publishes vitamin D (6.7 µg / 100
+  g); 175157 publishes none. The label, a serving (4 servings): energy 732.94
+  → 742.96 kcal, vitamin D 0.88 → 6.47 µg, sodium 1,550.99 → 1,567.68 mg; the
+  lane measured protein 37.93 → 40.10 g and potassium 615.31 → 510.15 mg with
+  it. The ranked list for the line is 173708 0.95, 174227 0.92, 175157 0.687,
+  171987 0.662 (the lane's measure): 175157 is still offered, and a person's
+  pick of it still weighs 333.84 g by the borrowed share (`_drainedCanShares`,
+  kept; the gate's probe: 732.94 kcal again, kept through a compute). No other
+  tuna line moves (classic-tuna-salad|0 on 175158; the two tuna-steak lines on
+  2706308). NOT CLAIMED: that every oil-packed tuna is yellowfin — the choice
+  rests on this one recipe's own note.
+- **H — no cached search for a line the matcher never searches (KNOWN-GAPS
+  "v137 (U19)").** The matches GET — the recipe's, a section's and the body a
+  match PUT returns, one function — reports `candidates_query`,
+  `candidates_name_ingredient` and `candidates_cached_at` all null for a line
+  the matcher never asks USDA about: no item, water-like, or not a food. One
+  predicate, `asksFdc` (matcher.dart), is now shared by the GET and by the
+  three places that each held a copy of it (the line search and the two
+  candidate readers). Before, an old cache entry for such a line's words (the
+  triage found them fetched 2026-09-26) made the app draw the cached-search
+  line with a "Search live" whose press could only answer nothing; with the
+  keys null the panel shows "No other cached matches for this line." and the
+  search box, as on any line never searched. THE CLASS (the lane's measure
+  through `matchesBody` on a copy of the library as v138 computes it, every
+  recipe and section, 1,878 bodies; rebuilt by its verifier to the same
+  counts): 483 lines in 407 recipes go from a non-null key to null — 421
+  water-like, 62 not a food, 0 with no item. 61 of them, in 50 recipes,
+  carried a fetch time: the dead button (60 not a food — wood chips,
+  disposable aluminum pans, cheesecloth, skewers, corn husks — and one
+  `filtered water`). On every line of the class the candidates list was
+  already empty; no other key of any body moves. The line search (`GET
+  /api/v1/nutrition/search` with a line) answers as before — no items, the key
+  the words read and whether an entry stands — so on these lines it and the
+  GET no longer name the same key. No stored row moves. CONTRACT GOLDENS:
+  seven shared fixtures hold a line of the class (six water-like lines, wood
+  chips, a disposable roasting pan, a plastic oven bag): nine
+  `candidates_query` values → null, regenerated by the server's contract test.
+- **THE GATE (the orchestrator's, on the three lanes merged).** The version
+  bump re-pins four staleness hashes; with 116 put back on the merged tree
+  only the version pin fails, so the lanes move none of them. The cache-only
+  replay, both orders, against the v138 reference: 2 rows
+  (panzanella-italian-bread-salad|2's grams;
+  pan-bagnat-provencal-tuna-sandwich|14's record, + 40.1 kcal on the batch)
+  and their 2 labels; sections, calls (0), notes and buckets identical; digest
+  768212.7 | 1881426.8 → 768222.72 | 1881429.8 over 1,342 labels. A probe
+  through the shipped write paths on copies of both libraries (0 requests): a
+  Recompute job on each recipe of the v138 library gives the replay's rows;
+  the picks and Confirms above; tamales' "20 large dried corn husks" and "1½
+  cups boiling water" report the three keys null, and the husk line's stay
+  null after a person picks a food on it. Six mutants of the orchestrator's
+  own — each half of (b''), the rank words, the borrowed share, the GET's
+  guard narrowed and removed — each die by a value. The three suites on the
+  merged tree: server 4,513 passed and 4 skipped, salt_shared 317 passed, app
+  773 passed and 2 failed — the two tests of logs_tab_narrow_test.dart that
+  fail under the local Flutter 3.50.1 (CI, on Flutter 3.44.3, was green on
+  f773ec6; the batch changes no app file). The corpus-free load of the 41
+  changed server test files: 166 passed, 833 skipped, none failed. NOT RUN:
+  the person sweeps of tool/replay/person_sweeps (plan rows and picks: the
+  batch changes no plan or pick code). Each lane was built by a fixer and
+  checked by a verifier that applied the lane's patch to a tree of its own and
+  ran there a replay of the tip, a probe of its own and a mutant of its own
+  (three PASS; their notes are corrected here or are lines of
+  docs/KNOWN-GAPS.md).
+
 **Matcher v138 (seven real-recipe lines of docs/KNOWN-GAPS.md built in four
 lanes — S: twelve step-printed salts the recipe eats are counted; G: fava
 beans weighed shelled, canned butter beans weighed drained; P: a person's pick
@@ -5696,7 +5838,9 @@ note; B — `GET /healthz`, "Serving & deployment behavior", `POST
     a stated PART of (six recipes); the shrimp's marinade teaspoon; salt
     that draws water from vegetables drained but not rinsed, and salt on
     skin discarded later; the ribs' rub; panzanella-italian-bread-salad|2's
-    ½ teaspoon (the juices are named only in the next step).
+    ½ teaspoon (the juices are named only in the next step) (since v139,
+    2026-12-10: counted — (b''), the drain is caught over a bowl and step 3
+    uses "the tomato juices": 1.50 → 4.51 g).
 - **G1 — fava beans in the pod are weighed shelled.** `produceYields` gains
   the in-pod record 168574: a weight whose tail says "shelled" counts × 0.34
   (USDA AH-102 item 407, "broadbeans, raw → shelled beans 34 % (31–36)", the
@@ -5917,7 +6061,8 @@ at every sentence that stated the v132 limit.
   Z2, a test gap, measured again by the gate: with the pick rule and the kosher
   gate both broken the server suite without the corpus still passes, +1,743
   ~2,618).
-- **Stated limits:** docs/KNOWN-GAPS.md, the ten lines marked "v137"; its
+- **Stated limits:** docs/KNOWN-GAPS.md, the ten lines marked "v137" (since
+  v139, 2026-12-10: nine — the dead "Search live" line is closed); its
   "v132" readers line is reworded (a person's act re-reads them; a compute
   alone does not).
 
@@ -7815,7 +7960,9 @@ This section cites symbols, never a line number.)**
   pinto-beanbeet-burgers|0, mujaddara-rice-and-lentils-with-crispy-onions|5,
   pasta-with-pesto-potatoes-and-green-beans|3 — never counted (since v138, 2026-12-09: 
   eleven are counted — eight by R-A, pinto, mujaddara and the pesto by M1;
-  panzanella-italian-bread-salad|2's "½ teaspoon" alone stays dropped); a coat
+  panzanella-italian-bread-salad|2's "½ teaspoon" alone stays dropped)
+  (since v139, 2026-12-10: all twelve are counted — panzanella|2's ½
+  teaspoon by (b''), 4.51 g); a coat
   station or a bowl batter (chicken-katsu-crispy-pan-fried-chicken-cutlets|2,
   almond-crusted-chicken-with-wilted-spinach-salad|1); the line's own medium
   (v121's synthesized "Table salt, for brining").
@@ -13321,7 +13468,12 @@ counts — never a line number.)**
   water|liquid" from S to it; (b) is off when R reserves the liquid WHOLE,
   no amount, and nothing from that reserve on pours off or discards the
   remainder; (e') fires only when S itself names a liquid; each a table
-  look-up — see the Matcher v138 block.)
+  look-up — see the Matcher v138 block.) (since v139, 2026-12-10: (b'') (b)
+  is also off when the drain's liquid is caught and then used — R drains
+  over a bowl ("a colander set over a bowl", `_saltCaught`) AND a later
+  sentence uses the juices of a food S names ("into the tomato juices",
+  `_saltJuices`); both halves, each a table look-up: only
+  panzanella-italian-bread-salad|2 moves.)
 - **The basis (Q5 — new wording a person reads; APPROVED by the owner on
   2026-11-19 as built, by mockup: `docs/mockups/v121-removed-copy.html`,
   string 2).**
@@ -13435,7 +13587,8 @@ counts — never a line number.)**
   4.51, apple-strudel|5 0.75 of 1.50 — 36.80 g (since v138, 2026-12-09: all but
   panzanella-italian-bread-salad|2 are counted by R-A: pho 12.03 g, bisque
   9.00, carne adovada 12.00, the dumplings' filling print 3.01, strudel
-  1.50); (ii) closer 1's WHOLE-LINE
+  1.50) (since v139, 2026-12-10: panzanella-italian-bread-salad|2 too, 4.51
+  g, by (b'')); (ii) closer 1's WHOLE-LINE
   medium refusal kept as built: 43 of the 85 refused rows hold eaten prints
   (about 156.58 g by one reader's estimate, never adjudicated), and
   `_lostSaltPrint` alone would over-count 21 of them (brines) — a per-print
@@ -21165,7 +21318,9 @@ zero requests; replayed on snapshot 30 against the v92 rows, both orders
 byte-identical, the four keys reverted alone reproducing v92 byte for
 byte, calls 0).** Q7 (ii), the drained white tuna (pan-bagnat|14 at SR
 173708's drained share, 333.84 g), already shipped in v84 (batch M82, C6b)
-and is not part of this batch.
+and is not part of this batch. (Since v139, 2026-12-10: pan-bagnat|14's
+engine match is 173708 itself, 333.84 g by its own drained can; the
+borrowed share serves a pick of 175157.)
 - **The rule (`_rankAs` + `approximationRecords`, matcher.dart — two table
   entries each).** FDC holds no doubanjiang: the lines' own cached answers
   ('asian broad bean chili paste', 'asian broad-bean chili paste' — the
@@ -22377,6 +22532,15 @@ standing authorization:
   drained' 321 g of 354.37 g (0.906), flagged "approximate (drained weight:
   FDC's oil-packed light tuna can, 321 g of 12.5 oz)":
   pan-bagnat-provencal-tuna-sandwich|14 368.54 → 333.84 g, −64.55.
+  (Since v139, 2026-12-10: that line's engine match is 173708 — the
+  recipe's Tonnino fillets are yellowfin by retailer listings ("Matcher
+  v139"), so not white tuna, and 173708 publishes vitamin D
+  (6.7 µg / 100 g; 175157 none) — weighed by its own drained can, the same
+  333.84 g, basis "2 × 184 g (printed weight) · drained (USDA can
+  portion)", 661.00 kcal for the row; the entry stays for a person's pick
+  of 175157, which still reads 333.84 g with this flag — pinned in
+  nutrition_v84_test.dart's lines weighed alone and through the handler in
+  nutrition_v139_t_test.dart.)
 REACH (the replay): ROW +4,023.73, RECIPE ENERGY +3,789.78 over 424
 recipes (the brief's ≈ +3,602.42 over ≈ 418; +187.36 = the consequence
 rows below +184.41, K-8's three unmoved rows +4.26 — the brief's model
@@ -24791,8 +24955,10 @@ one portion fills, and lists the rest for reference),
 `candidates_name_ingredient` (false when FDC's WHOLE cached answer — not
 just the candidates shown — holds no record naming the ingredient, or the
 answer was empty: the list is hopeless, not mis-ranked; null when FDC was
-never asked), `candidates_cached_at` (when FDC was last asked them, null
-if never — the search cache never expires on its own; the admin LINE
+never asked — or, since v139 (2026-12-10), never is: a line the matcher
+never searches), `candidates_cached_at` (when FDC was last asked them, null
+if never — since v139 also on a line the matcher never searches, an old
+cache entry for its words notwithstanding — the search cache never expires on its own; the admin LINE
 search's `fresh=true` replaces it — 2026-12-04, Run 095 U19: a typed term's
 `fresh=true` replaces it only when the term keys to the line's own answer),
 `item` (the parsed ingredient item VERBATIM — it can carry
@@ -25699,7 +25865,8 @@ A LINE's own search (2026-12-04, Run 095 U19 + U20): `recipe` + `position`
 line, and `q` is then neither required nor read. The answer is the line's
 own — what `GET …/nutrition/matches` lists as its `candidates`: the cache
 row the line reads (`query` = its `candidates_query`, `cached_at` = its
-`candidates_cached_at`), ranked with the line's own flags (canned,
+`candidates_cached_at` — on a line the matcher searches; since v139,
+2026-12-10, not on the others: below), ranked with the line's own flags (canned,
 skin-on, skinless, unbleached, the fresh-over-cured, lean-and-fat and
 trim moves) in its recipe; `fresh=true` replaces THAT row (the no-hits
 rule above holds). Before it, the app's "Search live" sent the row's
@@ -25708,7 +25875,10 @@ the term asked `wine dessert dry` and replaced that row, never the line's)
 and ranked with no flags (`¼ cup unbleached all-purpose flour` led with the
 bleached record). A line the matcher never searches (no item, water-like,
 not a food) answers `items: []` and spends no request, its `query` and
-`cached_at` as the matches GET gives them (`query` null for no item) and
+`cached_at` the cache key its words read and that entry's fetch time
+(`query` null for no item; since v139, 2026-12-10: the matches GET gives
+null for all three of its keys on such a line, so wherever the line's words
+read a key the two no longer agree) and
 `cached` true when a stored answer stands. `404` for an unknown recipe or
 section (`recipe not found: …`, `No section with that title.`) or a
 position past the last line (`No ingredient line at position N.`), `422`

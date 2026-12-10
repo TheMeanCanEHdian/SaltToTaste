@@ -52,8 +52,8 @@ const _curry = '0548-thai-green-curry-with-chicken-broccoli-and-mushrooms.yaml';
 void main() {
   test('matcherVersion 115 (PG1 bumped nothing; v134 did)', () {
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
-    // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
-    expect(matcherVersion, 116);
+    // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
+    expect(matcherVersion, 117);
   });
   group(
     'v133 (PG1: a pick keeps the weight the recipe prints)',
