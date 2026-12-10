@@ -56,7 +56,8 @@ void main() {
   test('matcherVersion 115', () {
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
-    expect(matcherVersion, 115);
+    // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
+    expect(matcherVersion, 116);
   });
   synthesized();
   group(
@@ -213,11 +214,15 @@ const _moved = [
     2.2499903685000002,
     'from step 2: ½ teaspoon + ¼ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food',
   ),
+  // RE-PIN (v138 batch, 2026-12-09, R-A (a')): the 1⅛ teaspoons go into the pork's
+  // soda water, which nothing drains — the later drain is the pasta's
+  // (was 0.37499839475, "from step 5: ⅛ teaspoon … not counted: 1⅛
+  // teaspoons + 2 tablespoons …").
   (
     '0345-pasta-alla-norcina.yaml',
     0,
-    0.37499839475,
-    'from step 5: ⅛ teaspoon (no amount on the line) · not counted: 1⅛ teaspoons + 2 tablespoons the steps drain off or discard',
+    3.7499839474999996,
+    'from steps 1, 5: 1⅛ teaspoons + ⅛ teaspoon (no amount on the line) · not counted: 2 tablespoons the steps drain off or discard',
   ),
   (
     '0327-pasta-caprese.yaml',
@@ -273,11 +278,15 @@ const _moved = [
     0.7516603,
     'from step 3: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons the steps leave out of the food',
   ),
+  // RE-PIN (v138 batch, 2026-12-09, R-A (a')): the beef's 1 teaspoon (with 2 tablespoons
+  // water and soda) is eaten — the later drain is the potatoes' (was
+  // 3.0066412, "from step 3: ½ teaspoon … not counted: 1 teaspoon + 1
+  // tablespoon …").
   (
     '0094-shepherds-pie.yaml',
     2,
-    3.0066412,
-    'from step 3: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon + 1 tablespoon the steps drain off or discard',
+    9.019923599999998,
+    'from steps 1, 3: 1 teaspoon + ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
   ),
   (
     '0322-spaghetti-al-limone-spaghetti-with-lemon-and-olive-oil.yaml',
@@ -327,7 +336,9 @@ const _recs = [
   ('complete', 9, 9, 1311.8, 1314.8),
   ('complete', 17, 17, 3626.1, 3635.1),
   ('complete', 3, 3, 793.8, 796.0),
-  ('complete', 15, 15, 1308.8, 1309.1),
+  // RE-PIN (v138 batch, 2026-12-09, R-A (a')): norcina's 1⅛ teaspoons
+  // counted — + 3.4 g (was 1309.1).
+  ('complete', 15, 15, 1308.8, 1312.5),
   ('complete', 10, 10, 1487.4, 1490.4),
   ('complete', 8, 8, 619.0, 626.5),
   ('complete', 15, 15, 1742.1, 1745.1),
@@ -337,7 +348,9 @@ const _recs = [
   ('complete', 11, 11, 701.5, 707.5),
   ('complete', 20, 20, 2114.3, 2115.8),
   ('complete', 9, 9, 958.7, 959.5),
-  ('complete', 22, 22, 2600.1, 2603.1),
+  // RE-PIN (v138 batch, 2026-12-09, R-A (a')): shepherd's pie's 1
+  // teaspoon counted — + 6.1 g (was 2603.1).
+  ('complete', 22, 22, 2600.1, 2609.2),
   ('complete', 8, 8, 691.5, 694.6),
   ('complete', 9, 9, 1164.5, 1166.0),
   ('complete', 18, 18, 3073.7, 3076.7),
@@ -488,6 +501,10 @@ const _rule17 = [
       ),
     ],
   ),
+  // RE-PIN (v138 batch, 2026-12-09, M1): the print is read at its own mention — the
+  // line is measured, so a pick of 173468 weighs the eaten print and
+  // the Confirm stores it `density` (was the pick's null and the
+  // Confirm's 0 g `unmeasured`, KNOWN-GAPS L16).
   (
     '0315-pinto-beanbeet-burgers.yaml',
     0,
@@ -501,11 +518,11 @@ const _rule17 = [
         9.019923599999998,
       ),
       (
+        9.019923599999998,
+        9.019923599999998,
+        'density',
         null,
-        0.0,
-        'unmeasured',
-        null,
-        'no amount on the line — counted as 0 g',
+        'from step 2: 1½ teaspoons (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard',
         9.019923599999998,
       ),
     ],
@@ -532,6 +549,10 @@ const _rule17 = [
       ),
     ],
   ),
+  // RE-PIN (v138 batch, 2026-12-09, M1): the print is read at its own mention — the
+  // line is measured, so a pick of 173468 weighs the eaten print and
+  // the Confirm stores it `density` (was the pick's null and the
+  // Confirm's 0 g `unmeasured`, KNOWN-GAPS L16).
   (
     '0336-pasta-with-pesto-potatoes-and-green-beans.yaml',
     3,
@@ -545,11 +566,11 @@ const _rule17 = [
         21.0465372,
       ),
       (
+        3.0066412,
+        3.0066412,
+        'density',
         null,
-        0.0,
-        'unmeasured',
-        null,
-        'no amount on the line — counted as 0 g',
+        'from step 4: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon + ¼ teaspoon the steps drain off or discard',
         21.0465372,
       ),
     ],
@@ -664,6 +685,10 @@ const _rule17 = [
       ),
     ],
   ),
+  // RE-PIN (v138 batch, 2026-12-09, M1): the print is read at its own mention — the
+  // line is measured, so a pick of 173468 weighs the eaten print and
+  // the Confirm stores it `density` (was the pick's null and the
+  // Confirm's 0 g `unmeasured`, KNOWN-GAPS L16).
   (
     '0711-mujaddara-rice-and-lentils-with-crispy-onions.yaml',
     5,
@@ -677,11 +702,11 @@ const _rule17 = [
         6.0132824,
       ),
       (
+        6.0132824,
+        6.0132824,
+        'density',
         null,
-        0.0,
-        'unmeasured',
-        null,
-        'no amount on the line — counted as 0 g',
+        'from step 4: 1 teaspoon (no amount on the line) · not counted: 1 teaspoon the steps drain off or discard',
         6.0132824,
       ),
     ],
@@ -761,11 +786,14 @@ const _v121 = [
     1.5033206,
     'from step 4: ¼ teaspoon (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard',
   ),
+  // RE-PIN (v138 batch, 2026-12-09, R-A (e')): the pork's dry 1 tablespoon names no
+  // liquid — the discarded soak is the chiles' — counted (was 2.999987158,
+  // "from step 3: 1 teaspoon … not counted: 1 tablespoon …").
   (
     '0494-braised-new-mexicostyle-pork-in-red-chile-sauce-carne-adovada.yaml',
     1,
-    2.999987158,
-    'from step 3: 1 teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    11.999972978,
+    'from steps 1, 3: 1 tablespoon + 1 teaspoon (no amount on the line)',
   ),
   (
     '0554-shrimp-pad-thai.yaml',
@@ -791,11 +819,14 @@ const _v121 = [
     2.999987158,
     'from step 2: 1 teaspoon (no amount on the line) · not counted: ⅓ cup the steps drain off or discard',
   ),
+  // RE-PIN (v138 batch, 2026-12-09, R-A (b')): step 1 drains the apples "reserving
+  // liquid" whole and brushes it on — counted (was 0.7516603, "from step 2:
+  // ⅛ teaspoon … not counted: ⅛ teaspoon …").
   (
     '0956-apple-strudel.yaml',
     5,
-    0.7516603,
-    'from step 2: ⅛ teaspoon (no amount on the line) · not counted: ⅛ teaspoon the steps drain off or discard',
+    1.5033206,
+    'from steps 1, 2: ⅛ teaspoon + ⅛ teaspoon (no amount on the line)',
   ),
   (
     '1093-vegan-baja-style-cauliflower-tacos.yaml',
@@ -920,11 +951,40 @@ const _j = [
   ),
 ];
 
+/// RE-PIN (v138 batch, 2026-12-09, M1): the rows of [_rule17] a print read at its OWN
+/// mention measures — file → the eaten print's grams (each step's text:
+/// pinto's step 2 "1½ teaspoons salt … pulse" in the food processor; the
+/// pesto's step 4 "½ teaspoon salt"; mujaddara's step 4 "1 teaspoon salt
+/// … until all liquid is absorbed").
+const _m1Grams = {
+  '0315-pinto-beanbeet-burgers.yaml': 9.019923599999998,
+  '0336-pasta-with-pesto-potatoes-and-green-beans.yaml': 3.0066412,
+  '0711-mujaddara-rice-and-lentils-with-crispy-onions.yaml': 6.0132824,
+};
+
+/// RE-PIN (v138 batch, 2026-12-09, M1): the prints (c)'s amount-keyed
+/// [_mediumOf] gives a medium while the engine, reading the print at its
+/// own mention, counts it — pinto's step-2 "1½ teaspoons" (the bulgur
+/// water's "½ teaspoon" share), the pesto's step-4 "½ teaspoon" (the bean
+/// water's "¼ teaspoon" share), mujaddara's step-4 "1 teaspoon" (step 2's
+/// lentil-water "1 teaspoon" group).
+const _ownMention = {
+  '0315-pinto-beanbeet-burgers.yaml atk-tv-2023-0315-pinto-beanbeet-burgers|0 1½ teaspoons',
+  '0336-pasta-with-pesto-potatoes-and-green-beans.yaml atk-tv-2023-0336-pasta-with-pesto-potatoes-and-green-beans|3 ½ teaspoon',
+  '0711-mujaddara-rice-and-lentils-with-crispy-onions.yaml atk-tv-2023-0711-mujaddara-rice-and-lentils-with-crispy-onions|5 1 teaspoon',
+};
+
 /// (c)'s counts over the corpus (measured): the amount-less seasoning salt
 /// lines, those measured, those weighed, those weighed with a clause, of
 /// them with the left-out tail, the lines whose every print is dropped,
 /// and the prints a medium takes on a weighed line.
-const _census = (600, 201, 203, 53, 8, 71, 38);
+// RE-PIN (v138 batch, 2026-12-09, R-A + M1): eight more lines measured and
+// weighed (pho, bisque, cherry tomato, linguine, dumplings — R-A; pinto,
+// pesto, mujaddara — M1), three more with a clause (five gain one, carne
+// and strudel lose theirs), eight fewer all-dropped, four more medium
+// prints on a weighed line (measured; which four NOT CHECKED) (was (600,
+// 201, 203, 53, 8, 71, 38)).
+const _census = (600, 209, 211, 56, 8, 63, 42);
 
 /// The 36 recipes' kcal a serving on these fixtures — the same on 8e86d7a
 /// (measured).
@@ -1002,10 +1062,15 @@ const _queue = (11, 11, 1, 6);
 
 /// The distinct-amount cap shape's counts (measured; the prep critic's
 /// figures).
+// RE-PIN (v138 batch, 2026-12-09, M1): a print line reads its own mention
+// alone (`memo:printMentions` 1, once) — no group, share or `_ownsOf`:
+// lineMentions 80640 → 2 (the real line's own), memo:firstOwn 161276,
+// memo:firstShare 1 and memo:shares 1 gone; mentionVisits unchanged; on
+// the compute and the GET.
 const _capCompute =
-    '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":80640,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:firstOwn":161276,"memo:firstShare":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:says":2,"memo:shares":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
+    '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:says":2,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
 const _capGet =
-    '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":80640,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:firstOwn":161276,"memo:firstShare":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:says":2,"memo:scrapedOff":1,"memo:shares":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
+    '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:says":2,"memo:scrapedOff":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
 const _capRow = '173468 auto 396.8766';
 
 Future<(SaltDatabase, Recipe)> _computed(String file) async {
@@ -1421,10 +1486,15 @@ void conditions() {
     expect(_mediumOf(r, '1 teaspoon', salt), isNull);
     expect(_mediumOf(r, '1 tablespoon', salt), DiscardedMedium.cookingWater);
     final g = stepAmountGrams(r, line, await _fx.food(173468), n)!;
+    // RE-PIN (v138 batch, 2026-12-09, R-A (a')): the 1 teaspoon is no longer lost (the
+    // later drain is the potatoes', not the beef's) — counted; the drained
+    // clause names the cooking water print alone (was "from step 3: ½
+    // teaspoon … not counted: 1 teaspoon + 1 tablespoon …"). The one-clause
+    // shape stays pinned on (g6).
     expect(
       g.basis,
-      'from step 3: ½ teaspoon (no amount on the line) · not counted: '
-      '1 teaspoon + 1 tablespoon the steps drain off or discard',
+      'from steps 1, 3: 1 teaspoon + ½ teaspoon (no amount on the line) · '
+      'not counted: 1 tablespoon the steps drain off or discard',
     );
   });
   test('(C3) sesame-crusted-salmon-with-lemon-and-ginger|0: lost AND a '
@@ -1442,19 +1512,37 @@ void conditions() {
     );
   });
   for (final (file, position, _) in _rule17) {
-    test('(C5) $file|$position stays the 0 g rule row', () async {
-      final (db, r) = await _computed(file);
-      final line = nutritionLines(r)[position];
-      expect(
-        measuredStepSalt(r, line, normalizeItem(lineItemOf(line))),
-        isFalse,
-      );
-      final row = d.rowOf(db, r, position);
-      expect(
-        (row.status, row.fdcId, row.grams, row.gramSource, row.hold),
-        ('confirmed', null, null, null, null),
-      );
-    });
+    // RE-PIN (v138 batch, 2026-12-09, M1): the three false `cookingWater` print media
+    // are gone — each print's medium is read at its own mention — so
+    // pinto-beanbeet-burgers|0, pasta-with-pesto-potatoes-and-green-beans|3
+    // and mujaddara-rice-and-lentils-with-crispy-onions|5 are measured
+    // rows on 173468 at the eaten print's grams (were the 0 g rule row).
+    final m1 = _m1Grams[file];
+    test(
+      m1 == null
+          ? '(C5) $file|$position stays the 0 g rule row'
+          : '(C5) $file|$position is measured (v138, M1)',
+      () async {
+        final (db, r) = await _computed(file);
+        final line = nutritionLines(r)[position];
+        expect(
+          measuredStepSalt(r, line, normalizeItem(lineItemOf(line))),
+          m1 != null,
+        );
+        final row = d.rowOf(db, r, position);
+        expect(
+          (row.status, row.fdcId, row.gramSource, row.hold),
+          m1 == null
+              ? ('confirmed', null, null, null)
+              : ('auto', 173468, 'density', null),
+        );
+        if (m1 == null) {
+          expect(row.grams, isNull);
+        } else {
+          expect(row.grams, closeTo(m1, 1e-9));
+        }
+      },
+    );
   }
   test('(C5) grilled-lemon-chicken-with-rosemary|2: its one print a brine, '
       'nothing is weighed', () async {
@@ -1555,6 +1643,15 @@ void property() {
             };
             for (final p in prints) {
               final medium = _mediumOf(r, p, salt);
+              // RE-PIN (v138 batch, 2026-12-09, M1): [_mediumOf] asks the
+              // line as if it printed the AMOUNT — its mention group and
+              // smaller written shares; the engine asks each print at its
+              // OWN mention. On exactly these prints the two differ and the
+              // print is counted ([_ownMention]); any other difference fails.
+              if (medium != null && _ownMention.contains('$at $p')) {
+                expect(kept.contains(p), isTrue, reason: '$at $p (M1)');
+                continue;
+              }
               if (medium != null) {
                 mediumPrints++;
                 expect(kept.contains(p), isFalse, reason: '$at $p');
@@ -1701,7 +1798,9 @@ Map<String, double> _model(SaltDatabase db, String recipeId) {
 /// over-count removed, and the three false `cookingWater` print media
 /// (pinto-beanbeet-burgers|0, pasta-with-pesto-potatoes-and-green-beans|3,
 /// mujaddara-rice-and-lentils-with-crispy-onions|5: eaten prints a person
-/// now loses, STATED). crunchy-baked-pork-chops|0 and
+/// now loses, STATED). RE-PIN (v138 batch, 2026-12-09, M1): those three
+/// read each print's medium at its own mention — the 173468 pick weighs
+/// the eaten print and the Confirm stores it (their cells re-pinned). crunchy-baked-pork-chops|0 and
 /// thick-cut-sweet-potato-fries|1 read the same on both trees.
 void rulePerson() {
   for (final (file, position, cells) in _rule17) {
@@ -2694,7 +2793,11 @@ void synthesized() {
         ],
         [
           'Dissolve ½ cup salt in 2 quarts cold water in large container. Submerge chicken in brine and refrigerate for 1 hour. Remove chicken from brine and pat dry with paper towels.',
-          'Toss beef with 2 tablespoons water, 1 teaspoon salt, and baking soda in bowl until thoroughly combined.',
+          // RE-PIN (v138 batch, 2026-12-09, R-A (a')): the shepherd's-pie
+          // step alone is no longer lost (nothing drains the beef's water);
+          // its own step now drains it, so the print stays a lost print with
+          // no medium (was the step without "Drain beef.").
+          'Toss beef with 2 tablespoons water, 1 teaspoon salt, and baking soda in bowl until thoroughly combined. Drain beef.',
           'Toss cabbage with 2 tablespoons salt in colander and let drain for 1 hour. Rinse cabbage and pat dry.',
           'Season chicken with ½ teaspoon salt and roast until done.',
         ],
@@ -2736,7 +2839,11 @@ void synthesized() {
         ['Salt and pepper', '3 bone-in pork chops'],
         [
           'Season 1 chop with ½ teaspoon salt. Repeat with remaining 2 chops, adding ¼ teaspoon salt to water for each chop.',
-          'Drain chops and pat dry with paper towels.',
+          // RE-PIN (v138 batch, 2026-12-09, R-A (a')): a later drain must be
+          // the print's own — "the water" refers back to it (was "Drain
+          // chops and pat dry with paper towels.", which the compute's
+          // chicken variant below no longer reads as the chops' drain).
+          'Drain the water from chops and pat dry with paper towels.',
         ],
       );
       final line = nutritionLines(r)[0];
@@ -3453,6 +3560,10 @@ void synthesized() {
 /// own lines); it is pinned
 /// exactly here, every other family within its bound. On 8e86d7a the same
 /// shape is the rule row (the first print a medium takes refused the line).
+/// RE-PIN (v138 batch, 2026-12-09, M1): the medium is asked once per PRINT
+/// (its step, sentence and amount), each at its own mention through one
+/// placement of the salt mentions (`memo:printMentions`) — a print line
+/// asks no `_ownsOf`: `lineMentions` is the real line's own 2.
 void caps() {
   test(
     'RULE C: distinct amounts at the caps',
@@ -3499,7 +3610,8 @@ void caps() {
       expect(await matchAndCompute(db, fdc, stored), isNull);
       expect(sw.elapsedMilliseconds, lessThan(backstopMs));
       final computed = Map.of(stepIndexCounts);
-      expect(computed['lineMentions'], 2 * n + 2);
+      // RE-PIN (v138 batch, M1): the real line's own 2 (was 2 * n + 2).
+      expect(computed['lineMentions'], 2);
       expectBounded(
         stored,
         {...computed}..remove('lineMentions'),
@@ -3514,7 +3626,8 @@ void caps() {
       await matchesBody(db, fdc, db.recipeByIdOrSlug(r.id)!.recipe);
       expect(sw.elapsedMilliseconds, lessThan(backstopMs));
       final got = Map.of(stepIndexCounts);
-      expect(got['lineMentions'], 2 * n + 2);
+      // RE-PIN (v138 batch, M1): the real line's own 2 (was 2 * n + 2).
+      expect(got['lineMentions'], 2);
       expectBounded(stored, {...got}..remove('lineMentions'), 'distinct GET');
       expect(got, jsonDecode(_capGet));
     },

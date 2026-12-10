@@ -6652,19 +6652,22 @@ const List<_Row> _unmoved = [
     '845.81',
     'from 8 1/2 ounce',
   ),
+  // RE-PIN (v138 batch, 2026-12-09, M1): mujaddara-rice-and-lentils-with-crispy-onions|5 —
+  // step 4's "1 teaspoon" read at its own mention (the rice water, absorbed), on SR 173468
+  // (was the 0 g `confirmed` seasoning rule row: step 2's lentil-water "1 teaspoon" answered for both).
   (
     '0711-mujaddara-rice-and-lentils-with-crispy-onions.yaml',
     null,
     5,
     'Salt and pepper',
-    null,
-    'Seasoning to taste — no measurable amount',
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '6.01',
+    'auto',
     null,
     '0.00',
-    null,
+    'from step 4: 1 teaspoon (no amount on the line) · not counted: 1 teaspoon the steps drain off or discard',
   ),
   (
     '0711-mujaddara-rice-and-lentils-with-crispy-onions.yaml',
@@ -8865,20 +8868,25 @@ void main() {
     IngredientMatchRow row(SaltDatabase db, String id, int position) =>
         db.ingredientMatchesFor(id).singleWhere((m) => m.position == position);
 
-    test('R-E2 through the real PUT: a confirm reads the share; a skip or a '
-        'pick re-shares the kept tablespoon over the lines left (8.4 g of the '
+    test('R-E2 through the real PUT: a confirm or a pick (since v138) reads '
+        'the share; a skip re-shares the kept tablespoon over the lines left (8.4 g of the '
         'garlic alone; the rosemary whole when it is all that is left); the '
         'PUT, a recompute and a full compute agree (0659)', () async {
       const file = '0659-grilled-potatoes-with-garlic-and-rosemary.yaml';
       // The line left counts its share of the kept 8.4 g (garlic 8.4 / 27.00
       // of its 27.00 g; rosemary min(1, 8.4 / 0.70) — whole); a skipped
-      // line keeps its stored grams and counts nothing; a picked one is the
-      // person's (the plan never weighs a pick: 27.00 g, whole).
+      // line keeps its stored grams and counts nothing; a picked one (no
+      // grams typed) reads the share as a Confirm does.
       for (final (tag, position, body, garlic, rosemary) in [
         ('confirm garlic', 1, {'confirmed': true}, '8.19', '0.21'),
         ('skip rosemary', 2, {'skipped': true}, '8.40', '0.21'),
         ('skip garlic', 1, {'skipped': true}, '8.19', '0.70'),
-        ('pick garlic', 1, {'fdc_id': -1}, '27.00', '0.70'),
+        // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+        // with no grams typed. Step 1 keeps "1 tablespoon of solids" and
+        // discards the rest whatever record names the garlic, so the kept
+        // 8.4 g share (8.19 / 0.21) is right; the whole 27.00 g was not
+        // (was ('27.00', '0.70'): the plan never weighed a pick).
+        ('pick garlic', 1, {'fdc_id': -1}, '8.19', '0.21'),
       ]) {
         final db = freshDb();
         final p = FixtureProvider(pending: {...pendingSearches});

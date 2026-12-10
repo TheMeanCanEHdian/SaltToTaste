@@ -449,7 +449,8 @@ class _DetailDown implements NutritionProvider {
 void main() {
   test('matcherVersion 115', () {
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
-    expect(matcherVersion, 115);
+    // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
+    expect(matcherVersion, 116);
   });
 
   test('the two consts: the 13 label lines and the four bases (the page)', () {

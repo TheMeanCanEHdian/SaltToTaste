@@ -551,7 +551,8 @@ void main() {
       ],
     );
 
-    test("0148's dredge flour picked (the hold kept), then a steps-only edit "
+    test("0148's dredge flour picked (its coat share since v138; the hold kept "
+        'before), then a steps-only edit '
         'that stops the dredge and a compute: the hold is cleared and the '
         'flour weighed, the pick (food, status) untouched; a later confirm '
         'counts it, never 0 g poured away', () async {
@@ -578,7 +579,15 @@ void main() {
         'fdc_id': 789890,
       });
       final picked = db.ingredientMatchesFor(r.id)[at];
-      expect((picked.status, picked.hold), ('overridden', 'coating'));
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+      // with no grams typed, so the picked flour reads the dredge's coat
+      // budget as a Confirm does — 144.06 g `discarded` on 789890 (the
+      // chicken keeps that share; the rest stays in the dish), no hold; was
+      // held `coating`.
+      expect(
+        (picked.status, picked.hold, picked.grams, picked.gramSource),
+        ('overridden', null, 144.06, 'discarded'),
+      );
       final edited = undredged(r);
       expect(heldMediumLine(edited, nutritionLines(edited)[at]), isFalse);
       wp.saveRecipe(db, edited);
@@ -634,7 +643,12 @@ void main() {
       await matchAndCompute(db, provider, r);
       final again = db.ingredientMatchesFor(r.id)[at];
       expect(again.updatedAt, picked.updatedAt);
-      expect(again.hold, 'coating');
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the pick reads the coat
+      // budget (144.06 g `discarded`, no hold) — was held `coating`.
+      expect(
+        (again.hold, again.grams, again.gramSource),
+        (null, 144.06, 'discarded'),
+      );
     });
   }, skip: skipIfNoCorpus);
 

@@ -1307,7 +1307,10 @@ void main() {
         (c) {
           final p = c.request.uri.path;
           if (p == '/') {
-            requireGet(c); // The real root route's guard (routes/index.dart).
+            // The real root route's guard (routes/index.dart). RE-PIN
+            // (v138 B2, 2026-12-09): was `requireGet` — the route now
+            // answers HEAD as GET.
+            requireMethods(c, {HttpMethod.get, HttpMethod.head});
             return Response(
               body: _shell,
               headers: {HttpHeaders.contentTypeHeader: 'text/html'},
@@ -1408,7 +1411,9 @@ void main() {
       final get = await raw('/');
       expect((get.$1, get.$3), (HttpStatus.ok, _shell));
       // The harness's stand-in route 404s '/', and spaFallback answers GET
-      // only (production's routes/index.dart: requireGet → 405).
+      // only (production's routes/index.dart: requireGet → 405 until v138
+      // B2, 2026-12-09; since then HEAD / is 200 as GET without a body —
+      // pinned in middleware_test.dart's 'routes' group).
       expect((await raw('/', method: 'HEAD')).$1, HttpStatus.notFound);
       for (final path in ['/..%00', '/..;/main.dart.js']) {
         final (status, headers, body) = await raw(path);

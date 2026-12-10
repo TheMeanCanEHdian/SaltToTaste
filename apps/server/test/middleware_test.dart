@@ -11,6 +11,7 @@ import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/exceptions.dart';
 import 'package:salt_server/src/handlers/auth_handlers.dart';
+import 'package:salt_server/src/http/method_guard.dart';
 import 'package:salt_server/src/logging/log_store.dart';
 import 'package:salt_server/src/middleware/request_context.dart';
 import 'package:salt_server/src/nutrition/provider.dart';
@@ -51,6 +52,11 @@ void main() {
         return healthz_route.onRequest(context);
       case '/api/v1/recipes':
         return recipes_route.onRequest(context);
+      case '/api/get-only':
+        // A read route's guard (v138 B2's neighbour: `requireGet` itself is
+        // not widened to HEAD).
+        requireGet(context);
+        return Response.json(body: const {'ok': true});
       case '/api/throws-not-found':
         throw const NotFoundException('Recipe does not exist.');
       case '/api/throws-validation':
@@ -298,6 +304,37 @@ void main() {
       } else {
         expect(jsonDecode(body), {'name': 'salt_server'});
       }
+    });
+
+    // v138 B2 (2026-12-09): `HEAD /` and `HEAD /healthz` answer as GET does,
+    // without a body (a proxy's health check, `curl -I`); was a 405.
+    for (final path in ['/', '/healthz']) {
+      test('HEAD $path answers 200, the GET content type, no body', () async {
+        final (get, _) = await send('GET', path);
+        final (head, body) = await send('HEAD', path);
+        expect(head.statusCode, HttpStatus.ok);
+        expect(
+          head.headers.contentType?.toString(),
+          get.headers.contentType?.toString(),
+        );
+        expect(head.headers.contentType, isNotNull);
+        expect(body, isEmpty);
+      });
+
+      test('POST $path is a 405 whose Allow names GET and HEAD', () async {
+        final (response, body) = await send('POST', path);
+        expect(response.statusCode, HttpStatus.methodNotAllowed);
+        expect(response.headers.value('allow'), 'GET, HEAD');
+        expect(errorOf(body)['code'], 'method_not_allowed');
+      });
+    }
+
+    test('neighbour: a read route keeps GET only — HEAD on a requireGet '
+        'route is a 405 whose Allow names GET alone', () async {
+      expect((await send('GET', '/api/get-only')).$1.statusCode, HttpStatus.ok);
+      final (response, _) = await send('HEAD', '/api/get-only');
+      expect(response.statusCode, HttpStatus.methodNotAllowed);
+      expect(response.headers.value('allow'), 'GET');
     });
   });
 

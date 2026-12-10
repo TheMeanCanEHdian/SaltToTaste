@@ -7381,6 +7381,32 @@ List<({double part, String written})> _sharesOf(Recipe recipe, String kind) =>
   bool drained = false,
 }) {
   final index = _stepIndexOf(recipe);
+  // v138 (M1): a step print's line ([_printedSaltLine], a salt: its kind
+  // `salt`) owns its own mention alone — its step, its sentence, its
+  // written amount — no group, no pair, no share ([_ownsOf] not asked).
+  if (_printAt[line] case (:final step, :final sentence, :final amount)) {
+    final mentions = _mentionsOf(recipe, 'salt').mentions;
+    // Key: none — the salt mentions placed by sentence and written amount,
+    // once (RULE C: never a walk of the amount's group per print).
+    final placed = index.memo(#printMentions, () {
+      final out = <(int, int, String), List<int>>{};
+      for (final (i, m) in mentions.indexed) {
+        if (m.written case final w?) {
+          (out[(m.step, index.sentenceAt(m.step, m.at).index, w)] ??= []).add(
+            i,
+          );
+        }
+      }
+      return out;
+    });
+    for (final i in placed[(step, sentence, amount)] ?? const <int>[]) {
+      _count('mentionVisits');
+      if (read(mentions[i].step, mentions[i].at) case final value?) {
+        return (value: value, share: null);
+      }
+    }
+    return null;
+  }
   final (:kind, :groups, :paired, :ml) = _ownsOf(recipe, line, drained);
   final mentions = _mentionsOf(recipe, kind).mentions;
   T? readAt(int i) {
@@ -14628,24 +14654,33 @@ DiscardedMedium? _droppedSaltPrint(
   String salt,
   _StepRead p,
 ) =>
-    (p.times > 0 ? _printedSaltMedium(recipe, line, p.amount, salt) : null) ??
+    (p.times > 0 ? _printedSaltMedium(recipe, line, p, salt) : null) ??
     (_lostSaltPrint(recipe, p) ? DiscardedMedium.cookingWater : null);
 
 /// RULE C: [discardedMediumOf] of [_printedSaltLine] (the line as if it
-/// printed the amount) once per line and amount
-/// (`memo:printedSaltMedium`), never once per print.
+/// printed the amount) once per print (`memo:printedSaltMedium`).
+/// v138 (KNOWN-GAPS L15/L16, M1): a print's medium is read at ITS OWN
+/// mention ([_firstOwn] on a print line) — never a same-amount mention
+/// elsewhere (mujaddara's step-4 "1 teaspoon" took step 2's lentil water)
+/// nor a smaller written share (pinto's "1½ teaspoons" took the bulgur
+/// water's "½ teaspoon").
 DiscardedMedium? _printedSaltMedium(
   Recipe recipe,
   IngredientLine line,
-  String amount,
+  _StepRead p,
   String salt,
 ) =>
-    // Key: position and amount — the synthetic line is one per both.
+    // Key: position, step, sentence and amount — the synthetic line is one
+    // per print.
     _stepIndexOf(recipe).memo(
-      ('printedSaltMedium', _positionOf(recipe, line), amount),
+      (
+        'printedSaltMedium',
+        _positionOf(recipe, line),
+        (p.step, p.sentence, p.amount),
+      ),
       () => discardedMediumOf(
         recipe,
-        _printedSaltLine(line, amount, salt),
+        _printedSaltLine(line, p, salt),
         salt,
       ),
     );
@@ -14666,6 +14701,17 @@ DiscardedMedium? _printedSaltMedium(
 /// one table per pattern per index ([_lostSaltTablesOf], `memo:lostSalt`:
 /// the next matching sentence at or after each sentence), never a scan of
 /// the later steps per print.
+/// v138 (KNOWN-GAPS L14/L15, R-A): the arms ask WHAT is drained. (a') the
+/// drain must be S's own: in S's own step, or a drain sentence naming a
+/// line head S names ([_namedHeadsAt]; salt, water and pepper are no
+/// food's), or the text from S to it refers back to "the … water|liquid"
+/// ([_saltBack]) — the pho's noodle drain, the shepherd's pie's potato
+/// drain leave a broth's or a beef's salt. (b') off when R reserves the
+/// liquid WHOLE ([_saltReserveWhole]: no amount) and no sentence from that
+/// reserve on pours off or discards the remainder ([_saltPourOff]) —
+/// mushroom bisque's "Reserve liquid". (e') only when S itself names a
+/// liquid — carne adovada's discarded soak is the chiles', not the pork's
+/// dry salt.
 bool _lostSaltPrint(Recipe recipe, _StepRead p) {
   final index = _stepIndexOf(recipe);
   // Key: none — the tables read the index's own sentences alone.
@@ -14675,11 +14721,38 @@ bool _lostSaltPrint(Recipe recipe, _StepRead p) {
   final s = index.sentences[p.step][p.sentence];
   bool inRest(List<int> next) => next[at] < end;
   bool after(List<int> next) => next[at] < t.start.last;
-  return (_saltLiquid.hasMatch(s) && after(t.drain)) ||
-      inRest(t.lost) ||
+  // (a') a drain S owns, each clause a table look-up (RULE C): in S's own
+  // step; at or after the first back-reference from S on; or the last
+  // drain sentence naming a head S names at or after S.
+  // Key: none — the last drain sentence naming each head, once.
+  Map<String, int> drainHeads() => index.memo(#lostSaltDrainHeads, () {
+    final last = <String, int>{};
+    for (final (k, x) in t.where.indexed) {
+      if (t.drain[k] == k) {
+        for (final head in _namedHeadsAt(recipe)[x] ?? const <String>{}) {
+          last[head] = k;
+        }
+      }
+    }
+    return last;
+  });
+  bool ownDrain() =>
+      inRest(t.drain) ||
+      t.drain[t.back[at]] < t.start.last ||
+      (_namedHeadsAt(recipe)[(p.step, p.sentence)] ?? const <String>{}).any(
+        (h) =>
+            !const {'salt', 'water', 'pepper'}.contains(h) &&
+            (drainHeads()[h] ?? -1) >= at,
+      );
+
+  final reserve = t.reserve[at];
+  return (_saltLiquid.hasMatch(s) && ownDrain()) ||
+      (inRest(t.lost) &&
+          !(reserve < end && t.pourOff[reserve] >= t.start.last)) ||
       (inRest(t.crumb) && after(t.coat)) ||
       (_saltMeat.hasMatch(s) && after(t.skin)) ||
-      after(t.left);
+      ((_saltLiquid.hasMatch(s) || _saltLeftLiquid.hasMatch(s)) &&
+          after(t.left));
 }
 
 /// [_lostSaltPrint]'s tables over [index]'s sentences in order: `start`,
@@ -14694,9 +14767,17 @@ bool _lostSaltPrint(Recipe recipe, _StepRead p) {
   List<int> coat,
   List<int> skin,
   List<int> left,
+  List<int> back,
+  List<int> reserve,
+  List<int> pourOff,
+  List<(int, int)> where,
 })
 _lostSaltTablesOf(_StepIndex index) {
   final all = [for (final step in index.sentences) ...step];
+  final where = [
+    for (final (i, step) in index.sentences.indexed)
+      for (var j = 0; j < step.length; j++) (i, j),
+  ];
   final start = [0];
   for (final step in index.sentences) {
     start.add(start.last + step.length);
@@ -14717,8 +14798,25 @@ _lostSaltTablesOf(_StepIndex index) {
     coat: next(_saltCoat.hasMatch),
     skin: next(_saltSkin.hasMatch),
     left: next((x) => _saltLeft.hasMatch(x) && _saltLeftLiquid.hasMatch(x)),
+    back: next(_saltBack.hasMatch),
+    reserve: next(_saltReserveWhole.hasMatch),
+    pourOff: next(_saltPourOff.hasMatch),
+    where: where,
   );
 }
+
+/// v138 (R-A): "the … water|liquid" — a sentence pointing back at a pot.
+final RegExp _saltBack = RegExp(r'\bthe (?:[a-z-]+ ){0,2}(?:water|liquid)\b');
+
+/// v138 (R-A (b')): the liquid reserved WHOLE — no amount before it.
+final RegExp _saltReserveWhole = RegExp(
+  r'\breserv(?:e|ing) (?:the )?(?:[a-z-]+ ){0,2}liquid\b',
+);
+
+/// v138 (R-A (b')): a reserved liquid's remainder poured off or discarded.
+final RegExp _saltPourOff = RegExp(
+  r'\bpour(?:s|ing)? off\b|\bdiscard (?:any )?(?:extra|remaining|remainder)\b',
+);
 
 final RegExp _saltLiquid = RegExp(r'\b(?:water|wine|brine)\b');
 final RegExp _saltDrain = RegExp(r'\bdrain(?:s|ing)?\b');
@@ -14743,21 +14841,30 @@ final RegExp _saltLeft = RegExp(
   r'\bfor another use\b|\bdiscard (?:any )?(?:extra|remaining|remainder)\b',
 );
 
-/// v121 (closer 1): [line] as if it printed the step's [amount] of [salt]
+/// v121 (closer 1): [line] as if it printed the step's amount ([p]) of [salt]
 /// ("1 tablespoon table salt"), so [discardedMediumOf]'s arms that own a
 /// mention by the written amount a line starts with read the print — its
 /// one reader is [_printedSaltMedium] (v131, P9b). One instance per line
-/// and amount (the readers memoise by identity).
+/// and print (the readers memoise by identity); v138 (M1): each registered
+/// in [_printAt], so [_firstOwn] reads it at the print's own mention only.
 IngredientLine _printedSaltLine(
   IngredientLine line,
-  String amount,
+  _StepRead p,
   String salt,
-) => (_printedSaltLines[line] ??= {})[amount] ??= IngredientLine(
-  raw: '$amount $salt',
-  item: salt,
-  amounts: parseIngredientLine('$amount $salt').amounts,
-);
-final Expando<Map<String, IngredientLine>> _printedSaltLines = Expando();
+) => (_printedSaltLines[line] ??= {})[(p.step, p.sentence, p.amount)] ??= () {
+  final printed = IngredientLine(
+    raw: '${p.amount} $salt',
+    item: salt,
+    amounts: parseIngredientLine('${p.amount} $salt').amounts,
+  );
+  _printAt[printed] = (step: p.step, sentence: p.sentence, amount: p.amount);
+  return printed;
+}();
+final Expando<Map<(int, int, String), IngredientLine>> _printedSaltLines =
+    Expando();
+
+/// v138 (M1): the print each [_printedSaltLine] stands for.
+final Expando<({int step, int sentence, String amount})> _printAt = Expando();
 
 /// v121 (M108): the record a [measuredStepSalt] line lands on — its detail
 /// read cache-first by the compute's candidate loop.
@@ -19209,7 +19316,9 @@ bool recomputeTotals(
       }
       // v60 (M62 H): the engine's dip of a coat held with no budget takes
       // the coat's hold; a person's confirm, 0 g poured away (below).
-      if (plan.held && row.status == 'auto') {
+      // (since v138, 2026-12-09: a pick takes the coat's hold as the
+      // engine's row does — U22 — now that the plan weighs a pick.)
+      if (plan.held && row.status != 'confirmed') {
         if (row.hold != 'coating' ||
             row.grams != null ||
             row.gramSource != null) {
@@ -19235,7 +19344,9 @@ bool recomputeTotals(
     var reverted = false;
     for (final (k, row) in matches.indexed) {
       // v82 closer 4 (verify4 D1): a pick the plan holds or frees is read
-      // below too — the plan never weighs it ([_m52Weighs]).
+      // below too — the plan never weighs it ([_m52Weighs]). (since v138,
+      // 2026-12-09: the plan weighs a pick with no grams typed; one it no
+      // longer covers is read below — [_unplannedOf]'s `freed`.)
       final plan = m52[row.position];
       if ((plan != null && _m52Weighs(row)) || kept.contains(row.position)) {
         continue;
@@ -19739,7 +19850,11 @@ bool recomputeTotals(
 /// outcome decided, by hold kind ([_byHoldKind]). The plan never weighs a
 /// pick, so a picked dip kept its grams through every PUT once the coated
 /// food was skipped (0114's egg 100.00 g, 274.00 kcal; a compute held it,
-/// 126.00) and its hold once the food came back.
+/// 126.00) and its hold once the food came back. (since v138, 2026-12-09:
+/// the plan weighs a pick with no grams typed, so this arm reads a pick
+/// only where the plan has no entry for it — the held form, or `freed`: a
+/// pick in the plan's form whose fried food is gone, re-read on any line
+/// the plan weighs ([_m52LineAt]).)
 /// v82 closer 5 (verify5 D1, F7's Confirm): a coat's part confirmed while
 /// H held it is stored resolved (0 g `discarded`, no hold); once the coated
 /// food is back the plan has no entry for it, and only a `coating`-held
@@ -19762,7 +19877,19 @@ IngredientMatchRow? _unplannedOf(
       row.gramSource != GramSource.override.name) {
     final heldForm =
         row.hold == 'coating' && row.grams == null && row.gramSource == null;
-    if (held == heldForm || !_readsCoatHold(recipe, row)) {
+    // (since v138, 2026-12-09: the plan weighs a pick, so a pick in the
+    // plan's form — its share, `discarded`, no hold — that the plan no
+    // longer covers (the fried food skipped) is re-read as [derivedFor]
+    // derives it with no plan entry, as a Confirm is below: else the PUT
+    // and a recompute kept classic-french-fries' picked oil at 111.60 g
+    // while the GET and a full compute read 0 g.)
+    final freed =
+        !held &&
+        row.hold == null &&
+        row.gramSource == GramSource.discarded.name &&
+        row.grams != null &&
+        _m52LineAt(recipe, line, row.position);
+    if (!freed && (held == heldForm || !_readsCoatHold(recipe, row))) {
       return null;
     }
     final eaten = weighedLine(recipe, line);
@@ -19787,7 +19914,13 @@ IngredientMatchRow? _unplannedOf(
       eaten,
       outcome,
     );
-    // A row that moves: the held form and a freed pick's outcome differ.
+    // A row that moves: the held form and a freed pick's outcome differ
+    // (since v138: a plan-form pick may already be its outcome).
+    if (grams == row.grams &&
+        source == row.gramSource &&
+        (keepsHold ? row.hold == outcome.hold : row.hold == null)) {
+      return null;
+    }
     return row.copyWith(
       grams: grams,
       clearGrams: grams == null,
@@ -19808,25 +19941,7 @@ IngredientMatchRow? _unplannedOf(
               row.gramSource == null)) {
     return null;
   }
-  final medium = discardedMediumOf(
-    recipe,
-    line,
-    normalizeItem(lineItemOf(line)),
-  );
-  if (medium != DiscardedMedium.coating &&
-      medium != DiscardedMedium.fryingOil &&
-      !_batterInBowl(recipe).contains(row.position) &&
-      !_dipsOf(recipe).containsKey(row.position) &&
-      !_cutMixAt(recipe, row.position) &&
-      !_keptSolidsAt(recipe, row.position) &&
-      // v75 (M78): a sauté's fat the steps pour off or wipe out.
-      !_panFatAt(recipe, row.position) &&
-      // v96 (M94): a browning fat the steps skim or pour off.
-      !_browningFatAt(recipe, row.position) &&
-      // v71 (M71 D-E1): a coat's mixture part the plan held — v82 closer 5
-      // (verify5 D1): in either plan form, so a Confirm H resolved (0 g
-      // `discarded`, no hold) once its coat has a budget again.
-      _coatOfPart(recipe, row.position) == null) {
+  if (!_m52LineAt(recipe, line, row.position)) {
     return null;
   }
   final eaten = weighedLine(recipe, line);
@@ -22925,7 +23040,11 @@ derivedFor(
   // giblets) keeps that weight under a pick too ([_byHoldKind]).
   // v53 (M52; verify2 D1): a confirm of a coat or frying oil M52 counts is
   // the plan's grams — the engine's current weight of it ([_m52OnConfirm]).
-  final m52 = edited.status != 'confirmed' || typed
+  // (since v138, 2026-12-09: a PICK with no grams typed reads the plan as a
+  // Confirm does — the line's share, `discarded` — unless the plan HOLDS the
+  // line: a held coat part keeps U22's hold under a pick.)
+  final m52Read =
+      (edited.status != 'confirmed' && edited.status != 'overridden') || typed
       ? null
       : dip ??
             (medium == DiscardedMedium.coating ||
@@ -22950,6 +23069,9 @@ derivedFor(
                     pass: references,
                   )
                 : null);
+  final m52 = edited.status == 'overridden' && (m52Read?.held ?? false)
+      ? null
+      : m52Read;
   // RULE A — what a person's decision resolves, by hold kind (API.md):
   // - typed grams answer every hold: the grams as typed, no hold;
   // - a skip stores no hold;
@@ -22965,7 +23087,10 @@ derivedFor(
   //   of it or none, which nothing says) keeps its hold, no grams — 0 g
   //   would drop the part that is eaten with no flag. Which holds a pick
   //   keeps is the action table's ([holdActions]: a pick not among its
-  //   `finishes`).
+  //   `finishes`). (since v138, 2026-12-09: a pick with no grams typed on a
+  //   line the coat / frying-oil / kept-solids plan weighs reads the plan's
+  //   share as a Confirm does — `discarded` at the plan's grams; a line the
+  //   plan holds keeps its hold, U22.)
   // v82 closer 4 (verify4 D1): one block ([_byHoldKind]) — [_unplannedOf]
   // derives a pick a plan holds or frees with it.
   final (:grams, :source, :keepsHold, :resolves) = _byHoldKind(
@@ -23285,17 +23410,23 @@ IngredientMatchRow _childRowOf(
 /// re-read the same way, a pick of it and an engine route alike. One level:
 /// a re-read reader's own readers are not re-read. Never a compute's
 /// business: a bulk job orders children before parents, and
-/// [matchAndCompute] / [recomputeTotals] re-read no reader.
+/// [matchAndCompute] / [recomputeTotals] re-read no reader — (since v138,
+/// 2026-12-09: but the per-recipe compute JOB, a person's Recompute, re-reads
+/// the readers of the recipe and of each section it computed, [except] the
+/// job's own recipe: `bulk_job.dart` `_runOne`).
 Future<List<String>> recomputeParentsOf(
   SaltDatabase db,
   NutritionProvider provider,
-  String key,
-) async {
+  String key, {
+  String? except,
+}) async {
   final completed = <String>[];
   // v104 U10: one request memo — the child decoded and scanned once.
   final memo = ResolverMemo(db);
   for (final id in db.recipesReadingChildren([key])) {
-    final parent = hostOf(id) == id ? childRecipeOf(db, id, memo) : null;
+    final parent = hostOf(id) == id && id != except
+        ? childRecipeOf(db, id, memo)
+        : null;
     if (parent == null) {
       continue;
     }
@@ -27568,10 +27699,41 @@ int m52PlanRuns = 0;
 /// grams typed — "this food, the engine's CURRENT weight" (RULE A), so a
 /// Confirm keeps the plan's grams as it keeps rule B1's parts ([withParts];
 /// verify2 D1: a Confirm of karaage's budgeted cornstarch wrote 0 g poured
-/// away). A pick is one record at the line's weight; typed grams stand.
+/// away). Typed grams stand. (since v138, 2026-12-09: a PICK with no grams
+/// typed is weighed as a Confirm is — the recipe still fries in the oil or
+/// coats in the flour whatever record names it; before, a pick was one
+/// record at the line's weight: fish-and-chips' oil picked 242.53 → 0 g.)
 bool _m52Weighs(IngredientMatchRow r) =>
     r.status == 'auto' ||
-    (r.status == 'confirmed' && r.gramSource != GramSource.override.name);
+    ((r.status == 'confirmed' || r.status == 'overridden') &&
+        r.gramSource != GramSource.override.name);
+
+/// Whether [_m52Plan] can weigh [line] at [position] of [recipe] — a coat or
+/// frying oil, a batter left in the bowl, a dip, a cut dough's mix line, a
+/// strained line's kept part, a sauté's or browning fat poured off, a coat's
+/// mixture part: the line gate [_unplannedOf] reads before a food (v82
+/// closer 5; one gate for a Confirm and, since v138, a pick).
+bool _m52LineAt(Recipe recipe, IngredientLine line, int position) {
+  final medium = discardedMediumOf(
+    recipe,
+    line,
+    normalizeItem(lineItemOf(line)),
+  );
+  return medium == DiscardedMedium.coating ||
+      medium == DiscardedMedium.fryingOil ||
+      _batterInBowl(recipe).contains(position) ||
+      _dipsOf(recipe).containsKey(position) ||
+      _cutMixAt(recipe, position) ||
+      _keptSolidsAt(recipe, position) ||
+      // v75 (M78): a sauté's fat the steps pour off or wipe out.
+      _panFatAt(recipe, position) ||
+      // v96 (M94): a browning fat the steps skim or pour off.
+      _browningFatAt(recipe, position) ||
+      // v71 (M71 D-E1): a coat's mixture part the plan held — v82 closer 5
+      // (verify5 D1): in either plan form, so a Confirm H resolved (0 g
+      // `discarded`, no hold) once its coat has a budget again.
+      _coatOfPart(recipe, position) != null;
+}
 
 /// What a person's CONFIRM of [placed] — a coat, batter (v56), dip (v60)
 /// or frying-oil line, or a cut dough's mix line (v66, M67 A2), no grams
@@ -27682,7 +27844,9 @@ _M52Row? _m52OnConfirm(
   // v60 (M62): a decision the plan never weighs (a pick, typed grams) is
   // read at a dip only for H's hold, whose mode no other non-meat dip row
   // moves — those are left out (RULE C: a PUT plans no 400 dips per picked
-  // dip).
+  // dip). (since v138, 2026-12-09: the plan weighs a pick, so only a skip's,
+  // an unmatched row's or a typed-grams row's dip reads this narrowed list; nutrition_v26_cost's
+  // egg-picks at the caps stays within its bounds.)
   final dips = _m52Weighs(confirmed) ? null : _dipsOf(recipe);
   return _m52Plan(
     db,

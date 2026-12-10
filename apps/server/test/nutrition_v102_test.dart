@@ -208,7 +208,12 @@ void picks() {
       748608,
       20,
       '11.19',
-      '7911.95',
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+      // with no grams typed, so the picked browning oil |0 keeps the
+      // browning plan's share — the steps skim the fat from the sauce — at
+      // 10.13 g `discarded`, the engine's figure (was 27.21 g `density`, the
+      // whole 2 tablespoons): E −150.97 (was 7911.95).
+      '7760.98',
     ),
     // RE-PIN (M106 batch, v119): italian-wedding-soup|23 340.19 → 217.72 g (× 0.64, AH-102 item 1305) — was '1774.88'.
     ('0402-italian-wedding-soup.yaml', 15, 170000, 0, '0.00', '1732.02'),

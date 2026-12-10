@@ -265,7 +265,9 @@ Liveness probe (outside `/api/v1`, no auth ever). →
 `200 {"status": "ok", "setup_required": bool}` — `setup_required` is true
 while the instance has zero users, telling a fresh client to run the
 first-boot `/auth/setup` flow (it reveals only whether the instance is
-claimed).
+claimed). `HEAD /healthz` answers the same status and headers without a
+body; any other method is `405` with `Allow: GET, HEAD` (since v138,
+2026-12-09: was GET only, so a proxy health check sending HEAD read a 405).
 
 ### `GET /api/v1/recipes`
 
@@ -1102,7 +1104,10 @@ over `underived`), else the recipe's own `underived`. Before, the page read fres
 until a `stale` sweep (which already listed it). Recompute computes the
 section first, then the recipe (the per-recipe job's children-first). A
 library child (v41) is not read so: its own page goes stale and offers
-Recompute, whose new stamp then stales its parents (`child_stamp`). Migration 013 stamps each existing
+Recompute, whose new stamp then stales its parents (`child_stamp`) (since
+v138, 2026-12-09: that Recompute re-reads its parents in the same job, so a
+parent stale only on the child's stamp ends fresh; one stale on its own
+inputs stays stale — see "Matcher v138"). Migration 013 stamps each existing
 computation with its recipe's layout sequence (0 for a recipe never laid
 out — every recipe computed before migration 012), and at every boot (v24,
 Run 054 H4) each recipe with a stamp or match rows and no layout is seeded
@@ -1181,7 +1186,18 @@ failed part-way) stores totals that read `stale`, never fresh, so the
 
 Starts a background match+compute and returns `202 {job_id}` immediately;
 poll `GET /api/v1/nutrition/jobs/{id}` for progress (`status`: `running |
-done | failed`) and re-fetch `…/nutrition` when it finishes. Single-flight
+done | failed`) and re-fetch `…/nutrition` when it finishes. (Since v138,
+2026-12-09, the KNOWN-GAPS "v132" readers line: before it ends `done` the
+job re-reads the
+recipes reading what it computed — the recipes using this one WHOLE ("1
+recipe All-Butter Double-Crust Pie Dough") and those reading a section the
+job computed first — as a person's decision does (R132,
+`recomputeParentsOf`): their rows on it re-derived, their totals
+recomputed, one level, no request, never the job's own recipe. A reader
+stale on its own inputs stays stale with no card figure. Before, its
+Recompute left them stale with no card kcal until their own compute. A job
+that fails re-reads nothing, and a bulk sweep does none of it: it computes
+children first.) Single-flight
 per recipe — a second call while one runs re-attaches to the same job, and
 when a save cut that job's compute off (its totals stamped stale) the job
 computes the stored recipe again before it ends (at most three passes;
@@ -2529,7 +2545,11 @@ pick of any record included — the "Matcher v127" block); a pick ALONE (a food,
 the engine knows, whatever the hold) counts that part and resolves the
 hold (`gram_source` `discarded`, `hold` null, `hold_note` "eaten part
 counted after your pick": Shrimp Salad's "¼ cup plus 1 tablespoon juice"
-picked on "Lemon juice, raw" is its tablespoon, 15.2 g), on a line wholly
+picked on "Lemon juice, raw" is its tablespoon, 15.2 g; since v138,
+2026-12-09: on a divided COAT line the plan weighs — 1133's dredge flour,
+0279's dredge cornstarch — the pick counts the plan's figure, 61.79 g and
+35.44 g, where the part alone was 2.95 g and 21.26 g: the lane's re-pin),
+on a line wholly
 poured away (`discarded_medium`, no eaten part) writes 0 g, `hold` null,
 `hold_note` "poured away after your pick", and on any other line held as a
 medium part of which is eaten (`starter_discard`, `coating`,
@@ -2537,7 +2557,13 @@ medium part of which is eaten (`starter_discard`, `coating`,
 `ambiguous_medium` oil, all or none of which is eaten: 0148's dredge flour, a
 starter feeding) keeps the hold with `grams: null` — 0 g would drop the
 eaten part with no flag — and `hold_note` the hold's own words, until a
-skip or typed grams answers it; grams a person typed answer every hold
+skip or typed grams answers it (since v138, 2026-12-09: a pick with no
+grams typed on a line the coat / frying-oil / kept-solids plan WEIGHS reads
+the plan's share as a Confirm does — 0148's dredge flour picked to 789890
+is 144.06 g `discarded`, "eaten part counted after your pick"; fish-and-chips'
+frying oil keeps its 242.53 g uptake, was 0 g; a line the plan HOLDS — a
+coat with no budget and its parts and dips — keeps a pick's `coating` hold,
+U22); grams a person typed answer every hold
 (`hold` null) and stay as typed through any edit but an amount edit of a
 line that is no medium (then they are re-derived); a skip stores no hold.
 A line that stops being held is weighed (0148's flour confirmed or picked,
@@ -3707,7 +3733,13 @@ it keeps the budget's or the uptake's grams the GET showed, as a confirm
 keeps rule B1's two parts, and follows the coated or fried food's grams as
 the engine's row would (a confirmed row is written only while it is still
 the row read); a pick is one record at the line's weight (a pick on a coat
-keeps its `coating` hold), and typed grams are the person's.
+keeps its `coating` hold), and typed grams are the person's. (since v138,
+2026-12-09: a PICK with no grams typed is weighed as a Confirm is — the
+budget's or the uptake's grams on the picked record, `discarded` — and a
+pick on a part of a coat the plan holds takes the coat's hold as the
+engine's row does, U22; a picked row the plan stops covering, its fried
+food skipped, is re-derived as the GET derives it, so the PUT, the GET, a
+recompute and a compute agree.)
 
 (1) **The coat (Q2 a).** A line the engine holds `coating` counts
 f = min(1, B / Σ coat carbohydrate) of its dredge, B = k × the coated
@@ -5580,6 +5612,227 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v138 (seven real-recipe lines of docs/KNOWN-GAPS.md built in four
+lanes — S: twelve step-printed salts the recipe eats are counted; G: fava
+beans weighed shelled, canned butter beans weighed drained; P: a person's pick
+on a line the frying-oil / coat plan weighs keeps the plan's share; B: a
+person's Recompute refreshes the recipes that read what it computed, and
+`HEAD /` answers. matcherVersion 115 → 116: 15 stored rows and 15 labels
+move; no migration, no new string, no FDC request, no salt_shared lib file,
+no new package, no contract golden moves; NOT deployed).** THE RULINGS: all
+by the orchestrator under the standing matcher authorization of 2026-10-07,
+on a triage of the 52 real-recipe lines of docs/KNOWN-GAPS.md against a copy
+of the deployed library (2026-12-09: six clusters, each a triager and a
+skeptic that rebuilt the proposal on its own). THE SEVEN, three closed and
+four narrowed, by the triage's numbering, which the code's comments cite (a
+line's place in section 1 at 3a60210): L01 the "v133" pick line, L11 the
+"v132" readers line, L14, L15 and L16 the three "v131" salt lines, L23 the
+"v134" fava line, L25 the "v134" drained-jar line (its butter beans; the
+jars stay). WHERE EACH RULE IS WRITTEN: S —
+the notes dated 2026-12-09 in "Matcher v121" (the `_lostSaltPrint` arms, Q6
+(i), the Q7 pins) and "Matcher v131" ((C1), (C2), gap (i), WHAT STAYS, R4,
+the person path, COST); G — the note at "Matcher v119" R2 (c), the yield
+table's fava row and the canned-bean shares; P — the RULE A paragraph, the
+hold-kind pick sentence, "Matcher v133" U1 and WHAT STAYS, the v82 closer 4
+note; B — `GET /healthz`, "Serving & deployment behavior", `POST
+…/nutrition/compute`, the `GET …/nutrition` note on a library child, the
+"Matcher v137" R132 bullet and paragraph.
+
+- **S — the step reader's salt (KNOWN-GAPS "v131": the two recipes, the
+  twelve amounts, the three pick-then-Confirm recipes).** A seasoning-salt
+  line with no amount is weighed from the amounts its steps print; a print a
+  step drains or discards is dropped. Twelve dropped prints were eaten. Two
+  mechanisms.
+  - R-A, `_lostSaltPrint`: the arms ask WHAT is drained. (a') A later drain
+    must be the print's own: in the print's own step, or a drain sentence
+    naming a line head the print's sentence names (salt, water and pepper are
+    no food's), or the text from the print to the drain refers back to "the …
+    water|liquid" (`_saltBack`). (b') Off when the step reserves the liquid
+    WHOLE (`_saltReserveWhole`: no amount) and no sentence from that reserve
+    on pours off or discards the remainder (`_saltPourOff`). (e') Only when
+    the print's own sentence names a liquid. Arms (c) and (d) are unchanged,
+    and `_droppedSaltPrint` still asks the medium FIRST, so brine and
+    cooking-water prints stay dropped.
+  - M1, `_printedSaltMedium` / `_firstOwn`: a print's medium is read at ITS
+    OWN mention — its step, sentence and written amount, one synthetic line
+    per print — never at a same-amount mention elsewhere (mujaddara's step-4
+    "1 teaspoon" took step 2's lentil water) nor at a smaller written share
+    (the pinto burgers' "1½ teaspoons" took the bulgur water's "½ teaspoon").
+    A real line keeps its group / pair / share reading.
+  - Every look-up is a table look-up (RULE C): `memo:lostSaltDrainHeads` and
+    `memo:printMentions` once per index; `memo:printedSaltMedium` is now once
+    per print (bounded by the prints the index read).
+  - THE TWELVE ROWS (the whole-library replay; sodium a serving from the
+    lane's replay on the deployed library's copy, re-read by its verifier):
+    vietnamese-beef-pho|9 rule row → 12.03 g (3235.67 → 4400.98 mg);
+    mushroom-bisque|3 → 9.00 g (528.05 → 1109.42); shepherds-pie|2 3.01 →
+    9.02 g (820.14 → 1402.80); pasta-alla-norcina|0 0.37 → 3.75 g (213.56 →
+    431.57); linguine-allo-scoglio-linguine-with-seafood|12 → 3.01 g (436.38
+    → 630.60);
+    braised-new-mexicostyle-pork-in-red-chile-sauce-carne-adovada|1 3.00 →
+    12.00 g (386.16 → 967.53); chinese-pork-dumplings|3 → 3.01 g (45.28 →
+    74.41); apple-strudel|5 0.75 → 1.50 g (274.55 → 323.11);
+    cherry-tomato-salad-with-feta-and-olives|2 → 1.50 g (458.16 → 603.83);
+    pinto-beanbeet-burgers|0 → 9.02 g (468.19 → 905.18);
+    pasta-with-pesto-potatoes-and-green-beans|3 → 3.01 g (63.24 → 257.45);
+    mujaddara-rice-and-lentils-with-crispy-onions|5 → 6.01 g (319.23 →
+    901.89). Each row that was a rule row is `auto` on 173468, `density`. No
+    kcal moves. The amount line is the existing string ("from steps 1, 5: 1⅛
+    teaspoons + ⅛ teaspoon (no amount on the line) · not counted: …").
+  - REACH (the lane's verifier, every recipe and titled subsection: 389
+    seasoning-salt prints): exactly these 12 prints change their drop state.
+    Held unchanged, each by one clause alone: creamy-baked-four-cheese-pasta|2,
+    chicken-biryani|10 and poached-eggs|0 by the back-reference;
+    crispy-potato-latkes|2 by the pour-off; spicy-pork-tacos-al-pastor|5 by
+    (e'); crispy-salt-and-pepper-shrimp|2 by the drain naming the shrimp.
+  - THE PERSON PATH: a pick of 173468 on pinto-beanbeet-burgers|0 stores the
+    print (9.02 g `density`), its Confirm and a Recompute keep it (the gate's
+    probe); the same on the pesto and the mujaddara rows (the lane's pins).
+    Before, the pick stored no grams and the Confirm 0 g.
+  - STATED: cherry-tomato-salad-with-feta-and-olives|2 counts its ¼ teaspoon
+    WHOLE — an upper bound, only ½ cup of the tomato liquid is used (the
+    M108 convention: a partly kept print counts whole and says so). NOT
+    BUILT, each a line of docs/KNOWN-GAPS.md: a salted liquid the steps keep
+    a stated PART of (six recipes); the shrimp's marinade teaspoon; salt
+    that draws water from vegetables drained but not rinsed, and salt on
+    skin discarded later; the ribs' rub; panzanella-italian-bread-salad|2's
+    ½ teaspoon (the juices are named only in the next step).
+- **G1 — fava beans in the pod are weighed shelled.** `produceYields` gains
+  the in-pod record 168574: a weight whose tail says "shelled" counts × 0.34
+  (USDA AH-102 item 407, "broadbeans, raw → shelled beans 34 % (31–36)", the
+  transcription .claude/diag/2026-11-17/ah102/ah102_produce_p7.md).
+  fava-beans-with-artichokes-asparagus-and-peas|3 "1 pound fava beans,
+  shelled (1 cup)": 453.59 → 154.22 g; its label 165.65 → 121.74 kcal a
+  serving. The library's one row on the record. STATED: the composition
+  stays the in-pod record's (no shelled-fava record is cached) and the
+  line's own "(1 cup)" is not read.
+- **G2 — canned butter beans are weighed drained.** `cannedBeanShares` gains
+  FNDDS 2709850 "Lima beans, from canned" at the canned-bean median 0.610
+  (the owner's ruling (b) of 2026-10-06 applied to a seventh record: its own
+  cup is 185 g, read as a cup of drained beans — the ruling's reading; the
+  record does not say drained and nobody checked it). `_keepsBeanLiquid` no longer reads
+  a MEASURED reserve ("2 tablespoons liquid reserved") as keeping the can's
+  liquid; "drained with liquid reserved" still keeps the can whole.
+  modern-succotash|0 and paella-de-verduras-cauliflower-and-bean-paella|11:
+  425.24 → 259.40 g each (labels 316.84 → 266.25 and 467.23 → 416.65 kcal a
+  serving). The library's two rows on the record. Unchanged: acquacotta|9,
+  chana-masala|11, pasta-e-ceci|10, espinacas-con-garbanzos|1,
+  garlicky-shrimp-tomato-and-white-bean-stew|8. STATED: the succotash's two
+  reserved tablespoons are not counted; a drained jar of pepperoncini,
+  roasted peppers, bamboo shoots or artichoke hearts stays at net weight
+  (no figure on disk for the pepperoncini, the bamboo shoots or the
+  artichoke hearts; the roasted peppers have a corpus print for the same
+  12-ounce jar — hungarian-beef-stew|2, weighed 192.00 g against 340.19 g
+  net — which the triage left for later).
+- **P — a pick keeps the plan (KNOWN-GAPS "v133", U1).** A person's pick of
+  a food with no grams typed, on a line the coat / frying-oil / kept-solids
+  plan (M52) weighs, is weighed as that line's Confirm is: the plan's share
+  on the PICKED record, `discarded`. Before, a pick was one record at the
+  line's weight or none: fish-and-chips' oil picked to 172336 went 242.53 →
+  0 g and the label read complete at 475.25 kcal a serving (the lane's
+  measurement on the base). Four operands, all
+  in engine.dart: (a) `derivedFor` reads the plan entry for a pick with no
+  grams typed, unless the plan HOLDS the line; (b) `_m52Weighs` admits a
+  pick whose grams are not typed; (c) the plan loop gives a held line's
+  pick the `coating` hold as it gives the engine's row (U22 stands: a pick
+  on a coat the plan holds keeps the hold, no grams); (d) `_unplannedOf`
+  re-reads a picked plan row the plan no longer covers (its fried food
+  skipped) as the GET derives it — the PUT, the GET, a recompute and a
+  compute agree (`freed`; `_m52LineAt` is the Confirm arm's line gate, one
+  gate for both). Typed grams stand.
+  - MEASURED (the gate's probe on the replayed library, 0 requests):
+    fish-and-chips|1 picked to 171410 keeps 242.53 g `discarded` through the
+    PUT, a compute and a Recompute job, 1011.07 kcal a serving (the engine's
+    own record: 1020.77). The lane's verifier: 48 plan rows picked to
+    another cached candidate (24 also with the largest food skipped and
+    un-skipped) and 13 non-plan rows — PUT == GET == recompute == compute on
+    every act, every plan row kept `discarded` at its share but one
+    (slow-cooker-beer-braised-short-ribs|3 butter picked to peanut butter:
+    the pour-off reader reads no fat, on both trees); the 13 non-plan picks
+    byte-identical to the base.
+  - WIDER THAN THE NAMED PINS, by the same rule: a pick on a BUDGETED coat
+    line reads the budget where it stored a `coating` hold
+    (crispy-fried-chicken|8 picked to 789890: 144.06 g `discarded`, no hold
+    — the lane's pin).
+  - A SEASONING RULE ROW THAT IS A DIP'S PART stores the dip's share on a
+    pick: chicken-katsu-crispy-pan-fried-chicken-cutlets|2 "Salt" picked to
+    173468, 3.03 g `discarded`, 422.98 kcal a serving (the engine's row and
+    a Confirm alone: no grams, 424.10 — the gate's probe); also
+    almond-crusted-chicken-with-wilted-spinach-salad|1 (1.33 g), and the
+    dip's water line lighter-chicken-parmesan|7 (11.78 g where a pick stored
+    the line's 14.79 g) — the lane's census of the 90 rule rows, one pick
+    each: these 3 move. This narrows "Matcher v133" R3 on a dip line:
+    stated, not guarded.
+  - No stored row moves (the library holds no pick on a plan line).
+- **B1 — a person's Recompute refreshes the readers (KNOWN-GAPS "v132").**
+  The per-recipe compute job (`POST /recipes/<id>/nutrition/compute`), after
+  its compute and before it ends `done`, re-reads the recipes reading what
+  it computed — the recipes using the recipe WHOLE and the readers of each
+  section the job computed (not one it skipped as fresh) — by R132's
+  mechanism (`recomputeParentsOf`, one level, no request), never the job's
+  own recipe (`except`). A reader stale on its own inputs stays stale. A job
+  that fails re-reads nothing. `matchAndCompute` and the bulk sweep are
+  unchanged (the sweep computes children first). The class on the library
+  (the lane's verifier): 14 whole-recipe reader rows on 6 children, 11
+  cross-recipe section reader rows on 8 hosts. Measured there, each child
+  left `interrupted` and then recomputed by its job, 0 requests: the four
+  pies reading all-butter-double-crust-pie-dough end fresh at 556.21 /
+  593.23 / 559.41 / 549.41 kcal a serving (before: stale, no card kcal);
+  with the re-read reverted every reader ends stale. STILL TRUE: only the
+  compute route computes — a save, rescan or import of the child computes
+  nothing, so its readers keep reading fresh with the old figures until the
+  child's Recompute or a sweep; a delete leaves them stale.
+- **B2 — `HEAD /` and `HEAD /healthz` answer.** Both were 405
+  (`requireGet`): a proxy's health check or `curl -I` read the app as down.
+  Both routes allow GET and HEAD (`requireMethods`): HEAD is 200 with GET's
+  Content-Type and no body; another method is 405 with `Allow: GET, HEAD`.
+  The API's read routes keep `requireGet`.
+
+THE GATE (the orchestrator's, 2026-12-09). The four patches merged with no
+conflict on 3a60210. Whole-library replay (rp43, cache-only, both orders, on
+SNAPW2): against the v134 reference set exactly 15 rows and 15 labels
+differ — the twelve and the three above — sections, calls (0) and notes
+identical, buckets identical, main == reversed; digest 768357.78 | 1881992.0
+| 1342 → 768212.7 | 1881426.8 | 1342. The new reference set is
+`.claude/diag/2026-10-09/v138_*` (panel md5 44f4b27e…, sums 951e3f07…).
+The gate's probe drove the four lanes together through the shipped write
+paths (`owner_v138.dart`, on copies of the deployed library and of the
+replayed one, 0 requests). On the deployed library's copy, Recompute jobs
+give the replay's rows: shepherds-pie|2 9.02 g (sodium 820.14 → 1,402.80),
+the fava line 154.22 g (121.74 kcal), modern-succotash|0 259.40 g (266.25);
+the dough's job leaves classic-apple-pie stale there, as ruled (it is stale
+on the version). On the replayed library: pinto-beanbeet-burgers|0 picked to
+its own salt, Confirmed and recomputed by a job keeps 9.02 g;
+fish-and-chips|1 picked to 171410 keeps 242.53 g through a compute and a
+job; the katsu's line 2 picked to 173468 keeps 3.03 g through a Confirm and
+a compute, and its Confirm alone stores no grams; mujaddara|5 skipped and
+un-skipped reads 6.01 g again; the dough left `interrupted` and recomputed
+by its job ends with classic-apple-pie complete at 556.21. PERSON SWEEPS on
+the tip (its own replayed database, no network): sw8 59,346 combos and sw7
+1,950, 0 divergent, 0 refused; sw11 (pick ANOTHER candidate) 41,044 combos,
+13,262 refused, 214 divergent — 200 `calls-only` (the no-network artefact;
+200 on the same 41,044 combos at v130, and 200 at v131, the last runs whose
+divergent count is recorded — v132 and v133 record sw11 only as identical on
+both trees) and 14 with a `compute` reason on 3
+recipes, the SAME 14 on 3a60210 (the sweep re-run on those three recipes on
+both trees: identical lines): a pick of a food that cannot weigh the line,
+then a skip and an un-skip — a line of docs/KNOWN-GAPS.md, not this
+batch's. MUTANTS: 17 of the gate's own on the merged tree, one per ruled
+slot (S 4, G 3, P 5, B 5), each killed by a value. COST, the cap shapes:
+nutrition_v131's counted work falls 847,214 → 605,299; nutrition_v121's
+rises 624,520 → 672,512 (one memo entry per print), its wall-clock backstop
+passing. Every new or changed test file loads without the corpus (run again on the
+final tree, after the re-pins). SUITES
+with the corpus: apps/server 4,501 passed, 4 skipped (a first run failed
+only on the four staleness-hash literals that carry the version — re-pinned;
+the tip with 115 put back gives each old literal); packages/salt_shared 317
+passed; apps/app 773 passed, 2 failed — two Logs-tab widget tests
+(`logs_tab_narrow_test.dart`) on a framework semantics assertion under the
+local Flutter 3.50.1 (CI pins 3.44.3 and was green on 3a60210); this batch
+touches no app file, and the cause is not established. WHAT STAYS:
+docs/KNOWN-GAPS.md, section 1 (51 lines: 5 deleted, 9 reworded, 4 added) and
+section 3 (62: 4 test gaps added).
+
 **Matcher v137 (two builds that followed the Run 095/096 review — U19 + U20: a
 line's "Search live" asks and ranks as the line itself; R132: a person's act on
 a recipe other recipes use whole re-reads those recipes in the same request;
@@ -5616,7 +5869,8 @@ at every sentence that stated the v132 limit.
   reached one (5 labels after the butter withdrawal of "Matcher v136"). Now
   the request re-reads them (`recomputeParentsOf`, as for a section's
   parents) and counts those it completes; a compute alone re-reads none, as
-  before.
+  before (since v138, 2026-12-09: a person's Recompute — the per-recipe
+  compute job — re-reads them too; see `POST …/nutrition/compute`).
 - **The owner gate (2026-12-04), the two lanes together on the merged tree
   (the deployed library's copy: 1,342 labels, 14,567 lines; a provider that
   counts and refuses).** The two patches merged with no conflict.
@@ -6392,7 +6646,10 @@ section cites symbols, never a line number.)**
   rule row's — it narrows v26's Run 056 O13 ("a pick names a food, not an
   amount"), a review fix, not an owner ruling; R2 the host-weighed giblets
   row moves with it; R3 the seasoning rule rows stay no grams on a pick
-  (v131's "H3 fails closed"); R4 the 243 amount-less 0 g `unmeasured` rows
+  (v131's "H3 fails closed"; since v138, 2026-12-09: except a seasoning rule
+  row that is a dip's part — two rows, the katsu's line 2 and
+  almond-crusted-chicken-with-wilted-spinach-salad|1 — where a pick stores
+  the dip's share; the katsu's Confirm alone stores none, "Matcher v138" P); R4 the 243 amount-less 0 g `unmeasured` rows
   stay no grams on a pick (the v26 contract; no contract golden moves); R5
   NO version bump, on the condition that PG1 ships before the single deploy
   (below); R6 the weigher's reach is the kosher / flake / coarse-sea-salt
@@ -6400,7 +6657,9 @@ section cites symbols, never a line number.)**
   weight nobody prints is unknown; typed grams finish it). U1 (a pick that
   reads an M52 plan) and U2 (an own-record pick kept as a Confirm on a
   two-record rule) are NOT built — shipped behaviour, told to the owner as
-  the order-dependences that remain. RB3: the measured patch as written (no
+  the order-dependences that remain (since v138, 2026-12-09: U1 IS built —
+  a pick with no grams typed reads the plan the line's Confirm reads, the
+  plan's HELD lines excepted; U2 stays). RB3: the measured patch as written (no
   hoist of the rule-row test).
 - **THE RULE.** `_byHoldKind`, the decided row's weight:
   `m52 != null ? m52.grams : amountless && status == 'overridden' &&
@@ -6438,7 +6697,8 @@ section cites symbols, never a line number.)**
   too is the engine modelled on that record (583 of 583 cells). UNCHANGED,
   and why: the 243 amount-less 0 g `unmeasured` rows (R4: a 0 g outcome is
   no weight), the 44 coat lines held `coating` and the amount-less
-  frying-oil plan line (a pick never reads a plan, U1), the 142 plan rows and
+  frying-oil plan line (a pick never reads a plan, U1 — since v138,
+  2026-12-09, it does: the "Matcher v138" block), the 142 plan rows and
   the 67 two-record rows re-resolved (U1, U2), every seasoning rule row (R3:
   0 of the 1,251 rule-row sequences move), O2 (R7). O3: of 55,287 row ×
   record models (each of the 14,567 rows on up to four records: 173468,
@@ -6455,9 +6715,14 @@ section cites symbols, never a line number.)**
   `density`, 4 mixed, that routed parent); the apply's own receipt is 86
   recipes and 97 lines on both trees.
 - **WHAT STAYS.** Plans (a pick never reads an M52 plan; held coats wait for
-  a Confirm), two-record rules (a pick is one record at the line's raw
+  a Confirm — since v138, 2026-12-09: a pick with no grams typed reads the
+  plan as a Confirm does, U1 built; a held coat's lines keep a pick's hold,
+  U22), two-record rules (a pick is one record at the line's raw
   grams), the Confirm on a rule row (it stores the print or the plan where a
-  pick stores none: pick ≠ Confirm there, STATED, R3), the un-skip's `auto`,
+  pick stores none: pick ≠ Confirm there, STATED, R3; since v138,
+  2026-12-09, the reverse on the two seasoning rule rows that are a dip's
+  part: the pick stores the dip's share; the katsu's Confirm alone stores
+  none, the gate's probe), the un-skip's `auto`,
   every other verb.
 - **STATED.** (RB5) A pick of a WRONG record on a step-measured amount-less
   line now stores the engine's weighing on THAT record — 173468 "Salt, table"
@@ -6486,14 +6751,17 @@ section cites symbols, never a line number.)**
   an amount-less pan-fat PLAN line whose step prints the fat's amount
   ("Vegetable oil" with "Heat 2 tablespoons oil … Pour off fat") stores that
   print on a pick, 28 g `portion`, where the base stored none and the engine
-  and a Confirm count the plan's 12.06 g `discarded` (U1); an amount-less
+  and a Confirm count the plan's 12.06 g `discarded` (U1; since v138,
+  2026-12-09, a pick reads the plan by the rule — this synthesized shape
+  NOT re-measured); an amount-less
   line the engine holds `in_shell` ("Shell-on shrimp" with "Toss 1 pound
   shrimp") keeps the 453.592 g print on a pick, unheld, as the base's pick
   then Confirm; and a pick of a food on a NON-seasoning rule row whose step
   prints an amount ("Banana leaves" with "8 ounces banana leaves") stores
   that print on the picked food, 226.796 g, as the base's pick then Confirm
   — none of the 420 stored amount-less rows on no food moves under a pick
-  (1,260 cells of the gate's probe). U1 / U2 not built.
+  (1,260 cells of the gate's probe). U1 / U2 not built (since v138,
+  2026-12-09: U1 is built, "Matcher v138" P; U2 stays).
 - **NO STORED ROW MOVES; WHY NO VERSION BUMP (R5).** The engine arm sits
   behind `edited.status == 'overridden'` (a person's pick), and the
   weigher's arm needs a kosher / flake line on a record with a unit portion,
@@ -6654,7 +6922,9 @@ section cites symbols, never a line number.)**
   others each a kosher-salt line weighed by the kosher density where the base
   read the record's teaspoon (×2.033). The one amount-less plan row
   (spaghetti-and-meatballs|10, 10.02 g `discarded`) stores no grams on a pick
-  on both trees (U1). A pick of 746775 on each of the 1,485 stored rows on a
+  on both trees (U1; since v138, 2026-12-09: a pick reads the plan — 10.02 g
+  `discarded`, complete, 884.87 kcal a serving on 2710180 where it stored
+  none, partial, 862.32). A pick of 746775 on each of the 1,485 stored rows on a
   food whose line has an amount and whose text contains "salt" (904 hold the
   word; the others are "unsalted", "salted" and saltines): the picked row
   differs on 67, each naming a kosher, flake or coarse salt — 59 at ×2.033 and
@@ -7444,10 +7714,15 @@ This section cites symbols, never a line number.)**
   only on a counted print (`p.times > 0`): `_printedSaltMedium(recipe, line,
   amount, salt)` = `discardedMediumOf` of `_printedSaltLine` (the line as if
   it printed the amount), memoised once per (position, amount),
-  `memo:printedSaltMedium` — best-roast-chicken-with-root-vegetables|1's
+  `memo:printedSaltMedium` (since v138, 2026-12-09: M1 — once per PRINT, keyed by its
+  step, sentence and amount, on a synthetic line per print that `_firstOwn`
+  reads at the print's OWN mention alone: no same-amount group, no smaller
+  written share) — best-roast-chicken-with-root-vegetables|1's
   "½ cup" (step 1's brine). (C2) ELSE it is dropped to drained cooking water
   when the steps lose it (`_lostSaltPrint`, M108's arms (a)–(e), unchanged)
-  — shepherds-pie|2's "1 teaspoon". (C3) The medium is asked first, so it
+  — shepherds-pie|2's "1 teaspoon" (since v138, 2026-12-09: R-A changes the arms, and
+  shepherds-pie|2's "1 teaspoon" is counted: the later drain is the
+  potatoes'). (C3) The medium is asked first, so it
   wins over a loss (sesame's brine print). (C4) Else the print is KEPT and
   weighed by `_weighPrints` as before. (C5) The line is measured
   (`measuredStepSalt`) when at least one COUNTED print is kept (`p.times > 0` —
@@ -7514,7 +7789,7 @@ This section cites symbols, never a line number.)**
   - orecchiette-with-broccoli-rabe-and-sausage|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
   - our-favorite-chili|0 (9.02 g): `from steps 3, 5: ½ teaspoon + 1 teaspoon (no amount on the line) · not counted: 3 tablespoons the steps drain off or discard`
   - pan-seared-brined-salmon|0 (2.25 g, the approved page): `from step 2: ½ teaspoon + ¼ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food`
-  - pasta-alla-norcina|0 (0.37 g): `from step 5: ⅛ teaspoon (no amount on the line) · not counted: 1⅛ teaspoons + 2 tablespoons the steps drain off or discard`
+  - pasta-alla-norcina|0 (0.37 g): `from step 5: ⅛ teaspoon (no amount on the line) · not counted: 1⅛ teaspoons + 2 tablespoons the steps drain off or discard` (since v138, 2026-12-09: 3.75 g, `from steps 1, 5: 1⅛ teaspoons + ⅛ teaspoon (no amount on the line) · not counted: 2 tablespoons the steps drain off or discard`)
   - pasta-caprese|4 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
   - pasta-with-garlic-and-oil|0 (7.52 g): `from steps 2, 3: ½ teaspoon + ¾ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
   - pasta-with-sauteed-mushrooms-and-thyme|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
@@ -7524,26 +7799,31 @@ This section cites symbols, never a line number.)**
   - rice-salad-with-oranges-olives-and-almonds|1 (6.01 g): `from step 3: 1 teaspoon (no amount on the line) · not counted: 1½ teaspoons the steps drain off or discard`
   - sausage-meatballs-and-spaghetti|18 (1.50 g): `from step 6: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
   - sesame-crusted-salmon-with-lemon-and-ginger|0 (0.75 g, the approved page): `from step 3: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons the steps leave out of the food`
-  - shepherds-pie|2 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon + 1 tablespoon the steps drain off or discard`
+  - shepherds-pie|2 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon + 1 tablespoon the steps drain off or discard` (since v138, 2026-12-09: 9.02 g, `from steps 1, 3: 1 teaspoon + ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`)
   - spaghetti-al-limone-spaghetti-with-lemon-and-olive-oil|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
   - tagliatelle-with-prosciutto-and-peas|3 (1.50 g): `from step 1: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
   - turkey-tetrazzini|7 (3.01 g): `from step 4: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
 - **WHAT IT REFUSES, each as before:** a line whose every print is dropped
   — the 17 main rule rows of the person path below, each the `confirmed` 0 g
-  rule row; the 12 EATEN prints the steps lose (gap (i), 67.2262 g:
+  rule row (since v138, 2026-12-09: 14 — pinto-beanbeet-burgers|0, the
+  pesto's line 3 and mujaddara's line 5 are measured rows, M1); the 12 EATEN prints the steps lose (gap (i), 67.2262 g:
   vietnamese-beef-pho|9, shepherds-pie|2's "1 teaspoon",
   chinese-pork-dumplings|3, linguine-allo-scoglio-linguine-with-seafood|12,
   pasta-alla-norcina|0's "1⅛ teaspoons", mushroom-bisque|3,
   panzanella-italian-bread-salad|2, apple-strudel|5,
   braised-new-mexicostyle-pork-in-red-chile-sauce-carne-adovada|1,
   pinto-beanbeet-burgers|0, mujaddara-rice-and-lentils-with-crispy-onions|5,
-  pasta-with-pesto-potatoes-and-green-beans|3 — never counted); a coat
+  pasta-with-pesto-potatoes-and-green-beans|3 — never counted (since v138, 2026-12-09: 
+  eleven are counted — eight by R-A, pinto, mujaddara and the pesto by M1;
+  panzanella-italian-bread-salad|2's "½ teaspoon" alone stays dropped); a coat
   station or a bowl batter (chicken-katsu-crispy-pan-fried-chicken-cutlets|2,
   almond-crusted-chicken-with-wilted-spinach-salad|1); the line's own medium
   (v121's synthesized "Table salt, for brining").
 - **WHAT STAYS:** `discardedMediumOf` and every medium answer (asked of the
-  same synthetic `_printedSaltLine`, now once per amount); `_lostSaltPrint`
-  and its tables; v121's 15 clause rows byte for byte (their dropped prints
+  same synthetic `_printedSaltLine`, now once per amount (since v138, 2026-12-09: once
+  per print, M1); `_lostSaltPrint` and its tables (since v138, 2026-12-09: R-A changes
+  both; carne adovada|1 and apple-strudel|5 lose their clause, counted
+  whole); v121's 15 clause rows byte for byte (their dropped prints
   carry no medium: drained cooking water by default); M112's six rows
   (`_gramBasis`'s `_notCounted([leftOut], _tailOf(medium!))`, the same
   tails);
@@ -7556,7 +7836,9 @@ This section cites symbols, never a line number.)**
   727.37 mg sodium a serving, about 509 of it eaten) — a rub-share reader is
   the YAML restructure's. (R4) pasta-alla-norcina|0 ("1⅛ teaspoons") and
   shepherds-pie|2 ("1 teaspoon") name an eaten print in their clause (lost
-  by arm (a)); both strings are drawn on the approved page, section 4.
+  by arm (a)); both strings are drawn on the approved page, section 4
+  (since v138, 2026-12-09: R-A counts both prints; each clause now names only the
+  pasta pot's or the potato pot's print, the same approved ending).
 - **THE PERSON PATH, as MEASURED (the real PUT on a replayed copy, calls
   0).** A PICK of any record on an amount-less step-measured row stores
   grams NULL (`overridden`, no source, the GET's basis null) and the recipe
@@ -7579,7 +7861,9 @@ This section cites symbols, never a line number.)**
   three false `cookingWater` print media — eaten prints a person now loses,
   STATED: pinto-beanbeet-burgers|0 9.0199 g,
   pasta-with-pesto-potatoes-and-green-beans|3 21.0465,
-  mujaddara-rice-and-lentils-with-crispy-onions|5 6.0133.
+  mujaddara-rice-and-lentils-with-crispy-onions|5 6.0133 (since v138, 2026-12-09: M1
+  — the three are measured rows; a pick of 173468 weighs the eaten print and
+  the Confirm stores it `density`: 9.0199, 3.0066 and 6.0133 g).
   crunchy-baked-pork-chops|0 and thick-cut-sweet-potato-fries|1 read the same
   on every path. On the 36 every path is THE CLASS TABLE's (PINS, below).
 - **THE TWO-ENDING SHAPE AND ITS SIBLING (Q1, ruled A by the orchestrator and
@@ -7810,12 +8094,17 @@ This section cites symbols, never a line number.)**
   by weight is read from the word passed beside the line, which V1 leaves.
 - **COST (RULE C).** `_printedSaltMedium` answers once per (position,
   amount), never once per print; `_droppedSaltPrint` reads it and
-  `_lostSaltPrint`'s tables. v121's TRUE cap: the compute +
+  `_lostSaltPrint`'s tables (since v138, 2026-12-09: once per print, each at its own
+  mention through ONE placement of the salt mentions,
+  `memo:printMentions`; a print line asks no `_ownsOf`: the
+  DISTINCT-AMOUNT cap reads `lineMentions` 2, no `memo:firstOwn`). v121's TRUE cap: the compute +
   `memo:printedSaltMedium` 1 alone; its GET the re-pinned counts above. The
   DISTINCT-AMOUNT cap (SYNTHESIZED, pinned exactly): 40,319 prints,
   `memo:printedSaltMedium` 40,319, `lineMentions` 80,640 (2 a distinct
   amount and the line's own 2 — above `2 * lines` in the bounds file, which
-  counts the recipe's own lines; STATED, not widened), every other family
+  counts the recipe's own lines; STATED, not widened; since v138,
+  2026-12-09: `lineMentions` 2, the real line's own — a print asks no
+  `_ownsOf`), every other family
   within its bound; the compute about 2.6 s and the GET about 2.3 s, under
   the 10 s backstop (8e86d7a: the same shape is the rule row, 0.8 s — its
   first medium print refused the line).
@@ -13026,7 +13315,13 @@ counts — never a line number.)**
   from one table per pattern per index (`_lostSaltTablesOf`, `memo:lostSalt`:
   the next matching sentence at or after each sentence) — v2's per-print scan
   of the later steps took 848,811 ms on the TRUE cap shape's compute where the
-  tables take 2,644 ms.
+  tables take 2,644 ms. (since v138, 2026-12-09: R-A — the arms ask WHAT is drained:
+  (a) needs the later drain to be S's own — in S's step, a drain sentence
+  naming a line head S names (salt, water and pepper excluded), or "the …
+  water|liquid" from S to it; (b) is off when R reserves the liquid WHOLE,
+  no amount, and nothing from that reserve on pours off or discards the
+  remainder; (e') fires only when S itself names a liquid; each a table
+  look-up — see the Matcher v138 block.)
 - **The basis (Q5 — new wording a person reads; APPROVED by the owner on
   2026-11-19 as built, by mockup: `docs/mockups/v121-removed-copy.html`,
   string 2).**
@@ -13137,7 +13432,10 @@ counts — never a line number.)**
   liquid."), braised-new-mexicostyle-pork-in-red-chile-sauce-carne-adovada|1
   counts 3.00 of 12.00 g, chinese-pork-dumplings|3 3.01 (its rice-wine filling
   print falls with the squeezed one), panzanella-italian-bread-salad|2 1.50 of
-  4.51, apple-strudel|5 0.75 of 1.50 — 36.80 g; (ii) closer 1's WHOLE-LINE
+  4.51, apple-strudel|5 0.75 of 1.50 — 36.80 g (since v138, 2026-12-09: all but
+  panzanella-italian-bread-salad|2 are counted by R-A: pho 12.03 g, bisque
+  9.00, carne adovada 12.00, the dumplings' filling print 3.01, strudel
+  1.50); (ii) closer 1's WHOLE-LINE
   medium refusal kept as built: 43 of the 85 refused rows hold eaten prints
   (about 156.58 g by one reader's estimate, never adjudicated), and
   `_lostSaltPrint` alone would over-count 21 of them (brines) — a per-print
@@ -13201,7 +13499,13 @@ counts — never a line number.)**
   negatives grilled-mojo-marinated-skirt-steak|5 ((c')),
   italian-chicken-soup-with-parmesan-dumplings|1 and
   spanish-chilled-almond-and-garlic-soup|5 ((e')), shrimp-fra-diavolo|1
-  ("Transfer drained tomatoes": `drained` is no drain verb); the count
+  ("Transfer drained tomatoes": `drained` is no drain verb) (since v138, 2026-12-09: 
+  mushroom-bisque|3, cherry-tomato-salad-with-feta-and-olives|2 and
+  braised-new-mexicostyle-pork-in-red-chile-sauce-carne-adovada|1 are
+  counted by R-A and re-pinned to their measured readings; (b) stays pinned
+  by duck-fatroasted-potatoes|1 and crispy-potato-latkes|2, (e') by
+  spicy-pork-tacos-al-pastor|5; creamy-baked-four-cheese-pasta|2 and
+  poached-eggs|0 are held by (a)'s back-reference "the … water" alone); the count
   (hearty-tuscan-bean-stew|0, every print lost), the per-print medium ask
   (cool-and-creamy-macaroni-salad|0, hand-rolled-meat-ravioli|16,
   sauteed-pork-cutlets-with-mustard-cider-sauce|0), the coat station
@@ -13841,7 +14145,10 @@ never a line number.)**
   100 retail; no row is a retail bunch's stems);
   fava-beans-with-artichokes-asparagus-and-peas|3 "1 pound fava beans,
   shelled (1 cup)" on 168574 "Beans, fava, in pod, raw" (a record question,
-  design §5); every other record of prep52/pA/s6_by_record.tsv (no row
+  design §5) (since v138, 2026-12-09: no longer gross — AH-102 item 407,
+  "broadbeans, raw → shelled beans 34 % (31–36)", is applied to it; the
+  row weighs 453.59 → 154.22 g, see "Matcher v138");
+  every other record of prep52/pA/s6_by_record.tsv (no row
   read). The asparagus range is the widest: no corpus line prints a net
   weight for trimmed asparagus (`grep -rhi 'raw:.*asparagus' recipes/ | sort
   | uniq -c` → 16 distinct lines, their parens bunches only).
@@ -13904,7 +14211,8 @@ never a line number.)**
   trimmed"); asparagus 1 no ruled word (quick-cooked-tough-greens|1
   "…, stemmed", a line of greens: RO1); white button 14 no ruled word ("wiped clean"); iceberg 2
   portion, 2 unmeasured; radish 1 no ruled word, 5 piece, 2 unmeasured; napa
-  3 portion; R2 (c): shiitake 15, chard 7, spinach 5, fava 1 — no row.
+  3 portion; R2 (c): shiitake 15, chard 7, spinach 5, fava 1 — no row
+  (since v138, 2026-12-09: fava's 1 line reads item 407's row).
 - **PINS** (apps/server/test/nutrition_v119_test.dart, 30 tests): the 92
   moved rows the fixtures compute whole, each ALONE in its recipe's real
   steps, every stored column the rules write (record, description, status,
@@ -18052,7 +18360,8 @@ symbols, grep commands and hit counts — never a line number.)**
   build/bin/server.dart, every request through the outermost first). Pins
   ('v108 V5 / V4'): ROW BY ROW against BARE `createStaticFileHandler` (the
   same cascade with and without the outermost; a real `requireGet` root
-  stand-in, an /api echo, the SPA fallback) over 31 requests (corrected
+  stand-in — since v138, 2026-12-09: `requireMethods` GET + HEAD, as
+  routes/index.dart — an /api echo, the SPA fallback) over 31 requests (corrected
   2026-11-13, v109 W17: the table holds 6 rows × GET / HEAD + 19 single
   rows; it read 32) — status,
   content-type and body (request ids normalised) equal; an ETag ⟺ bare
@@ -18060,7 +18369,8 @@ symbols, grep commands and hit counts — never a line number.)**
   rows are files); `If-None-Match: *` → 304 exactly on those, bare's status
   elsewhere; V4: GET / → 200 the shell through the outermost seam, HEAD / the
   route's answer (production's `routes/index.dart` is GET-only:
-  `requireGet` → 405 at base and tip), `/..%00` and `/..;/main.dart.js` →
+  `requireGet` → 405 at base and tip — since v138, 2026-12-09: `HEAD /` is
+  200 as GET without a body, "Serving & deployment behavior"), `/..%00` and `/..;/main.dart.js` →
   the 404 envelope, no ETag. RE-PIN (ruled, v107 'U1'): the separator pin
   `/<root>%2Fmain.dart.js` 404 → 200 the file + its ETag (INM → 304; the
   four spellings naming no file keep the 404 envelope, now the cascade's);
@@ -22339,8 +22649,10 @@ invariant the dual-fleet review found broken:
   derived on the PUT as `derivedFor` derives it: held `coating`, no grams,
   while its coat has no budget (M62 H: the hold a pick keeps), the line's
   own weight (`engineOutcome` decided, RULE A by hold kind — one block,
-  `_byHoldKind`, read by both) once the coated food is back. The plan never
-  weighs a pick, so the PUT kept the pick's grams once the food was skipped
+  `_byHoldKind`, read by both) once the coated food is back (since v138,
+  2026-12-09: the plan's share, `discarded` — 0114's egg 41.92 g — as a
+  Confirm; the plan weighs a pick with no grams typed). The plan never
+  weighed a pick, so the PUT kept the pick's grams once the food was skipped
   (0114's egg picked, the cutlets skipped: 100.00 g, 274.00 kcal, where the
   GET and a compute held it, 126.00; 0255's cornstarch 1,749.54 against
   1,506.16) and kept the hold after an un-skip. The hold is read from the
@@ -24070,7 +24382,8 @@ the three pairs' median 0.610. Flagged: basis `"from the printed weight ×
 253 g of 448 g)"`, or `"… · approximate (drained weight: the median of
 FDC's three canned-bean pairs, 0.610)"`. The rinsed kidney record 175243
 publishes only a cup, so rinsing adds no factor. A line that keeps the
-liquid — "undrained", "do not drain", "liquid reserved", "with their
+liquid — "undrained", "do not drain", "liquid reserved" (since v138,
+2026-12-09: not after a measured tablespoon, teaspoon or cup), "with their
 liquid" — counts the can whole (chana masala, pasta e ceci, acquacotta);
 "1 can drained, 1 can [left] undrained" takes the share on half the cans
 (`"… × 0.565 drained on half the cans · …"`: espinacas con garbanzos
@@ -24084,7 +24397,14 @@ sit on the six records by a printed can weight: 19 change grams (harira
 the liquid; no bucket, hold or status moves; 10 recipes by more than 10 %
 (ultracreamy hummus −22.4 %, pasta e fagioli −21.5 %). A canned-bean line
 read from a cup (the hearty green salad's ⅔ cup) is untouched, as are
-butter beans (FNDDS 2709850). The canned-bean live step (2026-10-06, on a
+butter beans (FNDDS 2709850). (Since v138, 2026-12-09: butter beans are
+not untouched — FNDDS 2709850 "Lima beans, from canned", whose own cup is
+185 g of drained beans, takes the median 0.610, ruling (b) applied to a
+seventh record; its 2 lines, modern-succotash|0 and
+paella-de-verduras-cauliflower-and-bean-paella|11, weigh 425.24 → 259.40 g;
+and "liquid reserved" after a measured amount — "2 tablespoons liquid
+reserved" — no longer keeps the can whole. The "22 lines … six records"
+count above is the v42 count; see "Matcher v138".) The canned-bean live step (2026-10-06, on a
 scratch copy of snapshot 17: 5 food details — 174285, 175195, 174286,
 175201, 175243 — the result snapshot 18) brings the accuracy track's live
 requests to 60.
@@ -24208,11 +24528,15 @@ parts, washed" eats the whole leek and stays `"from 1 1/2 pound"`:
 | radishes (2709803) — v119 | trimmed | 2149 | common, without tops → trimmed | 92 % (85–95) |
 | napa cabbage (2727583) — v119 | cored | 446 | Chinese cabbage, retail pack → trimmed and cut for use | 93 % (88–95) |
 | mustard greens (169256) — v119 | stemmed, trimmed | 1532 | untrimmed → leaves, trimmed | 93 % (90–95) |
+| fava beans in the pod (168574) — v138 | shelled | 407 | broadbeans, raw → shelled beans | 34 % (31–36) |
 
 Dated note 2026-11-18 (matcher v119, batch M106): the eleven rows marked
 v119 are new; shiitake (1999628), Swiss chard (169991), spinach (1999633)
 and the in-pod fava record (168574) have no row and stay gross — see
-"Matcher v119".
+"Matcher v119". (Since v138, 2026-12-09: the fava record has its row,
+marked v138 — item 407 transcribed in
+.claude/diag/2026-11-17/ah102/ah102_produce_p7.md; the other three stay
+gross.)
 
 **Scallions (Y9, `_scallionPartOf`)**: a COUNTED scallion (FNDDS 2709794,
 "1 whole" 15 g) whose tail begins "white parts only" counts × 0.37
@@ -25297,7 +25621,10 @@ are: in `completed` / `completed_recipes` (a reader of the decided line's own
 recipe too — it is not the line's own recipe), and the grouped queue's credit
 promises them the same way ("`finishes`" above). A COMPUTE re-reads no
 reader (a bulk job computes children before parents; `matchAndCompute` alone
-leaves them stale), nor does a save, rescan or import of the child; one level
+leaves them stale — since v138, 2026-12-09: but the per-recipe compute JOB,
+a person's Recompute, re-reads the readers of the recipe and of each
+section it computed, its own recipe excepted: `POST …/nutrition/compute`),
+nor does a save, rescan or import of the child; one level
 (a reader's own readers are not re-read — no library recipe has one).
 Measured on a copy of the deployed library (1,342 labels; 6 recipes read whole
 by 14; a provider that counts and refuses): a skip then an un-skip of each
@@ -25551,6 +25878,12 @@ imported, updated, skipped, failed, log, started_at, finished_at}` —
 
 ## Serving & deployment behavior
 
+- **`/`**: `GET /` serves the bundled web app (`public/index.html`), or
+  `{"name": "salt_server"}` on an API-only deployment; `HEAD /` answers the
+  same status and `Content-Type` without a body, and any other method is
+  `405` with `Allow: GET, HEAD` (since v138, 2026-12-09: `HEAD /` was a 405,
+  so a reverse proxy's health check or `curl -I` read the app as down). The
+  API's read routes keep their GET-only guard.
 - **SPA fallback**: a `GET` for a non-API path with no file extension
   that matches nothing returns `public/index.html`, so deep links
   (`/r/<slug>`) survive refresh/bookmarks. API paths (`/api/…`,

@@ -4,9 +4,11 @@ import 'package:dart_frog/dart_frog.dart';
 import 'package:salt_server/src/http/method_guard.dart';
 
 /// `GET /` — serves the bundled web app (`public/index.html`) when present,
-/// falling back to a small identity payload on API-only deployments.
+/// falling back to a small identity payload on API-only deployments. `HEAD /`
+/// answers the same without a body (v138, 2026-12-09: a proxy's health check
+/// or `curl -I` read the 405 as the app down).
 Response onRequest(RequestContext context) {
-  requireGet(context);
+  requireMethods(context, {HttpMethod.get, HttpMethod.head});
   final index = File('public/index.html');
   if (index.existsSync()) {
     return Response.bytes(

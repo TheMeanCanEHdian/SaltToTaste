@@ -754,11 +754,22 @@ void main() {
         expect(roastPage()['status'], 'complete');
         expect(roastPage()['calories_per_serving'], isNot(kcal));
         expect(fresh(roast), isTrue);
+        // RE-PIN (v138 B1, KNOWN-GAPS L11, 2026-12-09): was [chraime] ("the
+        // roast's job is not chraime's: chraime still waits") — a person's
+        // Recompute now re-reads the readers of each section it computed, and
+        // chraime|7 reads Tabil: chraime reads fresh, its rows on Tabil
+        // carrying Tabil's new stamp, its figure what its own compute writes.
         expect(
           bulkScopeIds(db, BulkScope.stale),
-          [chraime],
-          reason: "the roast's job is not chraime's: chraime still waits",
+          isEmpty,
+          reason: "the roast's job re-read chraime, Tabil's other reader",
         );
+        expect(fresh(chraime), isTrue);
+        expect(rowAt(chraime, 7).childStamp, tabil);
+        final chraimeKcal = db.nutritionFor(chraime)!.caloriesPerServing;
+        expect(chraimeKcal, isNotNull);
+        expect(await matchAndCompute(db, provider, stored(_chraime)), isNull);
+        expect(db.nutritionFor(chraime)!.caloriesPerServing, chraimeKcal);
       });
 
       test('a Tabil decision left underived reads chraime stale `underived` '

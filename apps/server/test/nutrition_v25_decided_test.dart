@@ -349,7 +349,8 @@ void main() {
     test(
       "O8, a decided line that BECOMES held: 0148's flour picked (and, "
       'apart, confirmed) on the undredged recipe, then the dredge put '
-      'back — the pick keeps the coating hold with no grams, the confirm '
+      'back — the pick reads the C1d budget on its record, 144.06 g (since '
+      'v138; it kept the coating hold with no grams before), the confirm '
       "keeps the engine's C1d budget, 152.13 g, no hold (verify2 D1)",
       () async {
         final corpus = loadCorpusRecipe('0148-crispy-fried-chicken.yaml');
@@ -376,7 +377,12 @@ void main() {
             (now.grams, now.hold),
             // RE-PIN (M52 batch, v53 closer 2, verify2 D1): was (0, null).
             // RE-PIN (M102 batch, v115): ÷ 789951's 73.2 % (was 144.06).
-            body.containsKey('fdc_id') ? (null, 'coating') : (152.13, null),
+            // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a
+            // pick with no grams typed, so the picked flour reads the C1d
+            // budget too, on its record — ÷ 789890's 77.3 %, 144.06 g, no
+            // hold (was (null, 'coating')): the dredged chicken keeps that
+            // share whatever record names the flour.
+            body.containsKey('fdc_id') ? (144.06, null) : (152.13, null),
             reason: '$body',
           );
         }
@@ -384,7 +390,8 @@ void main() {
     );
 
     test("O8, a decided line that STOPS being held: 0148's flour picked "
-        '(the coating hold kept), then the dredge taken out — weighed, no '
+        '(its coat share since v138; the coating hold kept before), then the '
+        'dredge taken out — weighed, no '
         'hold, as a pick on the edited recipe writes it', () async {
       final (db, provider, r) = await computed(
         '0148-crispy-fried-chicken.yaml',
@@ -394,7 +401,10 @@ void main() {
         'raw': flour0148,
         'fdc_id': 789890,
       });
-      expect((rowOf(db, r, i).grams, rowOf(db, r, i).hold), (null, 'coating'));
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the pick reads the
+      // dredge's C1d budget on 789890, 144.06 g, no hold (was (null,
+      // 'coating')) — the plan weighs a pick with no grams typed.
+      expect((rowOf(db, r, i).grams, rowOf(db, r, i).hold), (144.06, null));
       final edited = undredged0148(r);
       await editAndCompute(db, provider, edited);
       final now = rowOf(db, r, i);

@@ -91,7 +91,14 @@ const _arms = [
     '1.50 from step 6: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon the steps drain off or discard',
   ),
   // (b) the rest of the print's step drains, squeezes, wrings or soaks.
-  ('0017-mushroom-bisque.yaml', 3, 'rule'),
+  // RE-PIN (v138 batch, 2026-12-09, R-A (b')): mushroom-bisque|3's step reserves the
+  // liquid WHOLE ("Reserve liquid.", stirred back in step 2) — counted (was
+  // 'rule'); (b) stays pinned by the duck-fat potatoes and the latkes.
+  (
+    '0017-mushroom-bisque.yaml',
+    3,
+    '9.00 from step 1: 1 tablespoon (no amount on the line)',
+  ),
   (
     '0700-duck-fatroasted-potatoes.yaml',
     1,
@@ -121,12 +128,22 @@ const _arms = [
     '1.50 from step 4: ¼ teaspoon (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard',
   ),
   // (e') a remainder kept for another use / discarded that names a liquid.
+  // RE-PIN (v138 batch, 2026-12-09, R-A (e')): only when S itself names a liquid — al
+  // pastor's S names water: still 'rule'. The cherry tomatoes' S and the
+  // carne adovada's dry salt name none — counted (were 'rule' and "3.00
+  // from step 3: 1 teaspoon … not counted: 1 tablespoon …"); the cherry
+  // tomatoes' print counts WHOLE though part of the liquid is discarded
+  // (an upper bound, the M108 convention, STATED).
   ('0490-spicy-pork-tacos-al-pastor.yaml', 5, 'rule'),
-  ('0046-cherry-tomato-salad-with-feta-and-olives.yaml', 2, 'rule'),
+  (
+    '0046-cherry-tomato-salad-with-feta-and-olives.yaml',
+    2,
+    '1.50 from step 1: ¼ teaspoon (no amount on the line)',
+  ),
   (
     '0494-braised-new-mexicostyle-pork-in-red-chile-sauce-carne-adovada.yaml',
     1,
-    '3.00 from step 3: 1 teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    '12.00 from steps 1, 3: 1 tablespoon + 1 teaspoon (no amount on the line)',
   ),
   // (e') negatives: the remainder names no liquid (the crumbs; the garnish).
   (
@@ -173,7 +190,8 @@ void main() {
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
-    expect(matcherVersion, 115);
+    // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
+    expect(matcherVersion, 116);
   });
   group('v121 (M108: measured step salt)', skip: skipIfNoCorpus, () {
     arms();
@@ -586,7 +604,11 @@ void property() {
       food.sort();
       // RE-PIN (P9b batch, v131): 36 more main lines measured — the lines
       // whose prints a medium takes beside a kept one — was (149, 413).
-      expect((food.length, other), (185, 377));
+      // RE-PIN (v138 batch, 2026-12-09, R-A + M1): 8 more main lines
+      // measured — pho|9, mushroom-bisque|3, cherry-tomato|2, linguine|12,
+      // chinese-pork-dumplings|3 (R-A) and pinto|0, pasta-with-pesto|3,
+      // mujaddara|5 (M1) — was (185, 377).
+      expect((food.length, other), (193, 369));
       expect(
         sha256.convert(utf8.encode(food.join('\n'))).toString(),
         // RE-PIN (P9b batch, v131): the list's hash with the 36 (was
@@ -596,7 +618,11 @@ void property() {
         // grilled-frozen-steaks|1 and grilled-tuna-steaks|4 'step 3' (was
         // 4), grilled-baba-ghanoush|5 'step 4' (was 5); with U32 put back
         // the old hash returns (was 0f5aa98a…).
-        '13b5c39a68a2ff62203d52aa583ae07c97a5728ad606014b07efa4b19627582e',
+        // RE-PIN (v138 batch, 2026-12-09, R-A + M1): the 8 new lines and
+        // the four whose grams and basis move (pasta-alla-norcina|0,
+        // shepherds-pie|2, carne-adovada|1, apple-strudel|5) (was
+        // 13b5c39a…).
+        'f780df885ecb1a6b738236144950d267a220491f550f00b1fa40a5d713ff4114',
       );
     },
     timeout: const Timeout(Duration(minutes: 3)),
@@ -627,6 +653,13 @@ String _fill(String sentence) => List.filled(
 /// 2 → 4, memo:firstOwn 4, memo:firstShare 1, memo:parted 48000,
 /// memo:shares 1, mentionVisits 192000 (the compute's own figures); QUIET
 /// unchanged.
+/// RE-PIN (v138 batch, M1): a print's medium is read at ITS OWN mention —
+/// memo:printedSaltMedium 1 → 48000 (once per print, each its own key) and
+/// + memo:printMentions 1 (the salt mentions placed by sentence and amount,
+/// once); a print line asks no group, pair or share — memo:firstOwn 4,
+/// memo:firstShare 1, memo:shares 1 gone and lineMentions 4 → 2 (the real
+/// line's own); mentionVisits unchanged (192000), on TRUE's compute and
+/// GET; QUIET unchanged.
 void caps() {
   group('RULE C, measured step salt at the caps', skip: skipIfNoCorpus, () {
     for (final (shape, sentence, row, compute, get) in [
@@ -634,8 +667,8 @@ void caps() {
         'TRUE',
         'Stir in ½ teaspoon salt. ',
         '173468 auto 144318.78',
-        '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":4,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:firstOwn":4,"memo:firstShare":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printedSaltMedium":1,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:shares":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
-        '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":4,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:firstOwn":4,"memo:firstShare":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printedSaltMedium":1,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:scrapedOff":1,"memo:shares":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
+        '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
+        '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:scrapedOff":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
       ),
       (
         'QUIET',
@@ -805,7 +838,14 @@ void synthesized() {
       ),
     ]) {
       test('$gate: a print it alone decides stays off', () async {
-        final r = _syn(['Table salt'], steps);
+        // RE-PIN (v138 batch, 2026-12-09, R-A (a')): a later drain must be S's own —
+        // 'draining' names a line head S names (shrimp), so that recipe
+        // carries a shrimp line as the corpus's does (was 'Table salt'
+        // alone).
+        final r = _syn([
+          'Table salt',
+          if (gate == 'draining') '1 pound shrimp',
+        ], steps);
         expect(_reading(r, 0, (await _fx.food(173468))!), want);
       });
     }
@@ -846,12 +886,15 @@ void synthesized() {
       // synthesized step (a STATED exception; the wording follows the carne
       // adovada's "discard remaining soaking liquid"). No other arm reads
       // these steps: no drain, no crumb, no chicken.
+      // RE-PIN (v138 batch, 2026-12-09, R-A (e')): (e) fires only when S itself names a
+      // liquid — S whisks the salt into SAUCE (al pastor's word) here and
+      // in the control (was "into mixture", which S then names no liquid).
       final salt = (await _fx.food(173468))!;
       for (final word in ['broth', 'marinade', 'brine', 'water']) {
         final r = _syn(
           ['Table salt'],
           [
-            'Whisk ½ teaspoon salt into mixture in bowl.',
+            'Whisk ½ teaspoon salt into sauce in bowl.',
             'Reserve ½ cup of mixture; discard remaining $word.',
           ],
         );
@@ -861,7 +904,7 @@ void synthesized() {
       final c = _syn(
         ['Table salt'],
         [
-          'Whisk ½ teaspoon salt into mixture in bowl.',
+          'Whisk ½ teaspoon salt into sauce in bowl.',
           'Reserve ½ cup of mixture; discard remaining herbs.',
         ],
       );

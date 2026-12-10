@@ -52,7 +52,8 @@ const _curry = '0548-thai-green-curry-with-chicken-broccoli-and-mushrooms.yaml';
 void main() {
   test('matcherVersion 115 (PG1 bumped nothing; v134 did)', () {
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
-    expect(matcherVersion, 115);
+    // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
+    expect(matcherVersion, 116);
   });
   group(
     'v133 (PG1: a pick keeps the weight the recipe prints)',
@@ -241,22 +242,26 @@ void main() {
         same(await read(db, r, 6), at('auto'), reason: 'un-skip');
       });
 
-      // PIN 1b: the grams test's threshold below 1 g — pasta-alla-norcina|0
-      // "Kosher salt and pepper"; step 5 prints "⅛ teaspoon": 0.125 × 4.92892
-      // × 0.60865 = 0.374998 g `density` (a `> 1` threshold would store none).
-      test('pin 1b: pasta-alla-norcina|0 pick 173468 keeps ⅛ teaspoon of '
-          'kosher salt (0.374998 g)', () async {
+      // PIN 1b: pasta-alla-norcina|0 "Kosher salt and pepper".
+      // RE-PIN (v138 batch, 2026-12-09, R-A (a')): step 1's "1⅛ teaspoons"
+      // (the pork's soda water, never drained) is counted beside step 5's
+      // "⅛ teaspoon": 1.25 × 4.92892 × 0.60865 = 3.749984 g `density` (was
+      // ⅛ teaspoon alone, 0.374998 g, "from step 5: ⅛ teaspoon …"). The
+      // grams test's threshold below 1 g stays pinned by pin 1c (0.19 g and
+      // 0.03 g on quick-cooked-tough-greens|4).
+      test('pin 1b: pasta-alla-norcina|0 pick 173468 keeps 1⅛ + ⅛ teaspoon '
+          'of kosher salt (3.749984 g)', () async {
         final db = await library([_norcina]);
         final r = recipeOf(db, _norcina);
         expect(nutritionLines(r)[0].raw, 'Kosher salt and pepper');
-        const g = .125 * _tsp * .60865;
-        expect(g, closeTo(.374998, 1e-6));
+        const g = (1.125 + .125) * _tsp * .60865;
+        expect(g, closeTo(3.749984, 1e-6));
         final (basis, _) = await getOf(db, r, 0);
         expect(
           basis,
           startsWith(
-            'from step 5: ⅛ teaspoon (no amount on the line) · '
-            'not counted: ',
+            'from steps 1, 5: 1⅛ teaspoons + ⅛ teaspoon (no amount on the '
+            'line) · not counted: ',
           ),
         );
         await put(db, r, 0, {'fdc_id': 173468});
@@ -464,14 +469,21 @@ void main() {
       // whose step 2 prints the pepper's amount (⅛ and ¼ teaspoon): the salt
       // test is asked of the LINE's item — asked of 'salt' it answers true
       // on these two, and a pick stored the pepper's print (0.29 g, 0.58 g).
-      for (final (file, position) in [
-        (_porkChops, 6),
-        (_katsu, 2),
-        (_stuffedChops, 14),
-        (_farfalle, 6),
+      for (final (file, position, grams, source) in [
+        (_porkChops, 6, null, null),
+        // RE-PIN (Matcher v138, lane P, 2026-12-09; REPORTED to the
+        // orchestrator — it narrows R3 on a DIP line): the plan weighs a pick
+        // with no grams typed, and katsu's "Salt" is a part of the egg dip
+        // (step 1 "Whisk eggs and 1 teaspoon salt", step 2 "allowing excess
+        // egg to drip off"), so the picked salt reads the dip's share as the
+        // eggs do, 3.03 g `discarded` (was no grams). The three other rule
+        // rows here are on no plan line and still store none.
+        (_katsu, 2, 3.03, 'discarded'),
+        (_stuffedChops, 14, null, null),
+        (_farfalle, 6, null, null),
       ]) {
         test('pin 5: $file|$position, a seasoning rule row, pick 173468 '
-            'stores no grams', () async {
+            'stores no grams (a dip part since v138: its dip share)', () async {
           final db = await library([file]);
           final r = recipeOf(db, file);
           final start = rowOf(db, r, position);
@@ -480,8 +492,16 @@ void main() {
           await put(db, r, position, {'fdc_id': 173468});
           final row = rowOf(db, r, position);
           expect(
-            (row.status, row.fdcId, row.grams, row.gramSource, row.hold),
-            ('overridden', 173468, null, null, null),
+            (
+              row.status,
+              row.fdcId,
+              row.grams == null
+                  ? null
+                  : double.parse(row.grams!.toStringAsFixed(2)),
+              row.gramSource,
+              row.hold,
+            ),
+            ('overridden', 173468, grams, source, null),
           );
         });
       }

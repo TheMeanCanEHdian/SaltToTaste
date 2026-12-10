@@ -706,9 +706,10 @@ void sharedKey() {
 
 /// The person rows ([person]): status, record, grams, source, hold, kcal,
 /// and the GET's basis — measured on the v115 tree. Typed grams count 77 g
-/// on 789951 (77 × 3.58 = 275.66); a pick on the coat row keeps its
-/// derived `coating` hold with no grams (the ruled pick site, v23 Run 053
-/// O8 — nutrition_v23_rules_test G6), on either record.
+/// on 789951 (77 × 3.58 = 275.66); a pick on the coat row reads the coat
+/// budget on its record (since v138, 2026-12-09: it kept its derived
+/// `coating` hold with no grams before — the ruled pick site, v23 Run 053
+/// O8 — nutrition_v23_rules_test G6 — on either record).
 const Map<String, String> _personRows = {
   '0787-quick-cheese-bread.yaml|1 confirm':
       'confirmed 789951 425.24 weight null 1522.37 | from 15 ounce',
@@ -736,8 +737,13 @@ const Map<String, String> _personRows = {
       'overridden 789951 77.00 override null 275.66 | entered by hand',
   '0304-chicken-fried-steaks.yaml|0 skip-back':
       "auto 789951 102.13 discarded null 365.63 | discarded in cooking — only the coat on the food counted · approximation (coat: 8.79 g carbohydrate per 100 g of the raw beef — USDA FNDDS 2705842 recipe: 20 g breading per 90.99 g raw beef steak; the dredge's excess not counted)",
+  // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick with
+  // no grams typed, so a pick on the coat row reads the coat budget as the
+  // Confirm does — the dredged steak keeps that share whatever record names
+  // the flour: its own record 102.13 g (the Confirm's figure), 789890's
+  // carbohydrate 96.71 g (was held `coating`, no grams, on either record).
   '0304-chicken-fried-steaks.yaml|0 pick-own':
-      'overridden 789951 - null coating - | null',
+      "overridden 789951 102.13 discarded null 365.63 | discarded in cooking — only the coat on the food counted · approximation (coat: 8.79 g carbohydrate per 100 g of the raw beef — USDA FNDDS 2705842 recipe: 20 g breading per 90.99 g raw beef steak; the dredge's excess not counted)",
   '0304-chicken-fried-steaks.yaml|0 pick-bleached':
-      'overridden 789890 - null coating - | null',
+      "overridden 789890 96.71 discarded null 353.96 | discarded in cooking — only the coat on the food counted · approximation (coat: 8.79 g carbohydrate per 100 g of the raw beef — USDA FNDDS 2705842 recipe: 20 g breading per 90.99 g raw beef steak; the dredge's excess not counted)",
 };

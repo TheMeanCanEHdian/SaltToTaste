@@ -4073,7 +4073,9 @@ const double drainedTomatoShare = 0.54;
 /// "can" 436 g; pinto 174286 277 g of 175201 "can" 442 g). Black,
 /// cannellini and navy have no pair: the three pairs' median
 /// ([cannedBeanMedian]). The rinsed kidney record 175243 publishes a cup
-/// only, so rinsing adds no factor.
+/// only, so rinsing adds no factor. (Since v138, 2026-12-09: also FNDDS
+/// 2709850, the canned butter beans' record — not a Foundation one — at the
+/// median.)
 const Map<int, ({double share, String from})> cannedBeanShares = {
   2644288: (share: 0.565, from: "FDC's canned chickpea pair, 253 g of 448 g"),
   2644289: (
@@ -4084,6 +4086,10 @@ const Map<int, ({double share, String from})> cannedBeanShares = {
   2644285: _beanMedian,
   2644287: _beanMedian,
   2644286: _beanMedian,
+  // v138 (2026-12-09, KNOWN-GAPS L25): ruling (b)'s median applied to a
+  // seventh record, FNDDS "Lima beans, from canned" (the canned butter
+  // beans): its own cup is 185 g, a cup of drained beans.
+  2709850: _beanMedian,
 };
 
 /// The median of the three canned-bean pairs' shares (0.565, 0.610, 0.627).
@@ -4095,8 +4101,13 @@ const _beanMedian = (
 );
 
 /// A canned-bean line that keeps the can's liquid: the can counts whole.
+/// v138 (2026-12-09, KNOWN-GAPS L25): a MEASURED reserve ("2 tablespoons
+/// liquid reserved", modern-succotash) keeps only that spoonful — not read;
+/// "drained with liquid reserved" still keeps the can.
 final RegExp _keepsBeanLiquid = RegExp(
-  r'\b(?:undrained|do not drain|liquid reserved|with their liquid)\b',
+  r'\b(?:undrained|do not drain|'
+  r'(?<!\b(?:tablespoons?|teaspoons?|cups?) )liquid reserved|'
+  r'with their liquid)\b',
 );
 
 /// v49 (M47 Q14 (ii), critic F6 — the record the 2026-10-06 ruling's "keeps
@@ -4410,6 +4421,19 @@ produceYields = {
       flag:
           'USDA AH-102 item 1532: mustard greens, raw, untrimmed → leaves, '
           'trimmed 93 % (90–95)',
+    ),
+  ],
+  // v138 (2026-12-09, KNOWN-GAPS L23; AH-102 printed p. 22, transcribed in
+  // .claude/diag/2026-11-17/ah102/ah102_produce_p7.md): fava in the pod —
+  // v119's R2 (c) left the record gross ("a record question"). The
+  // composition stays the in-pod record's.
+  168574: [
+    (
+      words: 'shelled',
+      share: 0.34,
+      flag:
+          'USDA AH-102 item 407: broadbeans, raw → shelled beans 34 % '
+          '(31–36)',
     ),
   ],
 };

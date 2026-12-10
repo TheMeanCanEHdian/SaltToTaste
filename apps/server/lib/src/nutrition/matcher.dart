@@ -217,7 +217,10 @@ const Map<String, String> _synonyms = {
 /// weights move (a sized slice, a drained jar's volume, an alternative's
 /// paren, a slash weight, country-style bread, a cut-size fragment), so
 /// every stored row reads stale at the deploy.
-const int matcherVersion = 115;
+/// v116: matcher v138 (the real-recipe known gaps) — stored weights move
+/// (twelve step-printed salts the recipe eats, fava beans shelled, canned
+/// butter beans drained), so every computed recipe reads stale at the deploy.
+const int matcherVersion = 116;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).

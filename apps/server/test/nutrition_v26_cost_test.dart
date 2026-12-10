@@ -2042,7 +2042,10 @@ void eggDips() {
             // — the odd lines, whose A13 mention is the dip sentence, no
             // longer the dip's — counted whole too (was E-w's 0.21 g on its
             // 199 dips): the picks are the dip's lines.
-            'egg-picks' => {('overridden', 100.0, null), ('auto', 100.0, null)},
+            // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a
+            // pick with no grams typed, so the picked dips read E-w's dip
+            // share as the confirmed ones do, 0.21 g (was 100.0, whole).
+            'egg-picks' => {('overridden', 0.21, null), ('auto', 100.0, null)},
             _ => {('overridden', null, 'coating')},
           },
           reason: shape,

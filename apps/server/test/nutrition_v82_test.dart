@@ -785,10 +785,15 @@ void plans() {
       // RE-PIN (M102 batch, v115): the flour names `unbleached` — 789951, the
       // coat re-solved on its carbohydrate (|2 100.36 g, the v115 replay's
       // row): was 789890, 96.56.
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+      // with no grams typed as it weighs a Confirm, so the picked starch dip
+      // is a dip part at its share of the dip ("allowing the excess to drip
+      // off"), 27.11 g `discarded`, and the confirmed eggs share the dip with
+      // it, 95.64 g (was 28.35 `density` — the whole ¼ cup — and 100.00).
       [
         'confirmed|789951|100.36|discarded|null',
-        'overridden|169717|28.35|density|null',
-        'confirmed|748967|100.00|discarded|null',
+        'overridden|169717|27.11|discarded|null',
+        'confirmed|748967|95.64|discarded|null',
       ],
     );
   });
@@ -1153,7 +1158,12 @@ void persons() {
       '0114-breaded-chicken-cutlets.yaml',
       4,
       0,
-      '4 overridden|748967|100.00|piece|null',
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+      // with no grams typed, so the egg dip reads its share of the dip as a
+      // Confirm does (the engine's own row: 41.92 g `discarded`) — the
+      // cutlets are dipped and the excess drips off, whatever record names
+      // the egg (was 100.00 `piece`: two whole eggs eaten).
+      '4 overridden|748967|41.92|discarded|null',
       '4 overridden|748967|null|null|coating',
       '126.0000',
     ),
@@ -1163,7 +1173,12 @@ void persons() {
       9,
       // RE-PIN (M90 batch, v89, cornstarch): the pick weighs the ½ cup at the
       // print — was 63.88.
-      '3 overridden|169698|56.70|density|null',
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+      // with no grams typed, so the batter's cornstarch reads its coat share
+      // as a Confirm does (the engine's own row: 26.76 g `discarded`) — the
+      // batter left in the bowl is not eaten whatever record names it (was
+      // 56.70 `density`: the whole ½ cup).
+      '3 overridden|169698|26.76|discarded|null',
       '3 overridden|169698|null|null|coating',
       // RE-PIN (M86 batch, v90, 958: 2346401 russet potatoes, 2684444 cod):
       // was 1506.1605.
@@ -1195,7 +1210,8 @@ void persons() {
   test("F7, a pick freed (closer 4, verify4 D1): 0114's egg |4 picked, the "
       'cutlets |0 skipped, then un-skipped — and the cutlets skipped BEFORE '
       'the pick (the pick held at its own PUT), then un-skipped: the egg '
-      'back at its own weight, 100.00 g, on every path (base: the second '
+      "back at the dip's share (since v138; its own weight, 100.00 g, "
+      'before), 41.92 g, on every path (base: the second '
       'kept `coating` through the PUT and a recompute)', () async {
     for (final skipFirst in [false, true]) {
       final db = _db();
@@ -1221,7 +1237,10 @@ void persons() {
       await _put(db, fdc, r.id, 0, {'skipped': false});
       expect(
         at(await settledWithGet(db, fdc, r.id), 4),
-        '4 overridden|748967|100.00|piece|null',
+        // RE-PIN (Matcher v138, lane P, 2026-12-09): the egg back at the
+        // dip's share, 41.92 g `discarded`, as a Confirm (the plan weighs a
+        // pick with no grams typed; was 100.00 `piece`, the whole line).
+        '4 overridden|748967|41.92|discarded|null',
         reason: 'skipFirst: $skipFirst',
       );
     }
@@ -1247,8 +1266,10 @@ void persons() {
   });
 
   test("F7's pick arm, its cost (closer 4, verify4 D1): 0114's flour |3 "
-      'and egg |4 picked (the flour keeps the coat hold a pick keeps, the egg '
-      'counted whole), then the cutlets |0 skipped (the egg held with the '
+      'and egg |4 picked (since v138 both at their plan shares, 9 food reads '
+      'and no mixing test in that state; before, the flour kept the coat '
+      'hold a pick keeps and the egg counted whole, the figures below), then '
+      'the cutlets |0 skipped (the egg held with the '
       'coat) — a plain recompute in each state plans M52 once and reads no '
       'food a pick at rest does not need (the flour: base 6 food reads, the '
       "egg held: base 4 → 3); the arm's line test reads the picked flour's "
@@ -1279,10 +1300,19 @@ void persons() {
     await _put(db, fdc, r.id, 4, {'fdc_id': 748967});
     expect(counts(), {
       'plans': 1,
-      'knownFoodReads': 6,
-      'mixTests': 2,
-      'memo:mayHoldCoat': 1,
-      'memo:mixes': 2,
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+      // with no grams typed, so it reads the two picked rows' records too
+      // (the flour 789890 and the egg 748967: 2 → 4 plan reads), and the
+      // totals read the flour, now counted at its coat share instead of
+      // held (4 → 5) — measured by a read log, base 6 → 9.
+      'knownFoodReads': 9,
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the picked flour is a
+      // coat row the plan WEIGHS, so U22's arm for a decided coat the plan
+      // does not weigh ([_m52Plan]'s `heldCoats`, `_coatingAt`) never asks
+      // its line: no mixing sentence is tested (was 2, 1 and 2).
+      'mixTests': null,
+      'memo:mayHoldCoat': null,
+      'memo:mixes': null,
     });
     await _put(db, fdc, r.id, 0, {'skipped': true});
     expect(counts(), {

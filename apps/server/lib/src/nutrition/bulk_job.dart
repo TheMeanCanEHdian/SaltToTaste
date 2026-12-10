@@ -68,6 +68,7 @@ Future<void> _runOne(
     // v44 (P1 §3.4): the sections this recipe's lines make children, each
     // not fresh, computed first (0–5 passes) — a section has no compute of
     // its own — so the recipe's rows read their new totals and stamps.
+    final computed = <String>[];
     for (final key in sectionChildKeysOf(db, recipe, ResolverMemo(db))) {
       final section = nutritionRecipeOf(db, key)?.recipe;
       if (section == null ||
@@ -87,6 +88,7 @@ Future<void> _runOne(
       } finally {
         _recipeJobs.remove(key);
       }
+      computed.add(key);
     }
     at = recipe.id;
     await computeUntilFresh(
@@ -95,6 +97,14 @@ Future<void> _runOne(
       recipe,
       onFoodFailure: (error) => notes.add('${recipe.id}: $error'),
     );
+    // v138 (KNOWN-GAPS L11, 2026-12-09): a person's Recompute re-reads the
+    // recipes reading what it computed — the recipe used whole, and each
+    // section computed above — one level, as R132, no request; never the
+    // recipe this job computes. Not the bulk sweep's: it orders children
+    // first.
+    for (final key in [...computed, recipe.id]) {
+      await recomputeParentsOf(db, watched, key, except: recipe.id);
+    }
     db.updateNutritionJob(
       jobId,
       done: 1,

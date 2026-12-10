@@ -576,26 +576,42 @@ void main() {
         'the hold — 1133 Francese #5 (the teaspoon tossed with the butter), '
         '0279 Salt-and-Pepper Shrimp #8 (the 3 tablespoons tossed on the '
         'shrimp), 0129 Indoor Pulled Chicken #3 (the remaining teaspoon of '
-        'liquid smoke): overridden, the eaten grams (discarded source), no '
+        'liquid smoke): overridden, the eaten grams (on a coat line the plan '
+        "weighs, the plan's figure since v138; discarded source), no "
         'hold, counted, the GET saying "eaten part counted after your pick"; '
         'a compute after it leaves the row as the pick wrote it', () async {
-      for (final (file, i, part) in const [
-        ('1133-chicken-francese.yaml', 5, '1 teaspoon all-purpose flour'),
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+      // with no grams typed, so on a coat line the coat budget weighs (1133's
+      // dredge flour, 0279's dredge cornstarch) the pick counts the plan's
+      // figure — the engine's own row and the Confirm's: the dredged food
+      // keeps its coat besides the eaten part (1133 61.79 g, was 2.95 g, the
+      // teaspoon alone; 0279 35.44 g, was 21.26 g). 0129's liquid smoke is
+      // on no plan line: its eaten part still (planned = null).
+      for (final (file, i, part, planned) in const [
+        (
+          '1133-chicken-francese.yaml',
+          5,
+          '1 teaspoon all-purpose flour',
+          61.79,
+        ),
         (
           '0279-crispy-salt-and-pepper-shrimp.yaml',
           8,
           '3 tablespoons cornstarch',
+          35.44,
         ),
-        ('0129-indoor-pulled-chicken.yaml', 3, '1 teaspoon liquid smoke'),
+        ('0129-indoor-pulled-chicken.yaml', 3, '1 teaspoon liquid smoke', null),
       ]) {
         final (db, provider, r, held) = await picked(file, i);
         final row = db.ingredientMatchesFor(r.id)[i];
         final food = (await provider.food(held.fdcId!))!;
-        final eaten = resolveGrams(
-          amounts: parseIngredientLine(part).amounts,
-          food: food,
-          normalizedItem: normalizeItem(lineItemOf(nutritionLines(r)[i])),
-        )!.grams;
+        final eaten =
+            planned ??
+            resolveGrams(
+              amounts: parseIngredientLine(part).amounts,
+              food: food,
+              normalizedItem: normalizeItem(lineItemOf(nutritionLines(r)[i])),
+            )!.grams;
         expect(
           (row.status, row.grams, row.gramSource, row.hold),
           ('overridden', eaten, 'discarded', null),
@@ -620,22 +636,31 @@ void main() {
       }
     }, skip: skipIfNoCorpus);
 
-    test('a pick on a NON-divided held line keeps the hold with no grams — '
+    test('a pick on a NON-divided held line — '
         "0148 Crispy Fried Chicken #8's 4 cups of dredge flour: overridden, "
-        "null grams, hold coating, the GET's note none, in review", () async {
+        'the coat budget counted as a Confirm does (since v138; before: null '
+        "grams, hold coating, the GET's note none, in review)", () async {
       final (db, provider, r, held) = await picked(
         '0148-crispy-fried-chicken.yaml',
         8,
       );
       final row = db.ingredientMatchesFor(r.id)[8];
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+      // with no grams typed, so the picked dredge flour reads the coat
+      // budget — 152.13 g `discarded`, the engine's row and the Confirm's
+      // (the chicken keeps that share of the 4 cups) — counted, with the
+      // Confirm's note (was null grams, held `coating`, in review, no note).
       expect(
         (row.fdcId, row.status, row.grams, row.hold),
-        (held.fdcId, 'overridden', null, 'coating'),
+        (held.fdcId, 'overridden', 152.13, null),
       );
-      expect(bucketOf(row), MatchBucket.noAmount);
+      expect(bucketOf(row), MatchBucket.counted);
       final items = ((await matchesBody(db, provider, r))['items']! as List)
           .cast<Map<String, Object?>>();
-      expect((items[8]['match']! as Map)['hold_note'], isNull);
+      expect(
+        (items[8]['match']! as Map)['hold_note'],
+        'eaten part counted after your pick',
+      );
     }, skip: skipIfNoCorpus);
   });
 }

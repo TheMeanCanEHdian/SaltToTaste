@@ -992,7 +992,9 @@ void main() {
         // the base bdb83f0, at 113, gives 64721a8e).
         // RE-PIN (fix134 batch, v134): matcherVersion 115 alone (was 0ab8bd06…;
         // the tip with 114 put back gives 0ab8bd06).
-        '0b57c12497f4a4fa264189ef5a46e3f185f867a293a3fc54be8b3215a8a96140',
+        // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 alone (was 0b57c124…;
+        // the tip with 115 put back gives 0b57c124).
+        '1945cd5db989684fa2acba18ca315eccb924ce7b26d72c46b9a448e980c59b86',
       );
     });
   });

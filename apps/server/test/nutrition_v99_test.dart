@@ -121,7 +121,8 @@ void main() {
       // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
       // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
       // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
-      expect(matcherVersion, 115);
+      // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
+      expect(matcherVersion, 116);
     },
   );
 

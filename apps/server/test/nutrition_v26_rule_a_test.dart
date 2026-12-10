@@ -801,7 +801,8 @@ void main() {
 
     test(
       "S18: grams typed on 0148's flour, then a re-pick — the pick clears "
-      'the typed grams and the dredge holds it again, through a compute',
+      'the typed grams and the dredge weighs it again (its coat share since '
+      'v138; held before), through a compute',
       () async {
         final (db, provider, r) = await d.computed(
           '0148-crispy-fried-chicken.yaml',
@@ -815,7 +816,12 @@ void main() {
           'raw': d.flour0148,
           'fdc_id': 789890,
         });
-        const held = ('overridden', 789890, null, null, 'coating');
+        // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+        // with no grams typed, so the re-picked flour reads the dredge's coat
+        // budget as a Confirm does — 144.06 g `discarded`, the share the
+        // chicken keeps (the flour left in the dish is not eaten whatever
+        // record names it); was held `coating`, no grams.
+        const held = ('overridden', 789890, 144.06, 'discarded', null);
         expect(d.shape(d.rowOf(db, r, i)), held);
         await matchAndCompute(db, provider, r);
         expect(d.shape(d.rowOf(db, r, i)), held);

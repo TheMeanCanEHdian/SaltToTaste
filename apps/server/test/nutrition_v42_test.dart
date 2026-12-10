@@ -16,7 +16,8 @@ import 'support/fdc_fixtures.dart';
 /// Matcher v42, B — canned beans (the owner's 2026-10-06 ruling (b)). A can
 /// line weighed by its printed weight on a Foundation "drained and rinsed"
 /// bean record counts its bean's drained share from FDC's own SR can pair
-/// (chickpea, kidney, pinto; black, cannellini and navy the median),
+/// (chickpea, kidney, pinto; black, cannellini and navy the median — and,
+/// since v138, 2026-12-09, FNDDS 2709850, the canned butter beans),
 /// flagged; a line keeping the liquid counts the can whole, "1 can
 /// drained, 1 can undrained" half the cans at the share. Each row is a real
 /// corpus line at the record, grams and basis the cache-only replay of
@@ -83,11 +84,14 @@ void main() {
     }
     shares.sort();
     expect(cannedBeanMedian, shares[1]);
-    for (final id in [2644285, 2644287, 2644286]) {
+    // RE-PIN (v138, 2026-12-09, KNOWN-GAPS L25): FNDDS 2709850 "Lima beans,
+    // from canned" (the canned butter beans) joins at the median — ruling
+    // (b) applied to a seventh record (was six keys).
+    for (final id in [2644285, 2644287, 2644286, 2709850]) {
       expect(cannedBeanShares[id]!.share, cannedBeanMedian, reason: '$id');
     }
     expect(cannedBeanShares.keys.toSet(), {
-      2644288, 2644289, 2644292, 2644285, 2644287, 2644286, //
+      2644288, 2644289, 2644292, 2644285, 2644287, 2644286, 2709850, //
     });
     final rinsed = (await provider.food(175243))!.portions;
     expect(rinsed.map((p) => p.description), ['cup cup rinsed solids']);
@@ -177,15 +181,17 @@ const _pins = [
     '684.64',
     "2 × 425 g (printed weight) × 0.610 drained on half the cans · approximate (drained weight: the median of FDC's three canned-bean pairs, 0.610)",
   ),
-  // Not one of the six drained bean records (FNDDS "Lima beans, from
-  // canned"): the can counts whole.
+  // RE-PIN (v138, 2026-12-09, KNOWN-GAPS L25): FNDDS "Lima beans, from
+  // canned" takes the median — the rinsed can counts its drained share (was
+  // a deliberate negative: "not one of the six drained bean records: the
+  // can counts whole", 425.24 'from the printed weight').
   (
     '1074-paella-de-verduras-cauliflower-and-bean-paella.yaml',
     11,
     '1 (15-ounce) can butter beans, rinsed',
     2709850,
-    '425.24',
-    'from the printed weight',
+    '259.40',
+    "from the printed weight × 0.610 drained · approximate (drained weight: the median of FDC's three canned-bean pairs, 0.610)",
   ),
   // The liquid kept: the can counts whole.
   // RE-PIN (M47 batch, v49 Q14 ii): both on the chickpea solids-and-liquids

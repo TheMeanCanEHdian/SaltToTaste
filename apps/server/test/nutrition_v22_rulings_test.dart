@@ -363,7 +363,8 @@ void main() {
       return (db, provider, r);
     }
 
-    test('a pick on it keeps the hold, no grams (the PUT pick site; v23, '
+    test('a pick on it reads the coat budget (since v138; it kept the hold, no '
+        'grams before — the PUT pick site; v23, '
         'Run 053 O8 — every kind: nutrition_v23_rules_test G6)', () async {
       final (db, provider, r) = await computed();
       await applyMatchOverride(db, provider, r, 8, {
@@ -371,9 +372,14 @@ void main() {
         'fdc_id': 789890,
       });
       final row = db.ingredientMatchesFor(r.id)[8];
+      // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+      // with no grams typed, so the picked dredge flour reads the C1d coat
+      // budget on 789890 — 144.06 g, no hold — as a Confirm does: the
+      // chicken keeps that share whatever record names the flour (was
+      // (null, 'coating')). A coat the plan HOLDS still holds a pick (U22).
       expect(
         (row.grams, row.hold, row.status),
-        (null, 'coating', 'overridden'),
+        (144.06, null, 'overridden'),
       );
     }, skip: skipIfNoCorpus);
 

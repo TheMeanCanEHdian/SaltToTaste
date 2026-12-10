@@ -699,9 +699,10 @@ void writes() {
     expect(nutritionIsFresh(db, stored, db.nutritionFor(r.id)), isTrue);
   });
 
-  test('F9: the oil |7 skipped, typed or picked through the real PUT — the '
-      "cut dough's rows go back to their whole lines in that write, and a "
-      'full compute changes nothing (1105)', () async {
+  test('F9: the oil |7 skipped or typed through the real PUT — the '
+      "cut dough's rows go back to their whole lines in that write (picked, "
+      'since v138: they keep the plan) — and a full compute changes nothing '
+      '(1105)', () async {
     final fdc = _fdc();
     for (final (tag, body) in [
       ('skip', {'skipped': true}),
@@ -723,20 +724,41 @@ void writes() {
           for (final m in db.ingredientMatchesFor(r.id).take(7))
             (m.status, _g2(m.grams!), m.gramSource, m.hold),
         ],
-        [
-          ('auto', '637.86', 'weight', null),
-          ('auto', '99.22', 'weight', null),
-          ('auto', '3.15', 'density', null),
-          ('auto', '366.00', 'portion', null),
-          ('auto', '50.00', 'piece', null),
-          ('auto', '9.02', 'density', null),
-          ('auto', '113.44', 'density', null),
-        ],
+        // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
+        // with no grams typed, so a pick of the oil keeps the cut dough on
+        // its plan — step 3 cuts the rounds from the rolled dough whatever
+        // record names the oil — and the rows stay at the shares the compute
+        // wrote (the flour 416.20 g; was the whole lines, 637.86 g, as a
+        // skip or typed grams still give).
+        tag == 'pick'
+            ? [
+                ('auto', '416.20', 'discarded', null),
+                ('auto', '64.74', 'discarded', null),
+                ('auto', '2.06', 'discarded', null),
+                ('auto', '238.81', 'discarded', null),
+                ('auto', '32.62', 'discarded', null),
+                ('auto', '5.89', 'discarded', null),
+                ('auto', '74.02', 'discarded', null),
+              ]
+            : [
+                ('auto', '637.86', 'weight', null),
+                ('auto', '99.22', 'weight', null),
+                ('auto', '3.15', 'density', null),
+                ('auto', '366.00', 'portion', null),
+                ('auto', '50.00', 'piece', null),
+                ('auto', '9.02', 'density', null),
+                ('auto', '113.44', 'density', null),
+              ],
         reason: tag,
       );
       expect(
         gramBasisFor(db, nutritionLines(r)[0], _row(db, r.id, 0), recipe: r),
-        'from 22 1/2 ounce',
+        tag == 'pick'
+            ? 'discarded in cooking — only the cut dough counted · '
+                  'approximation (the cut share 65.25 %: 12 × 3-inch rounds '
+                  "from the steps' 10 by 13-inch sheet; the remaining dough, "
+                  'cut only "if desired", not counted)'
+            : 'from 22 1/2 ounce',
         reason: tag,
       );
       expect(recomputeTotals(db, r), isTrue);

@@ -12,7 +12,9 @@
 // 168434 / 1999629 / 1999627 'trimmed' 0.97 (1507), radish 2709803
 // 'trimmed' 0.92 (2149), napa 2727583 'cored' 0.93 (446), mustard greens
 // 169256 'stemmed|trimmed' 0.93 (1532). Shiitake, Swiss chard, spinach and
-// the in-pod fava record stay gross. Corpus-backed groups skip without
+// the in-pod fava record stay gross (since v138, 2026-12-09: fava 168574
+// reads AH-102 item 407 'shelled' 0.34 — re-pinned below; the other three
+// stay gross). Corpus-backed groups skip without
 // SALT_CORPUS_DIR; every corpus read sits inside a test body. Each pinned
 // line is computed ALONE (its own line in its recipe's real steps) on the
 // fixtures; every value below is the replay's (snapshot 33, the v119 tree).
@@ -235,13 +237,17 @@ const _unmoved = [
     '680.39',
     'from 1 1/2 pound',
   ),
+  // RE-PIN (v138, 2026-12-09, KNOWN-GAPS L23): AH-102 item 407 is applied
+  // (v119's R2 (c) left the record gross) — the in-pod fava record reads its own
+  // 'shelled' row, 453.59 × 0.34 (was 453.59 'from 1 pound', gross). No
+  // longer unmoved; kept here as the record's pin.
   (
     '0680-fava-beans-with-artichokes-asparagus-and-peas.yaml|3',
     '1 pound fava beans, shelled (1 cup)',
     168574,
     'weight',
-    '453.59',
-    'from 1 pound',
+    '154.22',
+    'from 1 pound × 0.34 edible · approximate (USDA AH-102 item 407: broadbeans, raw → shelled beans 34 % (31–36))',
   ),
   // S6: shelled pistachios weighed shelled ('shelled' before the comma).
   (
@@ -328,7 +334,8 @@ void main() {
     // RE-PIN (P9b batch, v131): matcherVersion 113 (was 112).
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
-    expect(matcherVersion, 115);
+    // RE-PIN (v138 batch, 2026-12-09): matcherVersion 116 (was 115).
+    expect(matcherVersion, 116);
   });
   group(
     'v119 (M106: shell and produce refuse)',
@@ -578,7 +585,8 @@ String _sha(Iterable<String> lines) =>
 /// rows on the ruled records (quick-cooked-tough-greens|1, on 2710823 with
 /// an item naming no asparagus, is not looped here: its negative is in
 /// [moved]). R2 (c)'s records (shiitake, chard, spinach, fava) size none:
-/// no '.yield' key.
+/// no '.yield' key. (Since v138, 2026-12-09: fava sizes its one line —
+/// 'fava.yield', was 'fava.gross'.)
 void properties() {
   test('the selectors on every corpus line', () async {
     final (db, _) = a.pathDb();
@@ -662,9 +670,11 @@ void properties() {
         7,
         '3bf4671d28835b2e807c8d79cc4a87f5f5616836fdec48d381defd8d16456cbf',
       ),
-      'fava.gross': (
+      // RE-PIN (v138, 2026-12-09, KNOWN-GAPS L23): the one fava line reads
+      // AH-102 item 407 (was 'fava.gross' (1, 'dd59ba6d…3d7a')).
+      'fava.yield': (
         1,
-        'dd59ba6d3363be632a1eadec45a89b423b656b5202b5485fe659f9665e113d7a',
+        'a533742ce93cf21f1e121fb07b8a8d7560e41668ee3fd2248de29293149d0aa7',
       ),
       'iceberg.gross': (
         4,

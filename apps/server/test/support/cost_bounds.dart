@@ -191,6 +191,11 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
       // v121 (M108, Q8): the lost-salt tables — the next sentence each of
       // `_lostSaltPrint`'s patterns matches, once per index.
       'memo:lostSalt',
+      // v138 (R-A, M1): the last drain sentence naming each head, and the
+      // salt mentions placed by sentence and written amount — once per
+      // index.
+      'memo:lostSaltDrainHeads',
+      'memo:printMentions',
     ])
       once: 1,
     // v82 (review Run 067/068 F8): the M52 keys built — the request's plan
@@ -400,7 +405,10 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
     // once per line and distinct amount — at most one amount per sentence
     // on the distinct-amount cap shape (nutrition_v131_test.dart), never
     // once per print.
-    'memo:printedSaltMedium': sentences,
+    // RE-PIN (v138, M1): once per PRINT (its step, sentence and amount: a
+    // print's medium is read at its own mention) — at most the prints the
+    // index read (`stepPrints`), was `sentences`.
+    'memo:printedSaltMedium': c['stepPrints'] ?? 0,
     // v103 (Run 075 S5, U7): a skin sentence's facts (`_skinFactsOf`), once
     // per index and skin sentence — never per item.
     'skinSentenceFacts': sentences,
