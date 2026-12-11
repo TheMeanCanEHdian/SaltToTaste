@@ -57,15 +57,28 @@ const _neighbours = [
   // Caught but never USED: "in a colander set over a bowl and drain"; no
   // later sentence names the juices — the 1 teaspoon stays dropped (the
   // owner's pending ruling on unrinsed salt draws).
-  ('0044-mediterranean-chopped-salad.yaml', 2, 'rule'),
+  // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 3a): a dry
+  // draw never rinsed counts in full, flagged in the basis (b''') (was
+  // 'rule').
+  (
+    '0044-mediterranean-chopped-salad.yaml',
+    2,
+    '6.013 from step 1: 1 teaspoon (no amount on the line)',
+  ),
   // Caught ("drain the beans in a colander set over a large bowl,
   // reserving 2½ cups bean cooking liquid") and a PART used — "liquid",
   // not juices: step 2's 1 teaspoon stays dropped (the partly-kept ruling,
   // pending).
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1's
+  // follow-up "Count in full"): the ruling came — step 2's 1 teaspoon
+  // counts in full, its liquid kept and topped up ("add water to equal 2½
+  // cups"); the basis's flag is `m50FlagOf`'s, not read here (measured; was
+  // '3.007 from step 5: ½ teaspoon … · not counted: 1½ tablespoons + 1
+  // teaspoon …').
   (
     '0103-cuban-style-black-beans-and-rice.yaml',
     0,
-    '3.007 from step 5: ½ teaspoon (no amount on the line) · not counted: 1½ tablespoons + 1 teaspoon the steps drain off or discard',
+    '9.020 from steps 2, 5: 1 teaspoon + ½ teaspoon (no amount on the line) · not counted: 1½ tablespoons the steps drain off or discard',
   ),
   // v138 (e'): counted, no bowl in its steps — unchanged.
   (
@@ -95,25 +108,39 @@ void main() {
           );
         }
       });
-      test('both halves: panzanella with no bowl under the colander keeps the '
-          '½ teaspoon dropped (synthesized negative path)', () async {
-        final salt = (await _fx.food(173468))!;
-        final r = loadCorpusRecipe(_panzanella);
-        const caught = 'Transfer to a colander set over a bowl;';
-        expect(r.steps[1].text, contains(caught));
-        final open = r.copyWith(
-          steps: [
-            for (final s in r.steps)
-              s.copyWith(
-                text: s.text.replaceFirst(caught, 'Transfer to a colander;'),
-              ),
-          ],
-        );
-        expect(
-          _reading(open, 2, salt),
-          '1.503 from step 1: ¼ teaspoon (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard',
-        );
-      });
+      // RE-PIN (v140 batch, 2026-12-11, lane S): the name said "keeps the
+      // ½ teaspoon dropped" — since v140 the dry draw counts it, flagged
+      // (was 'both halves: panzanella with no bowl under the colander keeps
+      // the ½ teaspoon dropped (synthesized negative path)').
+      test(
+        'both halves: panzanella with no bowl under the colander counts '
+        'the ½ teaspoon FLAGGED as a dry draw (synthesized negative path)',
+        () async {
+          final salt = (await _fx.food(173468))!;
+          final r = loadCorpusRecipe(_panzanella);
+          const caught = 'Transfer to a colander set over a bowl;';
+          expect(r.steps[1].text, contains(caught));
+          final open = r.copyWith(
+            steps: [
+              for (final s in r.steps)
+                s.copyWith(
+                  text: s.text.replaceFirst(caught, 'Transfer to a colander;'),
+                ),
+            ],
+          );
+          // RE-PIN (v140 batch, 2026-12-11, lane S, (b''')): with no bowl the
+          // draw is a DRY one never rinsed — counted since v140, its amount
+          // FLAGGED, where (b'') counts it unflagged: the halves now show in
+          // the flag (was '1.503 from step 1: ¼ teaspoon (no amount on the
+          // line) · not counted: ½ teaspoon the steps drain off or discard').
+          expect(_reading(open, 2, salt), _eaten);
+          expect(
+            m50FlagOf(open, nutritionLines(open)[2]),
+            '½ teaspoon $stepSaltDrawFlag',
+          );
+          expect(m50FlagOf(r, nutritionLines(r)[2]), isNull);
+        },
+      );
       test('through the compute: panzanella|2 on 173468', () async {
         final (db, _, r) = await d.computed(_panzanella);
         final row = d.rowOf(db, r, 2);

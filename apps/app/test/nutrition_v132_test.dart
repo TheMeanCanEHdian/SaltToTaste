@@ -4,7 +4,9 @@
 // is at least a quarter is marked — "≥" before its printed amount, or "not
 // known" with no % where that amount prints as zero; the footnote gains S3 /
 // S4; the line under the label is S5 when any line borrows a similar food's
-// figure (`filled_share` above 0), else today's S6; a "≥" line speaks
+// figure (`filled_share` above 0), else today's S6 (since v140, 2026-12-11:
+// only a line that prints a number counts, not a "not known" one, the
+// owner's ruling); a "≥" line speaks
 // "{name}, at least {amount} {unit word}". Every body is a real GET body the
 // v132 server builds on the replay snapshot (SNAPW2): test/fixtures/
 // nutrition_v132_bodies.json (the per_serving lines the label draws), the
@@ -661,8 +663,9 @@ void main() {
   // live.
   test('A6 (owner gate) the sentence where every borrowed line is marked: '
       "baked-brie-en-croute's one borrowed line is its Trans Fat, which "
-      'reads "not known" (unread 0.9681, filled 1.0) — S5 all the same (2A: '
-      'the sentence counts every drawn line, marked or not)', () {
+      'reads "not known" (unread 0.9681, filled 1.0) — RE-PINNED v140 '
+      '(2026-12-11, the owner\'s ruling "Drop it there": only a line that '
+      'prints a number counts) from S5 to S6', () {
     final brie = _nutrition('baked-brie-en-croute');
     expect(
       {
@@ -673,7 +676,9 @@ void main() {
     );
     final s = labelMarkStrings(brie);
     expect(s.lines['trans']!.amount, 'not known');
-    expect(s.source, _s5);
+    // Was _s5 (2A as built: every drawn line counted, marked or not); the
+    // owner ruled on 2026-12-11 that a "not known" line does not.
+    expect(s.source, _s6);
   });
 
   testWidgets('A9 (owner gate) the 13 lines as DRAWN: best-beef-stew — each '

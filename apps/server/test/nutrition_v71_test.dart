@@ -2689,11 +2689,15 @@ const List<_Row> _unmoved = [
     173468,
     'Salt, table',
     '1.000000',
-    '1.50',
+    // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 2): step
+    // 1's rice-wine marinade teaspoon counts in full (was '1.50' and 'from
+    // step 6: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon
+    // the steps drain off or discard').
+    '4.50',
     'auto',
     null,
     '0.00',
-    'from step 6: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon the steps drain off or discard',
+    'from steps 1, 6: 1 teaspoon + ½ teaspoon (no amount on the line)',
   ),
   (
     '0279-crispy-salt-and-pepper-shrimp.yaml',

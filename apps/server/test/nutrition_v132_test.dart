@@ -450,7 +450,8 @@ void main() {
   test('matcherVersion 115', () {
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
-    expect(matcherVersion, 117);
+    // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
+    expect(matcherVersion, 118);
   });
 
   test('the two consts: the 13 label lines and the four bases (the page)', () {

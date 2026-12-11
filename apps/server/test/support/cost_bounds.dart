@@ -196,6 +196,10 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
       // index.
       'memo:lostSaltDrainHeads',
       'memo:printMentions',
+      // v140 (ruling 1, kept share): the kept / pot sentence tables and the
+      // recipe's water, broth and stock lines — once per index.
+      'memo:keptShareTables',
+      'memo:saltLiquidLines',
     ])
       once: 1,
     // v82 (review Run 067/068 F8): the M52 keys built — the request's plan
@@ -409,6 +413,10 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
     // print's medium is read at its own mention) — at most the prints the
     // index read (`stepPrints`), was `sentences`.
     'memo:printedSaltMedium': c['stepPrints'] ?? 0,
+    // v140 (ruling 1): a dropped cooking-water print's kept share
+    // (`_keptShareAt`), once per print (its step, sentence and amount) —
+    // at most the prints the index read.
+    'memo:keptShare': c['stepPrints'] ?? 0,
     // v103 (Run 075 S5, U7): a skin sentence's facts (`_skinFactsOf`), once
     // per index and skin sentence — never per item.
     'skinSentenceFacts': sentences,

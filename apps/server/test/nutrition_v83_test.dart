@@ -996,7 +996,9 @@ void main() {
         // the tip with 115 put back gives 0b57c124).
         // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 alone (was 1945cd5d…;
         // the tip with 116 put back gives 1945cd5d).
-        'ae5be7fe57a92993a2292a42c0e8dd45c5f2465779b8c73f6baf00b1961c6f8c',
+        // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 alone (was ae5be7fe…;
+        // the tip with 117 put back gives ae5be7fe).
+        '1aa092992941563c8b634237e50e25c9e6f57c792d668a5ce7439bba4540aa85',
       );
     });
   });

@@ -281,7 +281,8 @@ const Map<String, (String, String, String)> _totals = {
   _meatloaf: ('complete', '654.06', '1521.90'), // replay 647.55; v86 649.60
   // RE-PIN (M86 batch, v90, 958: 2346392 nuts): was 704.76.
   // RE-PIN (P9b batch, v131): farfalle-with-pesto|5 its step salt (3.01 g on SR 173468, the 1 tablespoon the pasta water takes dropped) — was '658.70' total grams.
-  _farfalle: ('complete', '701.02', '661.70'), // = replay; v86 705.79
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): farfalle-with-pesto|5's pasta-pot 1 tablespoon counts at the ½ cup of 4 quarts the steps keep (+0.56 g; 3.57 g on SR 173468) — was '661.70' total grams.
+  _farfalle: ('complete', '701.02', '662.30'), // = replay; v86 705.79
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken, 2346386 cream): was 595.31.
   _ziti: ('complete', '599.90', '1752.40'), // replay 595.35; v86 597.41
   // RE-PIN (M108 batch, v121): streamlined-french-onion-soup|2 its step salt (3.01 g) — was '3620.50' total grams.
@@ -350,7 +351,8 @@ void main() {
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
-    expect(matcherVersion, 117);
+    // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
+    expect(matcherVersion, 118);
   });
 
   test("the four rank-as reads: the cached 'parmesan cheese' answer under "

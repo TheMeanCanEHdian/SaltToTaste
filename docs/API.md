@@ -1018,7 +1018,12 @@ computed before 024 (until it is recomputed). The recipe body, the
 app marks a line whose `unread_share` is at least 0.25 ("≥" before the
 amount; "not known", no %, where the printed amount is zero) and writes
 "Computed from USDA FoodData Central. Some amounts use a similar food’s
-figures." when any drawn line's `filled_share` is above 0. An older app
+figures." when any drawn line's `filled_share` is above 0 (since v140,
+2026-12-11, the owner's ruling: any line that PRINTS A NUMBER — a plain or
+a "≥" line; a "not known" line's `filled_share` no longer counts — on the
+library as 4d16f2f computes it, 1,107 recipes → 1,099 and 112 sections →
+112; on the v140 library, with the batch's shrimp fill, 1,102 and 112 — see
+Matcher v140). An older app
 ignores both keys; against an older server the new app draws today's label.
 Since Matcher v134 (Run 095 U4) a label line that has a base (`line_sums` b
 above 0) but no entry — no counted record publishes it — gains one on the
@@ -5625,6 +5630,280 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v140 (the owner's five rulings of 2026-12-11 on real-recipe lines of
+docs/KNOWN-GAPS.md — K: a salted cooking liquid counts its salt at the part
+the steps keep where the recipe prints both the kept volume and the pot's, or
+in full where the steps top the kept part up with water; S: a marinade's salt,
+salt on a vegetable salted dry, drained and never rinsed, and salt on chicken
+whose skin is discarded count in full; L: the label's "similar food" sentence
+shows only when a line that prints a number borrowed one; D: raw shrimp takes
+the vitamin D figure of USDA's other raw-shrimp record. matcherVersion 117 →
+118: 41 stored rows and 81 labels move, and every label reads stale at the
+deploy; one app file; five basis notes whose wordings the owner approved; one
+USDA request (L60, one record); no migration, no salt_shared lib file, no
+contract golden, no new package; NOT deployed).** THE RULINGS: the owner's
+dialog answers of 2026-12-11. (1) "Kept share": "Count the fraction the recipe
+prints (2½ of 4 cups = 62.5 % of that salt), marked approximate. Works for
+five of the six; tacos al pastor prints no volume for its sauce, so it stays
+as today with a known-gaps note." Three follow-ups were asked the same day
+with the probe's figures: reach — "Apply everywhere" ("One rule for every
+recipe"); a kept part the recipe tops up — "Count in full" ("Where the recipe
+itself says to add water if the saved amount is short, the saved part is
+treated as the whole liquid and the salt counts in full, marked
+approximate."); wording — "Full notes". (2) "Count the salt": the marinade's
+salt counts in full. (3) "Count both": "Count the salt in full for both kinds,
+marked approximate." (4) "Drop it there": "Show 'Some amounts use a similar
+food's figures.' only when a line that prints a number borrowed one." (5)
+"Shrimp only": "Fill raw shrimp from USDA's other raw-shrimp record … Other
+cuts and sausages stay 'not known'." One choice inside ruling 5 is the
+orchestrator's: the fill is the table's ordinary whole-record entry, so
+shrimp's fiber and sugars (USDA's 0 and 0) fill with its vitamin D; no printed
+figure moves by them. WHERE EACH RULE IS WRITTEN: notes dated "since v140,
+2026-12-11" beside each sentence the batch makes untrue — in the nutrition
+GET's share-keys paragraph, "Matcher v139", "Matcher v138", "Matcher v132"
+(the label rule and its counts), "Matcher v131" ((C1)/(C2), the 17-row list,
+the cuban paragraph), "Matcher v125" (the fill table and its regeneration
+command) and "Matcher v121" (the `_lostSaltPrint` arms).
+
+- **K — a salted cooking liquid kept in part (ruling 1 and its follow-ups;
+  KNOWN-GAPS "v131" cuban and "v134" partly kept).** engine.dart
+  `_saltPrintFate` reads each seasoning-salt step print's fate once: the
+  medium it is dropped to, or the share it counts at. K1 — a print dropped to
+  cooking water (the `cookingWater` medium, or a `_lostSaltPrint` arm other
+  than the coat station; never a brine, a salt bath or a `partialPourAway`
+  braise) counts grams × min(1, kept ÷ pot) when the recipe prints both
+  volumes — the pot's in a step, or on a water, broth or stock line the
+  print's sentence names (`_keptShareAt`). KEPT is the first sentence that
+  keeps a stated volume of the liquid ("reserving 1 cup cooking liquid", "pour
+  off all but ½ cup cooking liquid", "pour 1½ cups of the cooking water"),
+  looked for from the print's sentence — or, if later, from the start of the
+  step of the first sentence at or after the print that drains, or that sets a
+  liquid aside "for another use" or discards its remainder — to that step's
+  end. POT (`_saltPotOf`) is, in order: the water, broth or stock volumes the
+  print's sentence prints plus the liquid lines it names outside a "the …
+  water" or "the … liquid" phrase (a name two of the recipe's lines share: no
+  pot, no share); else the last such volume printed earlier in its own step;
+  else, only when the sentence points back at "the … water" or "the … liquid"
+  and exactly ONE earlier sentence of the recipe prints such a volume, that
+  one (two are two pots: none). K2 — where the kept sentence, or the next one
+  of its step, says "add water to equal" or "add water to make", the print
+  counts in full. OTHERWISE a kept SAUCE takes no share: it is a puree of the
+  pot with its other foods and its volume is printed nowhere
+  (spicy-pork-tacos-al-pastor|5 — the code decides this by the kept noun,
+  "sauce"; without that check the line would read ½ cup of its 1½ cups of
+  water, the salt lanes' verifier measured). Every table is built once per
+  recipe (RULE C; memo families `keptShare`, `#keptShareTables`,
+  `#saltLiquidLines` are in the cost bounds). THE NOTES, the owner's approved
+  wordings, letter for letter (pinned as literal text by
+  nutrition_v140_k_test.dart "the owner-approved wordings of the v140 notes"):
+  "approximate ({print} counted at {kept} of {pot}, the part of its cooking
+  liquid the steps keep)", the volumes as the recipe writes them ("4 quarts";
+  a pot summed from lines in their unit: "4 cups"), and "approximate ({print}
+  counted in full: the steps keep its cooking liquid and add water if it runs
+  short)". THE CLASS (the gate's replay; each figure a sodium mg a serving):
+  35 rows move, all on SR 173468, kcal unchanged. By K2, in full:
+  cuban-style-black-beans-and-rice|0 3.01 → 9.02 g (985.80 → 1,374.23; basis
+  "from steps 2, 5: 1 teaspoon + ½ teaspoon (no amount on the line) · not
+  counted: 1½ tablespoons the steps drain off or discard · approximate (1
+  teaspoon counted in full: the steps keep its cooking liquid and add water if
+  it runs short)") and austrian-style-potato-salad|4 0 → 6.01 g (104.54 →
+  687.20). By K1: spicy-mexican-shredded-pork-tostadas|4 0 → 1.00 g at 1 cup
+  of 6 cups (662.32 → 759.43), chicken-biryani|10 0 → 0.56 g at ¾ cup of 3
+  quarts (109.42 → 164.04), spaghetti-with-pecorino-romano-and-black-pepper|2
+  0 → 1.69 g at 1½ cups of 2 quarts (414.81 → 578.68), and 30 pots a pasta or
+  a vegetable boils in, each 1 tablespoon at ½ cup of 4 quarts unless another
+  amount or part is named:
+  campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto|5 3.01 → 3.85
+  g (¾ cup; 551.36 → 633.29),
+  campanelle-with-asparagus-basil-and-balsamic-glaze|0 3.01 → 3.57 (514.36 →
+  568.98), classic-spaghetti-alla-carbonara|8 0 → 0.56 (658.60 → 713.22),
+  farfalle-with-pesto|5 3.01 → 3.57 (342.15 → 396.78),
+  farfalle-with-tomatoes-olives-and-feta|0 3.01 → 3.57 (914.69 → 969.32),
+  fettuccine-with-slow-simmered-bolognese-sauce|5 3.01 → 3.57 (628.14 →
+  682.76), garlicky-shrimp-pasta|3 1.50 → 2.07 (391.92 → 446.55),
+  linguine-allo-scoglio-linguine-with-seafood|12 3.01 → 3.57 (630.60 →
+  667.01), orecchiette-with-broccoli-rabe-and-sausage (0345)|0 3.01 → 3.57
+  (747.77 → 802.39), orecchiette-with-broccoli-rabe-and-sausage (1132)|5 0 →
+  1.13 (1 cup; 378.33 → 451.16), pasta-alla-norcina|0 3.75 → 5.44 (2
+  tablespoons at 1½ cups; 431.57 → 540.58),
+  pasta-and-fresh-tomato-sauce-with-garlic-and-basil|4 0 → 0.56 (17.28 →
+  71.90), pasta-and-slow-simmered-tomato-sauce-with-meat|2 0 → 0.56 (326.31 →
+  380.94), pasta-with-fresh-tomatoes-and-herbs|4 0 → 0.56 (16.78 → 71.40),
+  pasta-with-garlic-and-oil|0 7.52 → 7.89 (⅓ cup; 821.95 → 858.36),
+  pasta-with-pesto-alla-trapanese-tomato-and-almond-pesto|0 0 → 0.56 (101.44 →
+  156.07), pasta-with-sauteed-mushrooms-and-thyme|0 3.01 → 3.57 (505.17 →
+  559.80), pasta-with-streamlined-bolognese-sauce|12 1.50 → 2.07 (669.79 →
+  724.41), pasta-with-tomato-bacon-and-onion|5 0 → 0.56 (564.66 → 619.29),
+  penne-alla-vodka-penne-with-vodka-sauce|6 3.01 → 3.57 (528.78 → 583.41),
+  penne-arrabbiata|8 3.01 → 3.57 (571.16 → 607.58), ragu-alla-bolognese|16 0 →
+  0.85 (¾ cup; 676.58 → 731.20), sausage-meatballs-and-spaghetti|18 1.50 →
+  2.07 (1,927.15 → 1,981.77),
+  spaghetti-al-limone-spaghetti-with-lemon-and-olive-oil|0 3.01 → 4.98 (1¾
+  cups; 385.86 → 577.05), spaghetti-puttanesca|1 0 → 0.56 (826.67 → 881.29),
+  spaghetti-with-quick-mushroom-ragu|9 0 → 0.56 (361.35 → 415.98),
+  summer-pasta-puttanesca|7 0 → 1.13 (1 cup; 481.87 → 591.11),
+  tagliatelle-with-prosciutto-and-peas|3 1.50 → 3.76 (2 cups; 1,502.38 →
+  1,720.87), turkey-tetrazzini|7 3.01 → 3.29 (¼ cup; 525.75 → 539.41) and
+  weeknight-tagliatelle-with-bolognese-sauce|3 0 → 0.28 (¼ cup; 1,130.84 →
+  1,158.15). Sixteen of the 35 were 0 g rule rows and become `auto` rows on
+  173468 weighed by `density`. Three pots are printed in another step than
+  their salt (classic-spaghetti-alla-carbonara|8,
+  pasta-with-tomato-bacon-and-onion|5, farfalle-with-pesto|5: "Bring 4 quarts
+  water to a boil" is step 1, the salt step 3 or 4);
+  pasta-with-streamlined-bolognese-sauce|12, whose mushrooms soak in a liquid
+  of their own, takes its own step's 4 quarts (the lane's reading, checked by
+  its verifier). Lane P's probe class (p_class.tsv: 38 dropped prints that
+  keep a stated volume) less three is these 35. STATED, NOT BUILT, each a line
+  of docs/KNOWN-GAPS.md section 1: spicy-pork-tacos-al-pastor|5 (the ruling:
+  it stays, 189.55), smashed-potatoes|1 (its pot is "cold water to cover by 1
+  inch") and pasta-with-pesto-potatoes-and-green-beans|3 (the kept 1¼ cups is
+  stated only where it is used, and the first drain after its salt is another
+  pot's); every share is a floor — the food that cooked in the liquid holds
+  salt of its own; and a salt LINE that carries its own amount, in a pot the
+  steps keep a stated part of, gets no share — it stays held for a person by
+  the line-level medium, which no hunk touches (six of the library's 22 salt
+  lines held for a discarded liquid salt a pot the steps keep a stated volume
+  of: the gate's text scan of the replay's held rows found five, the text
+  check's two readers of all 22 recipes the sixth; named in that file). NOT A
+  GAP: three corpus variation sections that also read a share hold no stored
+  label (the lane's and its verifier's corpus probes).
+- **S — step salt the food keeps (rulings 2 and 3; KNOWN-GAPS "v138", the six
+  amounts).** `_lostSaltPrint` now reads `_saltPrintRead` (lost, a flag, the
+  coat arm). S1 — arm (a) asks for a POT: the print's sentence names water or
+  a brine (`_saltPot`); a marinade's wine is neither, so
+  crispy-salt-and-pepper-shrimp|2's step-1 teaspoon counts, unflagged like the
+  wine: 1.50 → 4.50 g (355.54 → 646.22). S2 — arm (d) no longer drops: salt on
+  chicken whose skin that sentence or a later one discards counts in full,
+  flagged "approximate (the skin it seasons is discarded — how much salt goes
+  with it is not written)": lighter-chicken-and-dumplings|1 0 → 6.01 g (731.98
+  → 1,120.42) and french-style-chicken-and-stuffing-in-a-pot|17 1.50 → 4.51 g
+  (1,352.66 → 1,643.99; its basis ends "· ½ teaspoon approximate (the skin
+  …)", naming the flagged amount beside the plain ¼ teaspoon). S3 — a DRY draw
+  counts in full: arm (b) fires (the rest of the step drains, squeezes or
+  wrings), no sentence of the print's step names water, broth, a brine or a
+  soak (`_saltWet`), and nothing rinses the food afterwards (`_saltRinse`: in
+  the rest of the step, or a later rinse sentence naming a food the print's
+  sentence names) — flagged "approximate (salted, then drained without a rinse
+  — how much salt drains off is not written)": mediterranean-chopped-salad|2 0
+  → 6.01 g (584.86 → 1,167.51), crispy-potato-latkes|2 0 → 6.01 g (39.02 →
+  621.68) and the cabbage's ½ teaspoon of chinese-pork-dumplings|3, 3.01 →
+  6.01 g (74.41 → 103.55 a dumpling, 40 servings). Where two counted prints of
+  one line print the same amount and only one is flagged, the flag names its
+  step (K0, the owner's wording): the dumplings' basis reads "from steps 2, 3:
+  ½ teaspoon + ½ teaspoon (no amount on the line) · step 2's ½ teaspoon
+  approximate (salted, then drained without a rinse — how much salt drains off
+  is not written)". The three former rule rows become `auto` on 173468 by
+  `density`. Unchanged: a brine's or a pot of water's salt, a rinsed draw or
+  cure (0 g), a coat station's salt (held). THE CLASS: 6 rows; the lane's
+  probe of the 364 seasoning-salt step prints of the labels' recipes and
+  sections flips exactly these six, and its verifier's probe of every
+  seasoning-salt line of the corpus (1,600 lines) adds two variation sections
+  of mediterranean-chopped-salad that hold no stored label. STATED, NOT BUILT
+  (docs/KNOWN-GAPS.md section 2): a pot of water filled in an EARLIER step; a
+  later rinse naming no food of the print's sentence; a step that names water
+  for something else.
+- **L — the "similar food" sentence (ruling 4; KNOWN-GAPS "v132", the eight
+  recipes).** App only: `labelMarkStrings`
+  (apps/app/lib/features/nutrition/nutrition_label.dart) sets the sentence's
+  flag in the two branches that print a number — the plain line and the "≥"
+  line — and no longer in the "not known" branch. No string is new and the GET
+  body is unchanged. On the library as 4d16f2f computes it the sentence leaves
+  the eight labels whose only borrowed line reads "not known" (the lane and
+  its verifier, each through the server's `withLineShares` and the app's own
+  function over all 1,342 labels: 1,107 recipes and 112 sections → 1,099 and
+  112). WITH LANE D MERGED (the merge verifier: the GET bodies of its own
+  replay of the four patches, from its server probe, through the app's real
+  `labelMarkStrings`): 1,107 recipes and 112 sections → 1,102 and 112. Seven
+  labels lose it — salad-with-herbed-baked-goat-cheese-and-vinaigrette,
+  chicken-katsu-crispy-pan-fried-chicken-cutlets,
+  grown-up-stovetop-macaroni-and-cheese, southern-cornbread, popovers,
+  baked-brie-en-croute and chocolate-cherry-pie-pops (Trans Fat "not known" on
+  each); pan-seared-shrimp, the eighth, keeps it, because its Vitamin D now
+  prints a borrowed 0.2µg; shrimp-cocktail and southern-shrimp-burgers gain it
+  the same way. Neighbours pinned as keeping it
+  (apps/app/test/nutrition_v140_l_test.dart): oven-fried-chicken (its one
+  borrowed line a "≥" line) and pan-seared-shrimp on GET bodies of the v140
+  replay; berry-granita (borrowed lines drawn plain at zero) and
+  peruvian-roast-chicken-with-garlic-and-lime on the v132 fixture's bodies
+  (that test's header: their shares equal the 4d16f2f GET's). NOT BUILT: the
+  folded label still shows the line under it.
+- **D — raw shrimp's vitamin D (ruling 5; KNOWN-GAPS "v134", the vitamin D
+  line).** One line of apps/server/tool/panel_fills.tsv: SR 175179
+  "Crustaceans, shrimp, raw" ← SR 174210 "Crustaceans, shrimp, mixed species,
+  raw (may contain additives to retain moisture)", grade `variant`; the table
+  is regenerated with a fourth raw folder, .claude/diag/2026-12-11/live60_raw
+  (the one USDA request of the batch, L60, raw_174210.json), and holds 185
+  entries and 161 fill ids. The two records are the same food; they differ by
+  the moisture additive, which shows in sodium (566 against 119 mg per 100 g)
+  and protein — numbers 175179 publishes itself, so the fill never writes
+  them. Of the entry's ten numbers three reach a total: vitamin D 0.1 µg per
+  100 g, fiber 0 and sugars 0. THE CLASS (the gate's replay): no ingredient
+  row on 175179 moves (a fill moves no row); the 43 labels that count 175179
+  (20,911.52 g of shrimp) move in vitamin D and in the borrowed-grams sums of
+  fiber, sugars and vitamin D; the library's vitamin D total goes 6,504.4501 →
+  6,525.3617 µg. Vitamin D marks over all 1,342 labels (the merge verifier
+  through the app's own function, and the lane's verifier by a mirror of its
+  rule: the same counts): marked 30 (was 57) — "not known" 18 (was 38), "≥" 12
+  (was 19). Of the 43, 20 go from "not known" to a plain figure and 7 from "≥"
+  to plain, 11 plain lines change what they print
+  (linguine-allo-scoglio-linguine-with-seafood only its %DV, 0% → 1%) and 5
+  print what they printed (the lane's verifier, on the fill alone). Two labels
+  that count raw shrimp stay "≥" by another record of theirs: best-crab-cakes
+  (crab) and shu-mai-steamed-chinese-dumplings (wonton wrappers) — the lane's
+  verifier. Examples a serving: shrimp-cocktail "not known" → 0.09 µg (prints
+  0.1); pan-seared-shrimp "not known" → 0.17 µg (prints 0.2);
+  creole-style-shrimp-and-sausage-gumbo "≥0.8" → 0.9 (the lane's measure). The
+  staleness hash does not see the fill table: the version bump is what
+  recomputes the 43. STATED, NOT BUILT: every other record the v125 table
+  refused stays refused (tri-tip, lamb, Italian sausage, crab, wonton wrappers
+  and the rest).
+- **THE GATE (the orchestrator's, on the four lanes merged).** The bump
+  re-pins four staleness hashes; with 117 put back on the merged tree the four
+  hash test files pass, so the lanes move none of them. The cache-only replay,
+  both orders, against the v139 reference: 41 rows — S's 6 and K's 35, every
+  one on SR 173468 — and 81 labels (the 41 salt recipes and the 43 shrimp
+  labels, 3 in both: crispy-salt-and-pepper-shrimp, garlicky-shrimp-pasta,
+  linguine-allo-scoglio-linguine-with-seafood); sections, calls (0), notes and
+  buckets identical; digest 768222.72 | 1881429.8 → 768222.72 | 1881494.3 over
+  1,342 labels — no energy figure moves. A serving's amounts that move over
+  the 81 labels: vitamin D on 43, sodium and calcium on 41, potassium on 39,
+  magnesium on 8, iron on 2 (the salt record's own trace minerals). Sodium a
+  serving over the 41 salt rows: + 13.66 (turkey-tetrazzini) to + 582.66 mg,
+  median + 54.63. A probe through the shipped write paths on copies of both
+  libraries (0 requests): a Recompute job on eleven recipes of the v139
+  library — each salt arm at least once (K1 with the pot in the print's
+  sentence, on a line and in another step; K2; S1 to S3; K0) — and on two
+  shrimp labels gives the replay's rows and figures; THE PERSON PATH on every
+  one of the 41 moved rows (person41.dart, each on a clone of a copy of the
+  replay): a pick of 173468, a Confirm, a job, a skip, a pick back and a
+  second job — the stored grams, the GET's grams and basis and the label's
+  sodium equal the auto row's at every step but the skip, where the label
+  loses the line's sodium and the basis its flag (the tostadas back to
+  662.32): 0 divergent, 0 requests (the lanes' tests pin a pick and a Confirm
+  on six of the 41); al pastor|5, smashed-potatoes|1 and
+  pasta-with-pesto-potatoes-and-green-beans|3 read as before. Ten mutants of
+  the orchestrator's own, one per ruled slot and one on a wording: nine die by
+  a value; the tenth (the dry draw's in-step rinse guard removed) survives
+  and, replayed over the whole library, moves no row — a test gap
+  (docs/KNOWN-GAPS.md section 3). The matches GET's reach on the whole
+  replayed library: a cold first GET of the tostadas decodes 525 recipes (517
+  with the v139 rows) and a second none — the reach's existing cost, the
+  reason one cost pin of nutrition_v25_cost_test.dart moves from 0 to 1 in its
+  one-recipe database. THE SUITES, with the corpus, run whole after the last
+  change to a lib or test file: server 4,551 passed and 4 skipped, salt_shared
+  317 passed, app 777 passed (the local Flutter 3.50.1; CI pins 3.44.3). The
+  corpus-free load of the 44 changed server test files: 193 passed, 918
+  skipped, none failed. Each lane was built by a fixer in a worktree of its
+  own; four verifiers (the two salt lanes together, the label, the fill, and
+  the merge of all four patches) each applied the patches to a tree of their
+  own and ran there a probe and at least one mutant of their own — and, all
+  but the label's (an app-only lane moves no stored row), a replay: four PASS,
+  no defect on a real recipe; their notes are corrected here (the merged
+  counts above; the app test's body of pan-seared-shrimp, refreshed from the
+  merged replay) or are lines of docs/KNOWN-GAPS.md. NOT RUN: the person
+  sweeps of tool/replay/person_sweeps (the batch changes no plan or pick
+  code).
+
 **Matcher v139 (three leftovers of the 2026-12-09 triage that need no ruling
 from the owner — S: the last of the twelve eaten step-printed salt amounts the
 v138 triage named is counted; T: the `oil-packed tuna` line ranks as light
@@ -5671,7 +5950,9 @@ descriptions and the line search's `query` sentence.
   that do not move: mediterranean-chopped-salad|2, crispy-potato-latkes|2 and
   the cabbage's ½ teaspoon of chinese-pork-dumplings|3 stay dropped (a salted
   vegetable whose salted water no step keeps — the unrinsed-draw question is
-  the owner's); cherry-tomato-salad-with-feta-and-olives|2 stays counted
+  the owner's) (since v140, 2026-12-11: the owner ruled "Count both" — all
+  three count in full, flagged "approximate (salted, then drained without a
+  rinse — …)"; see Matcher v140); cherry-tomato-salad-with-feta-and-olives|2 stays counted
   (v138). The person path: a pick of 173468 on the line, then a Confirm, then
   a Recompute job keeps 4.51 g at every step (the gate's probe). STATED, NOT
   BUILT: a drain caught under other words ("set in a bowl", "placed over a
@@ -5679,7 +5960,9 @@ descriptions and the line search's `query` sentence.
   either with juices used later (docs/KNOWN-GAPS.md section 2); a caught
   liquid the steps call "liquid" and keep a part of
   (cuban-style-black-beans-and-rice|0) is the partly-kept question, the
-  owner's.
+  owner's (since v140, 2026-12-11: the owner ruled — the cuban print counts
+  in full, its kept liquid topped up with water; a stated kept part counts
+  its share; see Matcher v140).
 - **T — `oil-packed tuna` ranks as light tuna in oil.** The rewrite keeps
   reading the cached `oil-packed tuna` answer and ranks it as `tuna light
   canned in oil drained` (was `tuna white …`). One library line reads it,
@@ -5824,9 +6107,13 @@ note; B — `GET /healthz`, "Serving & deployment behavior", `POST
   - REACH (the lane's verifier, every recipe and titled subsection: 389
     seasoning-salt prints): exactly these 12 prints change their drop state.
     Held unchanged, each by one clause alone: creamy-baked-four-cheese-pasta|2,
-    chicken-biryani|10 and poached-eggs|0 by the back-reference;
+    chicken-biryani|10 and poached-eggs|0 by the back-reference (since
+    v140, 2026-12-11: chicken-biryani|10 counts the share of its spice water
+    the steps keep, 0.56 g — the owner's ruling 1; see Matcher v140);
     crispy-potato-latkes|2 by the pour-off; spicy-pork-tacos-al-pastor|5 by
-    (e'); crispy-salt-and-pepper-shrimp|2 by the drain naming the shrimp.
+    (e'); crispy-salt-and-pepper-shrimp|2 by the drain naming the shrimp
+    (since v140, 2026-12-11: the latkes' dry draw and the shrimp's rice-wine
+    marinade count — the owner's rulings 2 and 3; see Matcher v140).
   - THE PERSON PATH: a pick of 173468 on pinto-beanbeet-burgers|0 stores the
     print (9.02 g `density`), its Confirm and a Recompute keep it (the gate's
     probe); the same on the pesto and the mujaddara rows (the lane's pins).
@@ -5837,7 +6124,12 @@ note; B — `GET /healthz`, "Serving & deployment behavior", `POST
     BUILT, each a line of docs/KNOWN-GAPS.md: a salted liquid the steps keep
     a stated PART of (six recipes); the shrimp's marinade teaspoon; salt
     that draws water from vegetables drained but not rinsed, and salt on
-    skin discarded later; the ribs' rub; panzanella-italian-bread-salad|2's
+    skin discarded later (since v140, 2026-12-11: these four are built by
+    the owner's rulings of that day — a kept part counts on five of the six
+    recipes (at its share, or in full on the two that top it up with
+    water), al pastor's kept sauce stays; the marinade teaspoon, the dry
+    unrinsed draw and the skin's salt count in full: see Matcher v140); the
+    ribs' rub; panzanella-italian-bread-salad|2's
     ½ teaspoon (the juices are named only in the next step) (since v139,
     2026-12-10: counted — (b''), the drain is caught over a bowl and step 3
     uses "the tomato juices": 1.50 → 4.51 g).
@@ -7209,7 +7501,9 @@ This section cites symbols, never a line number.)**
   label over the name and the amount; the % cell is read as printed); the
   footnote gains S3 when a "≥" line is drawn and S4 when a "not known" line
   is (that order); the line under the label is S5 when any drawn line's
-  `filledShare` is above 0, else S6. The folded label is unchanged (the
+  `filledShare` is above 0, else S6 (since v140, 2026-12-11: any drawn line
+  that prints a number — a "not known" line no longer counts, the owner's
+  ruling). The folded label is unchanged (the
   footnotes sit in the fold; the source line under the label as before).
   THE STRINGS, byte for byte (each found on the approved page):
   S1 `≥` (U+2265, no space before the amount: "Total Sugars ≥4.1g");
@@ -7245,7 +7539,11 @@ This section cites symbols, never a line number.)**
 - **THE PAGE'S COUNTS AGAINST THE v131 TIP (RB1, DATA).** Recipes marked
   634 (the page 633) — trans 618 (617), another line 103 (103), trans alone
   531 (530); "not known" 349 lines on 323 recipes (348 on 322); "≥" 394 lines
-  on 350 (394 on 350); the sentence on 1,107 recipes (1,107); both footnote
+  on 350 (394 on 350); the sentence on 1,107 recipes (1,107; since v140,
+  2026-12-11: 1,099 on the library as 4d16f2f computes it — the eight whose
+  only borrowed line reads "not known" lose it — and 1,102 on the v140
+  library, where one of the eight keeps it and two labels gain it: see
+  Matcher v140, L); both footnote
   lines on 39 (39); sections marked 81 (81). The one line more is
   pan-seared-brined-salmon's Trans Fat, which v131's salt row (173468
   publishes trans 0.0) creates at 0.0 and 3A makes "not known"
@@ -7417,7 +7715,10 @@ This section cites symbols, never a line number.)**
   columns ("346mg" "15%" on the page, "928mg" "40%" built: RB1). The page's
   counts on the tip, from the real strings: recipes marked 634 (trans 618,
   another line 103, trans alone 531), "not known" 349 lines on 323, "≥" 394
-  lines on 350, the sentence on 1,107, both footnote lines on 39; sections
+  lines on 350, the sentence on 1,107 (since v140, 2026-12-11: 1,102 on the
+  v140 library; 1,099 by the label rule alone on the library as 4d16f2f
+  computes it), both
+  footnote lines on 39; sections
   marked 81. The spoken unit word over the 12,412 bodies: grams on 3,849 lines,
   micrograms on 117, milligrams on 54. The label's bundled font (Arimo) and the
   app's (Open Sans, six files) each hold "≥" (U+2265), "µ" and "’" (their cmap
@@ -7456,7 +7757,8 @@ This section cites symbols, never a line number.)**
   ("Total Fat 42.2g" … "Potassium 1728mg"); "A6 (owner gate)",
   baked-brie-en-croute — its one borrowed line is its Trans Fat, which reads
   "not known" (`unread_share` 0.9681, `filled_share` 1.0), and the line under
-  the label is S5. apps/server/test/nutrition_v132_test.dart: "P5 (owner
+  the label is S5 (since v140, 2026-12-11: re-pinned to S6 by the owner's
+  ruling). apps/server/test/nutrition_v132_test.dart: "P5 (owner
   gate)", pupusas-with-quick-salsa-and-curtido, which routes two sections,
   Quick Salsa (row 6) then Curtido (row 7) — with either one's `line_sums` set
   NULL (SYNTHESIZED, as P5's) the parent's next compute writes NULL and its GET
@@ -7799,7 +8101,10 @@ This section cites symbols, never a line number.)**
   substitute pins (P2's µg line and P4's FNDDS line); and two consequences of
   2A and 5A as built — on eight recipes the sentence shows where the one
   borrowed figure sits on a line that reads "not known" (they are inside the
-  page's 1,107), and a folded label still shows the sentence under it (the
+  page's 1,107; since v140, 2026-12-11, the owner ruled "Drop it there":
+  seven of the eight read S6, and pan-seared-shrimp keeps the sentence
+  because its Vitamin D prints a borrowed number since the same batch), and
+  a folded label still shows the sentence under it (the
   page's folded drawing leaves out the line under the label). SUITES at the
   gated tree (run whole after the last change to a lib or test file): server
   +4,323 ~4 (the batch's +4,319 ~4 plus the gate's four tests), salt_shared
@@ -7867,7 +8172,13 @@ This section cites symbols, never a line number.)**
   when the steps lose it (`_lostSaltPrint`, M108's arms (a)–(e), unchanged)
   — shepherds-pie|2's "1 teaspoon" (since v138, 2026-12-09: R-A changes the arms, and
   shepherds-pie|2's "1 teaspoon" is counted: the later drain is the
-  potatoes'). (C3) The medium is asked first, so it
+  potatoes') (since v140, 2026-12-11: a print C1's or C2's cooking water
+  takes, never a coat station's, is COUNTED where the steps keep a part of
+  that liquid and the recipe prints both the kept volume and the pot's — at
+  kept ÷ pot, at most the whole — or in full when the steps top the kept
+  part up with water (`_keptShareAt`). A kept sauce, or a kept part
+  printed no other way, stays dropped; where each volume is looked for:
+  Matcher v140, K). (C3) The medium is asked first, so it
   wins over a loss (sesame's brine print). (C4) Else the print is KEPT and
   weighed by `_weighPrints` as before. (C5) The line is measured
   (`measuredStepSalt`) when at least one COUNTED print is kept (`p.times > 0` —
@@ -7916,42 +8227,44 @@ This section cites symbols, never a line number.)**
   - barley-salad-with-pomegranate-pistachios-and-feta|1 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
   - best-roast-chicken-with-root-vegetables|1 (6.01 g, the approved page): `from step 7: 1 teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food`
   - best-vegetarian-chili|0 (7.52 g): `from step 4: 1¼ teaspoons (no amount on the line) · not counted: 3 tablespoons the steps drain off or discard`
-  - campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto|5 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - campanelle-with-asparagus-basil-and-balsamic-glaze|0 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto|5 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.85 g, `from steps 1, 2: ½ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ¾ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
+  - campanelle-with-asparagus-basil-and-balsamic-glaze|0 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.57 g, `from steps 1, 3: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
   - chicken-with-40-cloves-of-garlic|0 (3.01 g, the approved page): `from step 2: ½ teaspoon (no amount on the line) · not counted: ¼ cup the steps leave out of the food`
   - chorizo-and-potato-tacos|1 (4.51 g): `from step 2: ¾ teaspoon (no amount on the line) · not counted: 1 teaspoon the steps drain off or discard`
   - classic-green-bean-casserole|5 (6.01 g): `from step 4: 1 teaspoon (no amount on the line) · not counted: 2 tablespoons the steps drain off or discard`
   - crispy-roasted-potatoes|1 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - farfalle-with-pesto|5 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - farfalle-with-tomatoes-olives-and-feta|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - fettuccine-with-slow-simmered-bolognese-sauce|5 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - farfalle-with-pesto|5 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.57 g, `from steps 3, 4: ½ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
+  - farfalle-with-tomatoes-olives-and-feta|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.57 g, `from steps 1, 2: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
+  - fettuccine-with-slow-simmered-bolognese-sauce|5 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.57 g, `from steps 1, 3: ½ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
   - french-mashed-potatoes-with-cheese-and-garlic-aligot|1 (9.02 g): `from step 2: 1½ teaspoons (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
   - fried-brown-rice-with-pork-and-shrimp|1 (4.51 g): `from steps 2, 3: ½ teaspoon + ¼ teaspoon (no amount on the line) · not counted: 2 teaspoons the steps drain off or discard`
-  - garlicky-shrimp-pasta|3 (1.50 g): `from step 1: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - garlicky-shrimp-pasta|3 (1.50 g): `from step 1: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 2.07 g, `from steps 1, 3: ¼ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
   - garlicky-shrimp-tomato-and-white-bean-stew|1 (1.50 g, the approved page): `from step 3: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps leave out of the food`
   - grilled-shrimp-and-vegetable-kebabs|0 (1.50 g, the approved page): `from steps 2, 3: ⅛ teaspoon + ⅛ teaspoon (no amount on the line) · not counted: 2 tablespoons the steps leave out of the food`
   - herb-crusted-salmon|0 (0.75 g, the approved page): `from step 2: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons the steps leave out of the food`
-  - orecchiette-with-broccoli-rabe-and-sausage|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - orecchiette-with-broccoli-rabe-and-sausage|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.57 g, `from steps 1, 2: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
   - our-favorite-chili|0 (9.02 g): `from steps 3, 5: ½ teaspoon + 1 teaspoon (no amount on the line) · not counted: 3 tablespoons the steps drain off or discard`
   - pan-seared-brined-salmon|0 (2.25 g, the approved page): `from step 2: ½ teaspoon + ¼ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food`
-  - pasta-alla-norcina|0 (0.37 g): `from step 5: ⅛ teaspoon (no amount on the line) · not counted: 1⅛ teaspoons + 2 tablespoons the steps drain off or discard` (since v138, 2026-12-09: 3.75 g, `from steps 1, 5: 1⅛ teaspoons + ⅛ teaspoon (no amount on the line) · not counted: 2 tablespoons the steps drain off or discard`)
+  - pasta-alla-norcina|0 (0.37 g): `from step 5: ⅛ teaspoon (no amount on the line) · not counted: 1⅛ teaspoons + 2 tablespoons the steps drain off or discard` (since v138, 2026-12-09: 3.75 g, `from steps 1, 5: 1⅛ teaspoons + ⅛ teaspoon (no amount on the line) · not counted: 2 tablespoons the steps drain off or discard`) (since v140, 2026-12-11, the owner's ruling 1: 5.44 g, `from steps 1, 4, 5: 1⅛ teaspoons + 2 tablespoons + ⅛ teaspoon (no amount on the line) · approximate (2 tablespoons counted at 1½ cups of 4 quarts, the part of its cooking liquid the steps keep)`)
   - pasta-caprese|4 (3.01 g): `from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - pasta-with-garlic-and-oil|0 (7.52 g): `from steps 2, 3: ½ teaspoon + ¾ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - pasta-with-sauteed-mushrooms-and-thyme|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - pasta-with-streamlined-bolognese-sauce|12 (1.50 g): `from step 4: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - penne-alla-vodka-penne-with-vodka-sauce|6 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - penne-arrabbiata|8 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - pasta-with-garlic-and-oil|0 (7.52 g): `from steps 2, 3: ½ teaspoon + ¾ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 7.89 g, `from steps 1, 2, 3: 1 tablespoon + ½ teaspoon + ¾ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ⅓ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
+  - pasta-with-sauteed-mushrooms-and-thyme|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.57 g, `from steps 1, 2: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
+  - pasta-with-streamlined-bolognese-sauce|12 (1.50 g): `from step 4: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 2.07 g, `from steps 4, 5: ¼ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
+  - penne-alla-vodka-penne-with-vodka-sauce|6 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.57 g, `from steps 3, 4: ½ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
+  - penne-arrabbiata|8 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.57 g, `from steps 2, 4: ½ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
   - rice-salad-with-oranges-olives-and-almonds|1 (6.01 g): `from step 3: 1 teaspoon (no amount on the line) · not counted: 1½ teaspoons the steps drain off or discard`
-  - sausage-meatballs-and-spaghetti|18 (1.50 g): `from step 6: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - sausage-meatballs-and-spaghetti|18 (1.50 g): `from step 6: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 2.07 g, `from steps 6, 8: ¼ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
   - sesame-crusted-salmon-with-lemon-and-ginger|0 (0.75 g, the approved page): `from step 3: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons the steps leave out of the food`
   - shepherds-pie|2 (3.01 g): `from step 3: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon + 1 tablespoon the steps drain off or discard` (since v138, 2026-12-09: 9.02 g, `from steps 1, 3: 1 teaspoon + ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`)
-  - spaghetti-al-limone-spaghetti-with-lemon-and-olive-oil|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - tagliatelle-with-prosciutto-and-peas|3 (1.50 g): `from step 1: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
-  - turkey-tetrazzini|7 (3.01 g): `from step 4: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
+  - spaghetti-al-limone-spaghetti-with-lemon-and-olive-oil|0 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 4.98 g, `from steps 1, 2: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at 1¾ cups of 4 quarts, the part of its cooking liquid the steps keep)`)
+  - tagliatelle-with-prosciutto-and-peas|3 (1.50 g): `from step 1: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.76 g, `from steps 1, 2: ¼ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at 2 cups of 4 quarts, the part of its cooking liquid the steps keep)`)
+  - turkey-tetrazzini|7 (3.01 g): `from step 4: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard` (since v140, 2026-12-11, the owner's ruling 1: 3.29 g, `from steps 3, 4: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ¼ cup of 4 quarts, the part of its cooking liquid the steps keep)`)
 - **WHAT IT REFUSES, each as before:** a line whose every print is dropped
   — the 17 main rule rows of the person path below, each the `confirmed` 0 g
   rule row (since v138, 2026-12-09: 14 — pinto-beanbeet-burgers|0, the
-  pesto's line 3 and mujaddara's line 5 are measured rows, M1); the 12 EATEN prints the steps lose (gap (i), 67.2262 g:
+  pesto's line 3 and mujaddara's line 5 are measured rows, M1; since v140,
+  2026-12-11: 13 — orecchiette-with-broccoli-rabe-and-sausage-2|5 counts
+  its kept share, 1.1275 g); the 12 EATEN prints the steps lose (gap (i), 67.2262 g:
   vietnamese-beef-pho|9, shepherds-pie|2's "1 teaspoon",
   chinese-pork-dumplings|3, linguine-allo-scoglio-linguine-with-seafood|12,
   pasta-alla-norcina|0's "1⅛ teaspoons", mushroom-bisque|3,
@@ -8004,7 +8317,9 @@ This section cites symbols, never a line number.)**
   grilled-glazed-pork-tenderloin-roast|1 54.1197,
   grilled-stuffed-chicken-breasts-with-prosciutto-and-fontina|1 72.1593,
   grilled-chicken-souvlaki|7 36.0798, grilled-lemon-chicken-with-rosemary|2
-  216.4780, orecchiette-with-broccoli-rabe-and-sausage-2|5 18.0399), and the
+  216.4780, orecchiette-with-broccoli-rabe-and-sausage-2|5 18.0399 (since
+  v140, 2026-12-11: no longer a medium's — its pot keeps a stated 1 cup of 4
+  quarts, and the row counts 1.1275 g at that share; see Matcher v140)), and the
   three false `cookingWater` print media — eaten prints a person now loses,
   STATED: pinto-beanbeet-burgers|0 9.0199 g,
   pasta-with-pesto-potatoes-and-green-beans|3 21.0465,
@@ -9159,7 +9474,9 @@ This section cites symbols, never a line number.)**
   reads a kept liquid only as the first line of its head); and
   cuban-style-black-beans-and-rice|0, a row v130 stored byte for byte the same,
   names as drained off the 1 teaspoon the beans cook with, where the steps
-  reserve 2½ cups of that cooking liquid and stir it into the rice. THE TEXT
+  reserve 2½ cups of that cooking liquid and stir it into the rice (since
+  v140, 2026-12-11: counted in full, 9.02 g — the steps top the kept liquid
+  up with water; the owner's ruling 1, follow-up 2; see Matcher v140). THE TEXT
   VERIFIER FAILED the gate on THREE LOW, wording alone, no code: the census's
   rule gave the bare mentions to the recipe's one salt-headed line, where
   `_ownsOf` also gives a drained pot's bare mention to the one salt line no
@@ -11402,7 +11719,13 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   (the 4th copied once from SNAPW2's cache — RULED Q1 — since the generator
   reads no database); grades 78 exact, 48 parent, 58 variant; 160 distinct
   fill ids; 0 `self` lines (RULED Q8: refused). The 112 NONE rulings stay in
-  .claude/diag/2026-11-20/pb2b/table/none.tsv, read by no code.
+  .claude/diag/2026-11-20/pb2b/table/none.tsv, read by no code. (since v140,
+  2026-12-11: 185 lines — one added, 175179 "Crustaceans, shrimp, raw" ←
+  174210 "Crustaceans, shrimp, mixed species, raw (may contain additives to
+  retain moisture)", variant, the owner's ruling "Shrimp only" reversing
+  that NONE line; grades 78 / 48 / 59; 161 fill ids; the md5 above is
+  v125's closed table. Every other NONE line — tri-tip, lamb, Italian
+  sausage … — stays refused.)
 - **THE GENERATED FILE `apps/server/lib/src/nutrition/panel_fills.g.dart`**
   (the server's first generated Dart file; its precedent the app's
   `lucide_catalog.g.dart`) — an ORDINARY LIBRARY (RULED Q3 / OQ4: no `part`)
@@ -11428,7 +11751,12 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   lib/src/nutrition/panel_fills.g.dart` — "184 lines; 461 raw files read, 0
   skipped; 160 fill ids." (the same command is CLAUDE.md's one Commands line,
   RULED Q4). Never edited by hand: a wrong entry is a wrong TSV line or a
-  wrong raw.
+  wrong raw. (since v140, 2026-12-11: the command gains a fourth `--raw-dir
+  ../../.claude/diag/2026-12-11/live60_raw` after live59_raw — the one raw
+  of 174210, fetched that day — and the header reads "185 lines; 462 raw
+  files read, 0 skipped; 161 fill ids."; the new entry is `175179:
+  PanelFill(174210, 1.01, {…})`, of which only `'291': 0`, `'269': 0` and
+  `'328': 0.1` reach a total: 175179 publishes the other seven itself.)
 - **THE GENERATOR `tool/gen_panel_fills.dart`** — RAW FILES ALONE (ruled: no
   database, no cached detail, no hit): the TSV and the raw details of every
   `--raw-dir` through `readRawDetails`. The committed run reads RAW3, the
@@ -11436,8 +11764,10 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   2026-11-20/live58_raw (L58) and 2026-11-20/live59_raw (L59) — 461 details,
   461 ids; each of the 160 fill ids has ONE raw there (live58 119, live59 40,
   live57 1: 325036 "Cheese, parmesan, grated"); never
-  test/fixtures/fdc_raw (later batches add raws there). Imports nutrients.dart
-  and fdc_provider.dart, never engine.dart. TWENTY-TWO REFUSALS, nothing
+  test/fixtures/fdc_raw (later batches add raws there). (since v140,
+  2026-12-11: plus .claude/diag/2026-12-11/live60_raw (L60, one detail,
+  raw_174210.json) — 462 details, 462 ids, 161 fill ids each with ONE raw.)
+  Imports nutrients.dart and fdc_provider.dart, never engine.dart. TWENTY-TWO REFUSALS, nothing
   written on any: P1 an unknown argument, P2 no `--tsv`, P3 no `--raw-dir`, P4
   no `--out`, P5 a flag with no value (trailing or empty) → 64; P6 an
   unreadable TSV, P7 a line that is not five fields (any empty line but the
@@ -11464,12 +11794,15 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   refuses first at `refused: no raw for fill 168804 (own 167587)`. THE TSV ↔
   TABLE LINK over all 184 (own ids == `panelFills.keys`, fill id == `from`,
   each entry's comment carrying the TSV's own description and grade).
+  (since v140, 2026-12-11: 185 lines, the refusal lines 181 → 182.)
   THE REGENERATION TEST re-runs the header's own command and compares the two
   files BYTE for byte — where the archive the header names exists (the main
   checkout: `.claude/` is git-ignored, so it SKIPS in a worktree or on CI,
   "the raw archive is not on this machine"). Where the archive is absent the
   test cannot prove the other 181 entries equal their raws: the GATE proved
   it once (`fill_check.py --gdart`: 184 entries of 184, 0 differing).
+  (since v140, 2026-12-11: the 185th entry, 175179, was checked by THE
+  REGENERATION TEST run with the four archive dirs present — byte-equal.)
 - **THE RULINGS THE OWNER IS TOLD** (the orchestrator's, under the standing
   matcher authorization): three of the eleven bean records that publish 293
   and no 291 read a canned WITH-LIQUID record's fiber — black 2644285 ←
@@ -11589,7 +11922,9 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   negative value or fat; NO OWN IS FNDDS on the 176 table keys the fixtures
   hold (128 entries, 48 hits), whose description equals the TSV's 4th
   column; the narrowed braise pin over the nine `braisedKept` / `dryHeatKept`
-  records; the TSV ↔ table link; the import graph. THE SHARED LOOP'S READ
+  records; the TSV ↔ table link; the import graph. (since v140, 2026-12-11:
+  185 entries, 161 `from`; NO OWN IS FNDDS on 177 keys, 130 entries and 47
+  hits — the v131 re-pin had already made it 129 / 47.) THE SHARED LOOP'S READ
   ORDER (`readRawDetails` called directly): the three committed mini raws
   and raw 325524 copied verbatim as `z.json` into a second dir passed first
   read as z.json, 172183, 172184, 325524 — the dirs in the order given, each
@@ -13446,16 +13781,27 @@ counts — never a line number.)**
   Matcher v131).
   `stepAmountGrams` weighs only the prints `_lostSaltPrint` keeps, under the
   salt part (`seasoningSaltOf`: never pepper's density), and names the lost
-  ones. Every other amount-less seasoning line stays the rule row; a pepper
+  ones (since v140, 2026-12-11: a lost print whose cooking liquid the
+  steps keep a part of is weighed at that part where the recipe prints
+  both the kept volume and the pot's, or in full when the steps top the
+  kept part up, and measures its line even alone — `_saltPrintFate`; a
+  kept part printed no other way stays dropped; see Matcher v140, K). Every other amount-less seasoning line stays the rule row; a pepper
   line always.
 - **`_lostSaltPrint` (the ruled V2 test, per print; S = the print's sentence,
   R = the rest of its step from S on, L = the later steps):** (a) S names
-  water, wine or a brine and R or L drains; (b) R drains, squeezes, wrings or
-  lets soak; (c') R names flour, crumbs, panko or bread AND R or L dredges,
+  water, wine or a brine and R or L drains (since v140, 2026-12-11: water or
+  a brine — a marinade's wine the food is drained out of is no pot, its salt
+  counted unflagged); (b) R drains, squeezes, wrings or lets soak (since v140,
+  2026-12-11: not a DRY draw — no sentence of S's step names water, broth, a
+  brine or a soak and nothing rinses the food after S — counted in full,
+  flagged "approximate (salted, then drained without a rinse — how much salt
+  drains off is not written)"); (c') R names flour, crumbs, panko or bread AND R or L dredges,
   shakes / pats / lets the excess off or coats all (both) sides — a coat word
   alone is no station (the critic's narrowing: "Flip steaks to coat both sides
   with marinade" is eaten); (d) S names chicken (thighs, breasts, leg
-  quarters) and R or L discards the skin; (e') a sentence of R or L keeps a
+  quarters) and R or L discards the skin (since v140, 2026-12-11: no longer
+  a drop — counted in full, flagged "approximate (the skin it seasons is
+  discarded — how much salt goes with it is not written)"); (e') a sentence of R or L keeps a
   remainder "for another use" or discards the extra / remaining / remainder
   AND names a sauce, liquid, broth, marinade, brine or water (the critic's
   narrowing). RULE C (Q8): each "a sentence of R / of R or L matches" is read
@@ -13583,7 +13929,8 @@ counts — never a line number.)**
   "drain noodles"), mushroom-bisque|3 9.00 ((b): "drain well. Reserve
   liquid."), braised-new-mexicostyle-pork-in-red-chile-sauce-carne-adovada|1
   counts 3.00 of 12.00 g, chinese-pork-dumplings|3 3.01 (its rice-wine filling
-  print falls with the squeezed one), panzanella-italian-bread-salad|2 1.50 of
+  print falls with the squeezed one; since v140, 2026-12-11: the squeezed
+  cabbage's ½ teaspoon counts too, flagged — 6.01 g), panzanella-italian-bread-salad|2 1.50 of
   4.51, apple-strudel|5 0.75 of 1.50 — 36.80 g (since v138, 2026-12-09: all but
   panzanella-italian-bread-salad|2 are counted by R-A: pho 12.03 g, bisque
   9.00, carne adovada 12.00, the dumplings' filling print 3.01, strudel
@@ -13658,7 +14005,13 @@ counts — never a line number.)**
   counted by R-A and re-pinned to their measured readings; (b) stays pinned
   by duck-fatroasted-potatoes|1 and crispy-potato-latkes|2, (e') by
   spicy-pork-tacos-al-pastor|5; creamy-baked-four-cheese-pasta|2 and
-  poached-eggs|0 are held by (a)'s back-reference "the … water" alone); the count
+  poached-eggs|0 are held by (a)'s back-reference "the … water" alone)
+  (since v140, 2026-12-11: crispy-salt-and-pepper-shrimp|2 (a rice-wine
+  marinade, no pot), crispy-potato-latkes|2 (a dry draw),
+  lighter-chicken-and-dumplings|1 and
+  french-style-chicken-and-stuffing-in-a-pot|17 ((d), the skin) are counted
+  and re-pinned to their measured readings; (b) stays pinned by
+  duck-fatroasted-potatoes|1); the count
   (hearty-tuscan-bean-stew|0, every print lost), the per-print medium ask
   (cool-and-creamy-macaroni-salad|0, hand-rolled-meat-ravioli|16,
   sauteed-pork-cutlets-with-mustard-cider-sauce|0), the coat station
@@ -25095,7 +25448,11 @@ whose printed salt goes into a medium or is all lost; a salt line whose
 steps MEASURE salt the dish keeps — "Add 1 teaspoon salt" — is a food row on
 SR 173468 "Salt, table" at those grams, sodium only, its basis "from step N:
 … (no amount on the line)", a print the steps drain off or discard named
-after it. See "Matcher v121".)
+after it. See "Matcher v121". Since Matcher v140, 2026-12-11: printed salt
+that goes into cooking water the steps keep a stated part of is counted at
+that part where the recipe prints both that part and the pot, and salt the
+steps lose to a dry draw never rinsed or to discarded skin is counted in
+full, each marked approximate — see "Matcher v140".)
 
 Decisions travel: at compute time a line whose item (the matcher's
 normalized text, e.g. `without salt butter`) has a `confirmed` or

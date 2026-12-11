@@ -78,17 +78,24 @@ const _moved = [
 /// negatives. `rule` = the line stays the 0 g seasoning rule row; else the
 /// grams and basis `stepAmountGrams` writes on SR 173468.
 const _arms = [
-  // (a) S names water, wine or a brine and a later sentence drains.
+  // (a) S names water, wine or a brine and a later sentence drains (since
+  // v140, 2026-12-11: water or a brine — a marinade's wine is no pot).
   (
     '0366-creamy-baked-four-cheese-pasta.yaml',
     2,
     '3.01 from steps 1, 4: ¼ teaspoon + ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
   ),
   ('0728-poached-eggs.yaml', 0, 'rule'),
+  // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 2): (a'')
+  // arm (a) asks for a pot — water or a brine; the shrimp's rice-wine
+  // marinade is neither, so step 1's 1 teaspoon counts in full like the
+  // wine (was '1.50 from step 6: ½ teaspoon (no amount on the line) · not
+  // counted: 1 teaspoon the steps drain off or discard'); (a) stays pinned
+  // by the four-cheese pasta and the poached eggs.
   (
     '0279-crispy-salt-and-pepper-shrimp.yaml',
     2,
-    '1.50 from step 6: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon the steps drain off or discard',
+    '4.50 from steps 1, 6: 1 teaspoon + ½ teaspoon (no amount on the line)',
   ),
   // (b) the rest of the print's step drains, squeezes, wrings or soaks.
   // RE-PIN (v138 batch, 2026-12-09, R-A (b')): mushroom-bisque|3's step reserves the
@@ -104,7 +111,15 @@ const _arms = [
     1,
     '3.00 from step 2: 1 teaspoon (no amount on the line) · not counted: ⅓ cup the steps drain off or discard',
   ),
-  ('0689-crispy-potato-latkes.yaml', 2, 'rule'),
+  // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 3a): (b''')
+  // the latkes' draw is DRY (no water, broth, brine or soak in step 1) and
+  // never rinsed — counted in full, flagged in the basis (was 'rule'); (b)
+  // stays pinned by the duck-fat potatoes (a pot of water).
+  (
+    '0689-crispy-potato-latkes.yaml',
+    2,
+    '6.01 from step 1: 1 teaspoon (no amount on the line)',
+  ),
   // (c') a crumb station that dredges / lets the excess off / coats.
   ('0122-chicken-kiev.yaml', 8, 'rule'),
   ('0416-lighter-chicken-parmesan.yaml', 5, 'rule'),
@@ -121,11 +136,19 @@ const _arms = [
     '4.51 from step 1: ¾ teaspoon (no amount on the line)',
   ),
   // (d) S names chicken and the skin is discarded.
-  ('0095-lighter-chicken-and-dumplings.yaml', 1, 'rule'),
+  // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 3b): (d) no
+  // longer drops — the salt counts in full, flagged in the basis (was
+  // 'rule', and french-style's '1.50 from step 4: ¼ teaspoon (no amount on
+  // the line) · not counted: ½ teaspoon the steps drain off or discard').
+  (
+    '0095-lighter-chicken-and-dumplings.yaml',
+    1,
+    '6.01 from step 1: 1 teaspoon (no amount on the line)',
+  ),
   (
     '0454-french-style-chicken-and-stuffing-in-a-pot.yaml',
     17,
-    '1.50 from step 4: ¼ teaspoon (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard',
+    '4.51 from steps 3, 4: ½ teaspoon + ¼ teaspoon (no amount on the line)',
   ),
   // (e') a remainder kept for another use / discarded that names a liquid.
   // RE-PIN (v138 batch, 2026-12-09, R-A (e')): only when S itself names a liquid — al
@@ -191,7 +214,8 @@ void main() {
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
-    expect(matcherVersion, 117);
+    // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
+    expect(matcherVersion, 118);
   });
   group('v121 (M108: measured step salt)', skip: skipIfNoCorpus, () {
     arms();
@@ -608,7 +632,20 @@ void property() {
       // measured — pho|9, mushroom-bisque|3, cherry-tomato|2, linguine|12,
       // chinese-pork-dumplings|3 (R-A) and pinto|0, pasta-with-pesto|3,
       // mujaddara|5 (M1) — was (185, 377).
-      expect((food.length, other), (193, 369));
+      // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's rulings 2 and
+      // 3): 3 more main lines measured — mediterranean-chopped-salad|2,
+      // crispy-potato-latkes|2 (the dry draw) and lighter-chicken-and-
+      // dumplings|1 (the skin) — was (193, 369).
+      // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): 16
+      // more main lines measured — the rule rows whose cooking water the
+      // steps keep a stated part of (tostadas|4, biryani|10, pecorino|2,
+      // austrian|4 and twelve pasta pots: carbonara|8, tomato-bacon|5,
+      // orecchiette 1132|5, fresh-tomato-sauce|4, slow-simmered|2,
+      // fresh-tomatoes-and-herbs|4, trapanese|0, ragu|16,
+      // spaghetti-puttanesca|1, quick-mushroom-ragu|9, summer-puttanesca|7,
+      // weeknight-tagliatelle|3) — the list diffed line by line on both
+      // trees (was (196, 366)).
+      expect((food.length, other), (212, 350));
       expect(
         sha256.convert(utf8.encode(food.join('\n'))).toString(),
         // RE-PIN (P9b batch, v131): the list's hash with the 36 (was
@@ -627,7 +664,21 @@ void property() {
         // not counted: ½ teaspoon …" → "4.51 from steps 1, 2: ¼ teaspoon +
         // ½ teaspoon (no amount on the line)"; the list diffed line by line
         // on both trees, nothing else (was f780df88…).
-        'ff4a07f8ac70ba968c9c16a04a9d701726639779452b3d385c9a7e20456278ee',
+        // RE-PIN (v140 batch, 2026-12-11, lane S): the 3 new lines and the
+        // three whose grams and basis move — crispy-salt-and-pepper-
+        // shrimp|2 1.50 → 4.50 ("from steps 1, 6: 1 teaspoon + ½ teaspoon"),
+        // french-style-chicken-and-stuffing-in-a-pot|17 1.50 → 4.51 ("from
+        // steps 3, 4: ½ teaspoon + ¼ teaspoon"), chinese-pork-dumplings|3
+        // 3.01 → 6.01 ("from steps 2, 3: ½ teaspoon + ½ teaspoon"), each
+        // losing its "not counted" clause; the list diffed line by line on
+        // both trees, nothing else (was ff4a07f8…).
+        // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+        // 16 new lines and the 19 whose grams and basis move (each pot's
+        // print now counted at its kept share, cuban|0's in full), each
+        // losing its "not counted" clause but cuban's (its brine stays);
+        // the list diffed line by line on both trees, nothing else (was
+        // 91dd2b49…).
+        'e5b409b3c16b2135eead23c6d72f709d3fbcb5ac1cab85a023ace8c8e4482f53',
       );
     },
     timeout: const Timeout(Duration(minutes: 3)),
@@ -816,9 +867,22 @@ void synthesized() {
       (
         // (a) a later "draining" (`_saltDrain`'s inflections; the corpus's
         // rice-wine toss, crispy-salt-and-pepper-shrimp|2, meets "drain").
+        // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 2):
+        // (a'') a rice-wine marinade is no pot — counted in full (was
+        // 'rule'); the inflection stays pinned by 'draining (water)' below.
         'draining',
         [
           'Toss shrimp with 1 tablespoon rice wine and 1 teaspoon salt in bowl.',
+          'Refrigerate for 15 minutes before draining shrimp and patting dry.',
+        ],
+        '6.01 from step 1: 1 teaspoon (no amount on the line)',
+      ),
+      (
+        // v140: the same toss in WATER (a pot, `_saltPot`) — "draining"
+        // still drops it (the inflection pin the rice-wine case held).
+        'draining (water)',
+        [
+          'Toss shrimp with 1 tablespoon water and 1 teaspoon salt in bowl.',
           'Refrigerate for 15 minutes before draining shrimp and patting dry.',
         ],
         'rule',
@@ -826,9 +890,12 @@ void synthesized() {
       (
         // (d) S names `chicken` alone (the corpus prints name breasts or
         // thighs too).
+        // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 3b):
+        // (d) no longer drops — counted, flagged (was 'rule'); the gate now
+        // decides the flag, pinned in the loop below.
         'chicken',
         ['Season chicken with ½ teaspoon salt.', 'Remove and discard skin.'],
-        'rule',
+        '3.01 from step 1: ½ teaspoon (no amount on the line)',
       ),
       (
         // The coat-station exclusion's batter arm (`_batterInBowl`): the
@@ -842,16 +909,22 @@ void synthesized() {
         'rule',
       ),
     ]) {
-      test('$gate: a print it alone decides stays off', () async {
+      // RE-PIN (v140 batch, 2026-12-11, lane S): the name said "stays off";
+      // 'draining' (rice wine) and 'chicken' now count — was '$gate: a
+      // print it alone decides stays off'.
+      test('$gate: the reading of a print it alone decides', () async {
         // RE-PIN (v138 batch, 2026-12-09, R-A (a')): a later drain must be S's own —
         // 'draining' names a line head S names (shrimp), so that recipe
         // carries a shrimp line as the corpus's does (was 'Table salt'
         // alone).
         final r = _syn([
           'Table salt',
-          if (gate == 'draining') '1 pound shrimp',
+          if (gate.startsWith('draining')) '1 pound shrimp',
         ], steps);
         expect(_reading(r, 0, (await _fx.food(173468))!), want);
+        if (gate == 'chicken') {
+          expect(m50FlagOf(r, nutritionLines(r)[0]), stepSaltSkinFlag);
+        }
       });
     }
     test('the line-level medium ask: "Table salt, for brining" stays the '

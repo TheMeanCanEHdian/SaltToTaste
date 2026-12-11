@@ -5,8 +5,9 @@
 //   --raw-dir ../../.claude/diag/2026-11-17/live57_raw
 //   --raw-dir ../../.claude/diag/2026-11-20/live58_raw
 //   --raw-dir ../../.claude/diag/2026-11-20/live59_raw
+//   --raw-dir ../../.claude/diag/2026-12-11/live60_raw
 //   --out lib/src/nutrition/panel_fills.g.dart
-// 184 lines; 461 raw files read, 0 skipped; 160 fill ids.
+// 185 lines; 462 raw files read, 0 skipped; 161 fill ids.
 
 import 'package:salt_server/src/nutrition/nutrients.dart';
 
@@ -638,6 +639,20 @@ const Map<int, PanelFill> panelFills = {
     '301': 8,
     '303': 0.24,
     '306': 92,
+  }),
+  // Crustaceans, shrimp, raw ← Crustaceans, shrimp, mixed species, raw (may
+  // contain additives to retain moisture) (variant)
+  175179: PanelFill(174210, 1.01, {
+    '606': 0.261,
+    '605': 0.018,
+    '601': 126,
+    '307': 566,
+    '291': 0,
+    '269': 0,
+    '328': 0.1,
+    '301': 54,
+    '303': 0.21,
+    '306': 113,
   }),
   // Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, solids and
   // liquids ← Chickpeas (garbanzo beans, bengal gram), mature seeds, canned,

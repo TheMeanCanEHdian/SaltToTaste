@@ -88,27 +88,40 @@ const _aPrime = [
   ),
   // Step 1 "Dissolve 1⅛ teaspoons salt and baking soda in water … Add
   // pork"; the drain is the pasta's (its 2 tablespoons stay lost).
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pasta pot's 2 tablespoons count at the 1½ cups of its 4 quarts the
+  // steps keep (measured; was '3.750 from steps 1, 5: 1⅛ teaspoons + ⅛
+  // teaspoon … · not counted: 2 tablespoons …').
   (
     '0345-pasta-alla-norcina.yaml',
     null,
     0,
-    '3.750 from steps 1, 5: 1⅛ teaspoons + ⅛ teaspoon (no amount on the line) · not counted: 2 tablespoons $_drained',
+    '5.437 from steps 1, 4, 5: 1⅛ teaspoons + 2 tablespoons + ⅛ teaspoon (no amount on the line)',
   ),
   // Step 2's ½ teaspoon is the sauce's; the drain is the pasta's.
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pasta pot's 1 tablespoon counts at the ½ cup of its 4 quarts the steps
+  // keep (measured; was '3.007 from step 2: ½ teaspoon … · not counted: 1
+  // tablespoon …').
   (
     '0348-linguine-allo-scoglio-linguine-with-seafood.yaml',
     null,
     12,
-    '3.007 from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon $_drained',
+    '3.570 from steps 2, 3: ½ teaspoon + 1 tablespoon (no amount on the line)',
   ),
   // Step 3's ½ teaspoon (with rice wine) is the filling's; "Drain well." is
   // the boiled dumplings'. Step 2's cabbage ½ teaspoon (squeezed) stays
   // dropped by arm (b).
+  // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 3a): the
+  // cabbage's draw is dry (no water, broth, brine or soak in step 2) and
+  // never rinsed — counted, flagged in the basis (b''') (was '3.007 from
+  // step 3: ½ teaspoon (no amount on the line) · not counted: ½ teaspoon
+  // $_drained').
   (
     '0506-chinese-pork-dumplings.yaml',
     null,
     3,
-    '3.007 from step 3: ½ teaspoon (no amount on the line) · not counted: ½ teaspoon $_drained',
+    '6.013 from steps 2, 3: ½ teaspoon + ½ teaspoon (no amount on the line)',
   ),
 ];
 
@@ -191,11 +204,27 @@ const _neighbours = [
     '3.007 from steps 1, 4: ¼ teaspoon + ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon $_drained',
   ),
   // (a') the back-reference alone ("the … water" to the rice's drain).
-  ('0566-chicken-biryani.yaml', null, 10, 'rule'),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): still
+  // lost by (a'), but the steps keep ¾ cup of the 3 quarts — counted at
+  // that share (measured; was 'rule').
+  (
+    '0566-chicken-biryani.yaml',
+    null,
+    10,
+    '0.564 from step 2: 1½ teaspoons (no amount on the line)',
+  ),
   // (a') the back-reference alone ("the boiling water", step 2).
   ('0728-poached-eggs.yaml', null, 0, 'rule'),
   // (b) still fires: the reserved potato liquid's water is poured off.
-  ('0689-crispy-potato-latkes.yaml', null, 2, 'rule'),
+  // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 3a): (b)
+  // fires, but the draw is dry and never rinsed (b''') — counted, flagged
+  // in the basis (was 'rule').
+  (
+    '0689-crispy-potato-latkes.yaml',
+    null,
+    2,
+    '6.013 from step 1: 1 teaspoon (no amount on the line)',
+  ),
   // (b) still fires: "Drain potatoes." with nothing reserved (the ⅓ cup).
   (
     '0700-duck-fatroasted-potatoes.yaml',
@@ -208,11 +237,15 @@ const _neighbours = [
   ('0490-spicy-pork-tacos-al-pastor.yaml', null, 5, 'rule'),
   // (a') the drain names shrimp, a head S names: the marinade's 1
   // teaspoon stays dropped (the owner's ruling, pending).
+  // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 2 — "Count
+  // the salt"): (a'') arm (a) asks for water or a brine; the rice-wine
+  // marinade is neither — counted, unflagged (was '1.500 from step 6: ½
+  // teaspoon (no amount on the line) · not counted: 1 teaspoon $_drained').
   (
     '0279-crispy-salt-and-pepper-shrimp.yaml',
     null,
     2,
-    '1.500 from step 6: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon $_drained',
+    '4.500 from steps 1, 6: 1 teaspoon + ½ teaspoon (no amount on the line)',
   ),
   // Left by R-A: the juices are named only in the NEXT step.
   // RE-PIN (v139 batch, 2026-12-10, lane S (b'')): step 2's ½ teaspoon
@@ -234,7 +267,15 @@ const _neighbours = [
     'rule',
   ),
   ('0434-salade-lyonnaise.yaml', 'Perfect Poached Eggs', 2, 'rule'),
-  ('1132-orecchiette-with-broccoli-rabe-and-sausage.yaml', null, 5, 'rule'),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): still
+  // lost to its pot, but the steps keep 1 cup of the 4 quarts — counted at
+  // that share (measured; was 'rule').
+  (
+    '1132-orecchiette-with-broccoli-rabe-and-sausage.yaml',
+    null,
+    5,
+    '1.127 from step 2: 1 tablespoon (no amount on the line)',
+  ),
   // The brine is asked FIRST (`_droppedSaltPrint`): its prints stay
   // dropped whatever R-A says.
   (
@@ -252,12 +293,15 @@ const _computedRows = [
   ('0010-vietnamese-beef-pho.yaml', 9, 12.0265648, 4401.0),
   ('0017-mushroom-bisque.yaml', 3, 8.999985820000001, 1109.42),
   ('0094-shepherds-pie.yaml', 2, 9.019923599999998, 1402.79),
-  ('0345-pasta-alla-norcina.yaml', 0, 3.7499839474999996, 431.35),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): each
+  // pasta pot's print at its kept share (measured; were 3.7499839474999996
+  // g, 431.35 mg and 3.0066412 g, 630.6 mg).
+  ('0345-pasta-alla-norcina.yaml', 0, 5.437479505591559, 540.35),
   (
     '0348-linguine-allo-scoglio-linguine-with-seafood.yaml',
     12,
-    3.0066412,
-    630.6,
+    3.57038735429549,
+    667.01,
   ),
   (
     '0494-braised-new-mexicostyle-pork-in-red-chile-sauce-carne-adovada.yaml',

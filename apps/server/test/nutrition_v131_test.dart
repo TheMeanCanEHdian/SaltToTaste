@@ -57,7 +57,8 @@ void main() {
     // RE-PIN (PB3 batch, v132): matcherVersion 114 (was 113).
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
-    expect(matcherVersion, 117);
+    // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
+    expect(matcherVersion, 118);
   });
   synthesized();
   group(
@@ -106,17 +107,23 @@ const _moved = [
     7.516602999999999,
     'from step 4: 1¼ teaspoons (no amount on the line) · not counted: 3 tablespoons the steps drain off or discard',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 1: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0337-campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto.yaml',
     5,
-    3.0066412,
-    'from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.852260431443235,
+    'from steps 1, 2: ½ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ¾ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 3: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0341-campanelle-with-asparagus-basil-and-balsamic-glaze.yaml',
     0,
-    3.0066412,
-    'from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.57038735429549,
+    'from steps 1, 3: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
   (
     '0452-chicken-with-40-cloves-of-garlic.yaml',
@@ -142,23 +149,32 @@ const _moved = [
     3.0066412,
     'from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 3: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0335-farfalle-with-pesto.yaml',
     5,
-    3.0066412,
-    'from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.57038735429549,
+    'from steps 3, 4: ½ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 2: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0329-farfalle-with-tomatoes-olives-and-feta.yaml',
     0,
-    3.0066412,
-    'from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.57038735429549,
+    'from steps 1, 2: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 1: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0354-fettuccine-with-slow-simmered-bolognese-sauce.yaml',
     5,
-    3.0066412,
-    'from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.57038735429549,
+    'from steps 1, 3: ½ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
   (
     '0447-french-mashed-potatoes-with-cheese-and-garlic-aligot.yaml',
@@ -172,11 +188,14 @@ const _moved = [
     4.509961799999999,
     'from steps 2, 3: ½ teaspoon + ¼ teaspoon (no amount on the line) · not counted: 2 teaspoons the steps drain off or discard',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 1.5033206, 'from step 1: ¼ teaspoon (no amount on the line) · not counte…').
   (
     '0346-garlicky-shrimp-pasta.yaml',
     3,
-    1.5033206,
-    'from step 1: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    2.06706675429549,
+    'from steps 1, 3: ¼ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
   (
     '0429-garlicky-shrimp-tomato-and-white-bean-stew.yaml',
@@ -196,11 +215,14 @@ const _moved = [
     0.7516603,
     'from step 2: ⅛ teaspoon (no amount on the line) · not counted: 5 tablespoons the steps leave out of the food',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 2: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0345-orecchiette-with-broccoli-rabe-and-sausage.yaml',
     0,
-    3.0066412,
-    'from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.57038735429549,
+    'from steps 1, 2: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
   (
     '0008-our-favorite-chili.yaml',
@@ -218,11 +240,14 @@ const _moved = [
   // soda water, which nothing drains — the later drain is the pasta's
   // (was 0.37499839475, "from step 5: ⅛ teaspoon … not counted: 1⅛
   // teaspoons + 2 tablespoons …").
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.7499839474999996, 'from steps 1, 5: 1⅛ teaspoons + ⅛ teaspoon (no amount on the…').
   (
     '0345-pasta-alla-norcina.yaml',
     0,
-    3.7499839474999996,
-    'from steps 1, 5: 1⅛ teaspoons + ⅛ teaspoon (no amount on the line) · not counted: 2 tablespoons the steps drain off or discard',
+    5.437479505591559,
+    'from steps 1, 4, 5: 1⅛ teaspoons + 2 tablespoons + ⅛ teaspoon (no amount on the line) · approximate (2 tablespoons counted at 1½ cups of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
   (
     '0327-pasta-caprese.yaml',
@@ -230,35 +255,50 @@ const _moved = [
     3.0066412,
     'from step 1: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 7.516602999999999, 'from steps 2, 3: ½ teaspoon + ¾ teaspoon (no amount on the l…').
   (
     '0322-pasta-with-garlic-and-oil.yaml',
     0,
-    7.516602999999999,
-    'from steps 2, 3: ½ teaspoon + ¾ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    7.892433769530326,
+    'from steps 1, 2, 3: 1 tablespoon + ½ teaspoon + ¾ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ⅓ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 2: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0343-pasta-with-sauteed-mushrooms-and-thyme.yaml',
     0,
-    3.0066412,
-    'from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.57038735429549,
+    'from steps 1, 2: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 1.5033206, 'from step 4: ¼ teaspoon (no amount on the line) · not counte…').
   (
     '0355-pasta-with-streamlined-bolognese-sauce.yaml',
     12,
-    1.5033206,
-    'from step 4: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    2.06706675429549,
+    'from steps 4, 5: ¼ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 3: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0361-penne-alla-vodka-penne-with-vodka-sauce.yaml',
     6,
-    3.0066412,
-    'from step 3: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.57038735429549,
+    'from steps 3, 4: ½ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 2: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0334-penne-arrabbiata.yaml',
     8,
-    3.0066412,
-    'from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.57038735429549,
+    'from steps 2, 4: ½ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
   (
     '0062-rice-salad-with-oranges-olives-and-almonds.yaml',
@@ -266,11 +306,14 @@ const _moved = [
     6.0132824,
     'from step 3: 1 teaspoon (no amount on the line) · not counted: 1½ teaspoons the steps drain off or discard',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 1.5033206, 'from step 6: ¼ teaspoon (no amount on the line) · not counte…').
   (
     '0360-sausage-meatballs-and-spaghetti.yaml',
     18,
-    1.5033206,
-    'from step 6: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    2.06706675429549,
+    'from steps 6, 8: ¼ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at ½ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
   (
     '0261-sesame-crusted-salmon-with-lemon-and-ginger.yaml',
@@ -288,23 +331,32 @@ const _moved = [
     9.019923599999998,
     'from steps 1, 3: 1 teaspoon + ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 2: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0322-spaghetti-al-limone-spaghetti-with-lemon-and-olive-oil.yaml',
     0,
-    3.0066412,
-    'from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    4.979752740034216,
+    'from steps 1, 2: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at 1¾ cups of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 1.5033206, 'from step 1: ¼ teaspoon (no amount on the line) · not counte…').
   (
     '0343-tagliatelle-with-prosciutto-and-peas.yaml',
     3,
-    1.5033206,
-    'from step 1: ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.7583052171819604,
+    'from steps 1, 2: ¼ teaspoon + 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at 2 cups of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // pot's print counts at the part of its cooking liquid the steps keep
+  // (measured; was 3.0066412, 'from step 4: ½ teaspoon (no amount on the line) · not counte…').
   (
     '0303-turkey-tetrazzini.yaml',
     7,
-    3.0066412,
-    'from step 4: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
+    3.288514277147745,
+    'from steps 3, 4: 1 tablespoon + ½ teaspoon (no amount on the line) · approximate (1 tablespoon counted at ¼ cup of 4 quarts, the part of its cooking liquid the steps keep)',
   ),
 ];
 
@@ -318,42 +370,76 @@ const _recs = [
   // RE-PIN (fix134 batch, v134, Run 095 U34): campanelle|0's drained sun-dried
   // tomatoes weigh their printed 1 cup, 110.00 g, not the jar's 240.97 g —
   // −130.97 g on both totals; the salt's +3.0 stays (was 1042.4, 1045.4).
-  ('complete', 9, 9, 911.4, 914.4),
-  ('complete', 11, 11, 1228.7, 1231.7),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto|5's kept share
+  // (measured; was 914.4).
+  ('complete', 9, 9, 911.4, 915.2),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): campanelle-with-asparagus-basil-and-balsamic-glaze|0's kept share
+  // (measured; was 1231.7).
+  ('complete', 11, 11, 1228.7, 1232.3),
   ('partial', 10, 11, 1255.1, 1258.1),
   ('complete', 25, 25, 1446.7, 1451.2),
   ('complete', 18, 18, 2815.7, 2821.7),
   ('complete', 4, 4, 1204.0, 1207.0),
-  ('complete', 8, 8, 658.7, 661.7),
-  ('complete', 8, 8, 1349.3, 1352.3),
-  ('complete', 11, 11, 2187.7, 2190.7),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): farfalle-with-pesto|5's kept share
+  // (measured; was 661.7).
+  ('complete', 8, 8, 658.7, 662.3),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): farfalle-with-tomatoes-olives-and-feta|0's kept share
+  // (measured; was 1352.3).
+  ('complete', 8, 8, 1349.3, 1352.8),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): fettuccine-with-slow-simmered-bolognese-sauce|5's kept share
+  // (measured; was 2190.7).
+  ('complete', 11, 11, 2187.7, 2191.3),
   ('complete', 8, 8, 1357.3, 1366.3),
   ('complete', 16, 16, 1388.0, 1392.5),
-  ('complete', 13, 13, 1344.5, 1346.0),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): garlicky-shrimp-pasta|3's kept share
+  // (measured; was 1346.0).
+  ('complete', 13, 13, 1344.5, 1346.6),
   ('complete', 12, 12, 1479.4, 1480.9),
   ('complete', 14, 14, 1849.1, 1850.6),
   ('complete', 10, 10, 908.3, 909.1),
-  ('complete', 9, 9, 1311.8, 1314.8),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): orecchiette-with-broccoli-rabe-and-sausage|0's kept share
+  // (measured; was 1314.8).
+  ('complete', 9, 9, 1311.8, 1315.4),
   ('complete', 17, 17, 3626.1, 3635.1),
   ('complete', 3, 3, 793.8, 796.0),
   // RE-PIN (v138 batch, 2026-12-09, R-A (a')): norcina's 1⅛ teaspoons
   // counted — + 3.4 g (was 1309.1).
-  ('complete', 15, 15, 1308.8, 1312.5),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): pasta-alla-norcina|0's kept share
+  // (measured; was 1312.5).
+  ('complete', 15, 15, 1308.8, 1314.2),
   ('complete', 10, 10, 1487.4, 1490.4),
-  ('complete', 8, 8, 619.0, 626.5),
-  ('complete', 15, 15, 1742.1, 1745.1),
-  ('complete', 16, 16, 2735.9, 2737.4),
-  ('complete', 12, 12, 1532.1, 1535.1),
-  ('complete', 11, 11, 1407.2, 1410.2),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): pasta-with-garlic-and-oil|0's kept share
+  // (measured; was 626.5).
+  ('complete', 8, 8, 619.0, 626.9),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): pasta-with-sauteed-mushrooms-and-thyme|0's kept share
+  // (measured; was 1745.1).
+  ('complete', 15, 15, 1742.1, 1745.6),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): pasta-with-streamlined-bolognese-sauce|12's kept share
+  // (measured; was 2737.4).
+  ('complete', 16, 16, 2735.9, 2737.9),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): penne-alla-vodka-penne-with-vodka-sauce|6's kept share
+  // (measured; was 1535.1).
+  ('complete', 12, 12, 1532.1, 1535.7),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): penne-arrabbiata|8's kept share
+  // (measured; was 1410.2).
+  ('complete', 11, 11, 1407.2, 1410.8),
   ('complete', 11, 11, 701.5, 707.5),
-  ('complete', 20, 20, 2114.3, 2115.8),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): sausage-meatballs-and-spaghetti|18's kept share
+  // (measured; was 2115.8).
+  ('complete', 20, 20, 2114.3, 2116.4),
   ('complete', 9, 9, 958.7, 959.5),
   // RE-PIN (v138 batch, 2026-12-09, R-A (a')): shepherd's pie's 1
   // teaspoon counted — + 6.1 g (was 2603.1).
   ('complete', 22, 22, 2600.1, 2609.2),
-  ('complete', 8, 8, 691.5, 694.6),
-  ('complete', 9, 9, 1164.5, 1166.0),
-  ('complete', 18, 18, 3073.7, 3076.7),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): spaghetti-al-limone-spaghetti-with-lemon-and-olive-oil|0's kept share
+  // (measured; was 694.6).
+  ('complete', 8, 8, 691.5, 696.5),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): tagliatelle-with-prosciutto-and-peas|3's kept share
+  // (measured; was 1166.0).
+  ('complete', 9, 9, 1164.5, 1168.3),
+  // RE-PIN (v140 batch, 2026-12-11, lane K): turkey-tetrazzini|7's kept share
+  // (measured; was 3076.7).
+  ('complete', 18, 18, 3073.7, 3077.0),
 ];
 
 /// THE 17 RULE ROWS (R6 (e)): file, position, and per record (748608,
@@ -711,6 +797,10 @@ const _rule17 = [
       ),
     ],
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the
+  // line is measured — step 2's 1 tablespoon at the kept 1 cup of 4 quarts
+  // — so a pick of 173468 weighs it and the Confirm stores it `density`
+  // (measured; was the pick's null and the Confirm's 0 g `unmeasured`).
   (
     '1132-orecchiette-with-broccoli-rabe-and-sausage.yaml',
     5,
@@ -724,11 +814,11 @@ const _rule17 = [
         18.039896,
       ),
       (
+        1.1274923085909803,
+        1.1274923085909803,
+        'density',
         null,
-        0.0,
-        'unmeasured',
-        null,
-        'no amount on the line — counted as 0 g',
+        'from step 2: 1 tablespoon (no amount on the line) · approximate (1 tablespoon counted at 1 cup of 4 quarts, the part of its cooking liquid the steps keep)',
         18.039896,
       ),
     ],
@@ -759,11 +849,16 @@ const _v121 = [
     4.5099618,
     'from steps 1, 2: ¼ teaspoon + ½ teaspoon (no amount on the line)',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1's
+  // follow-up "Count in full"): step 2's 1 teaspoon counts in full — its
+  // liquid kept, "add water to equal 2½ cups" (measured; was 3.0066412,
+  // 'from step 5: ½ teaspoon … · not counted: 1½ tablespoons + 1 teaspoon
+  // …').
   (
     '0103-cuban-style-black-beans-and-rice.yaml',
     0,
-    3.0066412,
-    'from step 5: ½ teaspoon (no amount on the line) · not counted: 1½ tablespoons + 1 teaspoon the steps drain off or discard',
+    9.019923599999998,
+    'from steps 2, 5: 1 teaspoon + ½ teaspoon (no amount on the line) · not counted: 1½ tablespoons the steps drain off or discard · approximate (1 teaspoon counted in full: the steps keep its cooking liquid and add water if it runs short)',
   ),
   (
     '0117-nut-crusted-chicken-breasts-with-lemon-and-thyme.yaml',
@@ -771,11 +866,15 @@ const _v121 = [
     1.499993579,
     'from step 1: ½ teaspoon (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 2): the
+  // rice-wine marinade is no pot — step 1's 1 teaspoon counts, unflagged
+  // (was 1.499993579, "from step 6: ½ teaspoon … · not counted: 1 teaspoon
+  // the steps drain off or discard").
   (
     '0279-crispy-salt-and-pepper-shrimp.yaml',
     2,
-    1.499993579,
-    'from step 6: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon the steps drain off or discard',
+    4.499980737,
+    'from steps 1, 6: 1 teaspoon + ½ teaspoon (no amount on the line)',
   ),
   (
     '0366-creamy-baked-four-cheese-pasta.yaml',
@@ -783,11 +882,15 @@ const _v121 = [
     3.0066412,
     'from steps 1, 4: ¼ teaspoon + ¼ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard',
   ),
+  // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 3b): step
+  // 3's ½ teaspoon on the chicken whose skin step 6 discards counts, its
+  // amount flagged (was 1.5033206, "from step 4: ¼ teaspoon … · not
+  // counted: ½ teaspoon the steps drain off or discard").
   (
     '0454-french-style-chicken-and-stuffing-in-a-pot.yaml',
     17,
-    1.5033206,
-    'from step 4: ¼ teaspoon (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard',
+    4.5099618,
+    'from steps 3, 4: ½ teaspoon + ¼ teaspoon (no amount on the line) · ½ teaspoon $stepSaltSkinFlag',
   ),
   // RE-PIN (v138 batch, 2026-12-09, R-A (e')): the pork's dry 1 tablespoon names no
   // liquid — the discarded soak is the chiles' — counted (was 2.999987158,
@@ -965,6 +1068,14 @@ const _m1Grams = {
   '0711-mujaddara-rice-and-lentils-with-crispy-onions.yaml': 6.0132824,
 };
 
+/// RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the rows
+/// of [_rule17] the kept share measures — file → its grams on 173468
+/// (1132's step-2 1 tablespoon counted at 1 cup of 4 quarts: 14.7868 mL ×
+/// 1.22 g/mL × 236.588 / 3785.41).
+const _keptGrams = {
+  '1132-orecchiette-with-broccoli-rabe-and-sausage.yaml': 1.1274923085909803,
+};
+
 /// RE-PIN (v138 batch, 2026-12-09, M1): the prints (c)'s amount-keyed
 /// [_mediumOf] gives a medium while the engine, reading the print at its
 /// own mention, counts it — pinto's step-2 "1½ teaspoons" (the bulgur
@@ -991,7 +1102,28 @@ const _ownMention = {
 // clause — panzanella-italian-bread-salad|2 counts its step-2 ½ teaspoon
 // (caught over a bowl, "into the tomato juices"); nothing else moves
 // (measured; was (600, 209, 211, 56, 8, 63, 42)).
-const _census = (600, 209, 211, 55, 8, 63, 42);
+// RE-PIN (v140 batch, 2026-12-11, lane S, the owner's rulings 2 and 3):
+// five more lines measured and weighed — mediterranean-chopped-salad|2,
+// crispy-potato-latkes|2 (the dry draw), lighter-chicken-and-dumplings|1
+// (the skin) and the chopped salad's two VARIATION sections ("Fennel and
+// Apple Chopped Salad"|1, "Pear and Cranberry Chopped Salad"|1: the same
+// dry draw, ½ teaspoon; no stored label holds them) — five fewer
+// all-dropped; three fewer with a clause (crispy-salt-and-pepper-shrimp|2,
+// french-style-chicken-and-stuffing-in-a-pot|17, chinese-pork-dumplings|3
+// count the print they named) (measured, the line lists diffed on both
+// trees; was (600, 209, 211, 55, 8, 63, 42)).
+// RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): 18 more
+// lines measured and weighed, 19 fewer with a clause, 18 fewer all-dropped
+// and 19 fewer medium prints on a weighed line — the pots' prints counted
+// at their kept share or in full (the library's 35 rows, of them 16 rule
+// rows, and the corpus variation sections that read a share; the split
+// over hosts and sections NOT CHECKED) (measured; was (600, 214, 216, 52,
+// 8, 58, 42)).
+const _census = (600, 232, 234, 33, 8, 40, 23);
+
+/// RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): (c)'s
+/// cooking-water prints counted at a kept share or in full (measured).
+const _keptShares = 35;
 
 /// The 36 recipes' kcal a serving on these fixtures — the same on 8e86d7a
 /// (measured).
@@ -1169,6 +1301,41 @@ double _perTeaspoon(IngredientLine line) => _density(line) * 4.92892;
 /// The grams a teaspoon of kosher salt weighs ([_perTeaspoon]'s kosher arm).
 const _kosherPerTeaspoon = 0.60865 * 4.92892;
 
+/// RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): the share
+/// a kept [print] counts at — the flag [basis] carries for it
+/// ([keptShareFlag]: "{print} counted at {kept} of {pot}") gives kept ÷
+/// pot (at most 1), each volume by the shipped [volumeMlOf]; a print
+/// counted in full ([toppedUpFlag]) or unflagged counts whole.
+double _shareIn(String basis, String print) {
+  final m = RegExp(
+    'approximate \\(${RegExp.escape(print)} counted at (.+?) of (.+?), ',
+  ).firstMatch(basis);
+  if (m == null) return 1;
+  double ml(String v) => volumeMlOf(parseIngredientLine('$v water').amounts)!;
+  final share = ml(m[1]!) / ml(m[2]!);
+  return share < 1 ? share : 1;
+}
+
+/// RE-PIN (v140 batch, 2026-12-11, lane K): the kept prints of [b0] on
+/// [fdcId] — each teaspoon print by [_weight], a tablespoon or cup print
+/// at the line's density (746775's portion is a teaspoon's; measured: the
+/// campanelle's 1 tablespoon weighs 18.04 g on it, 1.22 g/mL) — each × its
+/// share ([_shareIn]); the source is the first print's, as `_weighPrints`
+/// keeps it. On a row with no share and only teaspoon prints this is
+/// [_weight] of their sum.
+(double, String) _keptOn(int fdcId, String b0, IngredientLine line) {
+  var grams = 0.0;
+  String? source;
+  for (final p in _parts(b0).$1) {
+    final (g, s) = p.contains('teaspoon')
+        ? _weight(fdcId, _teaspoons(p), _perTeaspoon(line))
+        : (_mlOf(p) * _density(line), 'density');
+    grams += g * _shareIn(b0, p);
+    source ??= s;
+  }
+  return (grams, source!);
+}
+
 /// The sibling-nutrients note of 748608 ([nutrientSiblings]: 171413).
 const _oil = ' · nutrients of "Oil, olive, salad or cooking"';
 
@@ -1334,11 +1501,13 @@ const _unmeasured = 'no amount on the line — counted as 0 g';
 /// a one-food key (its decision is the pick), no grams on a [twoFood] key
 /// (no decision: the line's own pick; the next compute re-matches it —
 /// [classTable]).
+// RE-PIN (v140 batch, 2026-12-11, lane K): a record's weight of the kept
+// prints is [_keptOn]'s (each print at its kept share) — was [_weight] of
+// the kept teaspoons, which the share and a kept tablespoon print outgrow.
 _Cell _step(
   _Cell cell,
   Map<String, Object> body,
-  double teaspoons,
-  double perTeaspoon,
+  IngredientLine line,
   String b0, {
   required bool twoFood,
 }) {
@@ -1364,7 +1533,7 @@ _Cell _step(
         typed: cell.typed,
       );
     }
-    final (g, source) = _weight(cell.fdcId, teaspoons, perTeaspoon);
+    final (g, source) = _keptOn(cell.fdcId, b0, line);
     return (
       status: status,
       fdcId: cell.fdcId,
@@ -1390,7 +1559,7 @@ _Cell _step(
     }
     // RE-PIN (PG1 batch, v133): Q2's pick keeps the line's step print on
     // the picked record (was null grams, no source, no basis).
-    final (g, source) = _weight(fdcId, teaspoons, perTeaspoon);
+    final (g, source) = _keptOn(fdcId, b0, line);
     return (
       status: 'overridden',
       fdcId: fdcId,
@@ -1524,10 +1693,14 @@ void conditions() {
     // pinto-beanbeet-burgers|0, pasta-with-pesto-potatoes-and-green-beans|3
     // and mujaddara-rice-and-lentils-with-crispy-onions|5 are measured
     // rows on 173468 at the eaten print's grams (were the 0 g rule row).
-    final m1 = _m1Grams[file];
+    // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): a
+    // row of [_keptGrams] counts its kept share — measured on 173468.
+    final m1 = _m1Grams[file] ?? _keptGrams[file];
     test(
       m1 == null
           ? '(C5) $file|$position stays the 0 g rule row'
+          : _keptGrams.containsKey(file)
+          ? '(C5) $file|$position is measured (v140, kept share)'
           : '(C5) $file|$position is measured (v138, M1)',
       () async {
         final (db, r) = await _computed(file);
@@ -1611,6 +1784,7 @@ void property() {
       var leftOut = 0;
       var allDropped = 0;
       var mediumPrints = 0;
+      var keptShares = 0;
       for (final file in files) {
         final host = loadCorpusRecipe(file);
         for (final r in [
@@ -1637,6 +1811,10 @@ void property() {
             }
             weighed++;
             final (kept, named) = _parts(g.basis!);
+            // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling
+            // 1): the basis and its flag (`m50FlagOf`) — a print counted at
+            // a kept share or in full is named there ([_shareIn]).
+            final flagged = '${g.basis} · ${m50FlagOf(r, line)}';
             expect(kept, isNotEmpty, reason: at);
             expect(g.basis!.contains('base left'), isFalse, reason: at);
             expect(named.length, lessThanOrEqualTo(1), reason: '(C6) $at');
@@ -1659,6 +1837,18 @@ void property() {
                 expect(kept.contains(p), isTrue, reason: '$at $p (M1)');
                 continue;
               }
+              // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling
+              // 1): a cooking-water print whose liquid the steps keep a
+              // stated part of is counted at that share, or in full where
+              // the steps top it up — flagged so; every other print a
+              // medium takes stays dropped.
+              if (medium == DiscardedMedium.cookingWater &&
+                  (flagged.contains('approximate ($p counted at ') ||
+                      flagged.contains('approximate ($p counted in full'))) {
+                keptShares++;
+                expect(kept.contains(p), isTrue, reason: '$at $p (K)');
+                continue;
+              }
               if (medium != null) {
                 mediumPrints++;
                 expect(kept.contains(p), isFalse, reason: '$at $p');
@@ -1673,8 +1863,10 @@ void property() {
             for (final a in dropped.keys) {
               expect(prints.contains(a), isTrue, reason: '$at $a');
             }
+            // RE-PIN (v140 batch, 2026-12-11, lane K): each kept print at
+            // its share ([_shareIn]) (was its whole mL).
             final ml = [
-              for (final p in kept) _mlOf(p),
+              for (final p in kept) _mlOf(p) * _shareIn(flagged, p),
             ].fold<double>(0, (a, b) => a + b);
             expect(
               g.grams,
@@ -1688,6 +1880,10 @@ void property() {
         (lines, measured, weighed, clauses, leftOut, allDropped, mediumPrints),
         _census,
       );
+      // RE-PIN (v140 batch, 2026-12-11, lane K): the cooking-water prints
+      // (c)'s [_mediumOf] drops that the engine counts at a kept share or in
+      // full (measured).
+      expect(keptShares, _keptShares);
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
@@ -1904,15 +2100,13 @@ void classTable() {
         for (final (name, path) in _paths) {
           final (db, r) = await _computed(file);
           final line = nutritionLines(r)[position];
-          final teaspoons = [
-            for (final p in _parts(b0).$1) _teaspoons(p),
-          ].fold<double>(0, (a, b) => a + b);
-          final perTeaspoon = _perTeaspoon(line);
           final start = db.nutritionFor(r.id)!.status;
           final _Cell first = (
             status: 'auto',
             fdcId: 173468,
-            grams: teaspoons * perTeaspoon,
+            // RE-PIN (v140 batch, 2026-12-11, lane K): [_keptOn] (was the
+            // kept teaspoons × [_perTeaspoon]).
+            grams: _keptOn(173468, b0, line).$1,
             source: 'density',
             basis: b0,
             typed: false,
@@ -1922,6 +2116,12 @@ void classTable() {
           // Run 095 U21: a two-food seasoning key (its key holds " and ").
           final twoFood = d.rowOf(db, r, position).itemKey!.contains(' and ');
           Future<void> reads(String at) async {
+            // RE-PIN (v140 batch, 2026-12-11, lane K): a skipped row's
+            // basis carries no "approximate" suffix (Run 046) — the kept
+            // share's flag goes with the skip (measured).
+            final want = cell.status == 'skipped'
+                ? cell.basis?.replaceFirst(RegExp(r' · approximate \(.*$'), '')
+                : cell.basis;
             final row = d.rowOf(db, r, position);
             expect(
               (row.status, row.fdcId, row.gramSource, row.hold),
@@ -1942,10 +2142,10 @@ void classTable() {
               (
                 null,
                 null,
-                cell.basis == null
+                want == null
                     ? null
-                    : '${cell.basis}'
-                          '${cell.fdcId == 748608 && cell.basis != _unmeasured ? _oil : ''}',
+                    : '$want'
+                          '${cell.fdcId == 748608 && want != _unmeasured ? _oil : ''}',
               ),
               reason: at,
             );
@@ -1971,14 +2171,7 @@ void classTable() {
               'raw': line.raw,
               ...body,
             });
-            cell = _step(
-              cell,
-              body,
-              teaspoons,
-              perTeaspoon,
-              b0,
-              twoFood: twoFood,
-            );
+            cell = _step(cell, body, line, b0, twoFood: twoFood);
             await reads('$name #${i + 1} $body');
           }
           await matchAndCompute(db, _fx, r);
@@ -2054,9 +2247,6 @@ void applyAll() {
       expect(landed, landedInto);
       for (final (i, (file, position, _, b0)) in _moved.indexed) {
         final line = nutritionLines(moved[i])[position];
-        final teaspoons = [
-          for (final p in _parts(b0).$1) _teaspoons(p),
-        ].fold<double>(0, (a, b) => a + b);
         // RE-PIN (Run 095 U21): the oil is no salt — on a one-food key's
         // row it lands at 0 g `unmeasured` (the step print is the salt's);
         // a two-food key's row it never reaches keeps 173468 at the kept
@@ -2069,14 +2259,16 @@ void applyAll() {
           String source,
           String basis,
         ) = _isSalt(fdcId)
+            // RE-PIN (v140 batch, 2026-12-11, lane K): [_keptOn] (was
+            // [_weight] of the kept teaspoons).
             ? (
                 fdcId,
-                _weight(fdcId, teaspoons, _perTeaspoon(line)).$1,
-                _weight(fdcId, teaspoons, _perTeaspoon(line)).$2,
+                _keptOn(fdcId, b0, line).$1,
+                _keptOn(fdcId, b0, line).$2,
                 '$b0$note',
               )
             : twoFood
-            ? (173468, teaspoons * _perTeaspoon(line), 'density', b0)
+            ? (173468, _keptOn(173468, b0, line).$1, 'density', b0)
             : (fdcId, 0.0, 'unmeasured', _unmeasured);
         Future<void> reads(String where) async {
           final row = d.rowOf(db, moved[i], position);
@@ -2118,12 +2310,12 @@ void applyAll() {
         final row = d.rowOf(db, moved[i], position);
         // RE-PIN (PG1 batch, v133): Q2's pick — the source row itself now
         // keeps its kept prints on 746775 ([_weight]; was no grams).
-        final (grams, source) = _weight(
+        // RE-PIN (v140 batch, 2026-12-11, lane K): [_keptOn] (was
+        // [_weight] of the kept teaspoons).
+        final (grams, source) = _keptOn(
           746775,
-          [
-            for (final p in _parts(b0).$1) _teaspoons(p),
-          ].fold<double>(0, (a, b) => a + b),
-          _perTeaspoon(nutritionLines(moved[i])[position]),
+          b0,
+          nutritionLines(moved[i])[position],
         );
         expect(
           (row.status, row.fdcId, row.gramSource),
@@ -2677,10 +2869,15 @@ void synthesized() {
         // SYNTHESIZED (as (g2)): the left print's sentence drains it
         // (`_lostSaltPrint`), so it is dropped to drained cooking water and
         // named in the clause — a lost print needs no counted read.
+        // RE-PIN (v140 batch, 2026-12-11, lane S, (b''')): a DRY toss then
+        // drain is a dry draw the steps keep, no longer lost — the input
+        // now tosses in water (a pot, arm (a)) so the print stays LOST, as
+        // this test asks; the dry toss's reading is pinned just below (was
+        // 'Toss 1 chop with 1 teaspoon salt in bowl and drain. …').
         final r = _syn(
           ['Table salt', '3 bone-in pork chops'],
           [
-            'Toss 1 chop with 1 teaspoon salt in bowl and drain. Repeat with remaining 2 chops, adding ¼ teaspoon salt for each chop.',
+            'Toss 1 chop with 1 teaspoon salt and 2 cups water in bowl and drain. Repeat with remaining 2 chops, adding ¼ teaspoon salt for each chop.',
           ],
         );
         final line = nutritionLines(r)[0];
@@ -2695,6 +2892,26 @@ void synthesized() {
         );
       },
     );
+    test('(g2c) v140: the same left print tossed DRY is no longer lost — '
+        'named "base left", never weighed', () async {
+      // SYNTHESIZED: (g2b)'s input before v140 (measured on both trees).
+      final r = _syn(
+        ['Table salt', '3 bone-in pork chops'],
+        [
+          'Toss 1 chop with 1 teaspoon salt in bowl and drain. Repeat with remaining 2 chops, adding ¼ teaspoon salt for each chop.',
+        ],
+      );
+      final line = nutritionLines(r)[0];
+      final n = normalizeItem(lineItemOf(line));
+      expect(measuredStepSalt(r, line, n), isTrue);
+      final g = stepAmountGrams(r, line, await _fx.food(173468), n)!;
+      expect(g.grams, closeTo(3 * 1.5033206, 1e-9));
+      expect(
+        g.basis,
+        'from step 1: ¼ teaspoon × 3 (the 1 teaspoon base left; no amount on '
+        'the line)',
+      );
+    });
     test('(g4) a brine print BY WEIGHT: the line’s own salt word weighs it '
         '(closer round 2, verifier round 2’s D1’)', () async {
       // SYNTHESIZED: no corpus step prints a salt by weight (every "ounces

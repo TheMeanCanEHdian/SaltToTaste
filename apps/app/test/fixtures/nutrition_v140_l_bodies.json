@@ -1,0 +1,796 @@
+{
+ "salad-with-herbed-baked-goat-cheese-and-vinaigrette": {
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 441.98,
+    "unit": "kcal",
+    "dv_percent": 22.0
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 33.71,
+    "unit": "g",
+    "dv_percent": 43.0
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 14.45,
+    "unit": "g",
+    "dv_percent": 72.0
+   },
+   "trans": {
+    "label": "Trans Fat",
+    "amount": 0.01,
+    "unit": "g",
+    "unread_share": 0.9126,
+    "filled_share": 0.9276
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 147.54,
+    "unit": "mg",
+    "dv_percent": 49.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 569.16,
+    "unit": "mg",
+    "dv_percent": 25.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 14.85,
+    "unit": "g",
+    "dv_percent": 5.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 2.55,
+    "unit": "g",
+    "dv_percent": 9.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 1.21,
+    "unit": "g",
+    "unread_share": 0.0066
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 18.56,
+    "unit": "g",
+    "dv_percent": 37.0
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 0.9,
+    "unit": "µg",
+    "dv_percent": 4.0
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 235.38,
+    "unit": "mg",
+    "dv_percent": 18.0
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 2.58,
+    "unit": "mg",
+    "dv_percent": 14.0
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 433.93,
+    "unit": "mg",
+    "dv_percent": 9.0
+   }
+  }
+ },
+ "chicken-katsu-crispy-pan-fried-chicken-cutlets": {
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 424.1,
+    "unit": "kcal",
+    "dv_percent": 21.0
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 19.26,
+    "unit": "g",
+    "dv_percent": 25.0
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 3.09,
+    "unit": "g",
+    "dv_percent": 15.0
+   },
+   "trans": {
+    "label": "Trans Fat",
+    "amount": 0.02,
+    "unit": "g",
+    "unread_share": 0.7317,
+    "filled_share": 0.2341
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 199.15,
+    "unit": "mg",
+    "dv_percent": 66.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 263.32,
+    "unit": "mg",
+    "dv_percent": 11.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 11.5,
+    "unit": "g",
+    "dv_percent": 4.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 0.71,
+    "unit": "g",
+    "dv_percent": 3.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 1.01,
+    "unit": "g"
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 48.46,
+    "unit": "g",
+    "dv_percent": 97.0
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 0.33,
+    "unit": "µg",
+    "dv_percent": 2.0
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 43.13,
+    "unit": "mg",
+    "dv_percent": 3.0
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 1.71,
+    "unit": "mg",
+    "dv_percent": 10.0
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 703.64,
+    "unit": "mg",
+    "dv_percent": 15.0
+   }
+  }
+ },
+ "pan-seared-shrimp": {
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 208.43,
+    "unit": "kcal",
+    "dv_percent": 10.0
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 7.87,
+    "unit": "g",
+    "dv_percent": 10.0
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 1.11,
+    "unit": "g",
+    "dv_percent": 6.0
+   },
+   "trans": {
+    "label": "Trans Fat",
+    "amount": 0.01,
+    "unit": "g",
+    "unread_share": 0.8892
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 273.86,
+    "unit": "mg",
+    "dv_percent": 91.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 348.11,
+    "unit": "mg",
+    "dv_percent": 15.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 0.22,
+    "unit": "g",
+    "dv_percent": 0.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 0.04,
+    "unit": "g",
+    "dv_percent": 0.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 0.13,
+    "unit": "g"
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 34.2,
+    "unit": "g",
+    "dv_percent": 68.0
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 0.17,
+    "unit": "µg",
+    "dv_percent": 1.0,
+    "filled_share": 1.0
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 109.59,
+    "unit": "mg",
+    "dv_percent": 8.0
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 0.91,
+    "unit": "mg",
+    "dv_percent": 5.0
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 451.01,
+    "unit": "mg",
+    "dv_percent": 10.0
+   }
+  }
+ },
+ "grown-up-stovetop-macaroni-and-cheese": {
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 515.12,
+    "unit": "kcal",
+    "dv_percent": 26.0
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 23.62,
+    "unit": "g",
+    "dv_percent": 30.0
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 11.84,
+    "unit": "g",
+    "dv_percent": 59.0
+   },
+   "trans": {
+    "label": "Trans Fat",
+    "amount": 0.01,
+    "unit": "g",
+    "unread_share": 0.9441,
+    "filled_share": 0.9955
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 63.08,
+    "unit": "mg",
+    "dv_percent": 21.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 785.83,
+    "unit": "mg",
+    "dv_percent": 34.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 51.0,
+    "unit": "g",
+    "dv_percent": 19.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 2.06,
+    "unit": "g",
+    "dv_percent": 7.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 6.21,
+    "unit": "g"
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 23.61,
+    "unit": "g",
+    "dv_percent": 47.0
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 2.69,
+    "unit": "µg",
+    "dv_percent": 13.0
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 687.06,
+    "unit": "mg",
+    "dv_percent": 53.0
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 2.42,
+    "unit": "mg",
+    "dv_percent": 13.0
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 317.92,
+    "unit": "mg",
+    "dv_percent": 7.0
+   }
+  }
+ },
+ "southern-cornbread": {
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 893.36,
+    "unit": "kcal",
+    "dv_percent": 45.0
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 33.46,
+    "unit": "g",
+    "dv_percent": 43.0
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 6.52,
+    "unit": "g",
+    "dv_percent": 33.0
+   },
+   "trans": {
+    "label": "Trans Fat",
+    "amount": 0.02,
+    "unit": "g",
+    "unread_share": 0.8504,
+    "filled_share": 1.0
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 214.65,
+    "unit": "mg",
+    "dv_percent": 72.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 2075.38,
+    "unit": "mg",
+    "dv_percent": 90.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 121.68,
+    "unit": "g",
+    "dv_percent": 44.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 13.33,
+    "unit": "g",
+    "dv_percent": 48.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 20.1,
+    "unit": "g"
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 26.5,
+    "unit": "g",
+    "dv_percent": 53.0
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 2.15,
+    "unit": "µg",
+    "dv_percent": 11.0
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 586.83,
+    "unit": "mg",
+    "dv_percent": 45.0
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 5.65,
+    "unit": "mg",
+    "dv_percent": 31.0
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 812.19,
+    "unit": "mg",
+    "dv_percent": 17.0
+   }
+  }
+ },
+ "popovers": {
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 178.36,
+    "unit": "kcal",
+    "dv_percent": 9.0
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 3.6,
+    "unit": "g",
+    "dv_percent": 5.0
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 1.22,
+    "unit": "g",
+    "dv_percent": 6.0
+   },
+   "trans": {
+    "label": "Trans Fat",
+    "amount": 0.01,
+    "unit": "g",
+    "unread_share": 0.3081,
+    "filled_share": 1.0
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 105.8,
+    "unit": "mg",
+    "dv_percent": 35.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 348.01,
+    "unit": "mg",
+    "dv_percent": 15.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 26.53,
+    "unit": "g",
+    "dv_percent": 10.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 0.77,
+    "unit": "g",
+    "dv_percent": 3.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 3.17,
+    "unit": "g"
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 8.98,
+    "unit": "g",
+    "dv_percent": 18.0
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 1.29,
+    "unit": "µg",
+    "dv_percent": 6.0
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 93.82,
+    "unit": "mg",
+    "dv_percent": 7.0
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 0.71,
+    "unit": "mg",
+    "dv_percent": 4.0
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 161.94,
+    "unit": "mg",
+    "dv_percent": 3.0
+   }
+  }
+ },
+ "baked-brie-en-croute": {
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 296.88,
+    "unit": "kcal",
+    "dv_percent": 15.0
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 20.16,
+    "unit": "g",
+    "dv_percent": 26.0
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 8.09,
+    "unit": "g",
+    "dv_percent": 40.0
+   },
+   "trans": {
+    "label": "Trans Fat",
+    "amount": 0.0,
+    "unit": "g",
+    "unread_share": 0.9681,
+    "filled_share": 1.0
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 54.04,
+    "unit": "mg",
+    "dv_percent": 18.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 266.64,
+    "unit": "mg",
+    "dv_percent": 12.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 20.44,
+    "unit": "g",
+    "dv_percent": 7.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 0.49,
+    "unit": "g",
+    "dv_percent": 2.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 4.71,
+    "unit": "g"
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 8.96,
+    "unit": "g",
+    "dv_percent": 18.0
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 0.3,
+    "unit": "µg",
+    "dv_percent": 1.0,
+    "unread_share": 0.4071
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 60.23,
+    "unit": "mg",
+    "dv_percent": 5.0
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 1.08,
+    "unit": "mg",
+    "dv_percent": 6.0
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 77.72,
+    "unit": "mg",
+    "dv_percent": 2.0
+   }
+  }
+ },
+ "chocolate-cherry-pie-pops": {
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 165.05,
+    "unit": "kcal",
+    "dv_percent": 8.0
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 1.72,
+    "unit": "g",
+    "dv_percent": 2.0
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 0.84,
+    "unit": "g",
+    "dv_percent": 4.0
+   },
+   "trans": {
+    "label": "Trans Fat",
+    "amount": 0.0,
+    "unit": "g",
+    "unread_share": 0.6207,
+    "filled_share": 1.0
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 25.69,
+    "unit": "mg",
+    "dv_percent": 9.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 21.39,
+    "unit": "mg",
+    "dv_percent": 1.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 36.94,
+    "unit": "g",
+    "dv_percent": 13.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 0.65,
+    "unit": "g",
+    "dv_percent": 2.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 28.28,
+    "unit": "g"
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 1.07,
+    "unit": "g",
+    "dv_percent": 2.0
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 0.15,
+    "unit": "µg",
+    "dv_percent": 1.0
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 12.21,
+    "unit": "mg",
+    "dv_percent": 1.0
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 0.42,
+    "unit": "mg",
+    "dv_percent": 2.0
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 52.14,
+    "unit": "mg",
+    "dv_percent": 1.0
+   }
+  }
+ },
+ "oven-fried-chicken": {
+  "per_serving": {
+   "energy": {
+    "label": "Calories",
+    "amount": 527.93,
+    "unit": "kcal",
+    "dv_percent": 26.0
+   },
+   "fat": {
+    "label": "Total Fat",
+    "amount": 28.2,
+    "unit": "g",
+    "dv_percent": 36.0
+   },
+   "saturated": {
+    "label": "Saturated Fat",
+    "amount": 5.53,
+    "unit": "g",
+    "dv_percent": 28.0
+   },
+   "trans": {
+    "label": "Trans Fat",
+    "amount": 0.05,
+    "unit": "g",
+    "unread_share": 0.5093,
+    "filled_share": 0.1986
+   },
+   "cholesterol": {
+    "label": "Cholesterol",
+    "amount": 343.9,
+    "unit": "mg",
+    "dv_percent": 115.0
+   },
+   "sodium": {
+    "label": "Sodium",
+    "amount": 830.85,
+    "unit": "mg",
+    "dv_percent": 36.0
+   },
+   "carbs": {
+    "label": "Total Carbohydrate",
+    "amount": 9.29,
+    "unit": "g",
+    "dv_percent": 3.0
+   },
+   "fiber": {
+    "label": "Dietary Fiber",
+    "amount": 1.11,
+    "unit": "g",
+    "dv_percent": 4.0
+   },
+   "sugars": {
+    "label": "Total Sugars",
+    "amount": 0.23,
+    "unit": "g"
+   },
+   "protein": {
+    "label": "Protein",
+    "amount": 55.45,
+    "unit": "g",
+    "dv_percent": 111.0
+   },
+   "vitamin_d": {
+    "label": "Vitamin D",
+    "amount": 0.61,
+    "unit": "µg",
+    "dv_percent": 3.0
+   },
+   "calcium": {
+    "label": "Calcium",
+    "amount": 59.42,
+    "unit": "mg",
+    "dv_percent": 5.0
+   },
+   "iron": {
+    "label": "Iron",
+    "amount": 3.37,
+    "unit": "mg",
+    "dv_percent": 19.0
+   },
+   "potassium": {
+    "label": "Potassium",
+    "amount": 703.27,
+    "unit": "mg",
+    "dv_percent": 15.0
+   }
+  }
+ }
+}

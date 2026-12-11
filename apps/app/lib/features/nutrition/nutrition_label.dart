@@ -1015,7 +1015,9 @@ const _spokenUnits = {'g': 'grams', 'mg': 'milligrams', 'µg': 'micrograms'};
 /// a marked line that prints zero reads "not known" with no % (3A), another
 /// "≥" before its amount (4A); the footnote lines below the label's own; and
 /// the source line under the label (2A: one sentence when any line borrows a
-/// similar food's figure).
+/// similar food's figure; since v140, 2026-12-11, the owner's ruling: only a
+/// line that prints a number counts — a "not known" line that borrowed one
+/// does not).
 ({
   Map<String, ({String amount, String dv, String? spoken})> lines,
   List<String> footnotes,
@@ -1034,13 +1036,14 @@ labelMarkStrings(RecipeNutrition nutrition) {
         : value.amount.toStringAsFixed(decimals);
     final unit = value.unit == 'kcal' ? '' : value.unit;
     final dv = value.dvPercent == null ? '' : '${value.dvPercent!.round()}%';
-    filled = filled || value.filledShare > 0;
     if (value.unreadShare < labelMarkCutoff) {
+      filled = filled || value.filledShare > 0;
       lines[key] = (amount: '$printed$unit', dv: dv, spoken: null);
     } else if (double.parse(printed) == 0) {
       notKnown = true;
       lines[key] = (amount: 'not known', dv: '', spoken: null);
     } else {
+      filled = filled || value.filledShare > 0;
       ge = true;
       lines[key] = (
         amount: '≥$printed$unit',

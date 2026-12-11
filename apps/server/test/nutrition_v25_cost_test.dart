@@ -442,8 +442,19 @@ void main() {
           // "ground chipotle powder" was the one row below the gate, whose
           // reach decoded 0491 itself on the first GET), so no row offers a
           // reach and nothing is decoded.
+          // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1):
+          // one decode — 0491|4's salt line ("Salt and pepper", no amount)
+          // is now a counted `auto` 173468 row (its 1 teaspoon at the kept
+          // 1 cup of 6 cups), the only 0491 row that moves; the FIRST GET's
+          // reach decodes 0491 once, the next two decode nothing (measured:
+          // 0, 0, 0 on lane S's tree; 1, 0, 0 here). The owner gate's
+          // probe: 0491 lists "Table salt" twice (|4, now matched; |12, a
+          // rule row), and the GET reports others=0 on |4; which reach read
+          // decodes was not traced. On the whole replayed library a cold
+          // first GET of 0491 decodes 525 recipes (517 with the v139 rows)
+          // and a second GET none: the reach's existing cost (was 0).
           expect(stepIndexCounts['indexes'], 1 + reachDecodes);
-          expect(reachDecodes, 0);
+          expect(reachDecodes, i == 0 ? 1 : 0, reason: 'GET $i');
           expectBounded(
             fresh,
             Map.of(stepIndexCounts),

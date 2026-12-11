@@ -1380,7 +1380,13 @@ void main() {
             expect(line.raw, raw);
             expect(
               (row.fdcId, row.description, row.status, row.grams),
-              (null, seasoning, 'confirmed', null),
+              // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling
+              // 1): 1132's pot salt — step 2's "1 tablespoon salt" in the
+              // 4 quarts, "reserve 1 cup cooking water" — counts at that
+              // share on 173468 (measured; was the 0 g seasoning row).
+              file.startsWith('1132-')
+                  ? (173468, 'Salt, table', 'auto', 1.1274923085909803)
+                  : (null, seasoning, 'confirmed', null),
               reason: raw,
             );
             expect(provider.searchCalls, 0, reason: raw);

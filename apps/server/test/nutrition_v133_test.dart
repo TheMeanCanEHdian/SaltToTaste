@@ -53,7 +53,8 @@ void main() {
   test('matcherVersion 115 (PG1 bumped nothing; v134 did)', () {
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
-    expect(matcherVersion, 117);
+    // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
+    expect(matcherVersion, 118);
   });
   group(
     'v133 (PG1: a pick keeps the weight the recipe prints)',
@@ -249,20 +250,28 @@ void main() {
       // ⅛ teaspoon alone, 0.374998 g, "from step 5: ⅛ teaspoon …"). The
       // grams test's threshold below 1 g stays pinned by pin 1c (0.19 g and
       // 0.03 g on quick-cooked-tough-greens|4).
+      // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): step
+      // 4's pasta-pot "2 tablespoons" counts at the 1½ cups of its 4 quarts
+      // the steps keep — + 2 × 14.7868 × 0.60865 × (1½ × 236.588) / (4 ×
+      // 946.353) = 1.687495 g (grams.dart's volumes), 5.437480 g in all,
+      // the basis flagged (measured; was 1⅛ + ⅛
+      // teaspoon, 3.749984 g, "… · not counted: 2 tablespoons …").
       test('pin 1b: pasta-alla-norcina|0 pick 173468 keeps 1⅛ + ⅛ teaspoon '
-          'of kosher salt (3.749984 g)', () async {
+          'and the kept share of 2 tablespoons of kosher salt '
+          '(5.437480 g)', () async {
         final db = await library([_norcina]);
         final r = recipeOf(db, _norcina);
         expect(nutritionLines(r)[0].raw, 'Kosher salt and pepper');
-        const g = (1.125 + .125) * _tsp * .60865;
-        expect(g, closeTo(3.749984, 1e-6));
+        const g =
+            (1.125 + .125) * _tsp * .60865 +
+            2 * 14.7868 * .60865 * (1.5 * 236.588) / (4 * 946.353);
+        expect(g, closeTo(5.437480, 1e-6));
         final (basis, _) = await getOf(db, r, 0);
         expect(
           basis,
-          startsWith(
-            'from steps 1, 5: 1⅛ teaspoons + ⅛ teaspoon (no amount on the '
-            'line) · not counted: ',
-          ),
+          'from steps 1, 4, 5: 1⅛ teaspoons + 2 tablespoons + ⅛ teaspoon (no '
+          'amount on the line) · approximate (2 tablespoons counted at 1½ '
+          'cups of 4 quarts, the part of its cooking liquid the steps keep)',
         );
         await put(db, r, 0, {'fdc_id': 173468});
         same(await read(db, r, 0), (
