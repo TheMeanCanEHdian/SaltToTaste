@@ -410,6 +410,16 @@ class _LogsTabState extends State<LogsTab> {
           child: FTextField(
             hint: 'Search message or request id',
             clearable: (value) => value.text.isNotEmpty,
+            // Forui's clear button, given a semantics node of its own. Bare,
+            // it trips a framework assertion from Flutter 3.50
+            // (flutter/flutter#183745): the field is a MergeSemantics, the
+            // button's Shortcuts annotate the suffix-icon slot, and the
+            // sibling node that makes is merged without its child being
+            // flagged. A boundary in the slot leaves no sibling node.
+            clearIconBuilder: (context, style, clear) => Semantics(
+              container: true,
+              child: FTextField.defaultClearIconBuilder(context, style, clear),
+            ),
             control: FTextFieldControl.managed(
               controller: _search,
               onChange: (value) {
