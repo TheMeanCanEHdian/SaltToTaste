@@ -126,7 +126,14 @@ void main() {
           '12.027 from step 1: ½ teaspoon × 4 (no amount on the line) | null',
         ),
         // (a-mixture) "sprinkle remaining ½ teaspoon salt mixture".
-        ('0423-italian-style-grilled-chicken.yaml', 7, 'rule'),
+        // RE-PIN (v142 lane A, 2026-12-11; was 'rule'): the mixture the
+        // steps use whole counts its making print once, its portions refuse
+        // nothing (A1, nutrition_v142_a_test.dart).
+        (
+          '0423-italian-style-grilled-chicken.yaml',
+          7,
+          '9.020 from step 3: 1½ teaspoons (no amount on the line) | null',
+        ),
         // (b) "passing relish and remaining salt mixture separately"; and
         // the rack's "rub ¾ teaspoon salt mixture over … each rack".
         (
@@ -134,16 +141,21 @@ void main() {
           9,
           'rule',
         ),
+        // RE-PIN (v142 lane A, 2026-12-11; was 'rule'): the owner's ruling 1
+        // ("Count the part used") — 2 of the mix's 7 teaspoons go on the
+        // lamb (A3, nutrition_v142_a_test.dart).
         (
           '0228-roast-rack-of-lamb-with-roasted-red-pepper-relish.yaml',
           1,
-          'rule',
+          '5.143 from step 1: 2 tablespoons (no amount on the line) | ${mixShareFlag('2 tablespoons', '2', '7')}',
         ),
         // "combine the remaining ingredients and salt and pepper to taste".
+        // RE-PIN (v142 lane A, 2026-12-11; was 'rule'): what remains is the
+        // ingredients, not the salt (A2, nutrition_v142_a_test.dart).
         (
           '0055-american-potato-salad-with-hard-cooked-eggs-and-sweet-pickles.yaml',
           2,
-          'rule',
+          '3.007 from step 3: ½ teaspoon (no amount on the line) | null',
         ),
       ]);
     });
@@ -193,15 +205,23 @@ void main() {
       ]);
     });
     test('M3: a "repeat with" printing its own salt amount is a plain '
-        'print, read once; "Repeat, … until no slices remain" still '
-        'refuses', () async {
+        'print, read once; "Repeat, … until no slices remain" counts none '
+        'of its own salt (since v142: the line no longer refused)', () async {
       await _expectCorpus([
         (
           _esquites,
           4,
           '4.510 from steps 1, 2: ¼ teaspoon + ¼ teaspoon + ¼ teaspoon (no amount on the line) | null',
         ),
-        (_pommesAnna, 3, 'rule'),
+        // Re-pinned in v142 lane P (2026-12-11, the owner's ruling 2 of that
+        // day, "Count the plain salt"; was 'rule'): the uncounted repeat
+        // still counts none of its own salt, but no longer refuses the
+        // line — S2's two printed layers of ¼ teaspoon count, flagged.
+        (
+          _pommesAnna,
+          3,
+          '3.007 from step 2: ¼ teaspoon + ¼ teaspoon (no amount on the line) | $unprintedRepeatSaltFlag',
+        ),
       ]);
     });
     test('M4: the coat stations M1 opens stay the rule row — cornflakes are '
@@ -234,7 +254,15 @@ void main() {
         await _expectCorpus([
           // "2 tablespoons table salt" (the pasta pot's) beside the sauce's
           // "Table salt and ground black pepper" (docs/KNOWN-GAPS.md).
-          ('0358-classic-spaghetti-and-meatballs-for-a-crowd.yaml', 21, 'rule'),
+          // RE-PIN (Matcher v142, lane B2, 2026-12-11): a salt line with its
+          // own amount all in drained cooking water is no other salt line
+          // — the sauce's step-4 print counts (was 'rule'); guard (i) stays
+          // pinned by the calzones below.
+          (
+            '0358-classic-spaghetti-and-meatballs-for-a-crowd.yaml',
+            21,
+            '9.020 from step 4: 1½ teaspoons (no amount on the line) | null',
+          ),
           // "⅛ teaspoon plus ¼ teaspoon table salt, divided" beside "Kosher
           // salt": the prints are that line's.
           (
@@ -299,9 +327,24 @@ void main() {
         ),
         // "1 teaspoon kosher salt" and "½ teaspoon kosher salt" carry
         // amounts: the unlabelled prints may be theirs.
-        ('0373-vegetable-lasagna.yaml', 14, 'rule'),
+        // RE-PIN (Matcher v142, lane B1, 2026-12-11): the orphan prints are
+        // read beside a salt line that carries its own amount — those two
+        // lines' groups are labelled steps, so the FILLING's prints are this
+        // line's (was 'rule').
+        (
+          '0373-vegetable-lasagna.yaml',
+          14,
+          '3.750 from steps 3, 4: 1 teaspoon + ¼ teaspoon (no amount on the line) | null',
+        ),
         // Two empty scopes ("¾ teaspoon table salt" beside it).
-        ('0098-chicken-pot-pie-with-savory-crumble-topping.yaml', 6, 'rule'),
+        // RE-PIN (Matcher v142, lane B1): the reader is the one amount-less
+        // seasoning line whose group no step carries; a print of the "¾
+        // teaspoon" line's own amount would stay unread (was 'rule').
+        (
+          '0098-chicken-pot-pie-with-savory-crumble-topping.yaml',
+          6,
+          '1.503 from step 3: ¼ teaspoon (no amount on the line) | null',
+        ),
         // The SAUCE line keeps its own steps.
         (_gravy, 2, 'rule'),
       ]);

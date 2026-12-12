@@ -345,7 +345,10 @@ const _totals = [
   // RE-PIN (M82 batch, v84): was 886.76, 3547.05 (the replay 886.76 → 885.06).
   // RE-PIN (M86 batch, v90, 958: the relish's 2258590 red bell pepper): was
   // 885.06, 3540.26.
-  (_roast, 'complete', '884.02', '3536.09'),
+  // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): the cumin of
+  // the salt mixture at 2 of its 7 teaspoons, −5.67 kcal a batch (measured;
+  // was '884.02', '3536.09').
+  (_roast, 'complete', '882.60', '3530.42'),
   (_grilled, 'complete', '650.93', '2603.70'),
 ];
 
@@ -715,7 +718,9 @@ void main() {
           // RE-PIN (M82 batch, v84): was 886.76 (the replay 886.76 → 885.06).
           // RE-PIN (M86 batch, v90, 958: the relish's 2258590 red bell
           // pepper): was 885.06.
-          (_roast, 0, 'roasted', _roastedFlag, '884.02'),
+          // RE-PIN (v142 lane A, ruling 1): the mix's cumin at 2 of 7
+          // teaspoons (measured; was 884.02).
+          (_roast, 0, 'roasted', _roastedFlag, '882.60'),
           (_grilled, 5, 'broiled', _broiledFlag, '650.93'),
         ]) {
           final recipe = recipes[file]!;
@@ -911,7 +916,11 @@ void main() {
       final original = batchTotalsOf(
         db.nutritionFor(recipes[_roast]!.id)!,
       )['energy']!;
-      expect((stored - original).toStringAsFixed(2), '1271.03');
+      // RE-PIN (v142 lane A, 2026-12-11, ruling 1): the step-less copy
+      // makes no salt mixture, so its cumin counts whole while the
+      // original's counts at 2 of 7 teaspoons — + 5.68 kcal on the 1,271.03
+      // (measured; was '1271.03').
+      expect((stored - original).toStringAsFixed(2), '1276.71');
     });
 
     test(

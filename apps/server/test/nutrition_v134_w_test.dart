@@ -115,7 +115,8 @@ void main() {
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
-    expect(matcherVersion, 119);
+    // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
+    expect(matcherVersion, 120);
   });
 
   test("U37: 'country-style bread' reads the 'crusty bread' rank-as pair; "
@@ -140,15 +141,21 @@ void main() {
 void resolver() {
   test(
     'U33: hearty-tuscan-bean-stew|15 "8 slices country white bread, each '
-    '1¼ inches thick" takes the FNDDS "1 large or thick slice" (43 g; '
-    'base: the first-listed "1 small or thin/very thin slice", 192.00)',
+    '1¼ inches thick" took the FNDDS "1 large or thick slice" (43 g; '
+    'base: the first-listed "1 small or thin/very thin slice", 192.00) — '
+    'since v142 (ruling 5) the rustic slice, 50 g',
     () async {
       final bread = (await _fx.food(2707614))!;
       final thick = _lineOf(
         '0406-hearty-tuscan-bean-stew.yaml',
         '8 slices country white bread, each 1¼ inches thick',
       );
-      expect(_on(thick, bread), '344.00 8 slice · USDA portion');
+      // RE-PIN (v142 batch, 2026-12-11, lane C3, the owner's ruling 5 "The
+      // app's rustic slice, 50 g"): a rustic bread's slices the line prints
+      // thick take the rustic slice, never the record's "large or thick
+      // slice" (measured; was '344.00 8 slice · USDA portion'). U33's thick
+      // arm now sizes no corpus row (the class: nutrition_v142_c_test).
+      expect(_on(thick, bread), '400.00 8 slice × 50 g each');
     },
   );
 

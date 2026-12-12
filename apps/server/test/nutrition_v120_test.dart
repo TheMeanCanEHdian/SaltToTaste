@@ -196,7 +196,8 @@ void main() {
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
-    expect(matcherVersion, 119);
+    // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
+    expect(matcherVersion, 120);
   });
   group(
     'v120 (M107: a counted piece beside a printed volume)',
@@ -805,11 +806,15 @@ void caps() {
 // RE-PIN (M109 batch, v122): + memo:rinsedCureLines 1 on each compute and
 // GET, + memo:scrapedOff 1 on each GET (the rinsed-cure reader and the
 // scraped-off flag, once per index); no other family moves.
+// RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): +
+// memo:seasoningMixes 1 on each compute and GET (a line with its amount
+// asks whether a seasoning mix the steps make holds it, once per index); no
+// other family moves (measured).
 const _trueCompute =
-    '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:dips":1,"memo:discards":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:naming":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":340}';
+    '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:dips":1,"memo:discards":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:naming":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:seasoningMixes":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":340}';
 const _trueGet =
-    '{"allSentences":1,"carriedReads":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:discards":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:naming":1,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":340}';
+    '{"allSentences":1,"carriedReads":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:discards":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:naming":1,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":340}';
 const _quietCompute =
-    '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:naming":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":275}';
+    '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:naming":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:seasoningMixes":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":275}';
 const _quietGet =
-    '{"allSentences":1,"carriedReads":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:naming":1,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":275}';
+    '{"allSentences":1,"carriedReads":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:naming":1,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":275}';

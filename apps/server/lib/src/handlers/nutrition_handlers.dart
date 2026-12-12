@@ -596,9 +596,13 @@ Map<String, Object?> appliedJson(AppliedToOthers applied) => {
 
 /// Applies a `PUT .../nutrition/matches/<pos>` override [body] and
 /// recomputes the stored totals (no FDC searches; at most one cached food
-/// fetch for a re-pick). With `apply_to_all: true`, also lands the decided
-/// food on every other recipe's undecided line of the same item and returns
-/// what that reached; null otherwise.
+/// fetch for a re-pick — since v142, 2026-12-11: except the un-skip FDC
+/// could serve that leaves an automatic row on a food, at confidence 1 or
+/// more, with no grams — a person's pick that cannot weigh the line, or an
+/// engine row of that shape — which runs one compute pass of the recipe,
+/// asking what that pass asks). With `apply_to_all: true`, also
+/// lands the decided food on every other recipe's undecided line of the same
+/// item and returns what that reached; null otherwise.
 Future<AppliedToOthers?> applyMatchOverride(
   SaltDatabase db,
   NutritionProvider fdc,
@@ -1217,8 +1221,10 @@ Future<AppliedToOthers?> applyMatchOverride(
     // row ([nutritionIsFresh]). Only THIS line's food and its nutrient
     // record — and the settled lines', which their derivation resolved —
     // are resolved if no cache holds them (v29, Run 059 S13: at most two
-    // requests); another row whose food no cache holds stays underived. A
-    // settle or un-skip FDC could not serve stamps them waiting on USDA.
+    // requests; since v142, 2026-12-11: the narrow un-skip below then runs
+    // the recipe's compute); another row whose food no cache holds stays
+    // underived. A settle or un-skip FDC could not serve stamps them
+    // waiting on USDA.
     await recomputeTotalsResolving(
       db,
       provider,
@@ -1232,6 +1238,37 @@ Future<AppliedToOthers?> applyMatchOverride(
   } finally {
     if (!ended) {
       db.releaseComputing(recipe.id, owned: marked, stale: wrote);
+    }
+  }
+  // v142 (D1, KNOWN-GAPS v138 / v134 — the un-skip "is what a compute
+  // writes"): an un-skip that leaves an `auto` row on a food, at
+  // confidence 1 or more, that weighs nothing of the line (a person's pick
+  // of a food that cannot weigh it, a line-local salt-and-pepper pick, or
+  // an engine row of that shape) runs the recipe's compute now, so the row
+  // is the compute's, never the picked food with no grams until the next
+  // compute. Only such a row (no grams): an engine row the un-skip gives
+  // back weighed is already the compute's. Not cache-only — a
+  // cache-only pass would hold an uncached line `food_unavailable`; this
+  // one pass asks what a compute pass of the recipe asks (none when its
+  // searches and records are cached; a Recompute also computes a stale
+  // section or library child first). Never an un-skip FDC could not serve
+  // (`unskipFailed`, v102 R2 / v103 U4): its totals read `underived`
+  // until a compute asks again — this one would only re-read the same
+  // failure and stamp them fresh. An FDC failure that stops this compute
+  // (any [NutritionProviderException]: an outage, no key, a rejected key,
+  // the budget spent) is not the un-skip's failure: the un-skip is written
+  // above, so the PUT answers it, and the label the compute left stale
+  // (`interrupted`) waits for the next Recompute.
+  if (skipped == false &&
+      !unskipFailed &&
+      stored.status == 'auto' &&
+      stored.fdcId != null &&
+      stored.confidence >= 1 &&
+      stored.grams == null) {
+    try {
+      await matchAndCompute(db, provider, recipe);
+    } on NutritionProviderException {
+      // Stale, by the compute's own release ([matchAndCompute]).
     }
   }
   // v47 (F3, Run 062 O3 / Run 061 S5): a SECTION's decision re-reads the

@@ -193,7 +193,16 @@ const _arms = [
   ('0369-hand-rolled-meat-ravioli.yaml', 16, 'rule'),
   ('0198-sauteed-pork-cutlets-with-mustard-cider-sauce.yaml', 0, 'rule'),
   // The coat-station exclusion (a dip M52 plans).
-  ('0115-chicken-katsu-crispy-pan-fried-chicken-cutlets.yaml', 2, 'rule'),
+  // RE-PIN (Matcher v142, lane B4, 2026-12-11, the owner's ruling 4 "The
+  // same share as the eggs"): a dip no longer holds the line — the reading
+  // is the dip's teaspoon, which M52's plan counts at the eggs' share
+  // (3.21 g, [coatStation]); the bowl-batter arm stays pinned by the
+  // synthesized 'batter left in the bowl' (was 'rule').
+  (
+    '0115-chicken-katsu-crispy-pan-fried-chicken-cutlets.yaml',
+    2,
+    '6.01 from step 1: 1 teaspoon (no amount on the line)',
+  ),
   // Guard (i) by naming (another line names salt: "… or celery salt").
   // RE-PIN (v141 batch, 2026-12-11, lane M, M5 + M2): "⅛ teaspoon garlic
   // powder or celery salt (optional)" is another product, no salt line —
@@ -210,7 +219,16 @@ const _arms = [
   // v141 (lane M): guard (i) by naming a SALT line — "2 tablespoons table
   // salt" (the pasta pot's) beside the sauce's "Table salt and ground black
   // pepper": the sauce's 1½ teaspoons stays unread (docs/KNOWN-GAPS.md).
-  ('0358-classic-spaghetti-and-meatballs-for-a-crowd.yaml', 21, 'rule'),
+  // RE-PIN (Matcher v142, lane B2, 2026-12-11): a salt line with its own
+  // amount all in drained cooking water is no other salt line — the
+  // sauce's 1½ teaspoons is read (was 'rule'); guard (i) stays pinned by
+  // fennel-coriander-top-sirloin-roast|10 below.
+  (
+    '0358-classic-spaghetti-and-meatballs-for-a-crowd.yaml',
+    21,
+    '9.02 from step 4: 1½ teaspoons (no amount on the line)',
+  ),
+  ('0220-fennel-coriander-top-sirloin-roast.yaml', 10, 'rule'),
   // The weigh under the salt part: "… and ground black pepper" at salt's
   // 1.22 g/mL, never pepper's.
   (_strata, 4, '6.01 from step 3: 1 teaspoon (no amount on the line)'),
@@ -231,7 +249,8 @@ void main() {
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
-    expect(matcherVersion, 119);
+    // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
+    expect(matcherVersion, 120);
   });
   group('v121 (M108: measured step salt)', skip: skipIfNoCorpus, () {
     arms();
@@ -584,21 +603,29 @@ void label() {
 /// pan-fried-chicken-cutlets|2 "Salt" (step 1's dip) stays the rule row and
 /// the dip's eggs keep M52's share (|1 53.35 g, the v120 row; counted, the
 /// salt diluted the coat's carbohydrate share: 50.33 g, run 1's replay).
+/// RE-PIN (Matcher v142, lane B4, 2026-12-11, the owner's ruling 4): |2
+/// counts the dip's teaspoon at the eggs' share, `discarded` with the dip's
+/// note — the salt never joins the dip's budget, so the eggs still keep
+/// 53.35 g (ENERGY unchanged). Was: the rule row; title was "chicken-
+/// katsu|2 stays the rule row; |1 eggs 53.35 g".
 void coatStation() {
-  test('chicken-katsu|2 stays the rule row; |1 eggs 53.35 g', () async {
-    const file = '0115-chicken-katsu-crispy-pan-fried-chicken-cutlets.yaml';
-    final (db, recipes) = await _computed([file]);
-    final r = recipes[file]!;
-    expect(
-      _rowOf(db, r, 2),
-      'null|Seasoning to taste — no measurable amount|confirmed|null|null|1.000000|null|null',
-    );
-    final eggs = d.rowOf(db, r, 1);
-    expect(
-      (eggs.fdcId, eggs.gramSource, eggs.grams?.toStringAsFixed(2)),
-      (748967, 'discarded', '53.35'),
-    );
-  });
+  test(
+    "chicken-katsu|2 counts the dip at the eggs' share; |1 eggs 53.35 g",
+    () async {
+      const file = '0115-chicken-katsu-crispy-pan-fried-chicken-cutlets.yaml';
+      final (db, recipes) = await _computed([file]);
+      final r = recipes[file]!;
+      expect(
+        _rowOf(db, r, 2),
+        '173468|Salt, table|auto|null|discarded|1.000000|3.21|discarded in cooking — only the dip on the food counted · approximation (dip: 1.17 g per g of the coat\'s carbohydrate — USDA FNDDS 2710785 "Breading or batter as ingredient in food": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip\'s excess not counted)',
+      );
+      final eggs = d.rowOf(db, r, 1);
+      expect(
+        (eggs.fdcId, eggs.gramSource, eggs.grams?.toStringAsFixed(2)),
+        (748967, 'discarded', '53.35'),
+      );
+    },
+  );
 }
 
 /// R12 (A5): ONE loop over every corpus recipe's own lines — the selector.
@@ -684,7 +711,35 @@ void property() {
       // brine and step 2's teaspoon a coat's, so no print is counted.
       // RE-PIN (v141 merge, 2026-12-11): lanes C and S together, measured on
       // the merged tree (lane C alone (275, 287); lane S alone (266, 296)).
-      expect((food.length, other), (274, 288));
+      // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): 4 more main
+      // lines measured — easier-roast-turkey-and-gravy|1 and
+      // italian-style-grilled-chicken|7 (A1: a salt mixture used whole),
+      // roast-rack-of-lamb-with-roasted-red-pepper-relish|1 (A3: the mix's
+      // part) and american-potato-salad-with-hard-cooked-eggs-and-sweet-
+      // pickles|2 (A2) — the lane's replay rows; the list diffed line by
+      // line on both trees (was (274, 288)).
+      // RE-PIN (v142 batch, 2026-12-11, lane P, the owner's rulings 2 and 3
+      // of that day): 7 more main lines measured — porchetta|4 (P1: the cut
+      // prints "2 equal pieces"), perfect-pan-seared-pork-tenderloin-
+      // steaks|1 (P2: 2 tenderloins × "halve each"), and the plain prints
+      // beside uncountable per-piece salt (P3): roast-chicken-with-warm-
+      // bread-salad|1, roast-whole-turkey-breast-with-gravy (0162)|1,
+      // simple-grill-roasted-turkey|1, pollo-en-pepitoria|1, pommes-anna|3
+      // — the lane's 7 moved rows; the list diffed line by line on both
+      // trees (was (274, 288)).
+      // RE-PIN (Matcher v142, lane B, 2026-12-11): 9 more main lines
+      // measured — B1's six orphan readers (chicken-pot-pie|6,
+      // roast-beef-tenderloin-with-caramelized-onion|9, potato-gnocchi|3,
+      // baked-manicotti|4, vegetable-lasagna|14, spaghetti-and-meatballs|15),
+      // B2's crowd|21 and B4's dips' salt lines (katsu|2, almond-crusted|1);
+      // the list diffed line by line on both trees (was (274, 288)).
+      // RE-PIN (Matcher v142 merge, 2026-12-11): lanes A, P, B and C
+      // together, measured on the merged tree — the 20 new lines are lane
+      // A's 4, lane P's 7 and lane B's 9, no other (the list dumped on the
+      // base and the merged tree and diffed line by line; lane A alone
+      // (278, 284), lane P alone (281, 281), lane B alone (283, 279), lane
+      // C alone (274, 288)).
+      expect((food.length, other), (294, 268));
       expect(
         sha256.convert(utf8.encode(food.join('\n'))).toString(),
         // RE-PIN (P9b batch, v131): the list's hash with the 36 (was
@@ -733,7 +788,35 @@ void property() {
         // RE-PIN (v141 merge, 2026-12-11): lanes C and S together — lane C's
         // 8 lines in, lane S's one line out; measured on the merged tree
         // (lane C alone 31c12091…; lane S alone 1fa10e9b…).
-        '8705e9174082884387ccb9f156a721ce9adcc1303fbec5847d6ce276a9e0d615',
+        // RE-PIN (v142 lane A, 2026-12-11, ruling 1): the 4 new lines and
+        // barbecued-baby-back-ribs|0 4.51 → 2.25 (the rub's 6 of 12
+        // teaspoons); the list diffed line by line on both trees, nothing
+        // else (was 8705e917…, measured again on the base tree).
+        // RE-PIN (v142 batch, 2026-12-11, lane P): the 7 new lines, no other
+        // line moves; the list diffed line by line on both trees (was
+        // 8705e917…).
+        // RE-PIN (Matcher v142, lane B, 2026-12-11): the 9 new lines and
+        // B3's two whose grams and basis move — horseradish-crusted-beef-
+        // tenderloin|1 9.00 → 9.75 ("from steps 1, 2: 1 tablespoon + ¼
+        // teaspoon") and vegan-baja-style-cauliflower-tacos|5 1.50 → 7.52
+        // ("from steps 1, 2: ¼ teaspoon + 1 teaspoon"), each losing its "not
+        // counted" clause; the list diffed line by line on both trees,
+        // nothing else (was 8705e917…).
+        // RE-PIN (v142 batch, 2026-12-11, lane C1): one line moves —
+        // pasta-with-pesto-potatoes-and-green-beans|3 "3.01 from step 4: ½
+        // teaspoon … not counted: 1 tablespoon + ¼ teaspoon …" → "4.89 from
+        // steps 2, 4: 1 tablespoon + ½ teaspoon … not counted: ¼ teaspoon
+        // …"; the list diffed line by line on both trees, nothing else (was
+        // 8705e917…).
+        // RE-PIN (Matcher v142 merge, 2026-12-11): the four lanes together,
+        // measured on the merged tree — the 20 new lines (A 4, P 7, B 9) and
+        // the four whose grams and basis move (A: barbecued-baby-back-
+        // ribs|0; B3: horseradish-crusted-beef-tenderloin|1 and vegan-baja-
+        // style-cauliflower-tacos|5; C1: pasta-with-pesto-potatoes-and-
+        // green-beans|3); the list diffed line by line against the base
+        // tree's (8705e917…), nothing else (lane A alone 90174d5c…, P alone
+        // 2eb78da7…, B alone 8d26d739…, C alone c601a7ae…).
+        '77396594458686a3dcf0538c3f091aa82e94476072471778ac2c04c14fd67084',
       );
     },
     timeout: const Timeout(Duration(minutes: 3)),
@@ -781,6 +864,10 @@ String _fill(String sentence) => List.filled(
 /// TRUE's compute and GET and QUIET's GET — every path that asks a salt
 /// line's or print's medium past the drained-away arm; QUIET's compute
 /// unchanged; no other family moves.
+/// RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): +
+/// memo:seasoningMixes 1 (the seasoning mixes the steps make and name, once
+/// per index) on TRUE's compute and GET — a salt line's step prints ask
+/// whether they portion a mix; QUIET unchanged (no print); measured.
 void caps() {
   group('RULE C, measured step salt at the caps', skip: skipIfNoCorpus, () {
     for (final (shape, sentence, row, compute, get) in [
@@ -788,8 +875,8 @@ void caps() {
         'TRUE',
         'Stir in ½ teaspoon salt. ',
         '173468 auto 144318.78',
-        '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
-        '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:scrapedOff":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
+        '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:seasoningMixes":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
+        '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
       ),
       (
         'QUIET',
@@ -982,9 +1069,19 @@ void synthesized() {
         // 'draining' names a line head S names (shrimp), so that recipe
         // carries a shrimp line as the corpus's does (was 'Table salt'
         // alone).
+        // RE-PIN (Matcher v142, lane B3, 2026-12-11): (c) drops a coat
+        // station's salt only where the recipe HOLDS a coat (`_holdsCoat`:
+        // a line other than a seasoning salt line read as `coating`) — the
+        // three coat gates carry a held dredge line, "for dredging" (read as
+        // a coat by its own words, `_forDredging`), so each station sentence
+        // still decides (was 'Table salt' alone, which now counts: a coat no
+        // line holds is eaten whole — measured, '3.01 from step 1: ½
+        // teaspoon (no amount on the line)').
         final r = _syn([
           'Table salt',
           if (gate.startsWith('draining')) '1 pound shrimp',
+          if (const {'dredge', 'coat both sides', 'bread'}.contains(gate))
+            '½ cup all-purpose flour, for dredging',
         ], steps);
         expect(_reading(r, 0, (await _fx.food(173468))!), want);
         if (gate == 'chicken') {

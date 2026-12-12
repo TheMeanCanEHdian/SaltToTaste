@@ -856,7 +856,8 @@ void main() {
         // RE-PIN (M86 batch, v90, 958: the Sauce Base's 2685580 tomato paste
         // (its batch 428.23 → 425.67, the parent reads ½)): was 105.24.
         // RE-PIN (M105 batch, v118): restaurant-style-herb-sauce-for-pan-seared-steaks's Sauce Base section |12 "5 teaspoons unflavored gelatin" on 169599 at the corpus packet (0.7190 g/mL), 11.67 → 17.72 g (39.08 → 59.36 kcal): the whole section 1,456.70 → 1,462.80 g; per serving 104.92 → 107.46.
-        (_herbSauce, 0, 10, 10, 107.46),
+        // RE-PIN (v142 batch, 2026-12-11, lane C2): the Sauce Base's |4 "1 tablespoon vegetable oil" is the browning-fat plan's film on the strained 8 ounces of beef, 14.00 → 3.45 g: the whole section 1,462.80 → 1,452.20 g, 445.94 → 350.99 kcal (measured); per serving 107.46 → 95.59.
+        (_herbSauce, 0, 10, 10, 95.59),
       ]) {
         final recipe = r(file);
         final row = rowAt(recipe, position);

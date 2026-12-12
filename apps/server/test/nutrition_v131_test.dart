@@ -59,7 +59,8 @@ void main() {
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
-    expect(matcherVersion, 119);
+    // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
+    expect(matcherVersion, 120);
   });
   synthesized();
   group(
@@ -84,11 +85,15 @@ void main() {
 /// THE 36 (G1 on SNAPW2 = these fixtures): file, position, the stored
 /// grams (the kept prints' sum, unrounded), the basis (R2).
 const _moved = [
+  // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1 "Count the part
+  // used"): the rub's ¾ teaspoon counts at 6 of its 12 teaspoons, the part
+  // the steps put on the 2 racks, flagged [mixShareFlag] (measured; was
+  // 4.509961799999999 and the basis without the flag).
   (
     '0616-barbecued-baby-back-ribs.yaml',
     0,
-    4.509961799999999,
-    'from step 2: ¾ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food',
+    2.2549808999999995,
+    'from step 2: ¾ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food · approximate (¾ teaspoon counted at 6 of 12 teaspoons, the part of the seasoning mix the steps use)',
   ),
   (
     '0718-barley-salad-with-pomegranate-pistachios-and-feta.yaml',
@@ -364,7 +369,11 @@ const _moved = [
 /// Each of the 36 recipes on the fixtures: (status, matched, total) — the
 /// same on 8e86d7a — and the total grams on 8e86d7a, then on this tree.
 const _recs = [
-  ('complete', 11, 11, 1211.0, 1215.5),
+  // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): every rub line
+  // of the ribs at 6 of its 12 teaspoons — after 1200.2 measured; before =
+  // after less the salt row's 2.255 g, the other rub lines at the same share
+  // (was 1211.0, 1215.5).
+  ('complete', 11, 11, 1197.9, 1200.2),
   ('complete', 12, 12, 696.5, 699.5),
   ('complete', 10, 10, 2227.7, 2233.7),
   ('complete', 18, 18, 2581.4, 2588.9),
@@ -447,7 +456,7 @@ const _recs = [
 /// 173468) the row after a pick then a Confirm — and after a recompute —
 /// the grams after the pick alone, then (grams, source, hold note, basis);
 /// then the base's grams (8e86d7a).
-const _rule17 = [
+final _rule17 = [
   (
     '0129-indoor-pulled-chicken.yaml',
     5,
@@ -652,12 +661,17 @@ const _rule17 = [
         'no amount on the line — counted as 0 g',
         21.0465372,
       ),
+      // RE-PIN (v142 batch, 2026-12-11, lane C1): step 2's tablespoon
+      // counts at its kept share — 1¼ cups of 3 quarts (measured; was
+      // 3.0066412 both and 'from step 4: ½ teaspoon (no amount on the line)
+      // · not counted: 1 tablespoon + ¼ teaspoon the steps drain off or
+      // discard').
       (
-        3.0066412,
-        3.0066412,
+        4.885795047651634,
+        4.885795047651634,
         'density',
         null,
-        'from step 4: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon + ¼ teaspoon the steps drain off or discard',
+        'from steps 2, 4: 1 tablespoon + ½ teaspoon (no amount on the line) · not counted: ¼ teaspoon the steps drain off or discard · ${keptShareFlag('1 tablespoon', '1¼ cups', '3 quarts')}',
         21.0465372,
       ),
     ],
@@ -935,11 +949,16 @@ const _v121 = [
     1.5033206,
     'from steps 1, 2: ⅛ teaspoon + ⅛ teaspoon (no amount on the line)',
   ),
+  // RE-PIN (Matcher v142, lane B3, 2026-12-11): (c) drops a coat
+  // station's salt only where the recipe holds a coat — no line of this
+  // recipe is held as one, so step 2's teaspoon in the batter is counted
+  // (was 1.5033206, "from step 1: ¼ teaspoon … · not counted: 1 teaspoon
+  // the steps drain off or discard").
   (
     '1093-vegan-baja-style-cauliflower-tacos.yaml',
     5,
-    1.5033206,
-    'from step 1: ¼ teaspoon (no amount on the line) · not counted: 1 teaspoon the steps drain off or discard',
+    7.516603,
+    'from steps 1, 2: ¼ teaspoon + 1 teaspoon (no amount on the line)',
   ),
 ];
 
@@ -1063,9 +1082,10 @@ const _j = [
 /// pinto's step 2 "1½ teaspoons salt … pulse" in the food processor; the
 /// pesto's step 4 "½ teaspoon salt"; mujaddara's step 4 "1 teaspoon salt
 /// … until all liquid is absorbed").
+// RE-PIN (v142 batch, 2026-12-11, lane C1): the pesto moved to
+// [_keptGrams] (was 3.0066412 here).
 const _m1Grams = {
   '0315-pinto-beanbeet-burgers.yaml': 9.019923599999998,
-  '0336-pasta-with-pesto-potatoes-and-green-beans.yaml': 3.0066412,
   '0711-mujaddara-rice-and-lentils-with-crispy-onions.yaml': 6.0132824,
 };
 
@@ -1073,8 +1093,14 @@ const _m1Grams = {
 /// of [_rule17] the kept share measures — file → its grams on 173468
 /// (1132's step-2 1 tablespoon counted at 1 cup of 4 quarts: 14.7868 mL ×
 /// 1.22 g/mL × 236.588 / 3785.41).
+/// RE-PIN (v142 batch, 2026-12-11, lane C1, KNOWN-GAPS G16): the pesto's
+/// step-2 1 tablespoon, its step saying "(Do not discard water.)", counts
+/// at 1¼ cups of 3 quarts — the gemelli's drain reserves the water and the
+/// kept volume is printed at its use — beside step 4's ½ teaspoon
+/// (measured; was 3.0066412 in [_m1Grams]).
 const _keptGrams = {
   '1132-orecchiette-with-broccoli-rabe-and-sausage.yaml': 1.1274923085909803,
+  '0336-pasta-with-pesto-potatoes-and-green-beans.yaml': 4.885795047651634,
 };
 
 /// RE-PIN (v138 batch, 2026-12-09, M1): the prints (c)'s amount-keyed
@@ -1149,7 +1175,43 @@ const _ownMention = {
 // RE-PIN (v141 merge, 2026-12-11): lanes C and S together, measured on the
 // merged tree (lane C alone (600, 299, 301, 42, 9, 41, 30); lane S alone
 // (600, 290, 292, 41, 9, 42, 30)).
-const _census = (600, 298, 300, 41, 9, 42, 30);
+// RE-PIN (v142 lane A, 2026-12-11): four lines move from no reading to
+// measured and weighed — italian-style-grilled-chicken|7 and easier-roast-
+// turkey-and-gravy|1 (A1: a salt mixture used whole), roast-rack-of-lamb|1
+// (A3: the mix's part) and american-potato-salad|2 (A2: "the remaining
+// ingredients and salt") — the lane's replay rows (measured; was (600, 298,
+// 300, 41, 9, 42, 30)).
+// RE-PIN (v142 batch, 2026-12-11, lane P, the owner's rulings 2 and 3 of
+// that day): 7 more lines measured and weighed — the lane's 7 main rule
+// rows (porchetta|4, perfect-pan-seared-pork-tenderloin-steaks|1,
+// roast-chicken-with-warm-bread-salad|1, roast-whole-turkey-breast-with-
+// gravy (0162)|1, simple-grill-roasted-turkey|1, pollo-en-pepitoria|1,
+// pommes-anna|3), none with a clause; one more all-dropped —
+// julia-childs-stuffed-turkey-updated|2 now reads its one print not left
+// out per piece, step 3's ¾ cup brine, which is dropped (no corpus section
+// moves; the line lists diffed on both trees; was (600, 298, 300, 41, 9,
+// 42, 30)).
+// RE-PIN (Matcher v142, lane B, 2026-12-11): (600, 298, 300, 41, 9, 42,
+// 30) → measured +9 (B1's six orphan readers, B2's crowd|21, B4's katsu|2
+// and almond|1 — the two dips' lines were weighed but held before), weighed
+// +7 (B1's six, B2's one), clauses −1 (B3: horseradish|1 and vegan-baja|5
+// lose their "not counted"; B1: potato-gnocchi|3 gains one, its pot's
+// tablespoon) and medium prints +1 (that tablespoon, cooking water) — the
+// attribution read from the lane's readings and replay, the counters not
+// diffed line by line.
+// RE-PIN (v142 batch, 2026-12-11, lane C1): one medium print fewer — the
+// pesto's step-2 tablespoon (pasta-with-pesto-potatoes-and-green-beans|3)
+// now counts at its kept share ([_keptShares]) (measured; was (600, 298,
+// 300, 41, 9, 42, 30)).
+// RE-PIN (Matcher v142 merge, 2026-12-11): lanes A, P, B and C together,
+// measured on the merged tree — each counter's move is the sum of the
+// lanes' own: measured +20 (A 4, P 7, B 9), weighed +18 (A 4, P 7, B 7),
+// clauses −1 (B), all-dropped +1 (P: julia-childs-stuffed-turkey-
+// updated|2), medium prints +1 (B) −1 (C) (lane A alone (600, 302, 304,
+// 41, 9, 42, 30); P alone (600, 305, 307, 41, 9, 43, 30); B alone (600,
+// 307, 307, 40, 9, 42, 31); C alone (600, 298, 300, 41, 9, 42, 29); was
+// (600, 298, 300, 41, 9, 42, 30)).
+const _census = (600, 318, 318, 40, 9, 43, 30);
 
 /// RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): (c)'s
 /// cooking-water prints counted at a kept share or in full (measured).
@@ -1158,12 +1220,23 @@ const _census = (600, 298, 300, 41, 9, 42, 30);
 /// creamy-tomato-sauce|5, fusilli-with-ricotta-and-spinach|2, classic-
 /// shrimp-fra-diavolo|0, fettuccine-alfredo|2; M6: sunday-gravy|15), each
 /// at the part its steps keep (measured; was 35).
-const _keptShares = 41;
+/// RE-PIN (Matcher v142, lane B1, 2026-12-11): one more — the pasta pot of
+/// spaghetti-and-meatballs|15, the orphan reader B1 reads, its tablespoon at
+/// ½ cup of 4 quarts (the replay's 0.56 g; measured; was 41).
+/// RE-PIN (v142 batch, 2026-12-11, lane C1): one more — the pesto's step-2
+/// tablespoon (pasta-with-pesto-potatoes-and-green-beans|3) (measured; was
+/// 41).
+/// RE-PIN (Matcher v142 merge, 2026-12-11): lanes B1 and C1 together, each
+/// one more — spaghetti-and-meatballs|15's pot and the pesto's step-2
+/// tablespoon (measured on the merged tree; each lane alone 42; was 41).
+const _keptShares = 43;
 
 /// The 36 recipes' kcal a serving on these fixtures — the same on 8e86d7a
 /// (measured).
 const _kcal = [
-  684.48,
+  // RE-PIN (v142 lane A, 2026-12-11, ruling 1): every rub line of the ribs
+  // at 6 of 12 teaspoons (measured; was 684.48).
+  674.01,
   362.09,
   800.48,
   599.86,
@@ -1247,10 +1320,13 @@ const _queue = (11, 11, 1, 6);
 // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4): +
 // memo:soakSentences 1 (the salted-soak sentences, once per index) on the
 // compute and the GET; no other family moves.
+// RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): +
+// memo:seasoningMixes 1 (the seasoning mixes the steps make and name, once
+// per index) on the compute and the GET; no other family moves (measured).
 const _capCompute =
-    '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:says":2,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
+    '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:says":2,"memo:seasoningMixes":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
 const _capGet =
-    '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:says":2,"memo:scrapedOff":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
+    '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:says":2,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
 const _capRow = '173468 auto 396.8766';
 
 Future<(SaltDatabase, Recipe)> _computed(String file) async {
@@ -1290,7 +1366,11 @@ const _clause = ' · not counted: ';
   final head = basis.split(' (no amount on the line)').first;
   final kept = head.substring(head.indexOf(': ') + 2).split(' + ');
   final clauses = <(List<String>, String)>[];
-  for (final c in basis.split(_clause).skip(1)) {
+  // RE-PIN (v142 lane A, 2026-12-11): a mix's share flag follows the
+  // clauses (ribs|0, [mixShareFlag]); [_shareIn] reads it (was the whole
+  // basis split).
+  final clauseText = basis.split(' · approximate (').first;
+  for (final c in clauseText.split(_clause).skip(1)) {
     final tail = c.endsWith(_leftOut) ? _leftOut : _drained;
     expect(c.endsWith(tail), isTrue, reason: c);
     clauses.add((
@@ -1353,7 +1433,11 @@ double _shareIn(String basis, String print) {
   ).firstMatch(basis);
   if (m == null) return 1;
   double ml(String v) => volumeMlOf(parseIngredientLine('$v water').amounts)!;
-  final share = ml(m[1]!) / ml(m[2]!);
+  // RE-PIN (v142 lane A, 2026-12-11): a seasoning mix's share names its
+  // unit once — "counted at 6 of 12 teaspoons" ([mixShareFlag]).
+  final unit = m[2]!.split(' ').last;
+  final used = RegExp('[a-z]').hasMatch(m[1]!) ? m[1]! : '${m[1]} $unit';
+  final share = ml(used) / ml(m[2]!);
   return share < 1 ? share : 1;
 }
 
@@ -1541,7 +1625,8 @@ const _unmeasured = 'no amount on the line — counted as 0 g';
 /// un-skip is the compute's row on the key's decision — 0 g `unmeasured` on
 /// a one-food key (its decision is the pick), no grams on a [twoFood] key
 /// (no decision: the line's own pick; the next compute re-matches it —
-/// [classTable]).
+/// [classTable]; since v142, 2026-12-11, the un-skip runs that compute
+/// itself, and [classTable] reads the start cell right after it).
 // RE-PIN (v140 batch, 2026-12-11, lane K): a record's weight of the kept
 // prints is [_keptOn]'s (each print at its kept share) — was [_weight] of
 // the kept teaspoons, which the share and a kept tablespoon print outgrow.
@@ -2140,7 +2225,9 @@ void leftAlone() {
 /// skipped (`Q2: today's pick`), else its start status; the recompute
 /// moves nothing — RE-PIN (Run 095 U21): but an un-skipped `auto` row on a
 /// record that is no salt on a two-food seasoning key, which it re-matches
-/// to the start cell (no decision holds the pick there). The table is checked against an independent walk of the
+/// to the start cell (no decision holds the pick there) — since v142
+/// (2026-12-11, lane D1) the un-skip itself re-matches it, so the
+/// recompute moves nothing there either. The table is checked against an independent walk of the
 /// shipped API on the replayed snapshot by kit/class_table.py (the batch's
 /// fix.md: 0 differing).
 void classTable() {
@@ -2223,18 +2310,26 @@ void classTable() {
               ...body,
             });
             cell = _step(cell, body, line, b0, twoFood: twoFood);
+            // RE-PIN (Run 095 U21): on a two-food seasoning key ("salt and
+            // pepper": the key holds " and ") a pick of a record that is no
+            // salt is the line's own — no decision — so an un-skip's `auto`
+            // row on it is the engine's again and the recompute re-matches the
+            // line: the start cell (pick748608-skip-unskip; measured on
+            // 0616|0 and 0345|0). On a one-food key the decision carries it.
+            // RE-PIN (v142, 2026-12-11, lane D1): the un-skip ITSELF runs
+            // the compute (its `auto` row on the pick weighs nothing: no
+            // grams), so the start cell is read right after the un-skip —
+            // was: the un-skip left the pick with no grams (the recipe
+            // `partial`) and only the RECOMPUTE below re-matched the line.
+            if (body['skipped'] == false &&
+                cell.status == 'auto' &&
+                !_isSalt(cell.fdcId) &&
+                twoFood) {
+              cell = first;
+            }
             await reads('$name #${i + 1} $body');
           }
           await matchAndCompute(db, _fx, r);
-          // RE-PIN (Run 095 U21): on a two-food seasoning key ("salt and
-          // pepper": the key holds " and ") a pick of a record that is no
-          // salt is the line's own — no decision — so an un-skip's `auto`
-          // row on it is the engine's again and the recompute re-matches the
-          // line: the start cell (pick748608-skip-unskip; measured on
-          // 0616|0 and 0345|0). On a one-food key the decision carries it.
-          if (cell.status == 'auto' && !_isSalt(cell.fdcId) && twoFood) {
-            cell = first;
-          }
           await reads('$name RECOMPUTE');
         }
       },

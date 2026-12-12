@@ -313,10 +313,16 @@ void main() {
         '2 reordered', () async {
       reorder(crust, 1, 2);
       // At scope time only the crust is stale (its hash); its parents still
-      // hold its OLD computed_at and read fresh — the append brings them.
+      // hold its OLD computed_at — the append brings them. RE-PIN (v142,
+      // 2026-12-11, lane D2 — KNOWN-GAPS v132): they read stale at once
+      // (`inputs`, their child's own stamp read as a section's) — was:
+      // fresh. The crust's one stored stamp hashes its lines IN ORDER, so a
+      // reorder that moves no figure cannot be told from an edit that does
+      // without a second stored stamp (no migration in v142; stated in
+      // docs/KNOWN-GAPS.md).
       expect(fresh(crust), isFalse);
       for (final parent in parents) {
-        expect(fresh(parent), isTrue, reason: parent.slug);
+        expect(fresh(parent), isFalse, reason: parent.slug);
       }
       expect(bulkScopeIds(db, BulkScope.stale), [
         crust.id,

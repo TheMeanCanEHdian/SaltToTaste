@@ -194,7 +194,8 @@ void main() {
       // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
       // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
       // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
-      expect(matcherVersion, 119);
+      // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
+      expect(matcherVersion, 120);
     },
   );
 
@@ -621,6 +622,8 @@ const Map<String, Map<String, int>> _capCounts = {
     // index (`_rinsedCureLines`, asked by every line no shipped reader gives
     // a medium); no other family moves.
     'memo:rinsedCureLines': 1,
+    // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): + memo:seasoningMixes, once per index (measured).
+    'memo:seasoningMixes': 1,
     'indexes': 1,
     'memo:skinSentences': 1,
     // RE-PIN (v98, Run 071/072 P8): + `skinDiscarded`'s scans of the
@@ -660,6 +663,8 @@ const Map<String, Map<String, int>> _capCounts = {
     // scraped-off flag's memos, once per index (`_rinsedCureLines`,
     // `_scrapedOffLines`); no other family moves.
     'memo:rinsedCureLines': 1,
+    // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): + memo:seasoningMixes, once per index (measured).
+    'memo:seasoningMixes': 1,
     'memo:scrapedOff': 1,
     // RE-PIN (fix101 batch, v101, U1): + the GET offer's as-picked
     // read (`pickedMoveSource` → `_carriedIdOf`), once per line text and
@@ -721,6 +726,8 @@ const Map<String, Map<String, int>> _capCounts = {
     // index (`_rinsedCureLines`, asked by every line no shipped reader gives
     // a medium); no other family moves.
     'memo:rinsedCureLines': 1,
+    // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): + memo:seasoningMixes, once per index (measured).
+    'memo:seasoningMixes': 1,
     'indexes': 1,
     'memo:skinSentences': 1,
     // RE-PIN (v98, Run 071/072 P8): + `skinDiscarded`'s scans of the
@@ -760,6 +767,8 @@ const Map<String, Map<String, int>> _capCounts = {
     // scraped-off flag's memos, once per index (`_rinsedCureLines`,
     // `_scrapedOffLines`); no other family moves.
     'memo:rinsedCureLines': 1,
+    // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): + memo:seasoningMixes, once per index (measured).
+    'memo:seasoningMixes': 1,
     'memo:scrapedOff': 1,
     // RE-PIN (fix101 batch, v101, U1): + the GET offer's as-picked
     // read (`pickedMoveSource` → `_carriedIdOf`), once per line text and

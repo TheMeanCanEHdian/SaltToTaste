@@ -1112,7 +1112,13 @@ library child (v41) is not read so: its own page goes stale and offers
 Recompute, whose new stamp then stales its parents (`child_stamp`) (since
 v138, 2026-12-09: that Recompute re-reads its parents in the same job, so a
 parent stale only on the child's stamp ends fresh; one stale on its own
-inputs stays stale — see "Matcher v138"). Migration 013 stamps each existing
+inputs stays stale — see "Matcher v138") (since v142, 2026-12-11: a library
+child IS read so — its own stamp, as a section's: a save, rescan or import
+of it stales its readers at once, the save's card sync clearing their kcal,
+and a reader's Recompute computes the child first, then re-reads the
+child's other readers; a reorder of the child's lines or a typo in its
+steps stales them too, as it stales the child — its one stored stamp cannot
+tell an edit that moves no figure). Migration 013 stamps each existing
 computation with its recipe's layout sequence (0 for a recipe never laid
 out — every recipe computed before migration 012), and at every boot (v24,
 Run 054 H4) each recipe with a stamp or match rows and no layout is seeded
@@ -1197,7 +1203,9 @@ job re-reads the
 recipes reading what it computed — the recipes using this one WHOLE ("1
 recipe All-Butter Double-Crust Pie Dough") and those reading a section the
 job computed first — as a person's decision does (R132,
-`recomputeParentsOf`): their rows on it re-derived, their totals
+`recomputeParentsOf`) (since v142, 2026-12-11: the job also computes first each library recipe its rows read
+whole that is not fresh, and then re-reads that recipe's other readers —
+the GET's stale note): their rows on it re-derived, their totals
 recomputed, one level, no request, never the job's own recipe. A reader
 stale on its own inputs stays stale with no card figure. Before, its
 Recompute left them stale with no card kcal until their own compute. A job
@@ -2535,7 +2543,14 @@ serving-basis change recomputes nothing: arithmetic over the stored
 totals). A PLAIN recompute — a PUT, an apply-to-all target — whose totals
 would meet ITS OWN line's food (or that food's nutrient record) no cache
 holds resolves it first — at most two requests through the request's
-one-per-food memo, the first GLOBAL failure stopping them (v29, Run 059
+one-per-food memo (since v142, 2026-12-11: except the one PUT that runs a
+whole compute, the un-skip FDC could serve that leaves an `auto` row on a food, at
+confidence 1 or more, with no grams (a person's pick that cannot weigh the
+line, or an engine row of that shape: 30 in the library) — it asks what one compute pass of the recipe asks (a Recompute also
+computes a stale section or library child first), through the same memo:
+none when the recipe's searches and records are cached, as on the library,
+0 requests on each of the 36 the lane measured: 6 picks and those 30 engine
+rows), the first GLOBAL failure stopping them (v29, Run 059
 S13: v28 resolved every uncached food the recipe's rows read, one request
 each — 400 sequential requests for one PUT on a recipe of 400 underived
 rows, never stopping on an outage; v27 made none). Every OTHER food no
@@ -5650,6 +5665,364 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v142 (2026-12-12; the wrong-number lines of docs/KNOWN-GAPS.md,
+measured and then built in five lanes — the owner's five rulings of 2026-12-11
+and the nine fixes that needed none — A: a seasoning mix the steps make; P:
+salt printed per piece; B: salt no line read; C: a kept pot, a strained
+browned meat, a thick slice of bread; D: the un-skip and the recipe that uses
+a changed sub-recipe. matcherVersion 119 → 120: 35 stored rows and 27 labels
+move — sodium rises on 24 labels, falls on 1 (barbecued-baby-back-ribs, by
+ruling) and stays on 2; energy moves on 5 — and every label reads stale at the
+deploy; three new basis notes — two in the wordings the owner saw, the third
+(a repeated step's) in the same shape and shown to the owner with the gate's
+report; no app file, no migration, no USDA request, no salt_shared lib file,
+no contract golden, no new package; NOT deployed).** THE TRIAGE
+(wf_3b78ba32-589, the evening of 2026-12-11): the 29 lines of
+docs/KNOWN-GAPS.md section 1 whose effect was a silent wrong number or a loud
+failure, in five clusters, each measured by a triager on a copy of the library
+and then by a skeptic told to refute it; nothing merged. It sorted them into
+fixes that need no ruling, questions for the owner, and lines to leave. THE
+RULINGS: the owner's dialog answers of 2026-12-11, five questions asked one at
+a time with the triage's figures. (1) a seasoning mix only partly used —
+"Count the part used": "Each line of the mix counts at the share the steps put
+on the food." (2) plain salt beside per-piece salt whose number is not printed
+— "Count the plain salt". (3) a count made by a cut — "Yes, count 4": "a
+line's printed count times a printed cut ("halve each", "cut each into 3
+pieces") is a printed number. An animal's anatomy (a bird's two breasts) stays
+not counted, as you ruled." (4) salt in a coat's egg dip — "The same share as
+the eggs": "No new figure and no new note". (5) a bread slice sized by its
+thickness — "The app's rustic slice, 50 g" (not the orchestrator's
+recommendation, which scaled a printed slice to 70.9 g): "No new note." The
+other rules below are the orchestrator's, under the standing authorization of
+2026-10-07. WHERE EACH RULE IS WRITTEN: notes dated "since v142, 2026-12-11"
+(the batch's date: the lanes wrote theirs that day; the gate and the text
+check added theirs on 2026-12-12 under the same date) stand beside the
+sentences of this file that the lanes, the gate and the text check found the
+batch makes untrue (search for "since v142"). Figures below are the gate's
+replay: `slug|line grams before → after (the label's sodium, mg a serving,
+before → after)`.
+
+- **A — a seasoning mix the steps make and name (A1, A2: no ruling; A3: ruling
+  1).** engine.dart `_seasoningMixesOf` reads a mix where a step MAKES it (the
+  last whisk, combine, process or blend sentence before its first naming, in
+  that step) and NAMES it "salt mixture" or "spice rub". It reads the mix
+  WHOLE (A1) wherever a sentence naming it says "remaining" or "remainder" and
+  neither reserves, serves nor passes, whatever the other sentences print.
+  Otherwise it reads it only from printed numbers — WHOLE where the printed
+  portions add up to the total, in PART (A3) where they are less — and not at
+  all (nothing changes) where a sentence naming it without "remaining" or
+  "remainder" prints no portion, reserves, serves or passes, or multiplies by
+  anything but one "each <piece>" whose number is printed (with one portion in
+  that sentence); where a "remaining" sentence that reserves, serves or passes
+  also prints a portion; where the used part or the total is not read from
+  printed numbers; or where the portions add up to more than the total. Every
+  later sentence that names a mix it reads is a portion of it or its rest,
+  never new salt: an amount-less salt line drops a salt print there, and such
+  a sentence no longer refuses the line (guard (ii) of `_stepAmountsAt`). A1 —
+  USED WHOLE: where a sentence that names the mix says "remaining" or
+  "remainder" and neither reserves, serves nor passes ("remaining salt mixture
+  into cavity"), or its printed portions add up to the whole, the amount-less
+  salt line counts the mix's making print once — a printed total; it never
+  multiplies by a bird's breasts (ruling 3 of v141 stands):
+  italian-style-grilled-chicken|7 0 → 9.02 g (182.77 → 1,056.76), "from step
+  3: 1½ teaspoons"; easier-roast-turkey-and-gravy|1 0 → 36.00 g (472.12 →
+  1,867.41), "from step 1: 4 tablespoons". A2 — "REMAINING … AND SALT": guard
+  (ii)'s "remaining" noun ends at " and ", so in "the remaining ingredients
+  and salt and pepper to taste" what remains is the ingredients:
+  american-potato-salad-with-hard-cooked-eggs-and-sweet-pickles|2 0 → 3.01 g
+  (312.35 → 603.68). A3 — THE OWNER'S RULING 1: a mix the steps put only part
+  of on the food — its printed portions ("<amount> (of) (the) <name>", × the
+  PRINTED number of pieces of its one "each <piece>") add up to less than its
+  total (the making sentence's printed volumes plus the volumes of the lines
+  it names, every item of its list one of them), and no sentence puts the rest
+  on the food — counts EVERY line of it at used ÷ total. The row says, on a
+  line with its own amount, "approximate (counted at 6 of 12 teaspoons, the
+  part of the seasoning mix the steps use)", and on a step-read salt line the
+  print leads: "approximate (2 tablespoons counted at 2 of 7 teaspoons, the
+  part of the seasoning mix the steps use)" (`mixShareFlag`). What the steps
+  reserve, serve or pass is not counted. One reader on every path
+  (`lineKeptShareOf` for a line with its amount, `_saltPrintFate` for a step
+  print): the engine row, a pick, a Confirm, a skip then an un-skip; the
+  matches GET fills no portion from such a line's amount.
+  barbecued-baby-back-ribs (1 tablespoon on each of the 2 racks its line
+  prints: 6 of the rub's 12 teaspoons; the other half is never used), eight
+  rows: barbecued-baby-back-ribs|0 4.51 → 2.25 g (the salt),
+  barbecued-baby-back-ribs|3 8.11 → 4.05 g, barbecued-baby-back-ribs|4 3.71 →
+  1.85 g, barbecued-baby-back-ribs|5 4.07 → 2.03 g, barbecued-baby-back-ribs|6
+  6.20 → 3.10 g, barbecued-baby-back-ribs|7 2.42 → 1.21 g,
+  barbecued-baby-back-ribs|8 0.74 → 0.37 g, barbecued-baby-back-ribs|9 0.90 →
+  0.45 g; the label's sodium 727.37 → 492.54 mg a serving — the answer the
+  owner chose said 509, the salt row's part alone; the other rub lines' own
+  sodium falls with them, as the ruling's words say — and its energy 684.48 →
+  674.01 kcal. roast-rack-of-lamb-with-roasted-red-pepper-relish (¾ teaspoon
+  on each of 2 racks and ½ teaspoon on the chops: 2 of the mix's 7 teaspoons;
+  the rest is passed at the table):
+  roast-rack-of-lamb-with-roasted-red-pepper-relish|1 0 → 5.14 g "from step 1:
+  2 tablespoons", roast-rack-of-lamb-with-roasted-red-pepper-relish|2 2.12 →
+  0.61 g (the cumin); line 9, the relish's salt "to taste", stays a 0 g rule
+  row — the ½ teaspoon of step 3 in its scope is a portion of line 1's mix,
+  counted there; sodium 185.42 → 683.10, energy 884.02 → 882.60. THE CLASS: of
+  the corpus's 89 step sentences that print an amount of a rub, mixture, mix
+  or seasoning (the lane's list), the rule fires in these four recipes; 13
+  rows on 5 labels with A2's.
+- **P — salt printed per piece (P1: no ruling; P2: ruling 3; P3: ruling 2).**
+  engine.dart `_saltPieceReadOf`, `_saltCutCount`, `_unprintedSaltFlag`. P1 —
+  A COUNT PRINTED IN THE CUT: the first sentence that cuts (it says halve, in
+  half, divide, or "into" before a single digit or one to four: "into 12
+  pieces" alone is no cut) and names the salted piece — where that sentence
+  itself prints "into <n> (up to three words) pieces" and the lines counting
+  the piece count 1 — prints n of it (porchetta's "Cut roast in half with
+  grain into 2 equal pieces." before "each roast with 2 teaspoons salt"):
+  porchetta|4 0 → 27.00 g (233.05 → 1,541.13), "2 teaspoons + 2 teaspoons × 2
+  + 1 tablespoon". P2 — THE OWNER'S RULING 3: where no line counts the salted
+  piece, no step up to the salt prints its count and exactly one sentence up
+  to the salt's cuts anything (as in P1): that sentence, where it cuts "each
+  <food>" ("halve each", "cut each … in half" = 2; "cut each … into <n>
+  pieces" = n) of a food its count lines print one count for, trims nothing
+  away (discard, trim, remove, reserve) and stands before the first naming of
+  the salted piece, makes count × parts pieces:
+  perfect-pan-seared-pork-tenderloin-steaks|1 0 → 6.00 g (117.93 → 699.30), "½
+  teaspoon × 4" (2 tenderloins, "Halve each tenderloin crosswise. Sprinkle
+  each steak with ½ teaspoon salt"). An animal's anatomy is no cut. P3 — THE
+  OWNER'S RULING 2: a sentence the reader refuses only for an "each" clause it
+  reads no count for (an implied or unclear count, two "each" or two salt
+  amounts in the clause, a cut that prints no count), or for a "repeat" with
+  no printed count, no longer refuses the whole line. It leaves out its own
+  per-piece prints — all of a repeat's; in an "each" sentence a print whose
+  part (between commas, semicolons, colons or parentheses) says "each" or
+  holds nothing past the salt (an item of a list that shares the "each") — and
+  the line counts its other prints, each with the fate the reader gives it,
+  and says "approximate (the salt printed for each piece is not counted: the
+  recipe does not print how many)" (`unprintedPieceSaltFlag`) or "approximate
+  (the salt of the repeated step is not counted: the recipe does not print how
+  many times)" (`unprintedRepeatSaltFlag`). A "portion", a "remaining" salt,
+  and such a sentence that also says "per" or "salt mixture" (a mix lane A
+  reads never reaches this guard) still refuse the whole line. The older
+  per-serving reader is unchanged and comes before them: in a recipe that
+  prints its servings, a sentence whose one multiplier is "each portion |
+  serving | bowl", which the pieces reader counts nothing for, counts each
+  salt print written "with (about) <amount>" after that phrase × the serves,
+  and refuses the whole line where a print is not so written. Five rows:
+  roast-chicken-with-warm-bread-salad|1 0 → 4.50 g (648.27 → 1,084.29);
+  roast-whole-turkey-breast-with-gravy|1 0 → 6.00 g (179.84 → 567.42) (recipe
+  0162 of that name); simple-grill-roasted-turkey|1 0 → 15.00 g (466.08 →
+  1,047.45);
+  pollo-en-pepitoria-spanish-braised-chicken-with-sherry-and-saffron|1 0 →
+  1.50 g (446.18 → 591.84); pommes-anna|3 0 → 3.01 g (6.34 → 200.56) (its two
+  printed layers; the layers of "Repeat … until no slices remain" are the ones
+  not counted). The per-piece salt itself still counts nothing (v141's ruling
+  stands: "Count it once" was not chosen there):
+  julia-childs-stuffed-turkey-updated|2 has no plain print the dish eats and
+  stays a 0 g rule row with no note. THE CLASS: 7 rows on 7 labels, no energy
+  figure. Of the 14 library lines guard (ii) refused before this batch (the
+  lane verifier's probe of every corpus recipe), these 7 and lane A's 4 are
+  read; the three left are julia's,
+  roast-rack-of-lamb-with-roasted-red-pepper-relish|9 and
+  roasted-brined-turkey|0 ("per gallon", a brine).
+- **B — salt no line read (B1, B2, B3: no ruling; B4: ruling 4).** B1 — A
+  PRINT IN A STEP OUTSIDE EVERY SCOPE, BESIDE A SALT LINE WITH AN AMOUNT: such
+  a print was read only when every salt line of the recipe had no amount
+  (v141). It is now read beside a salt line that carries an amount too, by the
+  one amount-less seasoning salt line whose group no step carries (engine.dart
+  `_saltOrphansOf`); a print there that is the amount line's — "of the salt",
+  "remaining … salt", or exactly the amount of an amount line whose group no
+  step carries either — is left to it. Six rows, each from a 0 g rule row:
+  chicken-pot-pie-with-savory-crumble-topping|6 0 → 1.50 g (714.32 → 811.43);
+  roast-beef-tenderloin-with-caramelized-onion-and-mushroom-stuffing|9 0 →
+  9.02 g (401.53 → 1,275.52);
+  potato-gnocchi-with-browned-butter-and-sage-sauce|3 0 → 6.01 g (168.89 →
+  751.55) (the pot's tablespoon named "not counted"); baked-manicotti|4 0 →
+  3.01 g (1,175.52 → 1,369.74); vegetable-lasagna|14 0 → 3.75 g (937.60 →
+  1,119.28); spaghetti-and-meatballs|15 0 → 0.56 g (911.75 → 966.37) (the
+  pot's tablespoon at its kept share, with v140's note). B2 — THE PASTA POT'S
+  OWN LINE IS NO OTHER SALT LINE: guard (i) refused an amount-less seasoning
+  salt line when another salt line shared its scope; a salt line with its own
+  amount whose medium is the drained cooking water no longer counts as one
+  (`_saltLinesOf`), and a print of exactly that line's amount stays the pot
+  line's (`_potSaltPrint`): classic-spaghetti-and-meatballs-for-a-crowd|21 0 →
+  9.02 g (1,547.79 → 1,839.11), step 4's 1½ teaspoons; its pot line |26 stays
+  0.45 g. Guard (i)'s three other library refusals stay (eggplant-parmesan|4,
+  fennel-coriander-top-sirloin-roast|10,
+  ricotta-calzones-with-sausage-and-broccoli-rabe|18 — the lane's list). B3 —
+  A COAT COUNTED WHOLE KEEPS ITS SALT: the coat-station arm dropped a salt
+  print whose step, from the salt on, names flour, crumbs, panko, bread or
+  cornflakes, where that step or a later one dredges, sheds the excess or
+  coats all (both) sides; it now drops it only where the recipe HOLDS a coat —
+  a line other than a seasoning salt line read as `coating` (`_holdsCoat`):
+  horseradish-crusted-beef-tenderloin|1 9.00 → 9.75 g (728.43 → 776.88) (the
+  panko crust's ¼ teaspoon); vegan-baja-style-cauliflower-tacos|5 1.50 → 7.52
+  g (562.27 → 1,144.92) (the coconut-milk batter's teaspoon). The salt of a
+  coat the plan holds stays out, as before (CP9 holds the coat; its station's
+  salt has not been asked — a line of docs/KNOWN-GAPS.md). B4 — THE OWNER'S
+  RULING 4: a seasoning salt line that is a part of a coat's egg or buttermilk
+  dip (`_dipsOf`) no longer stays a 0 g rule row. The plan's dip arm
+  (`_m52Plan`, `_dipSaltGrams`) counts the salt printed in the dip's mixing
+  sentence at the share the dip's other lines get — the salt never joins the
+  dip's budget, so the eggs do not move — and the line's other counted prints
+  in full. The row is `discarded` on the salt record with the dip's existing
+  note; the engine row, a Confirm, a pick, a skip then an un-skip and the
+  matches GET agree (a pick alone wrote 3.03 g on the katsu before).
+  chicken-katsu-crispy-pan-fried-chicken-cutlets|2 0 → 3.21 g (263.32 →
+  574.35) (its teaspoon at the eggs' 53.35 %, the lane's figure);
+  almond-crusted-chicken-with-wilted-spinach-salad|1 0 → 2.68 g (213.62 →
+  473.30) (the dip's ½ teaspoon at its eggs' 39.11 %, the lane's figure, plus
+  the salad's ¼ teaspoon whole — the answer the owner chose started this one
+  from 359, the label with the salad's ¼ teaspoon alone). chicken-francese|8
+  does not move: its one print is the held flour's. THE CLASS: 11 rows on 11
+  labels, no energy figure.
+- **C — a kept pot, a strained browned meat, a thick slice (C1, C2: no ruling;
+  C3: ruling 5).** C1 — "(DO NOT DISCARD WATER.)": a salted pot whose step,
+  from the salt's sentence on, says "do not discard (the) water" ends at the
+  next sentence that drains and reserves that water, not at the first drain of
+  any pot; and where that sentence's step prints no kept volume in the words
+  read before, the kept part is the first "<volume> (of the) reserved … water"
+  from it to its step's end (engine.dart `_keptShareAt`). The salt counts at
+  that part with v140's note: pasta-with-pesto-potatoes-and-green-beans|3 3.01
+  → 4.89 g (257.45 → 378.84) — step 2's 1 tablespoon at 1¼ cups of 3 quarts,
+  beside step 4's ½ teaspoon. smashed-potatoes|1 (its pot's volume is printed
+  nowhere) and spicy-pork-tacos-al-pastor|5 (ruled) stay. C2 — THE
+  BROWNING-FAT PLAN WHERE THE BROWNED MEAT IS STRAINED OUT: the ruled plan (in
+  a pot whose fat the steps skim, only the film the browned food keeps counts)
+  sized nothing where the browned meat is strained out and thrown away, so the
+  whole tablespoon of oil counted. Where no browned row is counted, the plan
+  now reads the heaviest browned row the steps discard, at its line's printed
+  weight (`_browningFatPlan`); grams a person types on that row no longer
+  resize the oil. restaurant-style-herb-sauce-for-pan-seared-steaks#Sauce
+  Base|4 14.00 → 3.45 g "1 tablespoon vegetable oil", with the existing
+  browning-fat note; the Sauce Base 445.94 → 350.99 kcal a batch, and
+  restaurant-style-herb-sauce-for-pan-seared-steaks, which uses half of it
+  (restaurant-style-herb-sauce-for-pan-seared-steaks|3 731.40 → 726.10 g),
+  107.46 → 95.59 kcal a serving. The 15 skimmed pots of the rule and
+  hearty-chicken-noodle-soup|0 do not move. A person's skip of a browned row
+  still moves the plan (docs/KNOWN-GAPS.md). C3 — THE OWNER'S RULING 5: a
+  rustic bread (grams.dart `_rusticBreadWords`: rustic, country, crusty,
+  artisan, peasant, sourdough, ciabatta, baguette, French, Italian) counted in
+  slices that the line prints "thick", with no weight, on a record that has a
+  "thick slice" portion (2707598's "large or thick slice", 43 g), takes the
+  app's rustic slice, 50 g, in place of that portion (grams.dart
+  `rusticThick`); no new note: hearty-tuscan-bean-stew|15 344.00 → 400.00 g
+  (471.83 → 490.52 kcal), "8 slice × 50 g each"; its sodium 477.18 → 508.68.
+  The ½-inch-thick slices of acquacotta-tuscan-white-bean-and-escarole-soup|16
+  and breakfast-strata-with-spinach-and-gruyere|0 keep their record's own 29 g
+  slice (SR 174913 has no "thick slice" portion); the owner was asked about
+  the 1¼-inch slices. THE CLASS: 4 rows on 4 labels.
+- **D — two person paths; no stored row moves (no ruling).** D1 — AN UN-SKIP
+  THAT LEAVES A PICKED FOOD WITH NO GRAMS IS THE COMPUTE'S ROW: a person picks
+  a food that cannot weigh the line (the row keeps no grams, the label reads
+  partial), skips the line, then un-skips it. Before, the row went back to
+  automatic on the picked food, still with no grams, until the next compute.
+  Now that un-skip — an `auto` row on a food, at confidence 1 or more, with no
+  grams, that FDC could serve — runs the recipe's compute inside the PUT
+  (nutrition_handlers.dart `applyMatchOverride`), so the row and the label are
+  the compute's at once; the same for a pepper pick on a "Salt and pepper"
+  line: its un-skip gives the line back to the compute (the salt, where its
+  steps print it; else the seasoning rule row). This one PUT asks what one
+  compute pass of the recipe asks — nothing when its searches and records are
+  cached (a Recompute also computes a stale section or library child first).
+  The lane's figures, on library copies, right after the un-skip:
+  crispy-thai-eggplant-salad|7 after a pick of 333281 reads 682.61 kcal a
+  serving, complete (669.20 partial before); broccoli-cheese-soup|6 after the
+  pepper pick reads 768.29 mg of sodium (379.85 before); 0 requests on each
+  un-skip measured. Typed grams and a picked food that weighs the line are
+  kept as before and run no compute; an un-skip FDC could not serve still
+  reads `underived`. THE GATE'S FIX: an FDC failure that stops that compute
+  (an outage, no key, a rejected key, the budget spent) is caught — the
+  un-skip is already written, so the PUT answers it and the label the compute
+  left stale (`interrupted`) waits for a Recompute (the lane's verifier found
+  the PUT answering 422 there after the write). D2 — A RECIPE THAT USES A
+  LIBRARY RECIPE WHOLE READS STALE WHEN THAT RECIPE CHANGES: a save, rescan or
+  import of a library sub-recipe stales the recipes that use it whole, at once
+  (engine.dart `staleSectionsReadBy` reads that child's stamp as it reads a
+  section's): their cards lose the kcal figure and their banner is the
+  existing "Ingredients changed since this was computed." Their own Recompute
+  computes the sub-recipe first, then re-reads the other recipes that use it
+  (bulk_job.dart `_runOne`). Before, they read fresh with the old figures and
+  their Recompute changed nothing. The lane's figures, on a library copy:
+  all-butter-double-crust-pie-dough saved with 2 tablespoons of sugar for 1,
+  then classic-apple-pie's Recompute, with no request — classic-apple-pie
+  556.21 → 562.18 kcal a serving, deep-dish-apple-pie 593.23 → 599.19,
+  blueberry-pie 559.41 → 565.38, sweet-cherry-pie 549.41 → 555.38. 14 library
+  recipes use 6 sub-recipes whole (the lane's count). The side effect, stated:
+  a save that moves no figure (a reorder of the sub-recipe's lines, a typo in
+  its steps) stales them too.
+- **THE GATE (the orchestrator's, on the five lanes merged).** One fix of its
+  own (the FDC failure inside the un-skip's compute, lane D above) with its
+  test. The bump re-pins four staleness hashes; with 119 on the merged tree
+  the four hash test files pass, so the lanes move none of them. The
+  cache-only replay, both orders, against the v141 reference: 35 rows — A's
+  13, P's 7, B's 11, C's 4 — and 27 labels (26 recipes and the Sauce Base
+  section); calls (0) and notes identical; 20 of the 35 rows had no grams
+  before; digest 768222.78 | 1881883.5 | 1342 → 768122.76 | 1882070.6 | 1342.
+  A serving's amounts that move over the 27 labels: calcium on 25, potassium
+  on 25, sodium on 25, magnesium on 19, iron on 10, energy on 5, fat on 5,
+  monounsaturated on 5, polyunsaturated on 5, vitamin_e on 5, vitamin_k on 5,
+  saturated on 4, carbs on 3, fiber on 3, folate_equivalent on 3, folate_food
+  on 3, niacin_b3 on 3, phosphorus on 3, protein on 3, sugars on 3,
+  riboflavin_b2 on 2, thiamin_b1 on 2, vitamin_a on 2, vitamin_b6 on 2,
+  vitamin_c on 2. Sodium a serving over the 24 labels where it rises: + 31.50
+  (hearty-tuscan-bean-stew) to + 1,395.29 mg (easier-roast-turkey-and-gravy).
+  The gate's table equals the merge agent's row for row. THE PERSON PATH on
+  every moved food row (34; the other 1 is the herb sauce's sub-recipe row),
+  each on a clone of a copy of the replay through the shipped write paths: a
+  pick of the row's own record, a Confirm, a recompute job, a skip, a pick
+  back and a second job — the stored grams, the GET's grams and basis and the
+  label's sodium and energy equal the auto row's at every step but the skip,
+  where the label's sodium or energy must fall: 0 divergent, 0 requests. Six
+  mutants of the orchestrator's own, each killed: a line of a partly used mix
+  counted whole (ruling 1), the per-piece prints counted once (ruling 2), a
+  halving cut making no pieces (ruling 3), the dip's salt counted in full
+  (ruling 4), the thick slice left on USDA's portion (ruling 5) — each by a
+  wrong value — and the FDC failure thrown out of the PUT again (the gate's
+  fix, by the thrown failure itself). THE SUITES, with the corpus, run whole
+  after the last change to a lib or test file: server 4,655 passed and 4
+  skipped, salt_shared 317 passed, app 777 passed (the local Flutter 3.50.1;
+  CI pins 3.44.3). The corpus-free load of the 57 changed or new server test
+  files passes (308 passed, 1,155 skipped); dart format changes none of the 63
+  changed Dart files and dart analyze reports no error and no warning. The
+  replay, the person path, the six mutants, the suites, the corpus-free load,
+  dart format and dart analyze were all run on the tree as committed. Each
+  lane was built by a fixer in a worktree of its own and refuted by a verifier
+  (wf_83d874d3-ffb: five lanes, then a merge agent and a merge verifier; 12
+  agents); six verifiers PASS, each with a replay and mutants of its own, the
+  merge verifier also with the matches GET of every row of all 1,342 labels
+  before and after (exactly the 35 rows differ); no defect on a real recipe.
+  Their notes are fixed here (the failure above, one code comment, sentences
+  of this file) or are lines of docs/KNOWN-GAPS.md. THE TEXT CHECK, three
+  rounds of read-only readers told to refute these texts and the gate's fix
+  before the commit (Opus 5.5): five readers, 38 findings (wf_6ab0f036-877);
+  four readers on the corrected texts, 17 (wf_56672c3a-113); three readers on
+  the second round's corrections, 14 (wf_f62d6f4c-ebc). None was a wrong
+  figure on a row: they were rules worded wider or narrower than the code,
+  attributions, older sentences of this file that lacked a dated note, two
+  docs/KNOWN-GAPS.md lines closed too early (both kept, reworded), five code
+  comments, and the gate's own test, which now pins the stopped compute's
+  `interrupted` mark. All were folded in before the gate's last run; the third
+  round's corrections were read by the orchestrator alone.
+- **STATED, NOT BUILT (each a line of docs/KNOWN-GAPS.md).** Salt printed per
+  piece of a bird, or in a repeated step, where the number is not printed,
+  counts nothing, and julia-childs-stuffed-turkey-updated|2 counts none at
+  all. A seasoning mix is read only under the names "salt mixture" and "spice
+  rub", and one the steps use only part of only where that part and its total
+  are printed. Salt printed in the flour or crumb station of a coat the plan
+  holds counts nothing (nine rule rows and
+  nut-crusted-chicken-breasts-with-lemon-and-thyme|1): not asked yet. A save
+  of a sub-recipe that moves no figure stales its readers; a sub-recipe a
+  stopped server or a failed pass left interrupted stales them while they keep
+  their card kcal. A person's skip of a browned row moves the browning-fat
+  plan. The thick rustic slice is read only on a record that has a "thick
+  slice" portion (2707598's "large or thick slice"), and the printed thickness
+  is not read. almond-crusted-chicken-with-wilted-spinach-salad|1's row keeps
+  the dip's existing wording for salt the salad mostly eats. Left by the
+  triage as they were, among others (the lines stay in section 1):
+  cherry-tomato-salad-with-feta-and-olives|2 (nothing printed lets a reader
+  count the salt its discarded tomato liquid takes), the kept share as a
+  floor, the marinade in full with the soak at none, and
+  spicy-pork-tacos-al-pastor|5 (each ruled), smashed-potatoes|1 (its pot's
+  volume is printed nowhere), drained jars with no printed drained weight,
+  simplified-cassoulet-with-pork-and-kielbasa's "plus <n> more" lines (waiting
+  for the ingredient-line rework), and the states that need an outage, a
+  server stopped inside a request or a restored old backup.
+
 **Matcher v141 (the salt line with no amount reads the salt's own words, and
 the owner's three rulings of 2026-12-11 — B: a salt line with its own amount
 in a pot the steps keep a part of counts that part and is no longer held; C:
@@ -5690,10 +6063,17 @@ arm, the six held lines).
   words (`_multipliesSalt`): "each" or "per" in a clause that prints a salt
   amount (clauses end at ";", ":" and parentheses; lane C below counts an
   "each" clause whose number of pieces is printed), "remaining" whose noun
-  names salt ("the remaining salt mixture"), or, whatever food it names,
+  names salt ("the remaining salt mixture"; since v142, 2026-12-11: the noun
+  ends at " and " — "the remaining ingredients and salt" is the
+  ingredients' — and a sentence naming a salt mixture or spice rub
+  that `_seasoningMixesOf` reads refuses nothing, Matcher v142 lane A), or, whatever food it names,
   "portion" or a "repeat" other than a "repeat with …" sentence that prints a
   salt amount of its own — that one is a plain print, read once
-  (esquites-mexican-corn-salad|4). The two older exceptions stand: a counted
+  (esquites-mexican-corn-salad|4). (since v142, 2026-12-11, lane P: an
+  "each" clause the pieces reader reads no count for, and an uncounted
+  "repeat", leave out only their own per-piece prints, unless the sentence also says
+  "per", "portion", "salt mixture" or a "remaining" salt (then the whole
+  line is refused, as before) — bullet C's note below.) The two older exceptions stand: a counted
   repeat refuses nothing, and "each portion | serving | bowl with <amount>"
   counts × the serves (an "each serving | bowl" clause is offered to lane C
   below first: where it can count the clause — one printed number of servings
@@ -5709,7 +6089,12 @@ arm, the six held lines).
   no amount and none of them has every step in scope; the reader is the
   recipe's only salt line (ground-beef-tacos|8: its group is "BEEF FILLING"
   and its step is labelled "FOR THE FILLING", so no step is in its scope), or,
-  with two or more, the single one whose labelled group no step carries. THE
+  with two or more, the single one whose labelled group no step carries
+  (since v142, 2026-12-11, lane B: also beside a salt line that carries its
+  own amount — then the reader is the single amount-less seasoning salt line
+  whose group no step carries, and a print there that is an amount line's is
+  not read: "of the salt", "remaining … salt", or exactly the amount of an
+  amount line whose group no step carries either; see Matcher v142, B1). THE
   COAT STATION stays: cornflakes count as a crumb and "shake" with up to two
   words before "excess" ("shake off the excess") as a coat's words, so
   chicken-fried-steaks|1 and crispy-pan-fried-pork-chops|5 remain 0 g rule
@@ -5777,7 +6162,13 @@ arm, the six held lines).
   sentence; a line count and a step count that disagree), a piece the steps
   make by a cut where no sentence prints "<n> <that piece>s", a "per" clause,
   two "each" in one clause, two salt amounts in the clause, and a "salt
-  mixture" portion (never new salt). THE CLASS (the gate's replay): 8 of the
+  mixture" portion (never new salt). (since v142, 2026-12-11, lane P: of these a "per" clause, and a "salt
+  mixture" portion of a mix `_seasoningMixesOf` does not read, refuse the
+  whole line as before; beside each of the others the line's plain prints
+  now count — unless the sentence also says
+  "portion" or a "remaining" salt, or is the per-serving reader's — and a
+  line's count × a printed cut is a printed number: the full rule is
+  "Matcher v142" P, and the note after "The ten that stay" below.) THE CLASS (the gate's replay): 8 of the
   18 library lines whose step prints salt for "each" piece or "per" unit (the
   measurement's count), each from a 0 g rule row: braised-brisket-with-pomegranate-cumin-and-cilantro|1 0 → 15.00 g (596.26 → 1,565.20); crispy-skinned-chicken-breasts-with-vinegar-pepper-pan-sauce|1 0 → 3.00 g (333.01 → 914.38); crispy-slow-roasted-pork-belly|1 0 → 22.50 g (337.28 → 1,427.34); french-style-pork-chops-with-apples-and-calvados|1 0 → 9.75 g (419.95 → 1,364.68); pan-seared-thick-cut-pork-chops|1 0 → 12.03 g (126.06 → 1,291.37); poached-fish-fillets-with-crispy-artichokes-and-sherry-tomato-vinaigrette|1 0 → 3.00 g (744.32 → 1,035.00); rosemary-focaccia|6 0 → 9.00 g (10.49 → 1,754.59); ultimate-charcoal-grilled-steaks|1 0 → 6.00 g (102.06 → 683.43). The focaccia's
   serving is one of its two loaves. The ten that stay:
@@ -5793,8 +6184,43 @@ arm, the six held lines).
   roast is cut "into 2 equal pieces" — a count of pieces, not of the salted
   "roast"); easier-roast-turkey-and-gravy|1 (refused before any count is read,
   for "remaining salt mixture" in the same sentence) and
-  roast-rack-of-lamb-with-roasted-red-pepper-relish|1 (a salt mixture);
-  roasted-brined-turkey|0 ("per gallon", a brine).
+  roast-rack-of-lamb-with-roasted-red-pepper-relish|1 (a salt mixture) (since
+  v142, 2026-12-11, Matcher v142 lane A: both read their mixture's making
+  print — the turkey's whole, 36.00 g, never × its breasts; the lamb's at 2
+  of 7 teaspoons, 5.14 g);
+  roasted-brined-turkey|0 ("per gallon", a brine). (since v142, 2026-12-11,
+  lane P: six of those ten now count — with lane A's two above, eight;
+  julia-childs-stuffed-turkey-updated|2 and roasted-brined-turkey|0 stay —
+  and pommes-anna|3 beside them. The first cut that names the piece counts the pieces that sentence prints
+  — porchetta's "Cut roast in half with grain into 2 equal
+  pieces." under a line of 1 roast is 2 roasts (`_saltPieceReadOf`), 0 →
+  27.00 g; and, the owner's ruling 3 of that day ("Yes, count 4"), a line's
+  printed count times a printed cut is a printed number — "Halve each
+  tenderloin crosswise" under "2 (1-pound) pork tenderloins" makes the 4
+  "each steak" (`_saltCutCount`: the one cut sentence up to the salt, "halve
+  each" / "cut each … in half" = 2 or "… into <n> pieces" = n, trimming
+  nothing away, the piece first named after it; a cut sentence says halve,
+  in half, divide, or "into" before a single digit or one to four), 0 → 6.00 g, "½ teaspoon ×
+  4". The owner's ruling 2 of that day ("Count the plain salt"): a sentence
+  refused for an "each" clause `_saltPiecesAt` reads no count for, or for an
+  uncounted "repeat", leaves out only its own per-piece prints — every print of the repeat, and
+  in an "each" sentence a print whose part (between commas, semicolons,
+  colons or parentheses) says "each" or holds nothing past the salt
+  (`_perPieceSaltPrint`) — and the line counts its
+  other prints, each with its own fate, flagged "approximate (the salt
+  printed for each piece is not counted: the recipe does not print how
+  many)" or, for the repeat, "approximate (the salt of the repeated step is
+  not counted: the recipe does not print how many times)"
+  (`_unprintedSaltFlag`); a "portion", a "remaining" salt, and such a sentence that also says
+  "per" or "salt mixture" (a mix lane A reads never reaches this guard)
+  still refuse the whole line, as does the older per-serving reader
+  where its "with" is missing ("Matcher v142" P3). Moved:
+  roast-chicken-with-warm-bread-salad|1 0 → 4.50 g, roast-whole-turkey-breast-with-gravy|1
+  (0162) 0 → 6.00 g, simple-grill-roasted-turkey|1 0 → 15.00 g,
+  pollo-en-pepitoria-spanish-braised-chicken-with-sherry-and-saffron|1 0 →
+  1.50 g and pommes-anna|3 0 → 3.01 g (its two printed layers);
+  julia-childs-stuffed-turkey-updated|2 prints no plain eaten salt and stays
+  the 0 g rule row, with no note.)
 - **S — a salted soak the food is lifted out of (ruling 4).** engine.dart
   `_soakedSalt`, read by `discardedMediumOf` for a salt line's own mention and
   — through the line as if it printed the amount (`_printedSaltMedium`) — for
@@ -5823,7 +6249,10 @@ arm, the six held lines).
   and rice wine, with no whisk, combine or dissolve); and 2 are
   grilled-chicken-fajitas|7's marinade prints (the next note). The last is an
   egg dip that is itself the coat, on a line that stays a 0 g rule row
-  (almond-crusted-chicken-with-wilted-spinach-salad|1).
+  (almond-crusted-chicken-with-wilted-spinach-salad|1) (since v142,
+  2026-12-11, the owner's ruling 4 of that day: that line counts the dip's ½
+  teaspoon at the share its eggs get and its salad's ¼ teaspoon in full, 2.68
+  g; see Matcher v142, B4).
 - **THE MARINADE NOTE ON A STEP PRINT (the gate's own fix).**
   grilled-chicken-fajitas|7 is one of lane M's rows: its "Salt and pepper"
   line now counts the two teaspoons step 1 puts into the marinade ("Whisk … 1
@@ -5893,17 +6322,28 @@ arm, the six held lines).
 - **STATED, NOT BUILT (each a line of docs/KNOWN-GAPS.md section 1).** An
   amount-less salt line the salt's own word still refuses ("remaining … salt
   mixture": italian-style-grilled-chicken|7,
-  roast-rack-of-lamb-with-roasted-red-pepper-relish|1 and |9) and the seven
+  roast-rack-of-lamb-with-roasted-red-pepper-relish|1 and |9 — since v142,
+  2026-12-11, Matcher v142 lane A: the chicken's mixture counts whole, 9.02
+  g; the lamb's |1 at 2 of 7 teaspoons; |9 stays 0 g, its ½ teaspoon a
+  portion of |1's mixture) and the seven
   "each" lines with no printed count count none of their salt, plain prints
-  included. A print in a step outside every scope is not read beside a salt
+  included. (since v142, 2026-12-11: six of the seven count — see C above;
+  julia-childs-stuffed-turkey-updated|2 counts none, having no plain print.) A print in a step outside every scope is not read beside a salt
   line that carries an amount, or where two salt lines have groups no step
   carries (vegetable-lasagna|14,
-  chicken-pot-pie-with-savory-crumble-topping|6).
+  chicken-pot-pie-with-savory-crumble-topping|6) (since v142, 2026-12-11,
+  lane B1: read beside a salt line that carries an amount — those two and
+  four more count; two amount-less seasoning lines with groups no step
+  carries still read nothing, a case no library recipe has).
   classic-spaghetti-and-meatballs-for-a-crowd|21 stays a rule row: its SAUCE
   group also holds the pasta pot's "2 tablespoons table salt" (|26), so guard
   (i) refuses it and the 1½ teaspoons its sauce step prints are counted by no
-  line. horseradish-crusted-beef-tenderloin|1 drops the ¼ teaspoon of its
-  panko crust as a coat station's. Three counted lines carry no note where a
+  line (since v142, 2026-12-11, lane B2: the pot's own line is no other salt
+  line for guard (i) — |21 counts the 1½ teaspoons, 9.02 g).
+  horseradish-crusted-beef-tenderloin|1 drops the ¼ teaspoon of its
+  panko crust as a coat station's (since v142, 2026-12-11, lane B3: a coat
+  station drops its salt only where the recipe holds a coat; the crust is
+  counted whole, so it keeps its ¼ teaspoon, 9.75 g). Three counted lines carry no note where a
   like line does: tabbouleh|1 (no dry-draw note),
   arroz-con-pollo-latin-style-chicken-and-rice|1 (no skin note) and
   grilled-potatoes-with-garlic-and-rosemary|3 (its strained oil's ½ teaspoon,
@@ -5964,7 +6404,11 @@ command) and "Matcher v121" (the `_lostSaltPrint` arms).
   looked for from the print's sentence — or, if later, from the start of the
   step of the first sentence at or after the print that drains, or that sets a
   liquid aside "for another use" or discards its remainder — to that step's
-  end. POT (`_saltPotOf`) is, in order: the water, broth or stock volumes the
+  end. (since v142, 2026-12-11, lane C1: where the print's step, from the
+  print on, says "do not discard (the) water", from the next sentence that
+  drains and reserves that water; and where that sentence's step prints no
+  kept volume, KEPT is the first "<volume> (of the) reserved (…) water"
+  from it to its step's end.) POT (`_saltPotOf`) is, in order: the water, broth or stock volumes the
   print's sentence prints plus the liquid lines it names outside a "the …
   water" or "the … liquid" phrase (a name two of the recipe's lines share: no
   pot, no share); else the last such volume printed earlier in its own step;
@@ -6043,7 +6487,12 @@ command) and "Matcher v121" (the `_lostSaltPrint` arms).
   it stays, 189.55), smashed-potatoes|1 (its pot is "cold water to cover by 1
   inch") and pasta-with-pesto-potatoes-and-green-beans|3 (the kept 1¼ cups is
   stated only where it is used, and the first drain after its salt is another
-  pot's); every share is a floor — the food that cooked in the liquid holds
+  pot's) (since v142, 2026-12-11: the pesto-potatoes row is built — a pot
+  whose step says "(do not discard (the) water)" ends at the next drain that
+  reserves its water, and where that drain's step prints no kept volume the
+  kept part is the first "<volume> (of the) reserved (…) water" from it to
+  its step's end: 3.01 → 4.89 g,
+  sodium 257.45 → 378.84 mg a serving); every share is a floor — the food that cooked in the liquid holds
   salt of its own; and a salt LINE that carries its own amount, in a pot the
   steps keep a stated part of, gets no share — it stays held for a person by
   the line-level medium, which no hunk touches (six of the library's 22 salt
@@ -6505,7 +6954,12 @@ note; B — `GET /healthz`, "Serving & deployment behavior", `POST
   with the re-read reverted every reader ends stale. STILL TRUE: only the
   compute route computes — a save, rescan or import of the child computes
   nothing, so its readers keep reading fresh with the old figures until the
-  child's Recompute or a sweep; a delete leaves them stale.
+  child's Recompute or a sweep; a delete leaves them stale. (Since v142,
+  2026-12-11: still only the compute route computes, but the readers no
+  longer read fresh — they read stale with no card kcal at once, and a
+  reader's own Recompute computes the child first: all-butter-double-crust-
+  pie-dough saved with 2 tablespoons of sugar, then classic-apple-pie's
+  Recompute, 0 requests: 562.18 / 599.19 / 565.38 / 555.38 kcal a serving.)
 - **B2 — `HEAD /` and `HEAD /healthz` answer.** Both were 405
   (`requireGet`): a proxy's health check or `curl -I` read the app as down.
   Both routes allow GET and HEAD (`requireMethods`): HEAD is 200 with GET's
@@ -7219,7 +7673,10 @@ briefs fix/f3/briefs/. This section cites symbols, never a line number.)**
   takes the "medium or regular" one; where the line prints `thick`, the "large
   or thick" one (FNDDS lists the smallest first, and the first was taken).
   hearty-tuscan-bean-stew|15 "8 slices country white bread, each 1¼ inches
-  thick" on 2707598: 192.00 → 344.00 g (8 × 43 g). 86 stored rows whose text
+  thick" on 2707598: 192.00 → 344.00 g (8 × 43 g) (since v142, 2026-12-11, the
+  owner's ruling 5: a rustic bread's slices the line prints thick take the
+  rustic slice instead, `_rusticBreadGrams`' 50 g — 400.00 g; the "large or
+  thick" arm now sizes no corpus row). 86 stored rows whose text
   holds "slice" ("sliced" lines among them) sit on records with two or more
   slice portions (the measure step); this one moves.
 - **U34 — a drained jar or can that prints its drained volume.** On a record
@@ -7374,7 +7831,10 @@ section cites symbols, never a line number.)**
   (v131's "H3 fails closed"; since v138, 2026-12-09: except a seasoning rule
   row that is a dip's part — two rows, the katsu's line 2 and
   almond-crusted-chicken-with-wilted-spinach-salad|1 — where a pick stores
-  the dip's share; the katsu's Confirm alone stores none, "Matcher v138" P); R4 the 243 amount-less 0 g `unmeasured` rows
+  the dip's share; the katsu's Confirm alone stores none, "Matcher v138" P) (since v142, 2026-12-11, the owner's ruling 4: neither is a
+  rule row any more — the engine counts the dip's salt at its eggs' share,
+  3.21 g and 2.68 g, and a Confirm or a pick of 173468 stores the same;
+  "Matcher v142" B4); R4 the 243 amount-less 0 g `unmeasured` rows
   stay no grams on a pick (the v26 contract; no contract golden moves); R5
   NO version bump, on the condition that PG1 ships before the single deploy
   (below); R6 the weigher's reach is the kosher / flake / coarse-sea-salt
@@ -7447,7 +7907,8 @@ section cites symbols, never a line number.)**
   pick stores none: pick ≠ Confirm there, STATED, R3; since v138,
   2026-12-09, the reverse on the two seasoning rule rows that are a dip's
   part: the pick stores the dip's share; the katsu's Confirm alone stores
-  none, the gate's probe), the un-skip's `auto`,
+  none, the gate's probe) (since v142, 2026-12-11, ruling 4: neither is a rule row; the
+  engine, a Confirm and a pick store the same share, "Matcher v142" B4), the un-skip's `auto`,
   every other verb.
 - **STATED.** (RB5) A pick of a WRONG record on a step-measured amount-less
   line now stores the engine's weighing on THAT record — 173468 "Salt, table"
@@ -8472,7 +8933,8 @@ This section cites symbols, never a line number.)**
   (`measuredStepSalt`) when at least one COUNTED print is kept (`p.times > 0` —
   the owner gate, below: a print a counted repeat leaves, `times` 0, is named
   "base left", never weighed, and measures nothing), no coat station or bowl
-  batter holds it (`_dipsOf`, `_batterInBowl`) and the LINE's own medium is
+  batter holds it (`_dipsOf`, `_batterInBowl`) (since v142, 2026-12-11, the
+  owner's ruling 4: the bowl batter alone — see Matcher v142, B4) and the LINE's own medium is
   null — asked of the salt it names and, since the owner gate (H3, below), of
   its whole item too, as the compute asks it; the whole-line `prints.every(…)`
   medium refusal is DELETED (it is (C1), per print, now); a line whose every
@@ -8511,7 +8973,7 @@ This section cites symbols, never a line number.)**
   the GET's `gram_basis` carry it — the eight brine rows byte-equal to the
   approved page's option-A "After" line and found verbatim in the page, the
   28 others v121's shipped shape):**
-  - barbecued-baby-back-ribs|0 (4.51 g, the approved page): `from step 2: ¾ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food`
+  - barbecued-baby-back-ribs|0 (4.51 g, the approved page): `from step 2: ¾ teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food` (since v142, 2026-12-11: 2.255 g, the same basis then the rub's share flag — Matcher v142 lane A)
   - barley-salad-with-pomegranate-pistachios-and-feta|1 (3.01 g): `from step 2: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon the steps drain off or discard`
   - best-roast-chicken-with-root-vegetables|1 (6.01 g, the approved page): `from step 7: 1 teaspoon (no amount on the line) · not counted: ½ cup the steps leave out of the food`
   - best-vegetarian-chili|0 (7.52 g): `from step 4: 1¼ teaspoons (no amount on the line) · not counted: 3 tablespoons the steps drain off or discard`
@@ -8565,7 +9027,9 @@ This section cites symbols, never a line number.)**
   (since v139, 2026-12-10: all twelve are counted — panzanella|2's ½
   teaspoon by (b''), 4.51 g); a coat
   station or a bowl batter (chicken-katsu-crispy-pan-fried-chicken-cutlets|2,
-  almond-crusted-chicken-with-wilted-spinach-salad|1); the line's own medium
+  almond-crusted-chicken-with-wilted-spinach-salad|1) (since v142, 2026-12-11, the owner's ruling 4: a bowl batter alone —
+  both named lines count their dip's salt at the eggs' share, 3.21 and
+  2.68 g; "Matcher v142" B4); the line's own medium
   (v121's synthesized "Table salt, for brining").
 - **WHAT STAYS:** `discardedMediumOf` and every medium answer (asked of the
   same synthetic `_printedSaltLine`, now once per amount (since v138, 2026-12-09: once
@@ -8582,7 +9046,9 @@ This section cites symbols, never a line number.)**
 - **THE STATED ROWS.** (R2) barbecued-baby-back-ribs|0 counts its rub print
   "¾ teaspoon" whole (4.51 g; the rub is partly used: its label 290.37 →
   727.37 mg sodium a serving, about 509 of it eaten) — a rub-share reader is
-  the YAML restructure's. (R4) pasta-alla-norcina|0 ("1⅛ teaspoons") and
+  the YAML restructure's (since v142, 2026-12-11, the owner's ruling 1
+  "Count the part used": every line of the rub counts at 6 of 12 teaspoons
+  — the salt 2.255 g, the label 492.54 mg; Matcher v142 lane A). (R4) pasta-alla-norcina|0 ("1⅛ teaspoons") and
   shepherds-pie|2 ("1 teaspoon") name an eaten print in their clause (lost
   by arm (a)); both strings are drawn on the approved page, section 4
   (since v138, 2026-12-09: R-A counts both prints; each clause now names only the
@@ -14065,7 +14531,10 @@ counts — never a line number.)**
   `_namesSalt`), guards (ii) and (iii) and the label scope as shipped
   (since v141, 2026-12-11: guard (i) counts another line only when its
   item IS a salt — `seasoningSaltOf`, so "garlic powder or celery salt" no
-  longer refuses; guard (ii) refuses only a sentence whose word multiplies
+  longer refuses (since v142, 2026-12-11, lane B2: nor does a salt line with its own
+  amount that goes into a pot of cooking water the steps drain (`_mediumAt`:
+  `cookingWater`) — the pasta pot's line, `_saltLinesOf`; a step print of exactly that line's amount is the pot's
+  and is not read, `_potSaltPrint`); guard (ii) refuses only a sentence whose word multiplies
   or partitions the SALT — "each"/"per" in a clause printing a salt amount,
   "remaining" whose noun names salt, "portion", a "repeat" other than a
   "repeat with …" printing its own salt amount (`_multipliesSalt`) (since
@@ -14077,7 +14546,14 @@ counts — never a line number.)**
   sentence at or before the salt, the two agreeing — or the sentence's
   printed total "(5 teaspoons salt total)" once, never × n on top; basis
   "½ teaspoon × 4"; an implied or unclear count, a "per", two "each" in a
-  clause and a "salt mixture" portion still refuse — `_saltPiecesAt`); guard
+  clause and a "salt mixture" portion still refuse — `_saltPiecesAt`; since
+  v142, 2026-12-11: a portion of a mix `_seasoningMixesOf` reads is dropped
+  before and refuses nothing) (since v142, 2026-12-11, lane P: the pieces the first cut naming the piece prints (where the lines counting
+  the piece count 1), or a line's count times a printed cut, are a printed
+  count, and an "each" clause it reads no count for or an uncounted "repeat" leaves
+  out only its own per-piece prints (unless the sentence also says "per",
+  "portion", "salt mixture" or a "remaining" salt), the line's others counted and flagged — the
+  rule is the Matcher v141 block's bullet C note); guard
   (iii) drops a print only for its own hedge — "up to" before it, "to
   taste" / "(if using)" right after its salt (`_hedgesSaltPrint`); and a
   print in a step no salt line has in scope is read by the one amount-less
@@ -14085,11 +14561,15 @@ counts — never a line number.)**
   line of the recipe that names salt is a seasoning salt line with no
   amount and none of them has every step in scope; the reader is the
   recipe's only salt line, or, with two or more, the single one whose
-  labelled group no step carries)).
+  labelled group no step carries; since v142, 2026-12-11, lane B1: also
+  beside a salt line that carries its own amount — see Matcher v142)).
   `measuredStepSalt` makes it a FOOD row on SR 173468 "Salt, table" (the one
   candidate `_tableSalt`, its detail cache-first: no search, calls 0) when the
   reading is not empty, at least one print is not lost (`_lostSaltPrint`), no
-  coat station M52 plans holds the line (`_dipsOf`, `_batterInBowl`), and
+  coat station M52 plans holds the line (`_dipsOf`, `_batterInBowl`) (since
+  v142, 2026-12-11, the owner's ruling 4: a batter left in the bowl alone —
+  a coat's egg or buttermilk dip no longer holds the line; the plan counts the salt
+  whisked into the dip at the dip's share, `_dipSaltGrams`), and
   `discardedMediumOf` finds no medium for the line nor for any print (asked of
   `_printedSaltLine`, the line as if it printed the step's amount). DATED NOTE
   (v131, 2026-11-24): the medium is asked per print since v131; a medium
@@ -14119,7 +14599,10 @@ counts — never a line number.)**
   "shake", not only "shaking" — "shake off the excess") or coats all (both)
   sides — a coat word
   alone is no station (the critic's narrowing: "Flip steaks to coat both sides
-  with marinade" is eaten); (d) S names chicken (thighs, breasts, leg
+  with marinade" is eaten) (since v142, 2026-12-11, lane B3: and only where the recipe
+  holds a coat — a line other than a seasoning salt line held `coating`,
+  `_holdsCoat`; a crust or batter counted whole keeps its salt, "Matcher
+  v142" B3); (d) S names chicken (thighs, breasts, leg
   quarters) and R or L discards the skin (since v140, 2026-12-11: no longer
   a drop — counted in full, flagged "approximate (the skin it seasons is
   discarded — how much salt goes with it is not written)"); (e') a sentence of R or L keeps a
@@ -14276,7 +14759,8 @@ counts — never a line number.)**
   its "to taste" sentence too, 4.51 g, and
   catalan-style-beef-stew-with-mushrooms|3 7.50 g;
   horseradish-crusted-beef-tenderloin|1 counts its tablespoon, 9.00 g, the
-  crumb's ¼ teaspoon still left out as a coat station's; six of the 22 held
+  crumb's ¼ teaspoon still left out as a coat station's (since v142,
+  2026-12-11, lane B3: counted — 9.75 g; no coat is held there); six of the 22 held
   salt rows count kept ÷ pot, unheld; on a seasoning salt line guard (ii)
   reads only the words listed under "Matcher v141" and guard (i) only a line
   whose item is a salt — light-macaroni-and-cheese|0 counts 3.01 g).
@@ -14344,9 +14828,12 @@ counts — never a line number.)**
   (cool-and-creamy-macaroni-salad|0, hand-rolled-meat-ravioli|16,
   sauteed-pork-cutlets-with-mustard-cider-sauce|0), the coat station
   (chicken-katsu-crispy-pan-fried-chicken-cutlets|2, and its eggs |1 keeping
-  53.35 g — ENERGY), guard (i) (light-macaroni-and-cheese|0; since v141,
+  53.35 g — ENERGY) (since v142, 2026-12-11, the owner's ruling 4: |2 counts
+  the dip's teaspoon at its eggs' share, 3.21 g `discarded`, and is re-pinned
+  to it; the eggs keep 53.35 g), guard (i) (light-macaroni-and-cheese|0; since v141,
   2026-12-11: that row counts 3.01 g and is re-pinned to it, and guard (i) is
-  pinned by classic-spaghetti-and-meatballs-for-a-crowd|21), the weigh under
+  pinned by classic-spaghetti-and-meatballs-for-a-crowd|21) (since v142, 2026-12-11, lane B2: |21 counts 9.02 g and is re-pinned to it;
+  guard (i) is pinned by fennel-coriander-top-sirloin-roast|10), the weigh under
   the salt part (breakfast-strata-with-spinach-and-gruyere|4 "… and ground
   black pepper" 6.01 g) and the kosher density (simple-pot-au-feu|1 9.00 g).
   R11: six moved rows computed in their whole recipe on the fixtures, every
@@ -15263,7 +15750,8 @@ never a line number.)**
   basis "· USDA portion"; else the fallback, the loaf's 454 g flagged
   "· approximate (ATK: a 1-pound loaf)" (`_loafLabel`; `grep -c _loafLabel
   grams.dart` → 3); the 50 g slice sizes no corpus row since v118 and is
-  not flagged. Figure: SR 174913 'slice' 29.0 g (a ½-inch slice; the
+  not flagged (since v142, 2026-12-11: it sizes hearty-tuscan-bean-stew|15,
+  the owner's ruling 5 — still not flagged). Figure: SR 174913 'slice' 29.0 g (a ½-inch slice; the
   corpus's ¾-inch rustic slice prints 51.0 g, its 1-inch country slice
   56.7 g).
 - **S8a — fresh ginger on its record's spoon; 6 g an inch.** Today:
@@ -15455,7 +15943,10 @@ never a line number.)**
   a number): STATED, not pinned; the leaf arm placed before the fine-cut
   arm is equivalent (the two sibling maps share no record).
 - **Stated limits ("Stays").** The 50 g slice still sizes a rustic slice
-  on a record printing no slice (no corpus row since v118), unflagged; the
+  on a record printing no slice (no corpus row since v118), unflagged (since
+  v142, 2026-12-11: also a rustic slice the line prints thick on a record
+  whose sized slices include a "large or thick" one — hearty-tuscan-bean-
+  stew|15, the owner's ruling 5); the
   slice's printed thickness is not read (a ¾-inch slice on 174913 reads
   29 g); the bruschetta's "per loaf" yield label is the owner's (a mockup
   first). Ground and crystallized ginger keep their keys; fresh ginger on
@@ -21623,7 +22114,11 @@ recipe holds per gram of the raw browned food, capped at the line.
 - **The plan (`_browningFatPlan`, merged into `_m52Plan`'s returns first —
   the C4 arm's own write wins on a row both name, the C4 exclusion).** The
   browned food = the recipe's heaviest counted meat row (`_meatRecords` +
-  lamb, veal, duck, game — pD d2_optc's set); each admitted engine row
+  lamb, veal, duck, game — pD d2_optc's set) (since v142, 2026-12-11: where
+  none counts, the heaviest browned row the steps strain out — its engine
+  row 0 g `discarded` — at its own printed line weight, the Sauce Base's 8
+  ounces of beef; a person's typed grams on such a row do not size the
+  plan); each admitted engine row
   (unheld, not below the gate, no medium but a printed part used: bulalo's
   ¼ cup, 2 × 1 tablespoon used) is weighed whole as the engine writes it and
   keeps min(whole, share × the browned raw grams ÷ its OWN lipid, 204 of the
@@ -23881,7 +24376,8 @@ sentence of the scope naming the head prints `repeat`, `each`, `per`,
 read); (iii) a print in a sentence printing `to taste`, `up to` or `if
 using` is dropped (a to-taste extra in ANOTHER sentence leaves the print a
 floor) (since v141, 2026-12-11: on a seasoning SALT line guard (i) is
-tripped only by another line whose item is a salt, guard (ii) refuses only
+tripped only by another line whose item is a salt (since v142, 2026-12-11: a pasta pot's salt line
+excepted — the Matcher v121 rule's note), guard (ii) refuses only
 for the salt's own multiplier, any "portion", or a "repeat" other than a
 "repeat with …" that prints its own salt amount, guard (iii) drops a print
 only for its own hedge, and a print in a step no salt line has in scope can
@@ -25648,7 +26144,9 @@ portion of another unit, and null on every portion of a line the engine
 holds as a discarded medium — its written amount is what is poured away
 (matcher v16) (since v141, 2026-12-11: also on a salt line counted at its
 kept share, `lineKeptShareOf` — no longer held, but its written amount is
-still the whole pot's). The app prefills a confirm's amount only when exactly
+still the whole pot's; since v142, 2026-12-11: and on a line of a seasoning
+mix counted at the part the steps use — its written amount is the whole
+mix's line). The app prefills a confirm's amount only when exactly
 one portion fills, and lists the rest for reference),
 `candidates_name_ingredient` (false when FDC's WHOLE cached answer — not
 just the candidates shown — holds no record naming the ingredient, or the
@@ -25990,7 +26488,11 @@ library; 56 recipes' sodium moved after the apply, 1 now). A salt record
 picked there decides and spreads as before (746775 from eggs-piperade|3:
 6.1 g on each line it reaches). An un-skip of such a line-local pick is
 `auto`, so the next compute re-matches the line (its pick is gone; the
-class-table walk of nutrition_v131_test.dart pins it). The newest decision
+class-table walk of nutrition_v131_test.dart pins it) (since v142,
+2026-12-11: the un-skip, where FDC could serve it, runs that compute itself — the line is the
+compute's again at once (the salt where its steps print it, else the
+seasoning rule row; before, the pepper with no grams until the next
+compute)). The newest decision
 wins.
 Ingredient keys are singular ("onion" and "onions" are one ingredient) and
 accent-folded — and a line naming the whole word `unbleached` keys
@@ -26268,7 +26770,14 @@ triage (`auto`), deliberately NOT `confirmed`, so a low-confidence match
 is not silently blessed; the row is what a compute writes, weighed and
 gated by the sub-recipe rule (a skipped rule row — a sub-recipe's, a
 seasoning's, water or equipment — is that `confirmed` rule row again, never
-an `auto` row on no food) — except a row whose grams a person typed
+an `auto` row on no food) (since v142, 2026-12-11: also where a person's
+food left the row `auto` with no grams — a pick of a food that cannot weigh
+the line, a line-local salt-and-pepper pick: that un-skip runs the recipe's
+compute in the PUT, so the row and label are the compute's at once, e.g.
+crispy-thai-eggplant-salad|7 after a pick of 333281, a skip and an
+un-skip: 170457 149 g, 682.61 kcal a serving, complete (was: 333281 with no
+grams, 669.20, partial, until the next compute); an un-skip FDC could not
+serve still reads `underived` and runs none) — except a row whose grams a person typed
 (`gram_source: override`), which comes back as a grams edit leaves an
 `auto` row: `overridden`, their grams, no hold, counted — never an `auto`
 row the next compute re-derives (matcher v18) — and before any gate: neither
@@ -26491,7 +27000,7 @@ promises them the same way ("`finishes`" above). A COMPUTE re-reads no
 reader (a bulk job computes children before parents; `matchAndCompute` alone
 leaves them stale — since v138, 2026-12-09: but the per-recipe compute JOB,
 a person's Recompute, re-reads the readers of the recipe and of each
-section it computed, its own recipe excepted: `POST …/nutrition/compute`),
+section (since v142, 2026-12-11: or library recipe used whole) it computed, its own recipe excepted: `POST …/nutrition/compute`),
 nor does a save, rescan or import of the child; one level
 (a reader's own readers are not re-read — no library recipe has one).
 Measured on a copy of the deployed library (1,342 labels; 6 recipes read whole

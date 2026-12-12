@@ -7046,6 +7046,8 @@ List<String> _keptSaltFlags(Recipe recipe, IngredientLine line) {
   return [
     ...out,
     ...{for (final k in kept) ?k.share},
+    // v142 lane P (ruling 2): the per-piece or repeated salt left out.
+    ..._stepReadOf(recipe, line).unprinted,
   ];
 }
 
@@ -7815,12 +7817,23 @@ bool _drainedWater(Recipe recipe, IngredientLine line) =>
 /// tables, its pot, its top-up, its flag, its memo). Null otherwise.
 /// [engineOutcome] counts it unheld, [m50FlagOf] flags it, [heldMediumLine]
 /// no longer holds it, and the matches GET fills no portion from its line
-/// amount (the poured-away whole).
+/// amount (the poured-away whole). (Since v142, 2026-12-11: also a line a
+/// seasoning mix is made of that the steps use only part of, no medium
+/// taking it — at that part, flagged [mixShareFlag]; [_lineMixShareOf].)
 ({double share, String flag})? lineKeptShareOf(
   Recipe recipe,
   IngredientLine line,
 ) {
   final normalized = normalizeItem(lineItemOf(line));
+  // v142 lane A (the owner's ruling 1 of 2026-12-11): a line a seasoning mix
+  // is made of, no medium taking it, counts at the part of the mix the
+  // steps use ([_lineMixShareOf]) — the same one reader on every path.
+  if (line.amounts.isNotEmpty) {
+    if (_lineMixShareOf(recipe, line) case final mix?
+        when discardedMediumOf(recipe, line, normalized) == null) {
+      return mix;
+    }
+  }
   final amount = _amountText(line);
   if (headNounOf(normalized) != 'salt' ||
       amount == null ||
@@ -8213,8 +8226,10 @@ String _ownSalt(String normalized) {
   // v141 (ruling 2 of 2026-12-11): a salt line whose whole amount goes into
   // cooking water the steps keep a stated part of counts that part, unheld
   // — before the `decided` arm, so the engine, a Confirm, a pick and a food
-  // decision read it alike ([lineKeptShareOf]).
-  if (medium == DiscardedMedium.cookingWater && share == null && plus == null) {
+  // decision read it alike ([lineKeptShareOf]); since v142 (ruling 1), a
+  // line no medium takes that a seasoning mix used in part is made of.
+  if (medium == null ||
+      medium == DiscardedMedium.cookingWater && share == null && plus == null) {
     if (lineKeptShareOf(recipe, line) case (share: final part, flag: _)) {
       return (
         grams: resolved == null ? null : resolved.grams * part,
@@ -9651,7 +9666,9 @@ final Expando<Map<String, Recipe>> _sections = Expando();
 /// v47 (F1), every section a PERSON's row of it picks
 /// ([pickedSectionKeysOf]). The library-wide set (the bulk sweep's order,
 /// stale scope and garbage collection) is the same two halves over the
-/// whole library (bulk_job's `bulkScope`).
+/// whole library (bulk_job's `bulkScope`). (Since v142, 2026-12-11, the
+/// per-recipe job also computes first each LIBRARY recipe its rows read
+/// whole, not fresh — `bulk_job.dart` `_runOne`; not in this set.)
 Set<String> sectionChildKeysOf(
   SaltDatabase db,
   Recipe recipe,
@@ -14790,21 +14807,35 @@ typedef _StepRead = ({
 });
 
 /// [stepAmountsOf]'s reads with their counts, once per position.
-List<_StepRead> _stepReadsOf(Recipe recipe, IngredientLine line) {
+List<_StepRead> _stepReadsOf(Recipe recipe, IngredientLine line) =>
+    _stepReadOf(recipe, line).reads;
+
+/// [_stepReadsOf]'s reads and (since v142 lane P, 2026-12-11) the flags of
+/// the salt prints they leave out because the recipe does not print how
+/// many times they count ([_unprintedSaltFlag]) — once per position, so
+/// every path reads one answer.
+({List<_StepRead> reads, Set<String> unprinted}) _stepReadOf(
+  Recipe recipe,
+  IngredientLine line,
+) {
+  const none = (reads: <_StepRead>[], unprinted: <String>{});
   if (line.amounts.isNotEmpty) {
-    return const [];
+    return none;
   }
   final position = _positionOf(recipe, line);
   final head = position == null ? null : _readHeadsOf(recipe)[position];
   if (position == null || head == null || head.isEmpty) {
-    return const [];
+    return none;
   }
   final index = _stepIndexOf(recipe);
   // Key: position — the line (its head, words and scope) read once.
-  return index.memo(
-    ('stepAmountsAt', position),
-    () => _stepAmountsAt(recipe, index, line, position, head),
-  );
+  return index.memo(('stepAmountsAt', position), () {
+    final unprinted = <String>{};
+    return (
+      reads: _stepAmountsAt(recipe, index, line, position, head, unprinted),
+      unprinted: unprinted,
+    );
+  });
 }
 
 /// v121 (M108, prep52 P9 E1): the head R-H1 reads each of [recipe]'s
@@ -14833,11 +14864,27 @@ final Expando<List<bool>> _seasoningSalts = Expando();
 /// would pass it (since v141, 2026-12-11: and whose item IS a salt —
 /// [seasoningSaltOf] — so another product naming salt never counts). Once
 /// per scope (`memo:saltLines`).
-bool _saltNamedElsewhere(Recipe recipe, _StepIndex index, int position) {
+/// v142 (B2, 2026-12-11): a salt line that carries its own amount and all
+/// goes into drained cooking water ([_mediumAt]: the pasta pot's "2
+/// tablespoons salt") is no other salt line — it owns no step print but its
+/// own amount, which the reader skips ([_potSaltPrint]):
+/// classic-spaghetti-and-meatballs-for-a-crowd|21 reads the sauce's "1½
+/// teaspoons salt" beside the pot's line |26.
+bool _saltNamedElsewhere(Recipe recipe, _StepIndex index, int position) =>
+    _saltLinesOf(recipe, index, position).named.any((k) => k != position);
+
+/// [_saltNamedElsewhere]'s lines of [position]'s scope: the salt lines
+/// (`named`) and the pasta pots' salt lines it passes over (`pots`).
+({List<int> named, List<int> pots}) _saltLinesOf(
+  Recipe recipe,
+  _StepIndex index,
+  int position,
+) {
   final name = _scopeNameOf(recipe, position);
   // Key: name — the heading the scope is read for (null: every line).
-  final named = index.memo(('saltLines', name), () {
+  return index.memo(('saltLines', name), () {
     final out = <int>[];
+    final pots = <int>[];
     var at = 0;
     final lines = nutritionLines(recipe);
     for (final g in recipe.ingredients) {
@@ -14849,13 +14896,44 @@ bool _saltNamedElsewhere(Recipe recipe, _StepIndex index, int position) {
         if ((name == null || g.group?.toLowerCase().trim() == name) &&
             _namesSalt.hasMatch(lines[at].raw.toLowerCase()) &&
             seasoningSaltOf(normalizeItem(lineItemOf(lines[at]))) != null) {
-          out.add(at);
+          (lines[at].amounts.isNotEmpty &&
+                      _mediumAt(recipe, at) == DiscardedMedium.cookingWater
+                  ? pots
+                  : out)
+              .add(at);
         }
       }
     }
-    return out;
+    return (named: out, pots: pots);
   });
-  return named.any((k) => k != position);
+}
+
+/// v142 (B2): whether the seasoning salt print [p] read by line [position]
+/// is a pasta pot's own amount — the first amount of a pot line of its
+/// scope ([_saltLinesOf]'s `pots`), quantity and unit alike.
+bool _potSaltPrint(
+  Recipe recipe,
+  _StepIndex index,
+  int position,
+  _Print p,
+) => _printsAmountOf(recipe, _saltLinesOf(recipe, index, position).pots, p);
+
+/// v142 (B1, B2): whether print [p] is exactly the first amount of one of
+/// [recipe]'s [lines] (positions; each with an amount) — quantity and unit.
+bool _printsAmountOf(Recipe recipe, List<int> lines, _Print p) {
+  if (lines.isEmpty) {
+    return false;
+  }
+  final printed = parseIngredientLine('${p.amount} x').amounts;
+  if (printed.isEmpty) {
+    return false;
+  }
+  final all = nutritionLines(recipe);
+  return lines.any((k) {
+    final own = all[k].amounts.first;
+    return own.quantity == printed.first.quantity &&
+        own.unit == printed.first.unit;
+  });
 }
 
 final RegExp _namesSalt = RegExp(r'\bsalt\b(?!\s+pork)');
@@ -14896,18 +14974,72 @@ bool measuredStepSalt(Recipe recipe, IngredientLine line, String normalized) {
         // is named, never weighed, and measures nothing.
         (p) => p.times > 0 && _droppedSaltPrint(recipe, line, salt, p) == null,
       ) &&
-      // closer 1 (verify1 D2): a coat station's dip ([_dipsOf]) or a
-      // batter left in the bowl ([_batterInBowl]), both text-only, is a
-      // coating medium — M52's plan would share its grams.
-      (position == null ||
-          !(_dipsOf(recipe).containsKey(position) ||
-              _batterInBowl(recipe).contains(position))) &&
+      // closer 1 (verify1 D2): a batter left in the bowl ([_batterInBowl],
+      // text-only) is a coating medium — M52's plan would share its grams.
+      // (since v142, 2026-12-11, the owner's ruling 4 of that day: a coat's
+      // egg or buttermilk dip ([_dipsOf]) no longer keeps the line the rule
+      // row — the plan counts the salt whisked into the dip at the dip's
+      // share and the line's other prints in full, [_dipSaltGrams].)
+      (position == null || !_batterInBowl(recipe).contains(position)) &&
       discardedMediumOf(recipe, line, salt) == null &&
       // v131 (the owner gate, H3): nor the line as the compute asks it
       // ([engineOutcome]: its whole item — "Salt and pepper" heads at
       // `pepper`, a brine's co-solute when the brine takes the pepper too):
       // a line the compute would zero or hold as a medium stays the rule row.
       discardedMediumOf(recipe, line, normalized) == null;
+}
+
+/// v142 (B4, the owner's ruling 4 of 2026-12-11): the grams of seasoning
+/// salt line [position]'s ([line]'s) counted prints whisked into its coat's
+/// dip ([_dipsOf]) on [food] — each print in a sentence before the dip that
+/// mixes ([_mixesWord]) and names the dip's base (egg, buttermilk), the
+/// sentence [_dipsOf] reads the line into the dip by; 0 when none. The
+/// line's other counted prints are eaten whole ([_m52Plan]'s dip arm):
+/// chicken-katsu-crispy-pan-fried-chicken-cutlets|2's "Whisk eggs and 1
+/// teaspoon salt" is the dip's; almond-crusted-chicken-with-wilted-spinach-
+/// salad|1's salad "¼ teaspoon salt" is not.
+double _dipSaltGrams(
+  Recipe recipe,
+  IngredientLine line,
+  FdcFood food,
+  int position,
+) {
+  final normalized = normalizeItem(lineItemOf(line));
+  final salt = seasoningSaltOf(normalized);
+  final dip = _dipsOf(recipe)[position]?.at;
+  if (salt == null || dip == null) {
+    return 0;
+  }
+  final index = _stepIndexOf(recipe);
+  final shares = <_StepRead, double>{};
+  final prints = <_StepRead>[];
+  for (final p in _stepReadsOf(recipe, line)) {
+    final s = index.sentence((p.step, p.sentence));
+    if (p.times < 1 ||
+        !_before((p.step, p.sentence), dip) ||
+        !_mixesWord.hasMatch(s) ||
+        !(_eggWord.hasMatch(s) || _buttermilkWord.hasMatch(s))) {
+      continue;
+    }
+    final fate = _saltPrintFate(recipe, line, salt, p);
+    if (fate.medium == null) {
+      prints.add(p);
+      shares[p] = fate.share?.share ?? 1;
+    }
+  }
+  if (prints.isEmpty) {
+    return 0;
+  }
+  return _weighPrints(
+        recipe,
+        prints,
+        line,
+        food,
+        normalized,
+        const [],
+        (p) => shares[p] ?? 1,
+      )?.grams ??
+      0;
 }
 
 /// v131 (P9b): the medium a seasoning salt print [p] of [line] is dropped
@@ -14929,7 +15061,9 @@ DiscardedMedium? _droppedSaltPrint(
 /// water (the medium's, or a [_lostSaltPrint] arm's other than (c), a coat
 /// station's), the print counts, and its liquid's kept part is printed
 /// ([_keptShareAt]): then no medium, and the share. A brine, a salt bath,
-/// a `partialPourAway` braise and a coat station keep their medium.
+/// a `partialPourAway` braise and a coat station keep their medium. (Since
+/// v142, 2026-12-11: a print no medium takes that makes a seasoning mix the
+/// steps use only part of counts at that part, [_mixShareAt].)
 ({DiscardedMedium? medium, ({double share, String flag})? share})
 _saltPrintFate(Recipe recipe, IngredientLine line, String salt, _StepRead p) {
   final printed = p.times > 0
@@ -14938,11 +15072,15 @@ _saltPrintFate(Recipe recipe, IngredientLine line, String salt, _StepRead p) {
   final medium =
       printed ??
       (_lostSaltPrint(recipe, p) ? DiscardedMedium.cookingWater : null);
-  final share =
-      p.times > 0 &&
-          medium == DiscardedMedium.cookingWater &&
-          (printed != null || !_saltPrintRead(recipe, p).coat)
+  final share = p.times < 1
+      ? null
+      : medium == DiscardedMedium.cookingWater &&
+            (printed != null || !_saltPrintRead(recipe, p).coat)
       ? _keptShareAt(recipe, p)
+      // v142 lane A (the owner's ruling 1 of 2026-12-11): a seasoning mix's
+      // making print counts at the part the steps use ([_mixShareAt]).
+      : medium == null
+      ? _mixShareAt(recipe, p)
       : null;
   return (medium: share == null ? medium : null, share: share);
 }
@@ -14976,16 +15114,33 @@ _saltPrintFate(Recipe recipe, IngredientLine line, String salt, _StepRead p) {
     final t = index.memo(#lostSalt, () => _lostSaltTablesOf(index));
     final k = index.memo(#keptShareTables, () => _keptShareTablesOf(index));
     final at = t.start[p.step] + p.sentence;
-    final end = min(t.drain[at], t.left[at]);
+    // v142 (lane C1, 2026-12-11, KNOWN-GAPS G16): S's step from S on says
+    // "(do not discard (the) water)" — the pot ends at the next drain that
+    // reserves its water (pasta-with-pesto-potatoes-and-green-beans: the
+    // gemelli's drain, never step 3's green-bean skillet drain).
+    final keepDrain =
+        k.noDiscard[at] < t.start[p.step + 1] && k.drainKeep[at] < t.start.last
+        ? k.drainKeep[at]
+        : null;
+    final end = keepDrain ?? min(t.drain[at], t.left[at]);
     if (end >= t.start.last) {
       return null;
     }
     final step = t.where[end].$1;
-    final keptAt = k.kept[max(at, t.start[step])];
+    var keptAt = k.kept[max(at, t.start[step])];
+    // v142 (C1): that drain prints no volume — KEPT is the first "<volume>
+    // (of the) reserved (…) water" from it to its step's end ("1¼ cups
+    // reserved cooking water").
+    final use = keptAt >= t.start[step + 1] && keepDrain != null;
+    if (use) {
+      keptAt = k.useKept[end];
+    }
     if (keptAt >= t.start[step + 1]) {
       return null;
     }
-    final m = _saltKeptAmount.firstMatch(k.all[keptAt])!;
+    final m = use
+        ? _saltKeptAtUse.firstMatch(k.all[keptAt])!
+        : _saltKeptAmount.firstMatch(k.all[keptAt])!;
     final kept = (m[1] ?? m[3])!.trim();
     final print = p.amount;
     if ([
@@ -15021,6 +15176,273 @@ String toppedUpFlag(String print) =>
     'approximate ($print counted in full: the steps keep its cooking liquid '
     'and add water if it runs short)';
 
+/// v142 lane A (the owner's ruling 1 of 2026-12-11, "Count the part used",
+/// the owner's example wording): a line ([print] null) or a step print
+/// counted at the part of its seasoning mix the steps put on the food —
+/// [used] of [total] teaspoons ([_seasoningMixesOf]).
+String mixShareFlag(String? print, String used, String total) =>
+    'approximate (${print == null ? '' : '$print '}counted at $used of '
+    '$total teaspoons, the part of the seasoning mix the steps use)';
+
+/// v142 lane A: the share and flag of a step print [p] that makes a
+/// seasoning mix the steps use only part of ([_seasoningMixesOf]), or null.
+({double share, String flag})? _mixShareAt(Recipe recipe, _StepRead p) {
+  for (final mix in _seasoningMixesOf(recipe)) {
+    if (mix.making == (p.step, p.sentence) && mix.part != null) {
+      final part = mix.part!;
+      return (
+        share: part.share,
+        flag: mixShareFlag(p.amount, part.used, part.total),
+      );
+    }
+  }
+  return null;
+}
+
+/// v142 lane A: the share and flag of a [line] with its own amount that a
+/// seasoning mix the steps use only part of is made of, or null.
+({double share, String flag})? _lineMixShareOf(
+  Recipe recipe,
+  IngredientLine line,
+) {
+  int? position;
+  for (final mix in _seasoningMixesOf(recipe)) {
+    if (mix.part != null &&
+        mix.lines.contains(position ??= _positionOf(recipe, line))) {
+      final part = mix.part!;
+      return (
+        share: part.share,
+        flag: mixShareFlag(null, part.used, part.total),
+      );
+    }
+  }
+  return null;
+}
+
+/// A seasoning mix [_seasoningMixesOf] reads: the sentence that makes it,
+/// the later sentences naming it, the lines with their own amount it is
+/// made of, and — null when the steps use it whole — the part used.
+typedef _SeasoningMix = ({
+  (int, int) making,
+  Set<(int, int)> named,
+  Set<int> lines,
+  ({double share, String used, String total})? part,
+});
+
+/// v142 lane A (A1, and A3 = the owner's ruling 1 of 2026-12-11, "Count
+/// the part used"): the seasoning mixes [recipe]'s steps MAKE and NAME
+/// ([_mixName]: "salt mixture", "spice rub"), once per index. The making
+/// sentence: the last one before the first naming, in its step, that mixes
+/// ([_marinadeMix]). `named`: every sentence from the first naming on that
+/// names it — a portion or the rest, never new salt ([_stepAmountsAt] drops
+/// a salt print there; it refuses nothing). WHOLE (`part` null; A1): a
+/// sentence spreads its rest ("remaining … salt mixture" with no reserve,
+/// serve or pass, [_mixRest], [_mixKeep]) or the portions add up to it —
+/// the making print counts once. Else PART (A3): used ÷ total, in
+/// teaspoons — used, each portion "<amount> (of) (the) <name>" × the
+/// printed pieces of its sentence's one "each <piece>" ([_mixPieces]);
+/// total, the making sentence's prints plus the volumes (a plus part
+/// included) of the lines it names ([_lineMentionsOf]), every item of its
+/// list one of them ([_mixItems]); what a sentence reserves, serves or
+/// passes as the rest is not counted (the owner's choice). NONE — nothing
+/// changes — where no sentence spreads the rest and a naming sentence
+/// prints no portion and no rest, reserves, serves or passes a portion,
+/// multiplies by anything else (or prints two portions beside its "each"),
+/// or the used part or the total is not read from printed numbers, or the
+/// used part is more than the total.
+/// ponytail: the mix names are the two the library's steps portion
+/// ("salt mixture", "spice rub"); a third name is read only once added to
+/// [_mixName].
+List<_SeasoningMix> _seasoningMixesOf(Recipe recipe) {
+  final index = _stepIndexOf(recipe);
+  return index.memo(#seasoningMixes, () {
+    final out = <_SeasoningMix>[];
+    final seen = <String>{};
+    for (final (a, sentences) in index.sentences.indexed) {
+      for (final (b, s) in sentences.indexed) {
+        for (final m in _mixName.allMatches(s)) {
+          if (seen.add(m[0]!)) {
+            if (_seasoningMixAt(recipe, index, (a, b), m[0]!) case final mix?) {
+              out.add(mix);
+            }
+          }
+        }
+      }
+    }
+    return out;
+  });
+}
+
+/// [_seasoningMixesOf]'s read of the mix [name] first named at [first].
+_SeasoningMix? _seasoningMixAt(
+  Recipe recipe,
+  _StepIndex index,
+  (int, int) first,
+  String name,
+) {
+  final (a, b) = first;
+  var j = b - 1;
+  while (j >= 0 && !_marinadeMix.hasMatch(index.sentences[a][j])) {
+    j--;
+  }
+  if (j < 0) {
+    return null;
+  }
+  final making = (a, j);
+  final names = RegExp('(?<![\\w-])${RegExp.escape(name)}\\b');
+  final portion = RegExp(
+    '(?<![\\w$vulgarFractionChars])($_amountRun)\\s*'
+    r'(teaspoons?|tablespoons?|cups?)\s+(?:of\s+)?(?:the\s+)?'
+    '${RegExp.escape(name)}\\b',
+  );
+  double? ml(String amount, String unit) =>
+      volumeMlOf(parseIngredientLine('${amount.trim()} $unit x').amounts);
+  final named = <(int, int)>{};
+  var whole = false;
+  var readable = true;
+  var used = 0.0;
+  for (var i = a; i < index.sentences.length; i++) {
+    for (var k = i == a ? b : 0; k < index.sentences[i].length; k++) {
+      final t = index.sentence((i, k));
+      if (!names.hasMatch(t)) {
+        continue;
+      }
+      named.add((i, k));
+      final parts = portion.allMatches(t).toList();
+      final keep = _mixKeep.hasMatch(t);
+      if (_mixRest.hasMatch(t)) {
+        whole = whole || !keep;
+        readable = readable && (!keep || parts.isEmpty);
+        continue;
+      }
+      final each = _eachPiece.allMatches(t).toList();
+      final times = _eachOrPer.allMatches(t).length;
+      final pieces = times == 0
+          ? 1
+          : times == 1 && each.length == 1 && parts.length == 1
+          ? _mixPieces(recipe, index, (i, k), each[0][1]!)
+          : null;
+      if (keep || parts.isEmpty || pieces == null) {
+        readable = false;
+        continue;
+      }
+      for (final p in parts) {
+        final v = ml(p[1]!, p[2]!);
+        if (v == null) {
+          readable = false;
+        } else {
+          used += v * pieces;
+        }
+      }
+    }
+  }
+  if (whole) {
+    return (making: making, named: named, lines: const {}, part: null);
+  }
+  if (!readable) {
+    return null;
+  }
+  final text = index.sentence(making);
+  var total = 0.0;
+  var items = 0;
+  for (final p in _stepAmount.allMatches(text)) {
+    final v = ml(p[1]!, p[2]!);
+    if (v == null) {
+      return null;
+    }
+    total += v;
+    items++;
+  }
+  final lines = <int>{};
+  for (final (k, line) in nutritionLines(recipe).indexed) {
+    if (line.amounts.isEmpty || !_lineMentionsOf(recipe, k).contains(making)) {
+      continue;
+    }
+    final plus = plusPartOf(line.raw);
+    final v = volumeMlOf(line.amounts);
+    final w = plus == null ? 0.0 : volumeMlOf([plus.amount]);
+    if (v == null || w == null) {
+      return null;
+    }
+    total += v + w;
+    lines.add(k);
+  }
+  if (_mixItems(text) != items + lines.length || used > total + 1e-6) {
+    return null;
+  }
+  // In teaspoons to 1/1000 — the figures the flag prints are the ones
+  // counted (a tablespoon is 3.00002 teaspoons in the unit table).
+  double teaspoons(double ml) => (ml / 4.92892 * 1000).round() / 1000;
+  final (u, t) = (teaspoons(used), teaspoons(total));
+  return (
+    making: making,
+    named: named,
+    lines: lines,
+    part: u >= t
+        ? null
+        : (share: u / t, used: shareText(u), total: shareText(t)),
+  );
+}
+
+/// v142 lane A: the number of items a making sentence lists after its verb
+/// ([_marinadeMix]) up to " in " ("Combine paprika, cumin, …, and cayenne
+/// in a small bowl": 9).
+int _mixItems(String making) {
+  final start = _marinadeMix.firstMatch(making)!.end;
+  final end = making.indexOf(' in ', start);
+  return making
+      .substring(start, end < 0 ? making.length : end)
+      .split(_mixItemBreak)
+      .where((x) => x.trim().isNotEmpty)
+      .length;
+}
+
+final RegExp _mixItemBreak = RegExp(r',\s*(?:and\s+)?|\s+and\s+');
+
+/// v142 lane A: the seasoning mix names the steps portion.
+final RegExp _mixName = RegExp(
+  r'(?<![\w-])(?:salt mixture|spice rub)\b',
+);
+
+/// v142 lane A: a sentence about a mix's rest.
+final RegExp _mixRest = RegExp(r'\bremain(?:ing|der)\b');
+
+/// v142 lane A: a sentence keeping a mix (or its rest) off the food.
+final RegExp _mixKeep = RegExp(r'\b(?:reserv|serv|pass)');
+
+/// v142 lane A: [_saltPieceCount]'s printed pieces at [at], or — when no
+/// step prints a count of [noun] or cuts it up to [at] — the count of the
+/// one line whose count's unit IS the piece ("2 (2-pound) racks baby back
+/// or loin back ribs": 2 racks).
+int? _mixPieces(
+  Recipe recipe,
+  _StepIndex index,
+  (int, int) at,
+  String noun,
+) {
+  if (_saltPieceCount(recipe, index, at, noun) case final n?) {
+    return n;
+  }
+  final read = _saltPieceReadOf(recipe, index, noun);
+  if (read == null) {
+    return null;
+  }
+  final k = read.starts[at.$1] + at.$2;
+  if (read.first <= k || read.cut <= k || read.lines.isNotEmpty) {
+    return null;
+  }
+  final counts = {
+    for (final line in nutritionLines(recipe))
+      if (line.amounts.firstOrNull case Amount(
+        measure: Measure.count,
+        :final unit?,
+        :final quantity,
+      ) when unit == '${noun}s' || unit == '${noun}es')
+        ?int.tryParse(quantity),
+  };
+  return counts.length == 1 && counts.first > 0 ? counts.first : null;
+}
+
 /// v140 (ruling 1): the pot a print's salt went into, as the recipe writes
 /// it, and its mL — (1) the water, broth or stock volumes S prints, plus
 /// the volume lines S names without "the" ("bring the spice bundle, water,
@@ -15036,8 +15458,7 @@ String toppedUpFlag(String print) =>
 /// in two units print each as written, joined by " + ".
 ({double ml, String text})? _saltPotOf(
   Recipe recipe,
-  ({List<int> kept, List<int> potLast, List<int> potsBefore, List<String> all})
-  k,
+  _KeptShareTables k,
   List<int> start,
   _StepRead p,
   int at,
@@ -15126,18 +15547,37 @@ List<(String, Amount?)> _liquidLinesOf(Recipe recipe) =>
       ];
     });
 
+/// [_keptShareAt]'s tables ([_keptShareTablesOf]).
+typedef _KeptShareTables = ({
+  List<int> kept,
+  List<int> potLast,
+  List<int> potsBefore,
+  List<int> noDiscard,
+  List<int> drainKeep,
+  List<int> useKept,
+  List<String> all,
+});
+
 /// [_keptShareAt]'s tables over [index]'s sentences in order: `kept`,
 /// at each sentence the first at or after it keeping a stated volume
 /// ([_saltKeptAmount]); `potLast`, the last at or before it printing a pot
 /// volume ([_saltPotAmount]), -1 where none; `potsBefore`, how many pot
-/// sentences come before it; `all`, the sentences.
-({List<int> kept, List<int> potLast, List<int> potsBefore, List<String> all})
-_keptShareTablesOf(_StepIndex index) {
+/// sentences come before it; `all`, the sentences. v142 (C1): `noDiscard`,
+/// `drainKeep` and `useKept`, the first at or after it saying "do not
+/// discard (the) water" ([_saltNoDiscard]), draining while reserving the
+/// water ([_saltDrain] and [_saltReserveWater]), and printing a reserved
+/// volume at its use ([_saltKeptAtUse]).
+_KeptShareTables _keptShareTablesOf(_StepIndex index) {
   final all = index.allSentences;
-  final kept = List.filled(all.length + 1, all.length);
-  for (var i = all.length - 1; i >= 0; i--) {
-    kept[i] = _saltKeptAmount.hasMatch(all[i]) ? i : kept[i + 1];
+  List<int> next(bool Function(String) matches) {
+    final out = List.filled(all.length + 1, all.length);
+    for (var i = all.length - 1; i >= 0; i--) {
+      out[i] = matches(all[i]) ? i : out[i + 1];
+    }
+    return out;
   }
+
+  final kept = next(_saltKeptAmount.hasMatch);
   final potLast = List.filled(all.length, -1);
   final potsBefore = List.filled(all.length + 1, 0);
   for (var i = 0; i < all.length; i++) {
@@ -15145,8 +15585,35 @@ _keptShareTablesOf(_StepIndex index) {
     potLast[i] = pot ? i : (i > 0 ? potLast[i - 1] : -1);
     potsBefore[i + 1] = potsBefore[i] + (pot ? 1 : 0);
   }
-  return (kept: kept, potLast: potLast, potsBefore: potsBefore, all: all);
+  return (
+    kept: kept,
+    potLast: potLast,
+    potsBefore: potsBefore,
+    noDiscard: next(_saltNoDiscard.hasMatch),
+    drainKeep: next(
+      (x) => _saltDrain.hasMatch(x) && _saltReserveWater.hasMatch(x),
+    ),
+    useKept: next(_saltKeptAtUse.hasMatch),
+    all: all,
+  );
 }
+
+/// v142 (C1): "do not discard (the) water" — the pot is kept for later.
+final RegExp _saltNoDiscard = RegExp(r'\bdo not discard (?:the )?water\b');
+
+/// v142 (C1): the drain's water reserved, no volume printed ("drain gemelli
+/// in colander, reserving cooking water in bowl").
+final RegExp _saltReserveWater = RegExp(
+  r'\breserv(?:e|ing) (?:the )?(?:[a-z-]+ ){0,2}water\b',
+);
+
+/// v142 (C1): a reserved volume printed at its use — "<volume> (of the)
+/// reserved (two words) water" ("1¼ cups reserved cooking water"); group 1
+/// the volume, group 2 the liquid.
+final RegExp _saltKeptAtUse = RegExp(
+  '($_amountRun ?(?:cups?|quarts?|tablespoons?)) (?:of the )?reserved '
+  r'(?:[a-z-]+ ){0,2}(water)\b',
+);
 
 /// v140 (ruling 1): a STATED volume of the pot's liquid kept — "reserv(e|
 /// ing) | all but <volume> (of) (the) (two words) liquid|water|sauce", or
@@ -15213,7 +15680,8 @@ DiscardedMedium? _printedSaltMedium(
 /// lets soak; (c) a coat station — R names flour, crumbs, panko or bread —
 /// and R or L dredges, shakes / pats / lets the excess off or coats all
 /// (both) sides (v121 (c'): a coat word alone is no station — "Flip steaks
-/// to coat both sides with marinade"); (d) S names chicken and R or L
+/// to coat both sides with marinade"; since v142, 2026-12-11, lane B3: and
+/// the recipe holds a coat, [_holdsCoat]); (d) S names chicken and R or L
 /// discards the skin; (e) a sentence of R or L keeps a remainder "for
 /// another use" or discards the extra / remaining / remainder AND names a
 /// sauce, liquid, broth, marinade, brine or water (v121 (e')). Every
@@ -15348,7 +15816,12 @@ const String stepSaltDrawFlag =
       t.wet[t.start[p.step]] >= end &&
       !inRest(t.rinse) &&
       !foods.any((h) => (rinseHeads()[h] ?? -1) >= at);
-  final coat = inRest(t.crumb) && after(t.coat);
+  // v142 (B3, 2026-12-11): a coat station drops its salt only where the
+  // recipe HOLDS a coat — a non-salt line read as [DiscardedMedium.coating],
+  // counted at a coat share; a coat counted whole (a pressed-on crust, a
+  // batter) keeps the salt printed in it (horseradish-crusted-beef-
+  // tenderloin|1, vegan-baja-style-cauliflower-tacos|5).
+  final coat = inRest(t.crumb) && after(t.coat) && _holdsCoat(recipe);
   final lost =
       (_saltPot.hasMatch(s) && ownDrain()) ||
       (drawn && !dry) ||
@@ -15367,6 +15840,19 @@ const String stepSaltDrawFlag =
         : null,
   );
 }
+
+/// v142 (B3): whether a line of [recipe] that is no seasoning salt line is
+/// held as a coat ([_mediumAt] is [DiscardedMedium.coating]) — once per
+/// index (`memo:holdsCoat`).
+bool _holdsCoat(Recipe recipe) => _stepIndexOf(recipe).memo(#holdsCoat, () {
+  final seasoning = _seasoningSaltAt(recipe);
+  for (var k = 0; k < seasoning.length; k++) {
+    if (!seasoning[k] && _mediumAt(recipe, k) == DiscardedMedium.coating) {
+      return true;
+    }
+  }
+  return false;
+});
 
 /// [_lostSaltPrint]'s tables over [index]'s sentences in order: `start`,
 /// each step's first sentence (and the count at the end); per pattern, at
@@ -15531,6 +16017,7 @@ List<_StepRead> _stepAmountsAt(
   IngredientLine line,
   int position,
   String head,
+  Set<String> unprintedFlags,
 ) {
   final scope = _stepScopeOf(recipe, position);
   final saltLine = _seasoningSaltAt(recipe)[position];
@@ -15589,6 +16076,26 @@ List<_StepRead> _stepAmountsAt(
                 ))) {
           continue;
         }
+        // v142 (B1): read beside a salt line with its own amount, an orphan
+        // step's print that is an amount line's — a share of its salt ("of
+        // the salt", "remaining ¼ teaspoon salt") or exactly the amount of
+        // one no step carries either — is never read.
+        if (orphans != null &&
+            orphans.beside &&
+            orphans.position == position &&
+            !(scope.steps?.contains(p.step) ?? true) &&
+            (p.words.first == 'the' ||
+                index
+                    .sentence((p.step, p.sentence))
+                    .substring(0, p.at)
+                    .endsWith('remaining ') ||
+                _printsAmountOf(recipe, orphans.owners, p))) {
+          continue;
+        }
+        // v142 (B2): a pasta pot's own amount is its line's, not this one's.
+        if (saltLine && _potSaltPrint(recipe, index, position, p)) {
+          continue;
+        }
         final k = p.words.indexOf(form);
         if (p.words.take(k).every(own.contains) &&
             (lists.length == 1 || seen.add(p))) {
@@ -15600,6 +16107,18 @@ List<_StepRead> _stepAmountsAt(
   if (hits.isEmpty) {
     return const [];
   }
+  // v142 lane A (A1, A3): a salt print in a sentence naming a seasoning mix
+  // the steps make ([_seasoningMixesOf]) is a portion of it — the mix's
+  // making print counts it — never new salt: dropped; it refuses nothing.
+  final mixed = saltLine
+      ? {for (final mix in _seasoningMixesOf(recipe)) ...mix.named}
+      : const <(int, int)>{};
+  if (mixed.isNotEmpty) {
+    hits.removeWhere((h) => mixed.contains((h.step, h.sentence)));
+    if (hits.isEmpty) {
+      return const [];
+    }
+  }
   // (ii) no sentence of the scope naming the head multiplies it: each
   // multiplying sentence (few) looked up in the head's naming (in order).
   // v85 (M83 B1a): but one serving each portion "with (about) <amount>"
@@ -15610,6 +16129,9 @@ List<_StepRead> _stepAmountsAt(
   // every hit per multiplying sentence).
   Map<(int, int), List<_Print>>? bySentence;
   Map<(int, int), List<({int from, int to, int times, String? total})>>? pieces;
+  // v142 lane P (P3): a salt line's sentences salting per piece or per
+  // repeat with no printed count, and the flag each one leaves.
+  Map<(int, int), String>? unprinted;
   if (prints.multiplies.isNotEmpty) {
     final naming = _naming(recipe, head);
     int key((int, int) p) => p.$1 << 20 | p.$2;
@@ -15638,7 +16160,8 @@ List<_StepRead> _stepAmountsAt(
         // refuses only where its word multiplies or partitions the SALT
         // ([_multipliesSalt]) — never another food's "remaining ½ cup
         // cream", nor "(½ tablespoon per side)" under a printed total.
-        if (saltLine && !_multipliesSalt(index.sentence(p))) {
+        if (saltLine &&
+            (mixed.contains(p) || !_multipliesSalt(index.sentence(p)))) {
           continue;
         }
         // v141 lane C (the owner's ruling 3): "each <piece> with <amount>
@@ -15658,6 +16181,16 @@ List<_StepRead> _stepAmountsAt(
         }
         final mine = bySentence[p];
         if (each == null || serves < 1 || mine == null) {
+          // v142 lane P (the owner's ruling 2 of 2026-12-11, "Count the
+          // plain salt"): a salt sentence multiplied by a number the recipe
+          // does not print — "each <piece>", an uncounted "repeat" — leaves
+          // its own per-piece prints out (below), never the line's others.
+          if (saltLine) {
+            if (_unprintedSaltFlag(index.sentence(p)) case final flag?) {
+              (unprinted ??= {})[p] = flag;
+              continue;
+            }
+          }
           return const [];
         }
         final text = index.sentence(p);
@@ -15675,6 +16208,22 @@ List<_StepRead> _stepAmountsAt(
         }
       }
     }
+  }
+  // v142 lane P (P3): every print of an uncounted repeat, and an "each"
+  // sentence's per-piece prints ([_perPieceSaltPrint]), are left out; the
+  // line counts its other prints, flagged, or stays refused with none.
+  if (unprinted != null) {
+    hits.removeWhere(
+      (h) => switch (unprinted![(h.step, h.sentence)]) {
+        null => false,
+        unprintedRepeatSaltFlag => true,
+        _ => _perPieceSaltPrint(index.sentence((h.step, h.sentence)), h.at),
+      },
+    );
+    if (hits.isEmpty) {
+      return const [];
+    }
+    unprintedFlags.addAll(unprinted.values);
   }
   // v92 (M89 Q5 (c)): the first counted repeat at or after a print in its
   // step ([_repeatsOf]) repeats it — its own print × (1 + N) (clause 3),
@@ -15903,7 +16452,11 @@ final RegExp _multiplies = RegExp(
 /// with 1 tablespoon oil, ¼ teaspoon salt, and remaining corn": a plain
 /// print, read once — "Repeat, … until no slices remain" prints no count
 /// and stays refused); "remaining" whose noun (after an amount) names salt
-/// ("the remaining ½ teaspoon salt mixture", "remaining salt"); "each" or
+/// ("the remaining ½ teaspoon salt mixture", "remaining salt"; since v142,
+/// 2026-12-11: the noun ends at " and " — "the remaining ingredients and
+/// salt" is the ingredients'; "remaining oil and salt" where BOTH remain is
+/// read wrong — eggplant-parmesan's "Repeat with the remaining eggplant and
+/// kosher salt" has the shape, and no library row reads it); "each" or
 /// "per" in a clause ([;:()] bound it — a comma list shares its verb) that
 /// prints an amount of salt ("sprinkle each chop with ½ teaspoon salt").
 /// Never another food's word ("the remaining ½ cup cream") nor a per-part
@@ -15919,7 +16472,9 @@ bool _multipliesSalt(String sentence, {bool each = true}) {
     return true;
   }
   for (final m in _remainingNoun.allMatches(sentence)) {
-    if (m[1]!.split(' ').contains('salt')) {
+    // v142 lane A (A2): the noun ends at " and " — in "the remaining
+    // ingredients and salt" what remains is the ingredients, not the salt.
+    if (m[1]!.split(' and ').first.split(' ').contains('salt')) {
       return true;
     }
   }
@@ -15930,6 +16485,68 @@ bool _multipliesSalt(String sentence, {bool each = true}) {
   }
   return false;
 }
+
+/// v142 lane P (the owner's ruling 2 of 2026-12-11, "Count the plain
+/// salt"): the flag a seasoning salt line carries when guard (ii) leaves out
+/// the prints of a lower-cased step [sentence] it refuses because the
+/// recipe does not print how many times they count — [unprintedPieceSaltFlag]
+/// for "each <piece>" with no printed count of the pieces ([_saltPiecesAt]
+/// read none), [unprintedRepeatSaltFlag] for an uncounted "repeat"; null —
+/// the whole line stays refused, as before — for a "portion", a "remaining"
+/// salt, a "per" (a brine's "per gallon") or a "salt mixture" (a portion of
+/// salt counted elsewhere: never this ruling's).
+String? _unprintedSaltFlag(String sentence) {
+  if (_saltMixture.hasMatch(sentence) || _saltPer.hasMatch(sentence)) {
+    return null;
+  }
+  if (!_multipliesSalt(sentence, each: false)) {
+    return unprintedPieceSaltFlag;
+  }
+  return _saltRepeat.hasMatch(sentence) &&
+          !_multipliesSalt(
+            sentence.replaceAll(_saltRepeat, ''),
+            each: false,
+          )
+      ? unprintedRepeatSaltFlag
+      : null;
+}
+
+final RegExp _saltPer = RegExp(r'\bper\b');
+
+/// v142 lane P (P3): whether the salt print at [at] of an "each" step
+/// [sentence] ([unprintedPieceSaltFlag]) is a per-piece print — its part
+/// (between commas, semicolons, colons or parentheses, [_saltPart]) says
+/// "each" ("½ teaspoon salt under skin of each breast"), or holds
+/// nothing past the salt (an item of a list that shares the "each": "rub
+/// interior of each thigh with ½ teaspoon sage, ½ teaspoon salt, and …");
+/// a part with its own place and no "each" ("and 1 teaspoon salt onto
+/// bird's cavity") is a plain print, counted. Bounded: the print's part.
+bool _perPieceSaltPrint(String sentence, int at) {
+  final from = sentence.lastIndexOf(_saltPart, at) + 1;
+  final end = sentence.indexOf(_saltPart, at);
+  final to = end < 0 ? sentence.length : end;
+  final salt = _saltAmount.matchAsPrefix(sentence, at);
+  return salt == null ||
+      salt.end > to ||
+      _eachWord.hasMatch(sentence.substring(from, to)) ||
+      !_aWord.hasMatch(sentence.substring(salt.end, to));
+}
+
+final RegExp _saltPart = RegExp('[,;:()]');
+final RegExp _eachWord = RegExp(r'\beach\b');
+final RegExp _aWord = RegExp('[a-z]');
+
+/// v142 lane P (the owner's ruling 2 of 2026-12-11; the wording the owner
+/// saw that day): a seasoning salt line counted without its per-piece salt.
+const String unprintedPieceSaltFlag =
+    'approximate (the salt printed for each piece is not counted: the '
+    'recipe does not print how many)';
+
+/// v142 lane P (ruling 2, the same shape for a repeat — the owner sees it at
+/// the gate): a seasoning salt line counted without its repeated step's salt.
+const String unprintedRepeatSaltFlag =
+    'approximate (the salt of the repeated step is not counted: the recipe '
+    'does not print how many times)';
 
 final RegExp _saltPortion = RegExp(r'\bportion\b');
 final RegExp _saltRepeat = RegExp(r'\brepeat\b');
@@ -15955,7 +16572,11 @@ final RegExp _clauseBreak = RegExp('[;:()]');
 /// salt counted elsewhere, never new salt), or no printed count: a bird's
 /// two breasts, sides or legs are implied, never printed. Rare (a salt
 /// line's multiplying sentence): its scans are bounded by the sentences up
-/// to [at] and the recipe's lines.
+/// to [at] and the recipe's lines. (since v142 lane P, 2026-12-11: a count
+/// a cut prints is printed — [_saltPieceReadOf]'s P1, [_saltCutCount]; and
+/// where this reads null for "each" with no printed count, the line is no
+/// longer refused whole: only the sentence's per-piece prints are left out,
+/// [_unprintedSaltFlag].)
 List<({int from, int to, int times, String? total})>? _saltPiecesAt(
   Recipe recipe,
   _StepIndex index,
@@ -16029,8 +16650,71 @@ int? _saltPieceCount(
     if (read.first <= k) read.n,
     if (read.cut > k) ...read.lines,
   };
+  if (all.isEmpty) {
+    return _saltCutCount(recipe, index, read, k);
+  }
   return all.length == 1 && all.first > 0 ? all.first : null;
 }
+
+/// v142 lane P (P2, the owner's ruling 3 of 2026-12-11, "Yes, count 4": "a
+/// line's printed count times a printed cut ("halve each", "cut each into 3
+/// pieces") is a printed number"): the pieces a cut makes, when the salted
+/// noun of [read] is named by no line and no step prints its count — the
+/// ONE sentence up to sentence [k] that cuts ([_saltCut]) cuts "each
+/// <food>" ([_saltCutEach]: halve / in half = 2, "into <n> pieces" = n)
+/// whose one line prints a count, trims nothing away ([_saltCutTrim]), and
+/// the noun is first named after it ("Halve each tenderloin crosswise.
+/// Sprinkle each steak with ½ teaspoon salt" under "2 (1-pound) pork
+/// tenderloins": 2 × 2). Null — nothing, as before — on two cuts, a trimmed
+/// part, a noun named before the cut or a food no line counts. An animal's
+/// anatomy (a bird's two breasts) is no cut: never counted.
+int? _saltCutCount(
+  Recipe recipe,
+  _StepIndex index,
+  _SaltPieceRead read,
+  int k,
+) {
+  final cuts = [
+    for (final at in read.cuts)
+      if (read.starts[at.$1] + at.$2 <= k) at,
+  ];
+  if (cuts.length != 1 ||
+      read.lines.isNotEmpty ||
+      read.named <= read.starts[cuts[0].$1] + cuts[0].$2) {
+    return null;
+  }
+  final s = index.sentence(cuts[0]);
+  final m = _saltCutEach.allMatches(s).toList();
+  if (m.length != 1 || _saltCutTrim.hasMatch(s)) {
+    return null;
+  }
+  final food = _saltPieceLines(recipe, m[0][1] ?? m[0][2]!);
+  final parts = m[0][3] == null
+      ? 2
+      : int.tryParse(m[0][3]!) ?? _numberWords[m[0][3]!]!.toInt();
+  return food.length == 1 && food.first > 0 ? food.first * parts : null;
+}
+
+/// v142 lane P (P2): "halve each <food>" (group 1), or "cut each <food> …
+/// in half" / "… into <n> (up to three words) pieces" (group 2; n group 3)
+/// — within one comma part.
+final RegExp _saltCutEach = RegExp(
+  r'\bhalve each ([a-z]+)\b|\bcut each ([a-z]+)\b[^,;:()]*?'
+  '(?:\\bin half\\b|\\binto (\\d{1,3}|${_numberWords.keys.join('|')}) '
+  r'(?:[a-z0-9½¼¾-]+ ){0,3}?pieces\b)',
+);
+
+/// v142 lane P (P2): a cut sentence that trims a part away — its pieces
+/// are no longer the cut's number.
+final RegExp _saltCutTrim = RegExp(r'\b(?:discard|trim|remov|reserv)');
+
+/// v142 lane P (P1): "into <n> (up to three words) pieces" in a cut
+/// sentence — porchetta's "Cut roast in half with grain into 2 equal
+/// pieces." — group 1 n.
+final RegExp _saltCutPieces = RegExp(
+  '\\binto (\\d{1,3}|${_numberWords.keys.join('|')}) '
+  r'(?:[a-z0-9½¼¾-]+ ){0,3}?pieces\b',
+);
 
 /// [noun]'s pieces in [recipe], once per index and noun (RULE C: one pass
 /// over the sentences, then each multiplying sentence a look-up): in
@@ -16039,9 +16723,18 @@ int? _saltPieceCount(
 /// first printing another n (`conflict`), the first that cuts and names
 /// the piece ([_saltCut]); and the counts of the lines naming it. Null past
 /// [_saltPieceNounCap] distinct nouns a recipe (a real one salts one kind
-/// of piece): the line stays refused.
-({List<int> starts, int first, int n, int conflict, int cut, Set<int> lines})?
-_saltPieceReadOf(Recipe recipe, _StepIndex index, String noun) {
+/// of piece): the line stays refused. (since v142 lane P, 2026-12-11: (P1)
+/// that first cut sentence printing "into <n> (up to three words) pieces"
+/// ([_saltCutPieces]) of a piece its count lines count 1 prints n of it —
+/// porchetta's "Cut roast in half with grain into 2 equal pieces." under
+/// "1 (5- to 6-pound) boneless pork butt roast"; and for [_saltCutCount]
+/// (P2) the first sentence naming the noun (`named`) and every sentence
+/// that cuts ([_saltCut], `cuts`).)
+_SaltPieceRead? _saltPieceReadOf(
+  Recipe recipe,
+  _StepIndex index,
+  String noun,
+) {
   final seen = index.memo(#saltPieceNouns, () => <String>{});
   if (!seen.contains(noun) && seen.length >= _saltPieceNounCap) {
     return null;
@@ -16053,26 +16746,44 @@ _saltPieceReadOf(Recipe recipe, _StepIndex index, String noun) {
       '\\b(\\d{1,3}|${_numberWords.keys.join('|')}) '
       '(?:[a-z0-9½¼¾-]+ ){0,3}?$noun(?:e?s)\\b',
     );
+    final lines = _saltPieceLines(recipe, noun);
     final starts = <int>[0];
     for (final step in index.sentences) {
       starts.add(starts.last + step.length);
     }
     final none = starts.last + 1;
-    var (first, n, conflict, cut) = (none, 0, none, none);
+    var (first, n, conflict, cut, named) = (none, 0, none, none, none);
+    final cuts = <(int, int)>[];
+    void count(int k, int count) {
+      if (first == none) {
+        (first, n) = (k, count);
+      } else if (count != n && conflict == none) {
+        conflict = k;
+      }
+    }
+
     for (final (i, step) in index.sentences.indexed) {
       for (var j = 0; j < step.length; j++) {
         final s = index.sentence((i, j));
         final k = starts[i] + j;
-        if (cut == none && _saltCut.hasMatch(s) && names.hasMatch(s)) {
+        final cuts1 = _saltCut.hasMatch(s);
+        if (cuts1) {
+          cuts.add((i, j));
+        }
+        if (named == none && names.hasMatch(s)) {
+          named = k;
+        }
+        if (cut == none && cuts1 && names.hasMatch(s)) {
           cut = k;
+          // v142 lane P (P1): the cut prints the pieces of one counted 1.
+          if (lines.length == 1 && lines.first == 1) {
+            if (_saltCutPieces.firstMatch(s) case final m?) {
+              count(k, int.tryParse(m[1]!) ?? _numberWords[m[1]!]!.toInt());
+            }
+          }
         }
         for (final m in printed.allMatches(s)) {
-          final count = int.tryParse(m[1]!) ?? _numberWords[m[1]!]!.toInt();
-          if (first == none) {
-            (first, n) = (k, count);
-          } else if (count != n && conflict == none) {
-            conflict = k;
-          }
+          count(k, int.tryParse(m[1]!) ?? _numberWords[m[1]!]!.toInt());
         }
       }
     }
@@ -16082,10 +16793,24 @@ _saltPieceReadOf(Recipe recipe, _StepIndex index, String noun) {
       n: n,
       conflict: conflict,
       cut: cut,
-      lines: _saltPieceLines(recipe, noun),
+      lines: lines,
+      named: named,
+      cuts: cuts,
     );
   });
 }
+
+/// [_saltPieceReadOf]'s read of one piece noun.
+typedef _SaltPieceRead = ({
+  List<int> starts,
+  int first,
+  int n,
+  int conflict,
+  int cut,
+  Set<int> lines,
+  int named,
+  List<(int, int)> cuts,
+});
 
 /// [_saltPieceReadOf]'s bound on the distinct piece nouns read a recipe.
 const int _saltPieceNounCap = 4;
@@ -16171,7 +16896,16 @@ final RegExp _ownSaltHedge = RegExp(
 /// salt line, else the only one whose group no step carries (empty scope:
 /// ground-beef-tacos' "BEEF FILLING" under "FOR THE FILLING"); null
 /// otherwise. Once per index (`memo:saltOrphans`).
-({int position, Set<int> steps})? _saltOrphansOf(
+/// v142 (B1, 2026-12-11): also BESIDE a salt line that carries its own
+/// amount (`beside`) — then the reader is the one amount-less seasoning
+/// salt line whose group no step carries
+/// (chicken-pot-pie-with-savory-crumble-topping|6: "FOR THE FILLING" under
+/// the group "CHICKEN AND FILLING"); two such lines read nothing (no
+/// library recipe has them). A print there that is an amount line's is
+/// refused ([_stepAmountsAt]): a share of its salt ("of the salt",
+/// "remaining … salt"), or exactly the amount of a line with its own
+/// amount whose group no step carries either (`owners`).
+({int position, Set<int> steps, bool beside, List<int> owners})? _saltOrphansOf(
   Recipe recipe,
   _StepIndex index,
 ) =>
@@ -16184,11 +16918,18 @@ final RegExp _ownSaltHedge = RegExp(
           if (seasoning[k] || _namesSalt.hasMatch(lines[k].raw.toLowerCase()))
             k,
       ];
-      if (salt.isEmpty || !salt.every((k) => seasoning[k])) {
+      // v142 (B1): a salt line with its own amount no longer stops the
+      // read — then the reader is the one salt line whose group no step
+      // carries, an amount-less seasoning one (`beside`).
+      final beside = !salt.every((k) => seasoning[k]);
+      if (salt.isEmpty || !salt.any((k) => seasoning[k])) {
         return null;
       }
       final covered = <int>{};
       final empty = <int>[];
+      // v142 (B1): the lines with their own amount whose group no step
+      // carries — a print of exactly that amount there is theirs.
+      final owners = <int>[];
       for (final k in salt) {
         final steps = _stepScopeOf(recipe, k).steps;
         if (steps == null) {
@@ -16196,10 +16937,12 @@ final RegExp _ownSaltHedge = RegExp(
         }
         covered.addAll(steps);
         if (steps.isEmpty) {
-          empty.add(k);
+          (seasoning[k] ? empty : owners).add(k);
         }
       }
-      final reader = salt.length == 1
+      final reader = beside
+          ? (empty.length == 1 ? empty.single : null)
+          : salt.length == 1
           ? salt.single
           : empty.length == 1
           ? empty.single
@@ -16210,7 +16953,7 @@ final RegExp _ownSaltHedge = RegExp(
       };
       return reader == null || orphan.isEmpty
           ? null
-          : (position: reader, steps: orphan);
+          : (position: reader, steps: orphan, beside: beside, owners: owners);
     });
 
 /// v85 (M83 B1a): guard (ii)'s per-serving phrase — anchored on a word,
@@ -16977,7 +17720,8 @@ _proseReadsOf(
 /// reads ([ingredientsHashOf]), else one of its own. v47 (F5): AND every
 /// SECTION its totals read is fresh itself ([staleSectionsReadBy]) — the
 /// recipe page reads stale and offers Recompute the moment a routed
-/// section is edited, as the `stale` sweep lists it.
+/// section is edited, as the `stale` sweep lists it (since v142,
+/// 2026-12-11: every library child it reads whole, too).
 bool nutritionIsFresh(
   SaltDatabase db,
   Recipe recipe, [
@@ -17004,9 +17748,12 @@ bool nutritionIsFresh(
 /// ([recomputeTotals]: a row on a section key, not skipped, not held
 /// choose/nested) that hold a stamp — one with none already reads its
 /// parent stale (the totals stamp it waiting on USDA, or a `child_stamp`
-/// names a stamp it no longer has). A library child is not read here: its
-/// own page reads stale and offers Recompute, whose new stamp then stales
-/// this one (`child_stamp`).
+/// names a stamp it no longer has). (Since v142, 2026-12-11, KNOWN-GAPS
+/// v132: a LIBRARY child — a whole recipe a row reads — is read here the
+/// same way, its own stamp: a save of it stales its readers at once, and a
+/// reader's Recompute computes it first, `bulk_job.dart` `_runOne`. Was: not
+/// read, so its readers kept reading fresh with its old figures until its
+/// own Recompute.)
 String? staleSectionsReadBy(
   SaltDatabase db,
   Recipe recipe,
@@ -17016,17 +17763,15 @@ String? staleSectionsReadBy(
     for (final key in {
       for (final row in db.ingredientMatchesFor(recipe.id))
         if (row.childRecipeId case final key?
-            when hostOf(key) != key &&
-                row.status != 'skipped' &&
+            when row.status != 'skipped' &&
                 !recipeChoiceHolds.contains(row.hold))
           key,
     })
-      if ((memo.childNutrition(key), memo.hostRecipe(hostOf(key))) case (
+      if ((memo.childNutrition(key), childRecipeOf(db, key, memo)) case (
         final stamp?,
-        final host?,
+        final child?,
       ))
-        if (sectionOf(host, key) case final section?)
-          staleReasonOf(db, section, stamp, memo),
+        staleReasonOf(db, child, stamp, memo),
   };
   for (final reason in const ['inputs', 'interrupted', 'underived']) {
     if (reasons.contains(reason)) {
@@ -24436,7 +25181,8 @@ IngredientMatchRow _childRowOf(
 /// [matchAndCompute] / [recomputeTotals] re-read no reader — (since v138,
 /// 2026-12-09: but the per-recipe compute JOB, a person's Recompute, re-reads
 /// the readers of the recipe and of each section it computed, [except] the
-/// job's own recipe: `bulk_job.dart` `_runOne`).
+/// job's own recipe: `bulk_job.dart` `_runOne`; since v142, 2026-12-11, of
+/// each stale LIBRARY child it computed first too).
 Future<List<String>> recomputeParentsOf(
   SaltDatabase db,
   NutritionProvider provider,
@@ -26679,21 +27425,70 @@ Map<int, _M52Row> _browningFatPlan(
   if (browning.isEmpty) {
     return const {};
   }
+  final lines = nutritionLines(recipe);
+  // v142 (lane C2, 2026-12-11, KNOWN-GAPS G14): a browned food the steps
+  // strain out — its line's engine outcome 0 g `discarded` — weighs its own
+  // printed line weight (the Sauce Base's "8 ounces 85 percent lean ground
+  // beef"); a person's typed grams on it are not the browned food's (one
+  // oil figure on both paths). Read only where no other browned row counts.
+  double? strained(IngredientMatchRow r) {
+    final k = r.position;
+    final gone =
+        r.gramSource == GramSource.discarded.name ||
+        r.gramSource == GramSource.override.name;
+    if (!gone ||
+        r.fdcId == null ||
+        r.description == null ||
+        r.hold != null ||
+        r.childRecipeId != null ||
+        r.status == 'skipped' ||
+        r.status == 'unmatched' ||
+        (r.status == 'auto' && belowConfidenceGate(r.confidence)) ||
+        !_m52Laid(lines, r) ||
+        !_brownedRecords.any(r.description!.startsWith)) {
+      return null;
+    }
+    final record = food(r.fdcId!, lines[k]);
+    final weighed = record == null
+        ? null
+        : lineGrams(db, lines[k], record, recipe: recipe);
+    return weighed != null &&
+            weighed.source == GramSource.weight &&
+            engineOutcome(recipe, lines[k], record!, weighed).source ==
+                GramSource.discarded.name
+        ? weighed.grams
+        : null;
+  }
+
   IngredientMatchRow? browned;
+  var brownedGrams = 0.0;
   for (final r in at.values) {
     if (_m52Counted(r) &&
         _brownedRecords.any(r.description!.startsWith) &&
+        !(r.gramSource == GramSource.override.name && strained(r) != null) &&
         (browned == null ||
             r.grams! > browned.grams! ||
             (r.grams == browned.grams && r.position < browned.position))) {
       browned = r;
+      brownedGrams = r.grams!;
+    }
+  }
+  if (browned == null) {
+    for (final r in at.values) {
+      final grams = strained(r);
+      if (grams != null &&
+          (browned == null ||
+              grams > brownedGrams ||
+              (grams == brownedGrams && r.position < browned.position))) {
+        browned = r;
+        brownedGrams = grams;
+      }
     }
   }
   if (browned == null) {
     return const {};
   }
   final name = _m52FoodName(browned.description!);
-  final lines = nutritionLines(recipe);
   final shallow = _shallowFryLines(recipe);
   final plan = <int, _M52Row>{};
   for (final k in browning) {
@@ -26734,7 +27529,7 @@ Map<int, _M52Row> _browningFatPlan(
     // (pD d2_optc's), never a budget shared with another line — and a line
     // that rule leaves whole (kept ≥ 1) is no entry: the engine's row
     // stands as it was.
-    final kept = fat <= 0 ? 1.0 : _browningFatShare * browned.grams! / fat;
+    final kept = fat <= 0 ? 1.0 : _browningFatShare * brownedGrams / fat;
     if (kept >= 1) {
       continue;
     }
@@ -27717,6 +28512,11 @@ Map<int, _M52Row> _m52Plan(
     // dip with no part at all, R4).
     final wet = _breadingWetPerCarb * max(budget, 0);
     final dipped = <({int at, double dredge, double eaten})>[];
+    // v142 (B4, the owner's ruling 4 of 2026-12-11, "The same share as the
+    // eggs"): a seasoning salt line's prints whisked into the dip count at
+    // the share its other lines get — never sharing W themselves — and the
+    // line's other counted prints in full ([_dipSaltGrams]).
+    final salts = <({int at, double dredge, double eaten})>[];
     for (final i in dips) {
       final r = at[i];
       if (!engine(r) ||
@@ -27728,7 +28528,14 @@ Map<int, _M52Row> _m52Plan(
       final full = record == null
           ? null
           : lineGrams(db, lines[i], record, recipe: recipe);
-      if (full != null) {
+      if (full != null && _seasoningSaltAt(recipe)[i]) {
+        final dredge = _dipSaltGrams(recipe, lines[i], record!, i);
+        salts.add((
+          at: i,
+          dredge: dredge,
+          eaten: max(full.grams - dredge, 0),
+        ));
+      } else if (full != null) {
         _count('dipsSized');
         // v65 (M66 R2, pC R2): a part of the line a step AFTER the dip
         // writes — "remaining ¼ teaspoon zest" (0042 S4) — is eaten outside
@@ -27779,7 +28586,7 @@ Map<int, _M52Row> _m52Plan(
     }
     final whole = dipped.fold<double>(0, (n, d) => n + d.dredge);
     final share = whole > 0 ? min(1, wet / whole) : 0;
-    for (final d in dipped) {
+    for (final d in [...dipped, ...salts]) {
       plan[d.at] = (
         grams: round2(share * d.dredge + d.eaten),
         flag: _dipFlag,
@@ -28533,6 +29340,11 @@ String _m52Key(
     key.write(
       ' browned ${browned?.position} ${browned?.grams} ${browned?.description}',
     );
+    // v142 (C2): with none counted, the plan reads a strained-out browned
+    // row ([_browningFatPlan]'s `strained`) on what each row's line below
+    // keys already — its weighing, engine and override bits, hold, medium
+    // bit, record, gate and description (a typed row's grams, written
+    // above, over-key it: never two plans under one key).
   }
   // v100 (M97, pC C6): the shallow-fry plan's pieces ([_shallowFryPlan])
   // — every counted row of the first shallow line's group before it, by

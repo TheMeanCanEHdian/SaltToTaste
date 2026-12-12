@@ -234,12 +234,16 @@ void main() {
           expect(_state(db, child), (true, 3026.12));
           _interrupt(db, [child]);
           expect(_state(db, child), (false, null));
+          // RE-PIN (v142, 2026-12-11, lane D2 — KNOWN-GAPS v132): the
+          // readers read their library child's stamp as a section's, so the
+          // child's `interrupted` stales them — was: fresh. Their figures
+          // stay until a compute: the boot reset syncs no reader's card
+          // (the rare state KNOWN-GAPS "v136 (S2)" states for a section,
+          // L41's — measured here for a library child).
           expect(
-            [for (final id in readers) _fresh(db, id)],
+            [for (final id in readers) _state(db, id)],
             [
-              true,
-              true,
-              true,
+              for (final f in figures) (false, f),
             ],
           );
           final provider = _provider();
@@ -379,10 +383,13 @@ void main() {
             ],
           });
           expect(_state(db, child), (false, null));
+          // RE-PIN (v142, 2026-12-11, lane D2 — KNOWN-GAPS v132): the
+          // readers read stale at once, the save's card sync clearing their
+          // figures — was: fresh with the OLD figures (`(true, f)`).
           expect(
             [for (final id in readers) _state(db, id)],
             [
-              for (final f in old) (true, f),
+              for (final _ in old) (false, null),
             ],
           );
           expect(await _recompute(db, child), 'done');

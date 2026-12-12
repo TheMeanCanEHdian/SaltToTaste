@@ -176,11 +176,16 @@ const _m1 = [
   ),
   // Step 4's pesto "½ teaspoon" took step 3's bean-water "¼ teaspoon"
   // share; the potato water's 1 tablespoon and that ¼ stay dropped.
+  // RE-PIN (v142 batch, 2026-12-11, lane C1): the potato water's 1
+  // tablespoon now counts at its kept share (step 2 "(Do not discard
+  // water.)": 1¼ cups of 3 quarts); step 3's ¼ stays dropped (measured;
+  // was '3.007 from step 4: ½ teaspoon (no amount on the line) · not
+  // counted: 1 tablespoon + ¼ teaspoon $_drained').
   (
     '0336-pasta-with-pesto-potatoes-and-green-beans.yaml',
     null,
     3,
-    '3.007 from step 4: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon + ¼ teaspoon $_drained',
+    '4.886 from steps 2, 4: 1 tablespoon + ½ teaspoon (no amount on the line) · not counted: ¼ teaspoon $_drained',
   ),
   // Step 4's rice "1 teaspoon" (absorbed) took step 2's lentil-water "1
   // teaspoon" group; step 2's stays dropped.
@@ -311,11 +316,13 @@ const _computedRows = [
   ),
   ('0956-apple-strudel.yaml', 5, 1.5033206, 323.11),
   ('0315-pinto-beanbeet-burgers.yaml', 0, 9.019923599999998, 905.31),
+  // RE-PIN (v142 batch, 2026-12-11, lane C1): + step 2's tablespoon at
+  // 1¼ cups of 3 quarts (measured; was 3.0066412, 257.69).
   (
     '0336-pasta-with-pesto-potatoes-and-green-beans.yaml',
     3,
-    3.0066412,
-    257.69,
+    4.885795047651634,
+    379.08,
   ),
   (
     '0711-mujaddara-rice-and-lentils-with-crispy-onions.yaml',

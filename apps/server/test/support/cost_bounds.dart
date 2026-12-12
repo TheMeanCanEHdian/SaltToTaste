@@ -206,6 +206,11 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
       // v141 (lane S, ruling 4): the salted-soak sentences — once per
       // index.
       'memo:soakSentences',
+      // v142 (lane A, ruling 1): the seasoning mixes the steps make and
+      // name — once per index.
+      'memo:seasoningMixes',
+      // v142 (lane B3): whether the recipe holds a coat — once per index.
+      'memo:holdsCoat',
     ])
       once: 1,
     // v82 (review Run 067/068 F8): the M52 keys built — the request's plan

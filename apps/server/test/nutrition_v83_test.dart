@@ -666,6 +666,8 @@ void main() {
           // RE-PIN (M109 batch, v122): + the rinsed-cure reader's memo, once
           // per index (`_rinsedCureLines`); no other family moves.
           'memo:rinsedCureLines',
+          // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): + memo:seasoningMixes, once per index (measured).
+          'memo:seasoningMixes',
           'memo:reservedWhole',
           'memo:savesRemainder',
           'memo:setAsideLine',
@@ -1000,7 +1002,9 @@ void main() {
         // the tip with 117 put back gives ae5be7fe).
         // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 alone (was 1aa09299…;
         // the tip with 118 put back gives 1aa09299).
-        '46e36cfd05a0b2c7b0e1e33e9ade5bb5e77603aaaced5470bab723b38a025266',
+        // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 alone (was 46e36cfd…;
+        // the tip with 119 put back gives 46e36cfd).
+        '78f1ead94f230c769cd9819296717ea99ef5031ecdc35a38b654bfd7b8438833',
       );
     });
   });

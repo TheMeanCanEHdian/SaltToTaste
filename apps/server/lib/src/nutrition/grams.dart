@@ -1233,7 +1233,10 @@ const String _loafLabel = 'ATK: a 1-pound loaf';
 /// W4: before, an SR BARE-noun portion was read only after this table, so
 /// the 50 g preempted SR 174913's 'slice' 29 g) the record's bare noun at
 /// step 3a.5 itself. The loaf's 454 g is flagged approximate ([_loafLabel],
-/// v118); the 50 g slice sizes no corpus row since v118 and is not flagged.
+/// v118); the 50 g slice sizes no corpus row since v118 and is not flagged
+/// (since v142, 2026-12-11, the owner's ruling 5: it sizes one —
+/// hearty-tuscan-bean-stew|15's slices "each 1¼ inches thick", which no
+/// longer take the record's "large or thick slice"; still not flagged).
 double? _rusticBreadGrams(String normalizedItem, String unit) {
   final looksBread =
       normalizedItem.contains('bread') ||
@@ -2028,7 +2031,8 @@ double? _portionGramsPerUnit(
   final wanted = unit.toLowerCase();
   // U33: FNDDS lists its slices smallest first ("1 small or thin/very thin
   // slice" 24 g on "Bread, white"): a slice is its "medium or regular" one,
-  // a slice the line prints thick its "large or thick" one.
+  // a slice the line prints thick its "large or thick" one (since v142,
+  // 2026-12-11, ruling 5: not a rustic bread's — [_resolveGrams] 3a).
   final size = thick ? 'thick slice' : 'regular slice';
   final portions = _sliceUnits.contains(wanted)
       ? [
@@ -5021,7 +5025,22 @@ GramResolution? _resolveGrams({
     //     "1 head lettuce": the recipe named the unit, so it is authoritative.
     final thick =
         raw != null && RegExp(r'\bthick\b', caseSensitive: false).hasMatch(raw);
-    if (food != null && amountUnit.isNotEmpty) {
+    // v142 (the owner's ruling 5 of 2026-12-11, "The app's rustic slice,
+    // 50 g"): a rustic bread's slices the line prints thick (no weight: a
+    // weight resolved above) take the rustic slice ([_rusticBreadGrams],
+    // 3a.5), never the record's "large or thick slice" (hearty-tuscan-bean-
+    // stew|15 on 2707598 "Bread, white": 43 → 50 g a slice). A record with
+    // no such portion keeps its own slice (SR 174913's bare 'slice' 29 g:
+    // acquacotta|16, breakfast-strata|0).
+    final rusticThick =
+        thick &&
+        food != null &&
+        _rusticBreadGrams(normalizedItem, amountUnit) != null &&
+        _sliceUnits.contains(amountUnit) &&
+        food.portions.any(
+          (p) => (p.description ?? '').toLowerCase().contains('thick slice'),
+        );
+    if (food != null && amountUnit.isNotEmpty && !rusticThick) {
       final perUnit = _portionGramsPerUnit(food, amountUnit, thick: thick);
       if (perUnit != null) {
         return GramResolution(
@@ -5039,7 +5058,7 @@ GramResolution? _resolveGrams({
     //      "Bread, Italian" 'slice' 29 g), which step 3b.5 reads only later.
     final breadGrams = _rusticBreadGrams(normalizedItem, amountUnit);
     if (breadGrams != null) {
-      final own = food == null
+      final own = food == null || rusticThick
           ? null
           : _portionGramsPerUnit(food, amountUnit, bare: true, thick: thick);
       if (own != null) {

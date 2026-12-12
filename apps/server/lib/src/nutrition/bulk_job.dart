@@ -68,8 +68,20 @@ Future<void> _runOne(
     // v44 (P1 §3.4): the sections this recipe's lines make children, each
     // not fresh, computed first (0–5 passes) — a section has no compute of
     // its own — so the recipe's rows read their new totals and stamps.
+    // v142 (2026-12-11, KNOWN-GAPS v132): and each LIBRARY recipe its rows
+    // read whole, not fresh — the reader's banner offers this Recompute
+    // ([staleSectionsReadBy] reads that child's stamp too), and the loop
+    // below re-reads the child's other readers.
     final computed = <String>[];
-    for (final key in sectionChildKeysOf(db, recipe, ResolverMemo(db))) {
+    for (final key in {
+      ...sectionChildKeysOf(db, recipe, ResolverMemo(db)),
+      for (final row in db.ingredientMatchesFor(recipe.id))
+        if (row.childRecipeId case final id?
+            when hostOf(id) == id &&
+                row.status != 'skipped' &&
+                !recipeChoiceHolds.contains(row.hold))
+          id,
+    }) {
       final section = nutritionRecipeOf(db, key)?.recipe;
       if (section == null ||
           _recipeJobs.containsKey(key) ||
@@ -99,7 +111,8 @@ Future<void> _runOne(
     );
     // v138 (KNOWN-GAPS L11, 2026-12-09): a person's Recompute re-reads the
     // recipes reading what it computed — the recipe used whole, and each
-    // section computed above — one level, as R132, no request; never the
+    // section (since v142: or library child) computed above — one level, as
+    // R132, no request; never the
     // recipe this job computes. Not the bulk sweep's: it orders children
     // first.
     for (final key in [...computed, recipe.id]) {

@@ -55,7 +55,8 @@ void main() {
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
-    expect(matcherVersion, 119);
+    // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
+    expect(matcherVersion, 120);
   });
   group(
     'v133 (PG1: a pick keeps the weight the recipe prints)',
@@ -488,7 +489,12 @@ void main() {
         // egg to drip off"), so the picked salt reads the dip's share as the
         // eggs do, 3.03 g `discarded` (was no grams). The three other rule
         // rows here are on no plan line and still store none.
-        (_katsu, 2, 3.03, 'discarded'),
+        // RE-PIN (Matcher v142, lane B4, 2026-12-11, the owner's ruling 4
+        // "The same share as the eggs"): the engine row itself counts the
+        // dip's teaspoon at the eggs' share (no rule row to start from), and
+        // a pick stores that same figure — 3.21 g, the salt no longer
+        // sharing the dip's budget with the eggs (was 3.03 g, a rule row).
+        (_katsu, 2, 3.21, 'discarded'),
         (_stuffedChops, 14, null, null),
         (_farfalle, 6, null, null),
       ]) {
@@ -497,8 +503,13 @@ void main() {
           final db = await library([file]);
           final r = recipeOf(db, file);
           final start = rowOf(db, r, position);
-          expect(isEngineRuleRow(start), isTrue);
-          expect((start.status, start.fdcId), ('confirmed', null));
+          // RE-PIN (Matcher v142, lane B4): katsu|2 starts as the engine's
+          // dip-share row (was a rule row, as the three others still are).
+          expect(isEngineRuleRow(start), file != _katsu);
+          expect(
+            (start.status, start.fdcId),
+            file == _katsu ? ('auto', 173468) : ('confirmed', null),
+          );
           await put(db, r, position, {'fdc_id': 173468});
           final row = rowOf(db, r, position);
           expect(

@@ -71,7 +71,8 @@ void main() {
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
-    expect(matcherVersion, 119);
+    // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
+    expect(matcherVersion, 120);
   });
   group('v122 (M109)', skip: skipIfNoCorpus, () {
     partS();
@@ -763,6 +764,9 @@ String _fill(String sentence) =>
 /// once per index or per cut), the clock a backstop. The QUIET shapes are
 /// every other cap pin of the suite (each gains `memo:rinsedCureLines` 1,
 /// and on a GET `memo:scrapedOff` 1 — re-pinned there).
+/// RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): + memo:seasoningMixes
+/// 1 (the seasoning mixes the steps make and name, once per index) on each
+/// compute and GET (measured).
 void caps() {
   group(
     'RULE C, the rinsed cure and the scraped-off flag at the caps',
@@ -773,15 +777,15 @@ void caps() {
           'RINSE TRUE',
           'Combine pepper in bowl. Spread pepper mixture over thighs. Rinse thighs. ',
           335,
-          '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:defatsLiquid":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:makingStep":1,"memo:mayHoldCoat":1,"memo:measuresOut":1,"memo:mentionLines":1,"memo:mixtureLines":137,"memo:namedHeads":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":48960,"skinScans":2,"words":179520}',
-          '{"allSentences":1,"carriedReads":2,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:makingStep":1,"memo:measuresOut":1,"memo:mentionLines":1,"memo:mixtureLines":137,"memo:namedHeads":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":48960,"skinScans":2,"words":179520}',
+          '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:defatsLiquid":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:makingStep":1,"memo:mayHoldCoat":1,"memo:measuresOut":1,"memo:mentionLines":1,"memo:mixtureLines":137,"memo:namedHeads":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:seasoningMixes":1,"memo:savesRemainder":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":48960,"skinScans":2,"words":179520}',
+          '{"allSentences":1,"carriedReads":2,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:makingStep":1,"memo:measuresOut":1,"memo:mentionLines":1,"memo:mixtureLines":137,"memo:namedHeads":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:seasoningMixes":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":48960,"skinScans":2,"words":179520}',
         ),
         (
           'SCRAPE TRUE',
           'Combine pepper in bowl. Rub thighs with pepper mixture. Scrape pepper mixture off thighs. ',
           0,
-          '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:defatsLiquid":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:measuresOut":1,"memo:naming":2,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":39960,"skinScans":2,"words":186480}',
-          '{"allSentences":1,"carriedReads":2,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:makingStep":1,"memo:measuresOut":1,"memo:mentionLines":1,"memo:mixtureLines":112,"memo:namedHeads":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":39960,"skinScans":2,"words":186480}',
+          '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:defatsLiquid":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:measuresOut":1,"memo:naming":2,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:seasoningMixes":1,"memo:savesRemainder":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":39960,"skinScans":2,"words":186480}',
+          '{"allSentences":1,"carriedReads":2,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:makingStep":1,"memo:measuresOut":1,"memo:mentionLines":1,"memo:mixtureLines":112,"memo:namedHeads":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:seasoningMixes":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":39960,"skinScans":2,"words":186480}',
         ),
       ]) {
         test(

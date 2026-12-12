@@ -216,10 +216,16 @@ final _neighbours = [
   ),
   // The first drain after step 2's print is step 3's green beans (another
   // pot); the gemelli's kept amount is stated only at its use — stays.
+  // RE-PIN (v142 batch, 2026-12-11, lane C1, KNOWN-GAPS G16): step 2 says
+  // "(Do not discard water.)", so its pot ends at the gemelli's drain that
+  // reserves the water, and the kept part is the "1¼ cups reserved cooking
+  // water" printed at its use: step 2's tablespoon counts at 1¼ cups of 3
+  // quarts (measured; was '3.007 from step 4: ½ teaspoon (no amount on the
+  // line) · not counted: 1 tablespoon + ¼ teaspoon $_drained | null').
   (
     '0336-pasta-with-pesto-potatoes-and-green-beans.yaml',
     3,
-    '3.007 from step 4: ½ teaspoon (no amount on the line) · not counted: 1 tablespoon + ¼ teaspoon $_drained | null',
+    '4.886 from steps 2, 4: 1 tablespoon + ½ teaspoon (no amount on the line) · not counted: ¼ teaspoon $_drained | ${keptShareFlag('1 tablespoon', '1¼ cups', '3 quarts')}',
   ),
 ];
 

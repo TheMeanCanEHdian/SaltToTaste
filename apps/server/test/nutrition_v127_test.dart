@@ -98,7 +98,8 @@ void main() {
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
-    expect(matcherVersion, 119);
+    // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
+    expect(matcherVersion, 120);
   });
   group('v127 (M110: the fatKept card)', skip: skipIfNoCorpus, () {
     property();
@@ -643,6 +644,8 @@ const Map<String, int> _capCounts = {
   'memo:measuresOut': 1,
   'memo:reservedWhole': 1,
   'memo:rinsedCureLines': 1,
+  // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): + memo:seasoningMixes, once per index (measured).
+  'memo:seasoningMixes': 1,
 };
 
 /// The shape's rows held `discarded_medium` (measured).

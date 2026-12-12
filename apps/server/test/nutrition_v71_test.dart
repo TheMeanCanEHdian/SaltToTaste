@@ -4335,19 +4335,23 @@ const List<_Row> _unmoved = [
     '2225.25',
     'from the printed weight (3½–4 lb, the midpoint) × 0.61 edible (USDA ready-to-cook yield)',
   ),
+  // RE-PIN (v142 lane A, 2026-12-11, A1): step 3's "salt mixture" is
+  // used whole (its rest, "remaining ½ teaspoon salt mixture", spread on the
+  // meat), so the line counts the mixture's making print once — 1½
+  // teaspoons on SR 173468 (was the 0 g `confirmed` seasoning rule row).
   (
     '0423-italian-style-grilled-chicken.yaml',
     null,
     7,
     'Salt and pepper',
-    null,
-    'Seasoning to taste — no measurable amount',
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '9.02',
+    'auto',
     null,
     '0.00',
-    null,
+    'from step 3: 1½ teaspoons (no amount on the line)',
   ),
   (
     '0457-beef-burgundy.yaml',

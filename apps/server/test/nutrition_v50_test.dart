@@ -754,15 +754,18 @@ _rows = [
     null,
     'discarded in cooking — counted as 0 g · approximate (strained out and discarded — what it gives the liquid is not counted)',
   ),
+  // RE-PIN (v142 batch, 2026-12-11, lane C2): the browning-fat plan reads the
+  // strained 8 ounces of beef (|5, 0 g `discarded`): 2 / 131.62 × 226.80 =
+  // 3.45 g `discarded` (measured; was '14.00', '1 tablespoon · USDA portion').
   (
     '0184-restaurant-style-herb-sauce-for-pan-seared-steaks.yaml',
     'Sauce Base',
     4,
     '1 tablespoon vegetable oil',
     2710180,
-    '14.00',
+    '3.45',
     null,
-    '1 tablespoon · USDA portion',
+    'skimmed / poured off — only the fat the browned food keeps counted · approximation (browning fat: 1.52 g fat per 100 g of the raw beef — USDA FNDDS 2705972 recipe: 2 g oil per 131.62 g raw chicken breast (the browned piece keeps a film; the steps skim / pour off the rest))',
   ),
   (
     '0184-restaurant-style-herb-sauce-for-pan-seared-steaks.yaml',
@@ -1638,10 +1641,13 @@ void main() {
       expect(parent.raw, '¼ cup Sauce Base (½ recipe; recipe follows)');
       expect(parent.childRecipeId, key);
       // RE-PIN (M105 batch, v118): restaurant-style-herb-sauce-for-pan-seared-steaks's Sauce Base section |12 "5 teaspoons unflavored gelatin" on 169599 at the corpus packet (0.7190 g/mL), 11.67 → 17.72 g (39.08 → 59.36 kcal): the whole section 1,456.70 → 1,462.80 g — was '728.35'.
-      expect(parent.grams?.toStringAsFixed(2), '731.40');
+      // RE-PIN (v142 batch, 2026-12-11, lane C2): the section's |4 oil
+      // 14.00 → 3.45 g (the browning-fat plan on the strained beef) — was
+      // '731.40' and '1462.80' (measured).
+      expect(parent.grams?.toStringAsFixed(2), '726.10');
       // RE-PIN (M105 batch, v118): the section's |12 gelatin 11.67 → 17.72
       // g — was '1456.70'.
-      expect(db.nutritionFor(key)!.totalGrams?.toStringAsFixed(2), '1462.80');
+      expect(db.nutritionFor(key)!.totalGrams?.toStringAsFixed(2), '1452.20');
     });
 
     test('the reserved wings keep their own weighing: AH-102 item 2602 '

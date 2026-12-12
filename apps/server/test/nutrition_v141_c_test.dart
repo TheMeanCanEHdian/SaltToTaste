@@ -10,7 +10,10 @@
 //      salt (a number word counts); (c) the sentence prints the TOTAL —
 //      counted once, never amount × n on top of it.
 //   C2 nothing where the number is only implied or unclear: the whole line
-//      stays the 0 g rule row.
+//      stays the 0 g rule row. (since v142 lane P, 2026-12-11: the line's
+//      plain prints count, flagged — the owner's ruling 2 of that day; a
+//      count a cut prints counts — ruling 3 and P1;
+//      nutrition_v142_p_test.dart.)
 //   C3 a "salt mixture" portion is not new salt: never multiplied.
 //   C4 the fate is the print's own (`_saltPrintFate`), on every path — the
 //      engine row, a pick, a Confirm (the multiplier travels in the read).
@@ -153,31 +156,73 @@ void main() {
         },
       );
       test('C2 / C3 neighbours: an implied or unclear count, a cut piece, a '
-          'salt-mixture portion and a brine stay the 0 g rule row', () async {
+          'salt-mixture portion and a brine — the per-piece salt counts '
+          'nothing', () async {
+        // Re-pinned in v142 lane P (2026-12-11; each was 'rule'): the owner's
+        // ruling 2 of that day ("Count the plain salt") counts the plain
+        // prints beside an implied or unclear "each", flagged; ruling 3
+        // ("Yes, count 4") counts a line's count × a printed cut; and a cut
+        // printing "into 2 equal pieces" prints the pieces (P1).
+        const piece = '(no amount on the line) | $unprintedPieceSaltFlag';
         await _expectCorpus([
-          // A bird's breasts and legs ("each breast", "each leg").
-          ('0074-roast-chicken-with-warm-bread-salad.yaml', 1, 'rule'),
-          // "each thigh" of one turkey.
+          // A bird's breasts and legs ("each breast", "each leg"): left out;
+          // the cavity's teaspoon, S4's and S5's ¼ count.
+          (
+            '0074-roast-chicken-with-warm-bread-salad.yaml',
+            1,
+            '4.500 from steps 2, 4, 5: 1 teaspoon + ¼ teaspoon + ¼ teaspoon $piece',
+          ),
+          // "each thigh" of one turkey: no plain eaten print — still 'rule'.
           ('0159-julia-childs-stuffed-turkey-updated.yaml', 2, 'rule'),
-          // "each side of breast".
-          ('0162-roast-whole-turkey-breast-with-gravy.yaml', 1, 'rule'),
-          // "each side of breast, … each leg".
-          ('0175-simple-grill-roasted-turkey.yaml', 1, 'rule'),
-          // "season both sides of each with 1 teaspoon salt" — × 1 or × 8.
+          // "each side of breast": left out; the cavity's and S3's teaspoon.
+          (
+            '0162-roast-whole-turkey-breast-with-gravy.yaml',
+            1,
+            '6.000 from steps 2, 3: 1 teaspoon + 1 teaspoon $piece',
+          ),
+          // "each side of breast, … each leg": left out; the cavity's 4.
+          (
+            '0175-simple-grill-roasted-turkey.yaml',
+            1,
+            '15.000 from steps 1, 2: 4 teaspoons + 1 teaspoon $piece',
+          ),
+          // "season both sides of each with 1 teaspoon salt" — × 1 or × 8:
+          // left out; S3's ¼ teaspoon counts.
           (
             '0126-pollo-en-pepitoria-spanish-braised-chicken-with-sherry-and-saffron.yaml',
             1,
-            'rule',
+            '1.503 from step 3: ¼ teaspoon $piece',
           ),
-          // 2 tenderloins halved: "each steak", and no step prints "4 steaks".
-          ('0232-perfect-pan-seared-pork-tenderloin-steaks.yaml', 1, 'rule'),
+          // 2 tenderloins halved: "each steak" × 4 (ruling 3).
+          (
+            '0232-perfect-pan-seared-pork-tenderloin-steaks.yaml',
+            1,
+            '6.000 from step 2: ½ teaspoon × 4 $_none',
+          ),
           // "Cut roast in half … into 2 equal pieces" then "each roast": the
-          // line's 1 roast is cut, and no step prints the roasts' number.
-          (_porchetta, 4, 'rule'),
+          // cut prints 2 of the line's 1 roast (P1).
+          (
+            _porchetta,
+            4,
+            '27.000 from steps 1, 4, 5: 2 teaspoons + 2 teaspoons × 2 + 1 tablespoon $_none',
+          ),
           // C3: "4 teaspoons salt mixture under skin of each breast half".
-          ('0167-easier-roast-turkey-and-gravy.yaml', 1, 'rule'),
+          // RE-PIN (v142 lane A, 2026-12-11; was 'rule'): the mixture's rest
+          // goes "into cavity", so it is used whole — its making print once,
+          // never × the breasts (A1, nutrition_v142_a_test.dart).
+          (
+            '0167-easier-roast-turkey-and-gravy.yaml',
+            1,
+            '36.000 from step 1: 4 tablespoons (no amount on the line) | null',
+          ),
           // C3: "¾ teaspoon salt mixture over … each rack" (2 racks).
-          (_lamb, 1, 'rule'),
+          // RE-PIN (v142 lane A, 2026-12-11; was 'rule'): the owner's ruling
+          // 1 — the mix's making print at 2 of 7 teaspoons (A3).
+          (
+            _lamb,
+            1,
+            '5.143 from step 1: 2 tablespoons (no amount on the line) | ${mixShareFlag('2 tablespoons', '2', '7')}',
+          ),
           // A brine's "1 cup salt per gallon".
           ('0169-roasted-brined-turkey.yaml', 0, 'rule'),
         ]);
@@ -216,7 +261,17 @@ void main() {
           edited.steps[0].text,
           contains('salt mixture over entire surface of each rack'),
         );
-        await _expectReadings([(edited, 1, 'rule')]);
+        // RE-PIN (v142 lane A, 2026-12-11; was 'rule'): the portions are
+        // still never × the 2 racks as salt of their own (that would be 1½
+        // teaspoons, 4.500 g); the owner's ruling 1 counts the mix's making
+        // print at the part the portions use, 2 of 7 teaspoons (A3).
+        await _expectReadings([
+          (
+            edited,
+            1,
+            '5.143 from step 1: 2 tablespoons (no amount on the line) | ${mixShareFlag('2 tablespoons', '2', '7')}',
+          ),
+        ]);
       });
       test('C4: through the compute, a pick of 173468 and a Confirm — the '
           'multiplier travels in the read', () async {

@@ -75,7 +75,11 @@ final _six = [
     '2 tablespoons table salt',
     0.45099692343639214,
     '2 tablespoon ≈ 30 mL · ${keptShareFlag('2 tablespoons', '½ cup', '10 quarts')}',
-    1547.82,
+    // RE-PIN (Matcher v142, lane B2, 2026-12-11): this pot line is no
+    // longer "another salt line" for guard (i), so the SAUCE's "Table salt
+    // and ground black pepper" (|21) counts step 4's 1½ teaspoons (9.02 g)
+    // on the same label; |26 itself is unchanged (was 1547.82).
+    1839.15,
     'complete',
   ),
   // B2: kept by "Pour 1 cup cooking water into liquid measuring cup".

@@ -146,14 +146,18 @@ void u2() {
       ('A9', one, '1 Sauce Base $written)'),
       ('WB', const <Amount>[], 'Sauce Base $written; recipe follows)'),
     ]) {
-      test('U2: "$edit" ($arm) reads 0.5 / 731.40 g / 222.97', () async {
-        final (row, child) = await run(edit, amounts);
-        // Base: child_share 1.0, 1,456.7 g, 425.67 (the whole batch).
-        expect(row.childShare, 0.5);
-        // RE-PIN (M105 batch, v118): restaurant-style-herb-sauce-for-pan-seared-steaks's Sauce Base section |12 "5 teaspoons unflavored gelatin" on 169599 at the corpus packet (0.7190 g/mL), 11.67 → 17.72 g (39.08 → 59.36 kcal): the whole section 1,456.70 → 1,462.80 g — was 728.35 g / 212.83.
-        expect(row.grams, closeTo(731.40, 0.005));
-        expect(child['kcal'], 222.97);
-      });
+      test(
+        'U2: "$edit" ($arm) reads 0.5 / 726.10 g / 175.49 (v142; was 731.40 g / 222.97)',
+        () async {
+          final (row, child) = await run(edit, amounts);
+          // Base: child_share 1.0, 1,456.7 g, 425.67 (the whole batch).
+          expect(row.childShare, 0.5);
+          // RE-PIN (M105 batch, v118): restaurant-style-herb-sauce-for-pan-seared-steaks's Sauce Base section |12 "5 teaspoons unflavored gelatin" on 169599 at the corpus packet (0.7190 g/mL), 11.67 → 17.72 g (39.08 → 59.36 kcal): the whole section 1,456.70 → 1,462.80 g — was 728.35 g / 212.83.
+          // RE-PIN (v142 batch, 2026-12-11, lane C2): the Sauce Base's |4 "1 tablespoon vegetable oil" is the browning-fat plan's film on the strained 8 ounces of beef, 14.00 → 3.45 g: the whole section 1,462.80 → 1,452.20 g, 445.94 → 350.99 kcal (measured) — was 731.40 g / 222.97.
+          expect(row.grams, closeTo(726.10, 0.005));
+          expect(child['kcal'], 175.49);
+        },
+      );
     }
   }
 
@@ -178,8 +182,9 @@ void u2() {
     // eb9614c reading (the amount over the yield) restored.
     expect(row.childShare, 2.0);
     // RE-PIN (M105 batch, v118): restaurant-style-herb-sauce-for-pan-seared-steaks's Sauce Base section |12 "5 teaspoons unflavored gelatin" on 169599 at the corpus packet (0.7190 g/mL), 11.67 → 17.72 g (39.08 → 59.36 kcal): the whole section 1,456.70 → 1,462.80 g — was 2,913.4 g / 851.33.
-    expect(row.grams, closeTo(2925.6, 0.005));
-    expect((child['state'], child['kcal']), ('routed', 891.88));
+    // RE-PIN (v142 batch, 2026-12-11, lane C2): the Sauce Base's |4 "1 tablespoon vegetable oil" is the browning-fat plan's film on the strained 8 ounces of beef, 14.00 → 3.45 g: the whole section 1,462.80 → 1,452.20 g, 445.94 → 350.99 kcal (measured) — was 2,925.6 g / 891.88.
+    expect(row.grams, closeTo(2904.4, 0.005));
+    expect((child['state'], child['kcal']), ('routed', 701.98));
   });
 }
 

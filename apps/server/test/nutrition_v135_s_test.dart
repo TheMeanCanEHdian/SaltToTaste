@@ -489,7 +489,8 @@ void main() {
       );
 
       test("a library child's edit: 0973's sugar line clears 0973's figure; "
-          'blueberry-pie, which counts it, stays fresh and keeps 559.43 (P2); '
+          'blueberry-pie, which counts it, reads stale with no figure (since '
+          'v142; was: stays fresh and keeps 559.43, P2); '
           "the child's recompute then stales the parent and clears its "
           'figure (Run 095 S2, 2026-12-04; lane S had pinned it kept: a '
           'compute, not a save — not built then)', () async {
@@ -505,7 +506,11 @@ void main() {
           ),
         });
         expect((_fresh(db, child.id), _column(db, child.id)), (false, null));
-        expect((_fresh(db, parent.id), _column(db, parent.id)), (true, 559.43));
+        // RE-PIN (v142, 2026-12-11, lane D2 — KNOWN-GAPS v132): the reader
+        // reads its library child's stamp as a section's, so the edit stales
+        // it at once and the save's card sync clears its figure — was
+        // (true, 559.43): fresh with the child's OLD figures (P2).
+        expect((_fresh(db, parent.id), _column(db, parent.id)), (false, null));
         expect(
           await matchAndCompute(
             db,

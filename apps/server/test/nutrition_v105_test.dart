@@ -277,8 +277,9 @@ void u2() {
     final row = _row(db, stored.id, 3);
     expect(row.childShare, 0.5);
     // RE-PIN (M105 batch, v118): restaurant-style-herb-sauce-for-pan-seared-steaks's Sauce Base section |12 "5 teaspoons unflavored gelatin" on 169599 at the corpus packet (0.7190 g/mL), 11.67 → 17.72 g (39.08 → 59.36 kcal): the whole section 1,456.70 → 1,462.80 g — was 728.35 g / 212.83.
-    expect(row.grams, closeTo(731.40, 0.005));
-    expect((await _child(db, _fx, stored.id, 3))['kcal'], 222.97);
+    // RE-PIN (v142 batch, 2026-12-11, lane C2): the Sauce Base's |4 "1 tablespoon vegetable oil" is the browning-fat plan's film on the strained 8 ounces of beef, 14.00 → 3.45 g: the whole section 1,462.80 → 1,452.20 g, 445.94 → 350.99 kcal (measured) — was 731.40 g / 222.97.
+    expect(row.grams, closeTo(726.10, 0.005));
+    expect((await _child(db, _fx, stored.id, 3))['kcal'], 175.49);
   });
 }
 
@@ -295,7 +296,8 @@ void u3() {
   test(
     'U3: a recipe pick applied to 1,199 routed lines reads the child once '
     "per request on the apply's read; the totals write rescans once per "
-    'target (21 / 8) — hostDecodes and madeFromScans exact, under the '
+    'target (26 / 8 since v142, was 21 / 8) — hostDecodes and madeFromScans '
+    'exact, under the '
     'backstop',
     () async {
       final db = wp.tempDb();
@@ -348,7 +350,12 @@ void u3() {
       // Measured (hostDecodes, madeFromScans): the tip (21, 8); base 5e6b4d7
       // (the fleets' probe) 1,220 / 1,206 at 13.95 s. Mutant (the argument
       // dropped): (1220, 1206).
-      expect((hostDecodes, madeFromScans), (21, 8));
+      // RE-PIN (v142, 2026-12-11, lane D2 — KNOWN-GAPS v132): (26, 8), was
+      // (21, 8) — each label's freshness read ([staleSectionsReadBy]) now
+      // reads the LIBRARY child its rows route to (the probe dough), as it
+      // reads a section's host: +5 over the request (measured), never one
+      // per line (1,199 lines moved).
+      expect((hostDecodes, madeFromScans), (26, 8));
       expect(ms, lessThan(backstopMs), reason: '${ms}ms');
       expect((res!.lines, res.recipes), (1199, 3));
       for (final id in [pie.id, '${pie.id}-c1', '${pie.id}-c2']) {

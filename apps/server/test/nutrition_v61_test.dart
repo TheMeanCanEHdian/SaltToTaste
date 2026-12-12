@@ -1314,29 +1314,35 @@ const List<_Row> _negatives = [
     null,
     '1/2 teaspoon ≈ 2 mL',
   ),
+  // RE-PIN (Matcher v142, lane B4, 2026-12-11, the owner's ruling 4 "The
+  // same share as the eggs"): the salt whisked into the dip counts at the
+  // share the dip's eggs get, `discarded` on 173468 with the eggs' basis —
+  // almond|1 2.68 g (the dip's ½ teaspoon at 39.11 % + the salad's ¼
+  // teaspoon whole; the kept-part form), katsu|2 3.21 g; the eggs do not
+  // move (the salt never joins the dip's budget). Was: the 0 g rule rows.
   (
     _almond,
     1,
     'Table salt and ground black pepper',
-    null,
+    173468,
     '1.000000',
+    '2.68',
+    '0.00',
+    'auto',
     null,
-    null,
-    'confirmed',
-    null,
-    null,
+    _dipKeptBasis,
   ),
   (
     _katsu,
     2,
     'Salt',
-    null,
+    173468,
     '1.000000',
+    '3.21',
+    '0.00',
+    'auto',
     null,
-    null,
-    'confirmed',
-    null,
-    null,
+    _dipBasis,
   ),
   (
     _lighter,
@@ -1949,7 +1955,9 @@ void main() {
           );
         }
       }
-      expect(dips, _dips.length);
+      // RE-PIN (Matcher v142, lane B4, 2026-12-11): + almond|1 and katsu|2,
+      // the dips' salt lines (pinned in _negatives) (was _dips.length).
+      expect(dips, _dips.length + 2);
     });
 
     /// [corpus] with [id] appended to its id and slug, computed whole.
