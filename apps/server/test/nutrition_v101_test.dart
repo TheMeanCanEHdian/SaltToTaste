@@ -55,7 +55,12 @@ const _potRoast = '0082-simple-pot-roast.yaml';
 const _barolo = '0426-beef-braised-in-barolo.yaml';
 const _corned = '0091-home-corned-beef-with-vegetables.yaml';
 const _kibbeh = '1176-red-lentil-kibbeh.yaml';
-const _salmon = '0264-roasted-whole-side-of-salmon.yaml';
+// RE-PIN (v141 batch, 2026-12-11, lane M, M2): U1 closer 1's rule-row line
+// is classic-guacamole|2 "Kosher salt" (its steps print no salt) — 0264|1
+// reads its step-1 tablespoon since v141 ("… or up to 4 hours" is a time),
+// a food row, no longer the rule row the closer needs (was
+// '0264-roasted-whole-side-of-salmon.yaml', |1).
+const _salmon = '0471-classic-guacamole.yaml';
 
 SaltDatabase _db() {
   final dir = Directory.systemTemp.createTempSync('salt-v101-');
@@ -518,7 +523,9 @@ const _kibbehHash =
     // the tip with 116 put back gives ecc05bf1).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 alone (was a840be6b…;
     // the tip with 117 put back gives a840be6b).
-    'a871153f75c7cb708fa5b8bd58b1529314f32c6c8db85f277509e402f22a3cce';
+    // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 alone (was a871153f…;
+    // the tip with 118 put back gives a871153f).
+    '775d18ccbcdd932499b89d5185e243f8b0ea9016feab51c21294668e4d2c73c8';
 
 /// U7 (LOW; Sonnet S1): `defatsSentence` had no negation guard — 0492's
 /// "(do not skim the fat from the liquid)" counted as skimming, so a person
@@ -846,7 +853,7 @@ void person() {
   test(
     "U1 closer 1 (verify1 D1): a DECIDED key's rule-row line un-skips to the "
     "compute's rule row — Confirm 0591|0 '2 tablespoons kosher salt' (decides "
-    "'kosher salt' 173468), then skip and un-skip 0264|1 'Kosher salt': the "
+    "'kosher salt' 173468), then skip and un-skip 0471|2 'Kosher salt': the "
     "seasoning rule row, == a full compute (mutant: the un-skip's "
     '_lineRuleRow read dropped → 173468 `auto` 0 g)',
     () async {
@@ -855,16 +862,16 @@ void person() {
       final ribs = await _compute(db, fdc, loadCorpusRecipe(_shortRibs591));
       final salmon = await _compute(db, fdc, loadCorpusRecipe(_salmon));
       expect(nutritionLines(ribs)[0].raw, '2 tablespoons kosher salt');
-      expect(nutritionLines(salmon)[1].raw, 'Kosher salt');
+      expect(nutritionLines(salmon)[2].raw, 'Kosher salt');
       final none = _NoNet();
       await put(db, none, ribs.id, 0, {'confirmed': true});
       expect(
-        db.decisionFor(lineKeyOf(nutritionLines(salmon)[1]))!.fdcId,
+        db.decisionFor(lineKeyOf(nutritionLines(salmon)[2]))!.fdcId,
         173468,
       );
-      await put(db, none, salmon.id, 1, {'skipped': true});
-      await put(db, none, salmon.id, 1, {'skipped': false});
-      final un = _rowIn(db, salmon.id, 1);
+      await put(db, none, salmon.id, 2, {'skipped': true});
+      await put(db, none, salmon.id, 2, {'skipped': false});
+      final un = _rowIn(db, salmon.id, 2);
       expect(
         (un.fdcId, un.description, un.status, un.grams, un.gramSource),
         (null, engineRuleNotes[1], 'confirmed', null, null),
@@ -873,7 +880,7 @@ void person() {
         await matchAndCompute(db, none, db.recipeByIdOrSlug(salmon.id)!.recipe),
         isNull,
       );
-      final again = _rowIn(db, salmon.id, 1);
+      final again = _rowIn(db, salmon.id, 2);
       expect(
         (again.fdcId, again.description, again.status, again.grams),
         (un.fdcId, un.description, un.status, un.grams),
@@ -1148,18 +1155,29 @@ void arms() {
     // at the form `salt` now (was its pepper print '⅛ teaspoon@2'): step 3's
     // ½ teaspoon; step 2's "¼ teaspoon salt" sits in a "to taste" sentence
     // and stays off (the arm's mutant gains it).
+    // RE-PIN (v141 batch, 2026-12-11, lane M, M2): on a seasoning SALT line
+    // guard (iii) drops a print only for its OWN hedge (`_hedgesSaltPrint`);
+    // step 2's "¼ teaspoon salt, and pepper to taste" hedges the pepper, so
+    // the ¼ teaspoon is read (was '½ teaspoon@2'). The seven lines below are
+    // all salt lines: they now pin the salt arms' readings, and no longer
+    // kill a mutant of the general `_hedges` / `_multiplies` arms (a test
+    // gap, reported).
     expect(
       prints('0289-best-crab-cakes.yaml', 3, 'Salt and pepper'),
-      '½ teaspoon@2',
+      '¼ teaspoon@1, ½ teaspoon@2',
     );
     // 'up to'
     expect(
       prints('0215-horseradish-crusted-beef-tenderloin.yaml', 1, 'Kosher salt'),
-      '¼ teaspoon@1',
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M2): step 1's "up to" is a
+      // time's, not the salt's (was '¼ teaspoon@1').
+      '1 tablespoon@0, ¼ teaspoon@1',
     );
     expect(
       prints('0264-roasted-whole-side-of-salmon.yaml', 1, 'Kosher salt'),
-      '',
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M2): "… or up to 4 hours" is
+      // a time (was '').
+      '1 tablespoon@0',
     );
     // 'if using'
     expect(
@@ -1168,11 +1186,15 @@ void arms() {
         0,
         'Table salt',
       ),
-      '1 tablespoon@0',
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M2): step 2's "(if using)"
+      // is another food's (was '1 tablespoon@0').
+      '1 tablespoon@0, 1 teaspoon@1',
     );
     expect(
       prints('0692-smashed-potatoes.yaml', 1, 'Table salt'),
-      '1 teaspoon@0',
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M2): step 2's "(if using)"
+      // is the chives' (was '1 teaspoon@0').
+      '1 teaspoon@0, ½ teaspoon@1',
     );
     // 'per'
     expect(prints('0169-roasted-brined-turkey.yaml', 0, 'Salt'), '');
@@ -1182,7 +1204,9 @@ void arms() {
         7,
         'Kosher salt',
       ),
-      '',
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M1): "(½ tablespoon per
+      // side)" splits the printed total — the total read once (was '').
+      '1 tablespoon@2',
     );
   });
 

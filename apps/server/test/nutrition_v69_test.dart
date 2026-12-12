@@ -5937,7 +5937,12 @@ void main() {
           // RE-PIN (M100 batch, v113, W2a): |3 "1 pound hot Italian sausage
           // links" on 171631 (290 kcal; was 172952, 149): the replay 890.52 →
           // 970.47.
-          '970.55',
+          // RE-PIN (v141 batch, 2026-12-11, lane M, M6): |15 "Table salt"
+          // counts 3.76 g (the meatballs' ½ teaspoon and the pasta pot's
+          // kept share) and the shallow plan's |20 oil reads it among the
+          // raw pieces, 11.19 → 11.24 g (the replay 970.47 → 970.53): was
+          // 970.55.
+          '970.60',
         ), // replay complete 1039.31 → complete 1039.44
         (
           // RE-PIN (M82 batch, v84): was 886.16 (the replay 886.19 → 872.92).
@@ -5956,7 +5961,10 @@ void main() {
         (
           // RE-PIN (M82 batch, v84): was 949.27 (the replay 949.32 → 948.70).
           '0358-classic-spaghetti-and-meatballs-for-a-crowd.yaml',
-          'partial',
+          // RE-PIN (v141 lane B, 2026-12-11, the owner's ruling 2): |26's pot
+          // salt counts ½ cup of 10 quarts (0.45 g, no kcal), no longer
+          // held — its only held line: was 'partial'.
+          'complete',
           // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 947.89.
           // RE-PIN (M85 batch, v87): was 948.65 (the replay 948.70 → 946.65).
           // RE-PIN (M86 batch, v90, 958: 2514745 pork, 2685581 tomatoes): was

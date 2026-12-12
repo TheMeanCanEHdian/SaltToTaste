@@ -207,13 +207,19 @@ void picks() {
       0,
       748608,
       20,
-      '11.19',
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M6): the shallow plan's
+      // pieces gain |15 "Table salt" (0 → 3.76 g: the meatballs' ½ teaspoon
+      // and the pasta pot's kept share, read now that no step's label
+      // claims them) — 0.015195 × 3.76 g more (was '11.19').
+      '11.24',
       // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
       // with no grams typed, so the picked browning oil |0 keeps the
       // browning plan's share — the steps skim the fat from the sauce — at
       // 10.13 g `discarded`, the engine's figure (was 27.21 g `density`, the
       // whole 2 tablespoons): E −150.97 (was 7911.95).
-      '7760.98',
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M6): |20 11.19 → 11.24 g on
+      // 748608: E +0.44 (was 7760.98).
+      '7761.42',
     ),
     // RE-PIN (M106 batch, v119): italian-wedding-soup|23 340.19 → 217.72 g (× 0.64, AH-102 item 1305) — was '1774.88'.
     ('0402-italian-wedding-soup.yaml', 15, 170000, 0, '0.00', '1732.02'),
@@ -301,30 +307,44 @@ void knockOn() {
 /// the food and KEEPS its hold, as the compute's decided branch does
 /// ([engineOutcome] `decided`); the apply's reach skips it (m3, m7).
 void lineHeld() {
-  for (final (file, at, sib, energy) in [
+  for (final (file, at, sib, hold, grams, energy) in [
     // RE-PIN (M105 batch, v118): goi-cuon|12 "1 cup fresh mint leaves" on
     // 173474's spoon, 91.20 → 25.60 g (−28.86 kcal): was '2639.47'.
-    ('0510-goi-cuo-n-vietnamese-summer-rolls.yaml', 2, 10, '2610.61'),
+    (
+      '0510-goi-cuo-n-vietnamese-summer-rolls.yaml',
+      2,
+      10,
+      'discarded_medium',
+      '-',
+      '2610.61',
+    ),
+    // RE-PIN (v141 lane B, 2026-12-11, the owner's ruling 2 "count the
+    // share"): |26 "2 tablespoons table salt" is no longer LINE-held — it
+    // counts ½ cup of its 10-quart pot, unheld — so the pick takes it as
+    // any sibling: 746775 at the share, no hold (was `discarded_medium`,
+    // no grams). The pick it pins stays reachable: |11 is the same key.
     (
       '0358-classic-spaghetti-and-meatballs-for-a-crowd.yaml',
       11,
       26,
+      null,
+      '0.45',
       // RE-PIN (M105 batch, v118): classic-spaghetti-and-meatballs-for-a-crowd|2 gelatin on 169599 at the corpus packet (0.7190 g/mL), 3.50 → 5.32 g (+6.09 kcal) — was '11248.44'.
       '11254.52',
     ),
   ]) {
-    test('P4: $file|$at pick 746775 → |$sib 746775, `discarded_medium` '
-        'kept, no grams, E $energy (mutants m3, m7)', () async {
+    test('P4: $file|$at pick 746775 → |$sib 746775, hold $hold, grams '
+        '$grams, E $energy (mutants m3, m7)', () async {
       final db = _db();
       final id = await _compute(db, file);
       await cachedFood(db, _fx, 746775);
-      expect(_row(db, id, sib).hold, 'discarded_medium');
+      expect(_row(db, id, sib).hold, hold);
       expect(_row(db, id, sib).fdcId, isNot(746775));
       await _put(db, _NoNet(), id, at, {'fdc_id': 746775});
       final s = _row(db, id, sib);
       expect(
-        (s.fdcId, s.hold, s.grams, s.status, s.confidence),
-        (746775, 'discarded_medium', null, 'auto', 1.0),
+        (s.fdcId, s.hold, _g(s.grams), s.status, s.confidence),
+        (746775, hold, grams, 'auto', 1.0),
       );
       expect(_energy(db, id), energy);
       await _settled(db, id);

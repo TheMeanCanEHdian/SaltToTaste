@@ -420,8 +420,11 @@ Future<Map<String, Object?>> matchesBody(
     final counted = sibling == null ? food : knownFood(db, sibling);
     // A held medium's line amount is what is poured away: no portion is
     // filled from it (Run 048: the sheet offered "Confirm · 36 g" of a
-    // rinsed-off salt).
-    final held = heldMediumLine(recipe, weighed);
+    // rinsed-off salt) — nor (v141, 2026-12-11) from a salt line counted at
+    // its kept share ([lineKeptShareOf]): its line amount is the whole pot's.
+    final held =
+        heldMediumLine(recipe, weighed) ||
+        lineKeptShareOf(recipe, weighed) != null;
     items.add({
       'position': position,
       'raw': line.raw,

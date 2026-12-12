@@ -446,7 +446,10 @@ const _totals = [
   // → 890.52 (+1.19); fixtures 889.41 → 890.60.
   // RE-PIN (M100 batch, v113, W2a): |3's links on 171631 — replay 890.52 →
   // 970.47; fixtures 890.60 → 970.55.
-  (_gravy, 'complete', '970.55'),
+  // RE-PIN (v141 batch, 2026-12-11, lane M, M6): |15 "Table salt" counts
+  // 3.76 g and the shallow plan's |20 reads it among the raw pieces, 11.19
+  // → 11.24 g — replay 970.47 → 970.53; fixtures 970.55 → 970.60.
+  (_gravy, 'complete', '970.60'),
   // replay 1341.15 → 1315.68 (-25.47); fixtures 1341.14 → 1315.67, partial (the replay complete).
   (_bouillabaisse, 'partial', '1315.67'),
   // replay 844.03 → 838.75 (-5.28); fixtures 844.08 → 838.79.
@@ -581,7 +584,8 @@ void main() {
       // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
       // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
       // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
-      expect(matcherVersion, 118);
+      // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
+      expect(matcherVersion, 119);
     },
   );
 
@@ -828,7 +832,10 @@ void main() {
       // RE-PIN (M97 batch, v100): |20 is the shallow-fry plan's — 11.19 g
       // on the pieces' raw 736.23 g (nutrition_v100_test P1; replay 10.13 →
       // 11.19), no longer a second film on the ribs; |0 keeps its 10.13.
-      for (final (p, grams) in const [(0, '10.13'), (20, '11.19')]) {
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M6): |20 11.19 → 11.24 g —
+      // the shallow plan's raw pieces gain |15 "Table salt" (3.76 g since
+      // v141).
+      for (final (p, grams) in const [(0, '10.13'), (20, '11.24')]) {
         expect(rowIn(gravy.id, p).grams?.toStringAsFixed(2), grams);
       }
       // 0.015195 × 666.50 g of fat on a 100 % oil: 10.13 g.

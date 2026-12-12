@@ -2996,14 +2996,19 @@ const List<_Row> _unmoved = [
     null,
     1,
     'Kosher salt and pepper',
-    null,
-    'Seasoning to taste — no measurable amount',
+    // RE-PIN (v141 batch, 2026-12-11, lane C, the owner's ruling 3): step
+    // 2's "each roast … 2½ teaspoons salt (5 teaspoons salt total)" counts
+    // the printed total once on SR 173468 (was the 0 g rule row: null,
+    // 'Seasoning to taste — no measurable amount', 1.000000, null,
+    // 'confirmed', null, 0.00, null).
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '15.00',
+    'auto',
     null,
     '0.00',
-    null,
+    'from step 2: 5 teaspoons (no amount on the line)',
   ),
   (
     '0224-braised-brisket-with-pomegranate-cumin-and-cilantro.yaml',
@@ -5294,6 +5299,10 @@ const List<_Row> _unmoved = [
   ),
   // RE-PIN (M108 batch, v121): catalan-style-beef-stew-with-mushrooms|3 — the replay's row, its step salt on SR 173468
   // (was the 0 g `confirmed` seasoning rule row).
+  // RE-PIN (v141 batch, 2026-12-11, lane M, M6): + the PICADA's step-4
+  // ½ teaspoon — no salt line has step 4 in scope ("FOR THE PICADA" names
+  // no salt), so the stew's line reads it (was '6.00', 'from steps 1, 2:
+  // ½ teaspoon + 1½ teaspoons (no amount on the line)').
   (
     '0084-catalan-style-beef-stew-with-mushrooms.yaml',
     null,
@@ -5302,11 +5311,11 @@ const List<_Row> _unmoved = [
     173468,
     'Salt, table',
     '1.000000',
-    '6.00',
+    '7.50',
     'auto',
     null,
     '0.00',
-    'from steps 1, 2: ½ teaspoon + 1½ teaspoons (no amount on the line)',
+    'from steps 1, 2, 4: ½ teaspoon + 1½ teaspoons + ½ teaspoon (no amount on the line)',
   ),
   (
     '0084-catalan-style-beef-stew-with-mushrooms.yaml',
@@ -6895,7 +6904,9 @@ const List<_Totals> _totals = [
     '121.9487',
     '21.0929',
     '404.3167',
-    '3577.5348',
+    // RE-PIN (v141 batch, 2026-12-11, lane C): |1's printed total, 15.00 g
+    // of 173468 (+5,813.68 mg sodium) — was '3577.5348'.
+    '9391.2099',
     '1878.1569',
   ),
   // v71: 740.17 /serving, batch 13323.08, fat 881.7112
@@ -7172,7 +7183,10 @@ const List<_Totals> _totals = [
     '215.6405',
     // RE-PIN (M108 batch, v121): sodium was 969.9443 (its step salt now
     // counted on SR 173468; every other column unchanged).
-    '3296.4344',
+    // RE-PIN (v141 batch, 2026-12-11, lane M, M6): |3 + the picada's ½
+    // teaspoon kosher (1.50 g on SR 173468) — was 3296.4344; every other
+    // column unchanged.
+    '3877.8019',
     '827.8054',
   ),
   // RE-PIN (M82 batch, v84): was 877.80, 5266.77, 367.9921, 291.0827, 5340.4634 (the replay 877.80 → 881.01).

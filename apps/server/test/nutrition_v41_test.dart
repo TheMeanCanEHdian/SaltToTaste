@@ -672,7 +672,11 @@ void main() {
         // drained" weighs its 2 tomatoes (182.00 g), not the alternative's can
         // (411.07 g): the nachos' routed salsa line −41.23 kcal a batch (the
         // replay 1,051.21 → 1,040.90): was 1051.21.
-        (_nachos, 6, _guacamole, 522.3, 954.71, 1040.9, 'complete'),
+        // RE-PIN (v141 batch, 2026-12-11, lane M, M2): the guacamole's |6
+        // "Table salt" reads step 1's ¼ teaspoon (1.50 g; the sentence's "(if
+        // using)" is the cumin's) — its batch 522.3 → 523.8 g, no kcal (the
+        // replay the same): was 522.3.
+        (_nachos, 6, _guacamole, 523.8, 954.71, 1040.9, 'complete'),
         // RE-PIN (M47 batch, v49): the lemon tart's strained zest line counts
         // its juice (Q6; was 399.33), the fruit tart's kiwis 150 g (Q12; was
         // 547.59, partial).

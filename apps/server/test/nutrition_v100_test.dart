@@ -16,6 +16,13 @@
 // → 28.36 g `density` (RX-1: the butter a roux binds is in the gravy).
 // Every whole-recipe figure is a fresh compute on the recorded fixtures
 // (FixtureProvider), the replay's in each comment. Never the network.
+// RE-PIN (v141 batch, 2026-12-11, lane M, M6): sunday-gravy|15 "Table
+// salt" counts 3.76 g since v141 (the meatballs' ½ teaspoon and the pasta
+// pot's kept share — no step's label claims them), so the shallow plan's
+// raw pieces gain it: |20 11.19 → 11.24 g, 100.71 → 101.16 kcal, a serving
+// 970.55 → 970.60 (the replay 970.47 → 970.53). The value pins below are
+// re-pinned; a "11.19" (or "100.71", "736.23") in a comment or test name
+// below states the v100 figure and reads 11.24 (101.16, 739.99) since v141.
 // Every corpus line and step is real; STATED synthesized (named at each):
 // the cap shapes' repeated real lines and real sentences (one real sentence
 // deleted for QUIET), the person paths' typed / skipped real rows, and the
@@ -360,7 +367,8 @@ void main() {
       // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
       // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
       // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
-      expect(matcherVersion, 118);
+      // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
+      expect(matcherVersion, 119);
     },
   );
 
@@ -435,8 +443,8 @@ void main() {
         'auto',
         null,
         'discarded',
-        '11.19',
-        '100.71',
+        '11.24',
+        '101.16',
       ));
       expect(basisOf(gravy, 20), '$_basis · $_flag');
       expect(basisOf(gravy, 20), contains('2705972'));
@@ -447,19 +455,25 @@ void main() {
       // P3 (design C2-1): the pieces = the counted rows of |20's group (YAML
       // group 1, |10–|23) from its start to |20, no fat line among them —
       // |15 "Table salt" has no grams and is not counted.
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M6): |15 has grams since
+      // v141 (3.76 g: the meatballs' ½ teaspoon and the pasta pot's kept
+      // share) and is counted — 739.99 g raw, 11.24 g (was [10, 11, 12,
+      // 13, 14, 16, 17, 18, 19], 736.23, 11.19).
       final pieces = [
         for (final m in db.ingredientMatchesFor(gravy.id))
           if (m.position >= 10 && m.position < 20 && (m.grams ?? 0) > 0) m,
       ];
       expect(
         [for (final m in pieces) m.position],
-        [10, 11, 12, 13, 14, 16, 17, 18, 19],
+        [10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
       );
       final raw = pieces.fold<double>(0, (n, m) => n + m.grams!);
-      expect(raw.toStringAsFixed(2), '736.23');
-      expect((browningFatShareForTest * raw).toStringAsFixed(2), '11.19');
+      expect(raw.toStringAsFixed(2), '739.99');
+      expect((browningFatShareForTest * raw).toStringAsFixed(2), '11.24');
       // The printed '1.52' gives the same cent (STATED EQUIVALENT).
-      expect((0.0152 * raw).toStringAsFixed(2), '11.19');
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M6): no longer — on 739.99
+      // g the printed 1.52 % gives 11.25, the share 11.24 (was '11.19').
+      expect((0.0152 * raw).toStringAsFixed(2), '11.25');
       // P12: |0 keeps the ribs' browning film (pB B7 / D4 not built).
       expect(formOf(rowIn(gravy.id, 0)), (
         2710186,
@@ -703,7 +717,7 @@ void main() {
         for (final (i, g) in real.ingredients.indexed)
           i == 0 ? g.copyWith(items: [tacosOil, ...g.items.skip(1)]) : g,
       ];
-      const admitted = (2710186, 'auto', null, 'discarded', '11.19', '100.71');
+      const admitted = (2710186, 'auto', null, 'discarded', '11.24', '101.16');
       const film = (2710186, 'auto', null, 'discarded', '10.13', '91.17');
       for (final (tag, step4, ingredients, form, shallow) in [
         ('away', s3.replaceFirst(skim, '$skim$deglaze'), null, admitted, true),
@@ -991,7 +1005,7 @@ void main() {
                 )
               : g,
       ];
-      const admitted = (2710186, 'auto', null, 'discarded', '11.19', '100.71');
+      const admitted = (2710186, 'auto', null, 'discarded', '11.24', '101.16');
       const film = (2710186, 'auto', null, 'discarded', '10.13', '91.17');
       for (final (tag, step4, ingredients, form) in [
         ('wiped', s3.replaceFirst(lift, '$lift$wipe$garlic'), null, admitted),
@@ -1100,9 +1114,12 @@ void main() {
           slug: '${real.slug}-v100-c2-noparts',
         ),
       );
-      expect(rowIn(recipe.id, 20).grams?.toStringAsFixed(2), '11.19');
-      expect(rowIn(recipe.id, 15).grams, isNull);
-      for (final p in [10, 11, 12, 13, 14, 16, 17, 18, 19]) {
+      expect(rowIn(recipe.id, 20).grams?.toStringAsFixed(2), '11.24');
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M6): |15 "Table salt" is a
+      // piece row since v141 (3.76 g), skipped with the rest so no counted
+      // piece is left (was isNull, and the skips |10–|14, |16–|19).
+      expect(rowIn(recipe.id, 15).grams?.toStringAsFixed(2), '3.76');
+      for (final p in [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]) {
         final fresh = nutritionRecipeOf(db, recipe.id)!.recipe;
         await applyMatchOverride(db, fdc, fresh, p, {
           'raw': nutritionLines(fresh)[p].raw,
@@ -1144,8 +1161,8 @@ void main() {
         'auto',
         null,
         'discarded',
-        '11.19',
-        '100.71',
+        '11.24',
+        '101.16',
       ));
       expect(formOf(rowIn(recipe.id, 10)), (
         173430,
@@ -1252,6 +1269,10 @@ void main() {
       final texts = [for (final step in real.steps) step.text];
       List<RecipeStep> withS3(String step4) =>
           renumbered([...texts.take(3), step4, ...texts.skip(4)]);
+      // v141 (lane M, M6): `renumbered` rebuilds the steps WITHOUT their
+      // labels: no step carries a group's label, so neither salt line (|2,
+      // |15) has a step in scope and two could own the prints — M6 reads
+      // none, |15 stays the rule row and the v100 figure, 11.19 g, holds.
       const admitted = (2710186, 'auto', null, 'discarded', '11.19', '100.71');
       const film = (2710186, 'auto', null, 'discarded', '10.13', '91.17');
       const held = (
@@ -1808,6 +1829,10 @@ void main() {
         bt[3].replaceFirst(roux, x),
         ...bt.skip(4),
       ];
+      // v141 (lane M, M6): each row's steps are rebuilt WITHOUT their labels
+      // (below): no step carries a group's label, so neither salt line (|2,
+      // |15) has a step in scope and two could own the prints — M6 reads
+      // none, |15 stays the rule row and the v100 figure, 11.19 g, holds.
       const admitted = (2710186, 'auto', null, 'discarded', '11.19', '100.71');
       const film = (2710186, 'auto', null, 'discarded', '10.13', '91.17');
       const density = (173430, 'auto', null, 'density', '28.36', '203.35');
@@ -4523,7 +4548,7 @@ void main() {
       for (final (file, perServing) in const [
         // RE-PIN (M100 batch, v113, W2a): |3's links on 171631 (the replay
         // 890.52 → 970.47): was 890.60.
-        (_gravy, '970.55'),
+        (_gravy, '970.60'),
         (_spaghetti, '884.71'),
         (_broiled, '700.46'),
       ]) {
@@ -4606,8 +4631,11 @@ void main() {
         'of |17 leaves 0.015195 × 282.64 = 4.29 g and a full compute after '
         'writes nothing (mutant: the reader off → 10.13)', () async {
       for (final (tag, decision, grams) in const [
-        ('typed', 'typed', '7.74'),
-        ('skip', 'skipped', '4.29'),
+        // RE-PIN (v141 batch, 2026-12-11, lane M, M6): the pieces gain |15
+        // "Table salt" (3.76 g): 0.015195 × 513.20 and × 286.40 (was
+        // '7.74' and '4.29').
+        ('typed', 'typed', '7.80'),
+        ('skip', 'skipped', '4.35'),
       ]) {
         final corpus = loadCorpusRecipe(_gravy);
         final recipe = await _compute(
@@ -4620,7 +4648,7 @@ void main() {
         );
         expect(
           rowIn(recipe.id, 20).grams?.toStringAsFixed(2),
-          '11.19',
+          '11.24',
           reason: tag,
         );
         await applyMatchOverride(db, fdc, recipe, 17, {

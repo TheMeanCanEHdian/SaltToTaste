@@ -409,19 +409,27 @@ void main() {
     "N2: the held-medium cache keys the row's recipe id",
     skip: skipIfNoCorpus,
     () {
-      // boiled-potatoes-with-black-olive-tapenade: main line 1 "1 tablespoon
-      // salt" is the pot's salt, a held medium (snapshot 19 holds it
-      // `discarded_medium`); its section "Black Olive Tapenade" (an A9 child)
-      // has a line at position 1 too. Each row is written undecided with no
+      // indoor-pulled-chicken: main line 1 "2 tablespoons molasses" is in the
+      // braise the steps keep a part of, a held medium (the v140 library
+      // holds it `partial_pour_away`, the owner's R4 hold of 2026-10-03);
+      // its section "Lexington Vinegar Barbecue Sauce" has a line at
+      // position 1 too, of another key (ketchup: each reach reads its own
+      // row first). Each row is written undecided with no
       // stored hold — the shape a stale recipe stores (a matcher bump not
       // yet swept; Run 053), synthesized as such: only then does the reach
       // read the line from the recipe now ([_heldMediumNow]).
+      // RE-PIN (v141 lane B, 2026-12-11): was boiled-potatoes-with-black-
+      // olive-tapenade's "1 tablespoon salt" (|1) and its "Black Olive
+      // Tapenade" section — that salt now counts at its kept share, no
+      // longer a held medium (the owner's ruling 2 of 2026-12-11); on the
+      // v141 replay the only host whose main line at a section line's
+      // position is still a held medium is this one (its five braise lines).
       late Recipe potatoes;
       late IngredientMatchRow main;
       late IngredientMatchRow section;
       const key =
-          'atk-tv-2023-0703-boiled-potatoes-with-black-olive-tapenade'
-          '#Black Olive Tapenade';
+          'atk-tv-2023-0129-indoor-pulled-chicken'
+          '#Lexington Vinegar Barbecue Sauce';
 
       IngredientMatchRow undecided(String recipeId) {
         final line = nutritionLines(now(recipeId))[1];
@@ -449,11 +457,11 @@ void main() {
       );
 
       setUp(() {
-        potatoes = store('0703-boiled-potatoes-with-black-olive-tapenade.yaml');
+        potatoes = store('0129-indoor-pulled-chicken.yaml');
         main = undecided(potatoes.id);
         section = undecided(key);
-        expect(main.raw, '1 tablespoon salt');
-        expect(section.raw, '1½ cups pitted kalamata olives');
+        expect(main.raw, '2 tablespoons molasses');
+        expect(section.raw, '½ cup ketchup');
         expect(heldMediumLine(potatoes, nutritionLines(potatoes)[1]), isTrue);
       });
 
@@ -461,7 +469,7 @@ void main() {
         row,
       ).any((r) => r.recipeId == row.recipeId && r.position == row.position);
 
-      test('the section line read first: the main pot salt stays held', () {
+      test('the section line read first: the main braise line stays held', () {
         expect(reached(section), isTrue);
         expect(reached(main), isFalse);
       });

@@ -114,7 +114,8 @@ void main() {
   test('matcherVersion 115 (v134: a rank and stored weights move)', () {
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
-    expect(matcherVersion, 118);
+    // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
+    expect(matcherVersion, 119);
   });
 
   test("U37: 'country-style bread' reads the 'crusty bread' rank-as pair; "

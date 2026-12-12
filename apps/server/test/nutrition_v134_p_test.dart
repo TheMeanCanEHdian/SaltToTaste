@@ -390,6 +390,12 @@ void main() {
       final before = rest(db, f, {8});
       await put(db, f, 8, {'skipped': true});
       expect(rest(db, f, {8}), before);
+      // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4 "Brine:
+      // count none"): |1 "Table salt" is the 0 g rule row again, as 6746107
+      // pinned — step 1's tablespoon goes into the buttermilk soak the
+      // chicken is lifted out of to dredge (a brine, `_soakedSalt`), step
+      // 2's teaspoon with the coat it seasons (lane M had 2192.84 mg sodium,
+      // its 18.04 g).
       expect(label(db, f), ('complete', '10/11', 638.71, 444.87));
       final c = rec(db, _cutlets);
       expect(at(db, c, 2), ('auto', 174924, '33.52', 'discarded', null));

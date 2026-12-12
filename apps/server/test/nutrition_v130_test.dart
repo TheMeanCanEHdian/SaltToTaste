@@ -100,7 +100,8 @@ void main() {
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
-    expect(matcherVersion, 118);
+    // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
+    expect(matcherVersion, 119);
   });
   group(
     'v130 (M112: a divided salt counts its written share)',
@@ -142,16 +143,23 @@ void six() {
 }
 
 /// R6 (b): what the rule refuses, each row as on e570ccb — no written eaten
-/// part (carbonara's pasta water, cauliflower's salt bath, ricotta's cheese
+/// part (carbonara's pasta water — since v141, 2026-12-11, counted at its
+/// kept share instead —, cauliflower's salt bath, ricotta's cheese
 /// milk: held, no grams), a non-salt head (shrimp-salad's juice: held at its
 /// plus part), a brine's plus part (counted, no clause: a policy medium) and
 /// v121's clause on an amount-less line (byte for byte).
 void negatives() {
   for (final (file, position, want) in [
+    // RE-PIN (v141 lane B, 2026-12-11, the owner's ruling 2 "count the
+    // share"): carbonara's pot salt is still no DIVIDED line (this rule's
+    // refusal stands: no written eaten part), but "Pour 1 cup cooking water
+    // into liquid measuring cup and discard remainder" now keeps 1 cup of
+    // its 2-quart pot, so the line counts that share, unheld
+    // (`lineKeptShareOf`): was '173468 ¦ - ¦ - ¦ discarded_medium ¦ null'.
     (
       '0362-foolproof-spaghetti-carbonara.yaml',
       7,
-      '173468 ¦ - ¦ - ¦ discarded_medium ¦ null',
+      '173468 ¦ 0.7517 ¦ density ¦ - ¦ 1 teaspoon ≈ 5 mL · ${keptShareFlag('1 teaspoon', '1 cup', '2 quarts')}',
     ),
     (
       '0656-grilled-cauliflower.yaml',

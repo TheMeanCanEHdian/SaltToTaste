@@ -1362,6 +1362,11 @@ void persons() {
     (
       '0149-easier-fried-chicken.yaml',
       7,
+      // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4 "Brine:
+      // count none"): back to 6746107's pin — |1 "Table salt" is the 0 g
+      // rule row again (its step-1 tablespoon goes into the buttermilk soak
+      // the chicken is lifted out of: a brine, `_soakedSalt`), so no |1
+      // part (lane M had [0, 1, 3, …] and '1 confirmed|173468|18.04|…').
       [0, 3, 4, 5, 6, 8, 9, 10],
       [
         '0 confirmed|2705393|305.00|portion|null',
@@ -2945,6 +2950,10 @@ void costShapes() {
       // EXACTLY: the GET plans once (base: one plan per confirmed part) and
       // builds one key — each confirmed part keys alike in O(1) (a full key
       // per part: 395); the compute keys each derivation (its pass slot).
+      // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4): back
+      // to 6746107's 396 — |1 "Table salt" is the 0 g rule row again (its
+      // tablespoon goes into the buttermilk soak the chicken is lifted out
+      // of: a brine), so the compute keys no |1 (lane M had 397).
       expect(seen, {
         'compute': {'indexes': 1, 'plans': 3, 'm52Keys': 396},
         'GET': {'indexes': 1, 'plans': 1, 'm52Keys': 1},
@@ -3005,6 +3014,10 @@ void costShapes() {
                 m.gramSource == 'discarded',
           )
           .length;
+      // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4): back
+      // to 6746107's 396 — |1 "Table salt" is the 0 g rule row again (its
+      // tablespoon goes into the buttermilk soak the chicken is lifted out
+      // of: a brine), no food row to confirm (lane M had 397).
       expect(resolved(), 396);
       final seen = <String, Map<String, int?>>{};
       for (final (step, run) in <(String, Future<Object?> Function())>[
@@ -3034,6 +3047,10 @@ void costShapes() {
       final put = _state(db, r.id);
       expect(await matchAndCompute(db, provider, stored()), isNull);
       expect(_state(db, r.id), put, reason: 'PUT == compute');
+      // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4): back
+      // to 6746107's 797 / 400 — |1 "Table salt" is the 0 g rule row again
+      // (a brine: the buttermilk soak the chicken is lifted out of), no
+      // known-food read for it (lane M had 799 / 401).
       expect(seen, {
         'PUT': {
           'indexes': 1,

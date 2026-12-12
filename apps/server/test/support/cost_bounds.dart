@@ -200,6 +200,12 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
       // recipe's water, broth and stock lines — once per index.
       'memo:keptShareTables',
       'memo:saltLiquidLines',
+      // v141 (M6): the steps no salt line has in scope and their one
+      // reader — once per index.
+      'memo:saltOrphans',
+      // v141 (lane S, ruling 4): the salted-soak sentences — once per
+      // index.
+      'memo:soakSentences',
     ])
       once: 1,
     // v82 (review Run 067/068 F8): the M52 keys built — the request's plan

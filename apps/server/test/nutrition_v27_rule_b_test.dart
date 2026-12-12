@@ -717,12 +717,20 @@ void main() {
         ('½ cup table salt', '4 ounces table salt', DiscardedMedium.brine),
         ('½ cup table salt', '1 pound table salt', DiscardedMedium.brine),
         ('½ cup table salt', '54 grams table salt', DiscardedMedium.brine),
-        ('½ cup table salt', '53 grams table salt', null),
+        // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4
+        // "Brine: count none"): below the 44 mL threshold 0148's salt is
+        // still dissolved in the buttermilk the chicken is submerged in,
+        // refrigerated and later dredged out of — a salted soak, a brine by
+        // `_soakedSalt` whatever its weight (was null). The 54 / 53 g pair no
+        // longer separates the threshold on 0148 (a test gap, reported).
+        ('½ cup table salt', '53 grams table salt', DiscardedMedium.brine),
         // RE-PIN (M64 batch, v63, R-D): kosher's 44 mL is 26.8 g at
         // 0.60865 (was 31.7 g at 0.72: 32 grams brine, 31 none) — the title's
         // figure too.
         ('½ cup table salt', '27 grams kosher salt', DiscardedMedium.brine),
-        ('½ cup table salt', '26 grams kosher salt', null),
+        // RE-PIN (v141 batch, 2026-12-11, lane S, ruling 4): the same soak
+        // (was null).
+        ('½ cup table salt', '26 grams kosher salt', DiscardedMedium.brine),
         ('7 cups buttermilk', '64 ounces buttermilk', DiscardedMedium.soak),
         ('7 cups buttermilk', '980 grams buttermilk', DiscardedMedium.soak),
         ('7 cups buttermilk', '970 grams buttermilk', DiscardedMedium.brine),

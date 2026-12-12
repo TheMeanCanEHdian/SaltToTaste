@@ -333,7 +333,8 @@ void main() {
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
-    expect(matcherVersion, 118);
+    // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
+    expect(matcherVersion, 119);
   });
   group(
     'v117 (M104: the strain and discard step readers)',
@@ -1095,13 +1096,18 @@ void synthesized() {
       expect(keptSolidsLinesForTest(r), [1, 3]);
       expect(discardedMediumOf(r, jal, normalizeItem(lineItemOf(jal))), null);
       await d.editAndCompute(db, _fx, r);
+      // RE-PIN (v141 batch, 2026-12-11, lane M, M1): |4 (0659's real |3
+      // "Salt and pepper") reads step 1's ½ teaspoon on SR 173468 — step
+      // 2's "remaining 1 tablespoon strained oil" is the oil's (measured on the
+      // library replay too: grilled-potatoes|3 0 → 3.01 g); no kcal moves
+      // (was '4:null:-:null:null:confirmed', the rule row).
       expect(
         _state(db, r.id),
         '0:2710186:56.00:portion:null:auto '
         '1:1104647:8.19:discarded:null:auto '
         '2:2747661:7.00:piece:null:auto '
         '3:173473:0.21:discarded:null:auto '
-        '4:null:-:null:null:confirmed '
+        '4:173468:3.01:density:null:auto '
         '5:2346402:907.18:weight:null:auto '
         '6:169994:6.00:portion:null:auto E=1185.35',
       );

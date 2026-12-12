@@ -871,19 +871,23 @@ const List<_Row> _unmoved = [
     '16.73',
     '1/3 cup ≈ 79 mL',
   ),
+  // RE-PIN (v141 batch, 2026-12-11, lane M, M2): step 1's "2 teaspoons
+  // salt, and pepper to taste" — the hedge is the pepper's, not the salt's
+  // — so the line reads its 2 teaspoons on SR 173468 (was the 0 g
+  // `confirmed` seasoning rule row).
   (
     '0031-classic-gazpacho.yaml',
     null,
     6,
     'Table salt and ground black pepper',
-    null,
-    'Seasoning to taste — no measurable amount',
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '12.03',
+    'auto',
     null,
     '0.00',
-    null,
+    'from step 1: 2 teaspoons (no amount on the line)',
   ),
   (
     '0031-classic-gazpacho.yaml',
@@ -1352,6 +1356,12 @@ const List<_Row> _unmoved = [
     '131.15',
     '1 1/4 cup · USDA portion',
   ),
+  // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4 "Brine:
+  // count none"): back to 6746107's pin, the 0 g `confirmed` seasoning rule
+  // row — lane M read step 1's tablespoon (18.04 g, "from step 1: 1
+  // tablespoon … · not counted: 1 teaspoon …"); it goes into the buttermilk
+  // soak the chicken is lifted out of to dredge, a brine (`_soakedSalt`),
+  // and step 2's teaspoon with the coat, so no print is counted.
   (
     '0149-easier-fried-chicken.yaml',
     null,
@@ -2193,19 +2203,23 @@ const List<_Row> _unmoved = [
     '1973.13',
     'from the printed weight',
   ),
+  // RE-PIN (v141 batch, 2026-12-11, lane M, M1): "Sprinkle 1 tablespoon
+  // salt over both sides of roast (½ tablespoon per side)" — the per-side
+  // note splits the printed total, read once (was the 0 g `confirmed`
+  // seasoning rule row).
   (
     '0243-arista-tuscan-style-roast-pork-with-garlic-and-rosemary.yaml',
     null,
     7,
     'Kosher salt',
-    null,
-    'Seasoning to taste — no measurable amount',
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '9.00',
+    'auto',
     null,
     '0.00',
-    null,
+    'from step 3: 1 tablespoon (no amount on the line)',
   ),
   // RE-PIN (M82 batch, v84, C1+C5a): was 59.82 g, 159.12 kcal (the v84 replay's row).
   (
@@ -6173,19 +6187,22 @@ const List<_Row> _unmoved = [
     '504.00',
     '1/4 cup · USDA portion',
   ),
+  // RE-PIN (v141 batch, 2026-12-11, lane M, M1): step 2's "remaining 1
+  // tablespoon strained oil" is the oil's, so step 1's ½ teaspoon is read
+  // (was the 0 g `confirmed` seasoning rule row).
   (
     '0659-grilled-potatoes-with-garlic-and-rosemary.yaml',
     null,
     3,
     'Salt and pepper',
-    null,
-    'Seasoning to taste — no measurable amount',
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '3.01',
+    'auto',
     null,
     '0.00',
-    null,
+    'from step 1: ½ teaspoon (no amount on the line)',
   ),
   (
     '0659-grilled-potatoes-with-garlic-and-rosemary.yaml',

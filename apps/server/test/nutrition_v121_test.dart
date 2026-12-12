@@ -195,7 +195,22 @@ const _arms = [
   // The coat-station exclusion (a dip M52 plans).
   ('0115-chicken-katsu-crispy-pan-fried-chicken-cutlets.yaml', 2, 'rule'),
   // Guard (i) by naming (another line names salt: "… or celery salt").
-  ('0302-light-macaroni-and-cheese.yaml', 0, 'rule'),
+  // RE-PIN (v141 batch, 2026-12-11, lane M, M5 + M2): "⅛ teaspoon garlic
+  // powder or celery salt (optional)" is another product, no salt line —
+  // guard (i) no longer refuses, and step 2's "garlic powder (if using)"
+  // hedge is the garlic powder's: its ½ teaspoon is read; the pot's 2
+  // teaspoons stays dropped (was 'rule'). Guard (i) itself is pinned by
+  // the next row.
+  (
+    '0302-light-macaroni-and-cheese.yaml',
+    0,
+    '3.01 from step 2: ½ teaspoon (no amount on the line) · not counted: 2 '
+        'teaspoons the steps drain off or discard',
+  ),
+  // v141 (lane M): guard (i) by naming a SALT line — "2 tablespoons table
+  // salt" (the pasta pot's) beside the sauce's "Table salt and ground black
+  // pepper": the sauce's 1½ teaspoons stays unread (docs/KNOWN-GAPS.md).
+  ('0358-classic-spaghetti-and-meatballs-for-a-crowd.yaml', 21, 'rule'),
   // The weigh under the salt part: "… and ground black pepper" at salt's
   // 1.22 g/mL, never pepper's.
   (_strata, 4, '6.01 from step 3: 1 teaspoon (no amount on the line)'),
@@ -215,7 +230,8 @@ void main() {
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
-    expect(matcherVersion, 118);
+    // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
+    expect(matcherVersion, 119);
   });
   group('v121 (M108: measured step salt)', skip: skipIfNoCorpus, () {
     arms();
@@ -645,7 +661,30 @@ void property() {
       // spaghetti-puttanesca|1, quick-mushroom-ragu|9, summer-puttanesca|7,
       // weeknight-tagliatelle|3) — the list diffed line by line on both
       // trees (was (196, 366)).
-      expect((food.length, other), (212, 350));
+      // RE-PIN (v141 batch, 2026-12-11, lane M): 55 more main lines
+      // measured — guard (ii) reads the salt's own words (M1), a repeat
+      // printing its own salt amount (M3: esquites|4), guard (iii) the
+      // salt's own hedge (M2), light-macaroni-and-cheese|0's "celery salt"
+      // line no salt line (M5) and the prints no salt line has in scope
+      // (M6: ground-beef-tacos|8, enchiladas-verdes|9, carnitas|5,
+      // pan-seared-scallops|4, sunday-gravy|15) — every one a moved row of
+      // the lane's replay; the list diffed line by line on both trees (was
+      // (212, 350)).
+      // RE-PIN (v141 batch, 2026-12-11, lane C, the owner's ruling 3): 8
+      // more main lines measured — the "each <piece>" salt counted × the
+      // printed pieces (crispy-skinned-chicken-breasts|1, pan-seared-thick-
+      // cut-pork-chops|1, french-style-pork-chops|1, poached-fish-fillets|1,
+      // crispy-slow-roasted-pork-belly|1, rosemary-focaccia|6) or as the
+      // printed total (braised-brisket|1, ultimate-charcoal-grilled-
+      // steaks|1) — the lane's 8 moved rows; the list diffed line by line
+      // on both trees (was (267, 295)).
+      // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4): one
+      // main line fewer measured — easier-fried-chicken|1, its step-1
+      // tablespoon in the buttermilk soak the chicken is lifted out of now a
+      // brine and step 2's teaspoon a coat's, so no print is counted.
+      // RE-PIN (v141 merge, 2026-12-11): lanes C and S together, measured on
+      // the merged tree (lane C alone (275, 287); lane S alone (266, 296)).
+      expect((food.length, other), (274, 288));
       expect(
         sha256.convert(utf8.encode(food.join('\n'))).toString(),
         // RE-PIN (P9b batch, v131): the list's hash with the 36 (was
@@ -678,7 +717,23 @@ void property() {
         // losing its "not counted" clause but cuban's (its brine stays);
         // the list diffed line by line on both trees, nothing else (was
         // 91dd2b49…).
-        'e5b409b3c16b2135eead23c6d72f709d3fbcb5ac1cab85a023ace8c8e4482f53',
+        // RE-PIN (v141 batch, 2026-12-11, lane M): the 55 new lines and the
+        // three whose grams and basis move — best-crab-cakes|3 3.01 → 4.51
+        // and pasta-with-pesto-alla-trapanese|0 0.56 → 6.58 (M2: a hedged
+        // print beside a weighed one), catalan-style-beef-stew|3 6.00 →
+        // 7.50 (M6: the picada's ½ teaspoon); the list diffed line by line
+        // on both trees, nothing else (was e5b409b3…).
+        // RE-PIN (v141 batch, 2026-12-11, lane C): the 8 new lines, no
+        // other line moves; the list diffed line by line on both trees
+        // (was fe9a447f…).
+        // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4): the
+        // list loses one line, "0149-easier-fried-chicken.yaml|1 18.04 from
+        // step 1: 1 tablespoon …" (a brine now: the buttermilk soak the
+        // chicken is lifted out of).
+        // RE-PIN (v141 merge, 2026-12-11): lanes C and S together — lane C's
+        // 8 lines in, lane S's one line out; measured on the merged tree
+        // (lane C alone 31c12091…; lane S alone 1fa10e9b…).
+        '8705e9174082884387ccb9f156a721ce9adcc1303fbec5847d6ce276a9e0d615',
       );
     },
     timeout: const Timeout(Duration(minutes: 3)),
@@ -716,6 +771,16 @@ String _fill(String sentence) => List.filled(
 /// memo:firstShare 1, memo:shares 1 gone and lineMentions 4 → 2 (the real
 /// line's own); mentionVisits unchanged (192000), on TRUE's compute and
 /// GET; QUIET unchanged.
+/// RE-PIN (v141 batch, 2026-12-11, lane M, M6): + memo:saltOrphans 1 (the
+/// steps no salt line has in scope and their reader, once per index) on
+/// TRUE's compute and GET and QUIET's compute — every path that reads a
+/// seasoning salt line's steps; QUIET's GET unchanged; no other family
+/// moves.
+/// RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4): +
+/// memo:soakSentences 1 (the salted-soak sentences, once per index) on
+/// TRUE's compute and GET and QUIET's GET — every path that asks a salt
+/// line's or print's medium past the drained-away arm; QUIET's compute
+/// unchanged; no other family moves.
 void caps() {
   group('RULE C, measured step salt at the caps', skip: skipIfNoCorpus, () {
     for (final (shape, sentence, row, compute, get) in [
@@ -723,15 +788,15 @@ void caps() {
         'TRUE',
         'Stir in ½ teaspoon salt. ',
         '173468 auto 144318.78',
-        '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
-        '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:scrapedOff":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
+        '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
+        '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:scrapedOff":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
       ),
       (
         'QUIET',
         'Stir in the pepper. ',
         'null confirmed null',
-        '{"heads":1,"indexes":1,"lower":1,"memo:browningFat":1,"memo:dips":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:leftInBowl":1,"memo:naming":2,"memo:saltLines":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"sentences":60000,"stepPrints":0,"words":240000}',
-        '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:dissolving":1,"memo:kept":1,"memo:lastRinse":1,"memo:mentions":1,"memo:naming":1,"memo:parting":1,"memo:pourAway":1,"memo:rinsedCureLines":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentions":0,"sentences":60000,"words":240000}',
+        '{"heads":1,"indexes":1,"lower":1,"memo:browningFat":1,"memo:dips":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:leftInBowl":1,"memo:naming":2,"memo:saltLines":1,"memo:saltOrphans":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"sentences":60000,"stepPrints":0,"words":240000}',
+        '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:dissolving":1,"memo:kept":1,"memo:lastRinse":1,"memo:mentions":1,"memo:naming":1,"memo:parting":1,"memo:pourAway":1,"memo:rinsedCureLines":1,"memo:soakSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentions":0,"sentences":60000,"words":240000}',
       ),
     ]) {
       test(

@@ -169,7 +169,8 @@ void keys() {
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
-    expect(matcherVersion, 118);
+    // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
+    expect(matcherVersion, 119);
   });
 
   test('P2 (S): the kind word on the decision key — any case, the whole '

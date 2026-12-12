@@ -58,7 +58,8 @@ void main() {
     // RE-PIN (fix134 batch, v134): matcherVersion 115 (was 114).
     // RE-PIN (v139 batch, 2026-12-10): matcherVersion 117 (was 116).
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
-    expect(matcherVersion, 118);
+    // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
+    expect(matcherVersion, 119);
   });
   synthesized();
   group(
@@ -1119,11 +1120,45 @@ const _ownMention = {
 // rows, and the corpus variation sections that read a share; the split
 // over hosts and sections NOT CHECKED) (measured; was (600, 214, 216, 52,
 // 8, 58, 42)).
-const _census = (600, 232, 234, 33, 8, 40, 23);
+// RE-PIN (v141 batch, 2026-12-11, lane M): 59 more lines measured and
+// weighed — the library's 55 main rule rows the lane moves (M1 guard (ii)
+// on the salt's own words, M2 its own hedge, M3 esquites' repeat, M5
+// light-macaroni-and-cheese, M6 the prints no salt line has in scope) and
+// four corpus sections (fresh-pasta-without-a-machine's two sauces, the
+// two red-snapper-ceviche variations) — nine more with a clause (the moved
+// rows whose basis names a "not counted" print), one more left out
+// (creamy-buttermilk-coleslaw|1's cabbage draw); one more all-dropped
+// (four lines now read only dropped prints — lentil-salad|1, braised-
+// turkey|0's brine, the two coat stations of M4 — and three leave:
+// smashed-potatoes|1, diner-style-home-fries|3, horseradish-crusted|1);
+// seven more medium prints on a weighed line (measured; which seven NOT
+// CHECKED) (the line lists diffed on both trees; was (600, 232, 234, 33,
+// 8, 40, 23)).
+// RE-PIN (v141 batch, 2026-12-11, lane C, the owner's ruling 3): 8 more
+// lines measured and weighed — the 8 main rule rows whose "each <piece>"
+// salt the lane counts × the printed pieces or as the printed total
+// (crispy-skinned-chicken-breasts|1, pan-seared-thick-cut-pork-chops|1,
+// french-style-pork-chops|1, poached-fish-fillets|1, crispy-slow-roasted-
+// pork-belly|1, rosemary-focaccia|6, braised-brisket|1, ultimate-charcoal-
+// grilled-steaks|1), none with a clause; every other count unchanged
+// (measured; was (600, 291, 293, 42, 9, 41, 30)).
+// RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4): one line
+// moves from weighed-with-a-clause to every-print-dropped —
+// easier-fried-chicken|1, its step-1 tablespoon in the buttermilk soak the
+// chicken is lifted out of now a brine.
+// RE-PIN (v141 merge, 2026-12-11): lanes C and S together, measured on the
+// merged tree (lane C alone (600, 299, 301, 42, 9, 41, 30); lane S alone
+// (600, 290, 292, 41, 9, 42, 30)).
+const _census = (600, 298, 300, 41, 9, 42, 30);
 
 /// RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): (c)'s
 /// cooking-water prints counted at a kept share or in full (measured).
-const _keptShares = 35;
+/// RE-PIN (v141 batch, 2026-12-11, lane M): six more — the pasta pots of
+/// the lines the lane reads (M1: pasta-salad-with-pesto|1, pasta-with-
+/// creamy-tomato-sauce|5, fusilli-with-ricotta-and-spinach|2, classic-
+/// shrimp-fra-diavolo|0, fettuccine-alfredo|2; M6: sunday-gravy|15), each
+/// at the part its steps keep (measured; was 35).
+const _keptShares = 41;
 
 /// The 36 recipes' kcal a serving on these fixtures — the same on 8e86d7a
 /// (measured).
@@ -1206,10 +1241,16 @@ const _queue = (11, 11, 1, 6);
 // lineMentions 80640 → 2 (the real line's own), memo:firstOwn 161276,
 // memo:firstShare 1 and memo:shares 1 gone; mentionVisits unchanged; on
 // the compute and the GET.
+// RE-PIN (v141 batch, 2026-12-11, lane M, M6): + memo:saltOrphans 1 (the
+// steps no salt line has in scope, once per index) on the compute and the
+// GET; no other family moves.
+// RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4): +
+// memo:soakSentences 1 (the salted-soak sentences, once per index) on the
+// compute and the GET; no other family moves.
 const _capCompute =
-    '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:says":2,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
+    '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:says":2,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
 const _capGet =
-    '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:says":2,"memo:scrapedOff":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
+    '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:says":2,"memo:scrapedOff":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
 const _capRow = '173468 auto 396.8766';
 
 Future<(SaltDatabase, Recipe)> _computed(String file) async {
@@ -1810,7 +1851,16 @@ void property() {
               continue;
             }
             weighed++;
-            final (kept, named) = _parts(g.basis!);
+            // RE-PIN (v141 batch, 2026-12-11, lane C, the owner's ruling
+            // 3): a print counted × the printed pieces reads "<amount> ×
+            // n" — kept as its amount, weighed n times (was: every kept
+            // token a bare amount).
+            final (counted, named) = _parts(g.basis!);
+            final kept = [for (final k in counted) k.split(' × ').first];
+            final times = [
+              for (final k in counted)
+                if (k.contains(' × ')) int.parse(k.split(' × ').last) else 1,
+            ];
             // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling
             // 1): the basis and its flag (`m50FlagOf`) — a print counted at
             // a kept share or in full is named there ([_shareIn]).
@@ -1866,7 +1916,8 @@ void property() {
             // RE-PIN (v140 batch, 2026-12-11, lane K): each kept print at
             // its share ([_shareIn]) (was its whole mL).
             final ml = [
-              for (final p in kept) _mlOf(p) * _shareIn(flagged, p),
+              for (final (j, p) in kept.indexed)
+                _mlOf(p) * times[j] * _shareIn(flagged, p),
             ].fold<double>(0, (a, b) => a + b);
             expect(
               g.grams,

@@ -1893,7 +1893,10 @@ const _totals = [
   // (the replay 235.00 → 234.62): was 235.09, 940.37, 27.1578.
   // RE-PIN (M86 batch, v90, 958: 2346402 potatoes, 2346392 nuts): was 234.71,
   // 938.86.
-  (_tapenade, null, 'partial', '228.62', '914.47', '26.9869'),
+  // RE-PIN (v141 lane B, 2026-12-11, the owner's ruling 2): |1 "1 tablespoon
+  // salt" counts ¼ cup of its 6-cup pot (0.75 g, no kcal), no longer held,
+  // and was the recipe's only held line: was 'partial'.
+  (_tapenade, null, 'complete', '228.62', '914.47', '26.9869'),
 ];
 
 /// [row]'s energy as the totals read it: on its nutrient sibling's record

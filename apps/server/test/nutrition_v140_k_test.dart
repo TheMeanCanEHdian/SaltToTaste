@@ -206,7 +206,14 @@ final _neighbours = [
   // volume of it is printed — stays (the owner's ruling).
   ('0490-spicy-pork-tacos-al-pastor.yaml', 5, 'rule'),
   // "add cold water to cover by 1 inch": no pot volume — stays.
-  ('0692-smashed-potatoes.yaml', 1, 'rule'),
+  // RE-PIN (v141 batch, 2026-12-11, lane M, M2): step 2's ½ teaspoon is
+  // read — its sentence's "(if using)" is the chives' — while the pot's 1
+  // teaspoon (no pot volume) stays dropped, as this row pins (was 'rule').
+  (
+    '0692-smashed-potatoes.yaml',
+    1,
+    '3.007 from step 2: ½ teaspoon (no amount on the line) · not counted: 1 teaspoon $_drained | null',
+  ),
   // The first drain after step 2's print is step 3's green beans (another
   // pot); the gemelli's kept amount is stated only at its use — stays.
   (
