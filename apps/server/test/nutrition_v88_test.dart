@@ -348,13 +348,19 @@ const Map<String, (String, String, String)> _totals = {
   // compute): was 685.38.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the v115
   // replay): was 1331.00.
-  _kiev: ('complete', '686.56', '1333.20'), // replay 672.70; v87 668.42
+  // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+  // share"): |8's station prints count at the crumbs' and flour's shares,
+  // 3.49 g (salt: no energy) (this test's compute): was 1333.20.
+  _kiev: ('complete', '686.56', '1336.70'), // replay 672.70; v87 668.42
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken, 2685580 tomato): was 288.46.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 294.42.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the v115
   // replay): was 1768.80.
-  _lighter: ('complete', '295.00', '1770.50'), // replay 288.50; v87 298.43
+  // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+  // share"): |5's flour-station tablespoon counts at the flour's share, 7.87
+  // g (salt: no energy) (this test's compute): was 1770.50.
+  _lighter: ('complete', '295.00', '1778.40'), // replay 288.50; v87 298.43
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 641.32.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 650.68.
@@ -367,7 +373,10 @@ const Map<String, (String, String, String)> _totals = {
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the v115
   // replay): was 1129.30.
   // RE-PIN (M108 batch, v121): nut-crusted-chicken-breasts-with-lemon-and-thyme|1 its step salt (1.50 g; ½ teaspoon of the coat not counted) — was '1131.40' total grams.
-  _nut: ('complete', '529.00', '1132.90'), // replay 516.05; v87 566.38
+  // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+  // share"): |1's crumb-station ½ teaspoon counts at the crumbs' share,
+  // 1.50 → 2.20 g (salt: no energy) (this test's compute): was 1132.90.
+  _nut: ('complete', '529.00', '1133.60'), // replay 516.05; v87 566.38
 };
 
 void main() {
@@ -408,7 +417,8 @@ void main() {
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
-    expect(matcherVersion, 120);
+    // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
+    expect(matcherVersion, 121);
   });
 
   test("pin (7) — the figures: FNDDS 2706442's two inputs by sequenceNumber "

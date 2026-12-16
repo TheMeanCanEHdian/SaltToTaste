@@ -2956,19 +2956,23 @@ const List<_Row> _unmoved = [
     '0.00',
     null,
   ),
+  // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+  // share"): step 1's ½ teaspoon is the cornflake crumbs' station — no
+  // longer lost, it counts at the crumbs' share under the coat's note
+  // (1.98 g) (was the 0 g `confirmed` rule row).
   (
     '0198-crispy-pan-fried-pork-chops.yaml',
     null,
     5,
     'Table salt and ground black pepper',
-    null,
-    'Seasoning to taste — no measurable amount',
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '1.98',
+    'auto',
     null,
     '0.00',
-    null,
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 5.73 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705975 recipe: 15 g breading per 104.76 g raw chicken breast (no record for pork; read as Chicken breast, fried, coated, prepared skinless, coating eaten, from raw); the dredge's excess not counted)",
   ),
   (
     '0198-crispy-pan-fried-pork-chops.yaml',

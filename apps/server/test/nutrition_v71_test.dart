@@ -1362,19 +1362,23 @@ const List<_Row> _unmoved = [
   // tablespoon … · not counted: 1 teaspoon …"); it goes into the buttermilk
   // soak the chicken is lifted out of to dredge, a brine (`_soakedSalt`),
   // and step 2's teaspoon with the coat, so no print is counted.
+  // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+  // share"): step 2's teaspoon is the flour station's — no longer lost, it
+  // counts at the flour's share under the coat's note (1.02 g); the soak's
+  // tablespoon stays ruling 4's brine (was the 0 g `confirmed` rule row).
   (
     '0149-easier-fried-chicken.yaml',
     null,
     1,
     'Table salt',
-    null,
-    'Seasoning to taste — no measurable amount',
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '1.02',
+    'auto',
     null,
     '0.00',
-    null,
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 3.18 g carbohydrate per 100 g of the raw chicken — USDA FNDDS 2705980 recipe: 10 g breading per 125.77 g raw chicken breast; the dredge's excess not counted)",
   ),
   (
     '0149-easier-fried-chicken.yaml',
@@ -2253,19 +2257,22 @@ const List<_Row> _unmoved = [
     '203.35',
     '2 tablespoon ≈ 30 mL',
   ),
+  // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+  // share"): step 1's ¼ teaspoon is pulsed into the bread crumbs (the crumbs' share) — no longer lost, it counts at that share under the coat's
+  // note (0.55 g) (was the 0 g `confirmed` rule row).
   (
     '0254-crunchy-oven-fried-fish.yaml',
     null,
     2,
     'Table salt and ground black pepper',
-    null,
-    'Seasoning to taste — no measurable amount',
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '0.55',
+    'auto',
     null,
     '0.00',
-    null,
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge's excess not counted)",
   ),
   (
     '0254-crunchy-oven-fried-fish.yaml',
@@ -2530,19 +2537,24 @@ const List<_Row> _unmoved = [
     '0.73',
     '1/8 teaspoon ≈ 1 mL',
   ),
+  // RE-PIN (since v143, 2026-12-15, lane X, the owner's ruling "The flour's
+  // share"): step 2's 2 teaspoons are the flour station's, in the batter
+  // left in the bowl — they count at the batter's one f under the coat's
+  // note (5.68 g; the other batter rows unchanged) (was the 0 g `confirmed`
+  // rule row).
   (
     '0255-fish-and-chips.yaml',
     null,
     7,
     'Table salt',
-    null,
-    'Seasoning to taste — no measurable amount',
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '5.68',
+    'auto',
     null,
     '0.00',
-    null,
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 15.38 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706244 recipe: 25 g breading (USDA 99995000, 40.1 % carbohydrate) per 65 g raw cod, matched by its carbohydrate; the batter's excess not counted)",
   ),
   // RE-PIN (M82 batch, v84, C5a): was 2.23 g, 1.14 kcal (the v84 replay's row).
   // RE-PIN (M90 batch, v89, cornstarch: the budget re-solves on it): was 2.00 g (the v89 replay's row).
@@ -3319,19 +3331,22 @@ const List<_Row> _unmoved = [
     '365.63',
     "discarded in cooking — only the coat on the food counted · approximation (coat: 8.79 g carbohydrate per 100 g of the raw beef — USDA FNDDS 2705842 recipe: 20 g breading per 90.99 g raw beef steak; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+  // share"): step 1's 5 teaspoons are the flour station's (the flour's share) — no longer lost, it counts at that share under the coat's
+  // note (7.22 g) (was the 0 g `confirmed` rule row).
   (
     '0304-chicken-fried-steaks.yaml',
     null,
     1,
     'Table salt and ground black pepper',
-    null,
-    'Seasoning to taste — no measurable amount',
+    173468,
+    'Salt, table',
     '1.000000',
-    null,
-    'confirmed',
+    '7.22',
+    'auto',
     null,
     '0.00',
-    null,
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 8.79 g carbohydrate per 100 g of the raw beef — USDA FNDDS 2705842 recipe: 20 g breading per 90.99 g raw beef steak; the dredge's excess not counted)",
   ),
   (
     '0304-chicken-fried-steaks.yaml',

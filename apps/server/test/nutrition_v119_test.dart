@@ -338,7 +338,8 @@ void main() {
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
-    expect(matcherVersion, 120);
+    // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
+    expect(matcherVersion, 121);
   });
   group(
     'v119 (M106: shell and produce refuse)',

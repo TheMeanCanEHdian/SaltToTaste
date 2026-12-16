@@ -5665,6 +5665,236 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v143 (2026-12-16; the salt printed in the flour or crumb station of
+a coat the plan holds — the owner's ruling of 2026-12-15, "The flour's share
+(Recommended)" — built in two lanes: S, the eight lines the owner saw figures
+for; X, the same rule on the two lines the owner saw as estimates.
+matcherVersion 120 → 121: 10 stored rows and 10 labels move — sodium rises on
+all 10, no energy figure and no label's status moves; nine of the rows go from
+the 0 g seasoning rule row to `auto` — and every label reads stale at the
+deploy; no new note, no app file, no migration, no USDA request, no
+salt_shared lib file, no contract golden, no new package; NOT deployed).** THE
+MEASUREMENT (wf_f3e030e5-16b, 2026-12-12): the one question "Matcher v142"
+left unasked — a triager built both answers as prototypes and replayed each on
+a copy of the library, then a skeptic told to refute it re-ran them.
+`_saltPrintRead`'s coat-station arm dropped 12 salt prints in the whole
+library, all on ten lines. THE RULING: the owner's dialog answer of
+2026-12-15, asked with the replayed figures of eight recipes and with the
+closest precedent stated (the garlic powder, baking powder, butter and spices
+mixed into the same flour or crumbs count in full) — "The flour's share
+(Recommended)": "The salt goes where its flour or crumbs go: it counts at the
+share of them that sticks, under the coat's existing note (no new note)." The
+other answers offered were "All of it" and "Leave as today". The owner also
+kept the third note of "Matcher v142" as written (asked on 2026-12-12,
+answered by 2026-12-15 — "Keep as written (Recommended)": the repeated step's,
+pommes-anna|3), so all three of that batch's notes are the owner's, and on
+2026-12-15 chose one deploy of v142 and v143 together, after seeing v143's
+figures. The two lines of lane X were named in that last question as estimates
+("about 561 -> 1,112 mg", "about 274 -> 340 mg") to be built only if they fit
+the same rule. Everything else below is the orchestrator's, under the standing
+authorization of 2026-10-07. WHERE EACH RULE IS WRITTEN: the rule is written
+once, here; notes dated "since v143, 2026-12-15" (the ruling's day) stand
+beside the older sentences of this file the batch makes untrue (search for
+"since v143"). Figures below are the gate's replay: `slug|line grams before →
+after (the label's sodium, mg a serving, before → after)`.
+
+- **S — the station's salt goes where its flour or crumbs go.** A COAT-STATION
+  PRINT (engine.dart `_stationPrintsOf`) is a print of a seasoning salt line
+  that carries no amount of its own which (1) is counted — not one a repeat
+  leaves; (2) `_saltPrintRead` reads as a coat station's: arm (c'), whose
+  words are written once under "Matcher v121" (with its notes of v141 and
+  v142: a station word, a coat word, and a recipe that holds a coat); and (3)
+  no medium takes (`_saltPrintFate`): it is not a print a medium of its own
+  takes (`_printedSaltMedium` — a brine, which a salted soak reads as, a salt
+  bath or drained cooking water, for example), no other arm of the reader
+  loses it, and its LINE has no medium of its own, or a brine
+  (`_stationLineOf`, asked of the salt and of the line's whole item). On a
+  line with any other medium of its own the print is lost, as every
+  coat-station print was before v143. A line with a coat-station print is a
+  measured salt line (`measuredStepSalt`) whatever its own medium or the
+  batter in the bowl say; every other line is gated as before. THE SHARE
+  (`_m52Plan`'s station-salt arm, read after the dip's): the row must be one
+  the plan weighs on its own record — no grams typed by a person, not held (or
+  held `coating`), not an auto match below the confidence gate. Each
+  coat-station print is weighed alone and counted × the share the coat block
+  gave ITS station's parts: the `Flour,` parts' share when the station word
+  (flour, crumb, crumbs, panko, bread, cornflakes) nearest before the amount
+  in its sentence is "flour", the other parts' (the crumbs') share for any
+  other word; with no station word before the amount, the first one from the
+  amount to the end of its step decides, else the last one of the step's
+  earlier sentences, nearest sentence first (`_stationFlourOf`). The two
+  shares are the coat's one f, or under FNDDS 2706442 the dredge's f_d and the
+  crumbs' f_c ("Matcher v88"). A station whose group has no part in the plan —
+  for example a person skipped or typed its only flour or crumb line, or none
+  of its lines has a record — has no share, and neither has a coat with no
+  budget: its print counts 0 g. The line's OTHER counted prints (what
+  `stepAmountGrams` weighs, less the station's) count in full. THE DIP:
+  `_dipSaltGrams` ("Matcher v142" B4) never reads a coat-station print, so a
+  sentence that sets out the flour and whisks the eggs gives its salt to the
+  flour. THE ROW: `auto` on SR 173468 `discarded`, written by the plan as a
+  coat row — the coat's existing wording, "discarded in cooking — only the
+  coat on the food counted · " and the coat's own flag, or "… only the part
+  the recipe keeps and the coat on the food counted · …" where other prints
+  count in full beside it; with no share its station prints count 0 g, and the
+  row reads the existing "discarded in cooking — counted as 0 g", or
+  "discarded in cooking — only the part the recipe keeps counted" at the other
+  prints' grams where the line has any
+  (nut-crusted-chicken-breasts-with-lemon-and-thyme|1). The row is the plan's
+  on a person's paths too (`_m52RowOf`, `_m52LineAt`, `derivedFor`): a
+  Confirm, a pick of 173468, a pick and Confirm, an un-skip and every compute
+  store the engine's row on all ten lines, a pick of another salt record
+  weighs by that record under the same wording, a skip takes the line off the
+  label and typed grams read "entered by hand" (the lanes' verifier, on copies
+  of the replay; a pick of a record that is no salt was not run). THE CLASS:
+  12 prints on ten lines (the triage's count and the lanes' probes; the
+  figures verifier's own probe of the step sentences of the 37 recipes that
+  carry a coat or dip row found these ten lines, the two egg-dip lines of
+  "Matcher v142" B4 and eggplant-parmesan|4, below); eight are lane S's.
+  lighter-chicken-parmesan|5 0 → 7.87 g (371.61 → 879.99);
+  chicken-fried-steaks|1 0 → 7.22 g (455.91 → 922.30); chicken-kiev|8 0 → 3.49
+  g (592.15 → 930.31); crispy-pan-fried-pork-chops|5 0 → 1.98 g (123.56 →
+  315.42); easier-fried-chicken|1 0 → 1.02 g (445.35 → 544.18);
+  nut-crusted-chicken-breasts-with-lemon-and-thyme|1 1.50 → 2.20 g (383.44 →
+  451.26); crunchy-oven-fried-fish|2 0 → 0.55 g (615.72 → 669.02);
+  chicken-francese|8 0 → 1.15 g (154.57 → 266.00).
+  WHY EACH SHARE: lighter-chicken-parmesan's tablespoon is in the flour dish,
+  not the panko's (f_d .4364); chicken-fried-steaks' 5 teaspoons in the flour
+  (f .2402); chicken-kiev's ⅛ and ½ teaspoon in the crumbs (f_c .8128) and ¼
+  teaspoon in the flour (f_d .2910); crispy-pan-fried-pork-chops' ½ teaspoon
+  in the cornflake mix (the plan's one f .6591); easier-fried-chicken's step-2
+  teaspoon in the flour (f .1699) while step 1's tablespoon stays the
+  buttermilk soak's and counts none ("Matcher v141" S); nut-crusted's step-2 ½
+  teaspoon in the crust's crumbs (f_c .4675) beside step 1's ½ teaspoon on the
+  chicken, in full; crunchy-oven-fried-fish's ¼ teaspoon in the bread crumbs
+  (f .3634), not its flour station; chicken-francese's teaspoon in the flour
+  (f .1911), not the eggs' .1783. The shares are the lanes' and the verifier's
+  read-outs; the grams and the sodium are the gate's.
+- **X — the same rule on the two lines S left (no new share, no new reading of
+  a line, no new note).** X1, A BATTER LEFT IN THE BOWL: a line the bowl
+  batter holds (`_batterInBowl`) is measured when it has a coat-station print,
+  and the plan's `Flour,` share is then the batter's one f — the flour it is
+  whisked with. fish-and-chips|7: step 2's "2 teaspoons salt" (12.03 g) ×
+  .4720. Salt has no carbohydrate, so the batter's budget and every other
+  batter row stay (flour|2 100.36 g). X2, A BRINE'S LINE: `_stationLineOf`
+  lets a line whose own medium is a brine count a coat-station print; the
+  brine's own print still counts none. crunchy-baked-pork-chops|0: step 2's "¼
+  teaspoon salt" in the crumbs (1.50 g) × the bread's f .4539, beside step 1's
+  "¼ cup salt" brine, none. Only a brine opens, and only for a coat-station
+  print: of the three amount-less salt lines of the library whose own medium
+  is not null and whose steps print an amount, the other two
+  (green-bean-salad's "…Fried Shallots, and Peanuts"|3 and
+  thick-cut-sweet-potato-fries|1, both cooking water) do not move (lane X's
+  probe).
+  fish-and-chips|7 0 → 5.68 g (561.39 → 1,111.75); crunchy-baked-pork-chops|0
+  0 → 0.68 g (273.62 → 339.51).
+- **WHAT MOVES** (the gate's cache-only replay of the whole library, both
+  orders, against the v142 reference set): 10 stored rows and 10 labels move.
+  Sodium rises on all 10 — the least on crunchy-oven-fried-fish (+53.30 mg a
+  serving), the most on fish-and-chips (+550.36) — and no energy figure and no
+  label status moves. The salt record's other minerals move with it (calcium,
+  iron, magnesium and potassium, by at most 0.34 a serving), and each label's
+  total grams rise by the salt's grams, which raises the serving size the
+  label prints by 1 g on 5 of the ten labels (chicken-francese,
+  chicken-fried-steaks, chicken-kiev, fish-and-chips,
+  lighter-chicken-parmesan); no other figure of any label moves. Digest
+  768122.76 | 1882070.6 | 1342 → 768122.76 | 1882100.9 | 1342 (Σ kcal a
+  serving | Σ total grams | labels). Nine rows were the 0 g seasoning rule row
+  and are now `auto` on 173468 `discarded`;
+  nut-crusted-chicken-breasts-with-lemon-and-thyme|1 was a `density` row (1.50
+  g, its crust's ½ teaspoon named "not counted"). Unmoved: a crust or batter
+  counted whole keeps its salt (horseradish-crusted-beef-tenderloin|1, 9.75
+  g), the salt counted at a dip's share
+  (chicken-katsu-crispy-pan-fried-chicken-cutlets|2 3.21 g,
+  almond-crusted-chicken-with-wilted-spinach-salad|1 2.68 g,
+  oven-fried-onion-rings|3 3.01 g), a salt line with its own amount that the
+  coat plan holds (maple-glazed-pork-tenderloin|8, held `coating` with no
+  grams), eggplant-parmesan|4 (below), and every other add-in of the ten
+  stations, which counts as before: whole outside a bowl batter
+  (fish-and-chips' cayenne, paprika and baking powder, lines of its bowl
+  batter, at the batter's share). NO NEW NOTE: both wordings were on stored
+  rows before the batch (59 and 3 rows, the verifier's count), and each moved
+  row carries the flag its own coat rows carry. crispy-pan-fried-pork-chops'
+  315.42 is an upper bound on a label that already reads partial: its
+  cornflakes have no USDA record, so the coat's share is the cornstarch's
+  alone.
+- **THE GATE (2026-12-16).** THE LANES' VERIFIERS (wf_1b081061-7ec; two
+  readers told to refute the whole patch, given the orchestrator's figures as
+  their oracle): the figures reader reproduced all ten rows on its own replay,
+  read each station in its recipe and passed with one text finding; the paths
+  reader ran the person paths (a Confirm, picks of two salt records, a skip,
+  an un-skip, typed grams, each then a compute) on the ten rows and nine
+  mutants (six killed by a value, three equivalent on a whole-library replay)
+  and failed the patch on one finding — grams a person types on a coat's flour
+  or crumb line take that line out of the plan's parts, so where its group
+  then has no part left (the `Flour,` parts for a flour station's print, every
+  other part for a crumb station's) the station's salt counts 0 g (v142's dip
+  salt already behaves so). THE ORCHESTRATOR'S CALL: not built — a typed line
+  is a person's own figure, which the plan shares nothing of, so counting the
+  station's salt beside it needs a rule of its own (the verifier's suggestion:
+  typed grams ÷ the line's whole grams) that the owner has not been asked; the
+  salt row never counts less on that path than it did before the batch (the
+  arm adds to the line's other prints — read from the code, not replayed on
+  the v142 tree; the one exception, a station print that also makes a
+  seasoning mix the steps use only part of, is in no library recipe: below);
+  and a skip of the flour rightly takes its salt with it. It is a line of
+  docs/KNOWN-GAPS.md with its measured figures. Its other findings were texts
+  and two analyzer infos, all folded in before the gate's run. THE
+  ORCHESTRATOR'S GATE, on the tree as committed: the cache-only replay of the
+  whole library in both orders (no USDA request; the reversed order equal to
+  the forward one) moves exactly the ten rows and ten labels above against the
+  v142 reference set, the eight ruled rows at the figures the owner saw (grams
+  to 0.005 g, sodium to 0.02 mg, the basis by its wording), and no section
+  row, bucket or note; the orchestrator's 6 own mutants — one per clause of
+  the ruling (the salt counted whole; a flour print at the crumbs' share; the
+  coat's flag dropped), one for the line's other prints and one per item of
+  lane X — are each killed by a value; a pick of the row's own record, a
+  Confirm, a compute, then after a skip (which takes the line off the label) a
+  pick back and a compute, on each of the ten rows, store and show the
+  engine's row (0 divergent, 0 requests). THE SUITES, with the corpus, run
+  whole after the last change to a lib or test file: server 4,672 passed and 4
+  skipped, salt_shared 317 passed, app 777 passed (the local Flutter 3.50.1;
+  CI pins 3.44.3). The corpus-free load of the 46 changed or new server test
+  files passes (168 passed, 1,068 skipped); dart format changes none of the 49
+  changed Dart files and dart analyze reports no error and no warning. THE
+  TEXT CHECK: two rounds of read-only readers told to refute these texts
+  before the commit (Opus 5.5). Round 1 (wf_ddc60c3c-912; three readers: the
+  rule's sentences, the records and the older sentences the batch touches, and
+  docs/KNOWN-GAPS.md with the docs/IMPLEMENTATION.md entry and the commit
+  message) returned 18 findings, 17 once the one two readers shared is counted
+  once: 8 in this block, 2 in older sentences of this file (a refusal list
+  with no dated note, and a lane's note narrower than the code) and 7 in
+  docs/KNOWN-GAPS.md (two of them also in the docs/IMPLEMENTATION.md entry) —
+  sentences wider or narrower than the code, or saying more than the records
+  or the lanes' verifier measured, older sentences the batch had left untrue,
+  the owner's answers quoted without their "(Recommended)", and one pointer to
+  the wrong test group; no quoted figure was wrong, one sentence missed the
+  serving size, and none is in the code. Round 2 (wf_e31ea586-606; two
+  readers, the corrected sentences only) returned 5: 3 in this block and 2 in
+  docs/KNOWN-GAPS.md, each a corrected sentence still wider or narrower than
+  the code or the records; one of them is a case no library recipe has (a
+  station print that also makes a part-used seasoning mix) and became a line
+  of docs/KNOWN-GAPS.md. All 22 are folded in, the second round's mostly in
+  its readers' own words; no third round was run.
+- **STATED, NOT BUILT (each a line of docs/KNOWN-GAPS.md).**
+  eggplant-parmesan|4 still counts none of the ¼ teaspoon stirred into its
+  crumbs: another salt line shares its scope (|1 "1 tablespoon kosher salt",
+  in the same headed ingredient group), so guard (i) of "Matcher v121" refuses
+  the line before any print is read. Grams typed on a coat's flour, crumb or
+  dip line drop the salt mixed into it to 0 g where that line was the only
+  part of its group (or its dip's only sized line). The station's other
+  add-ins count whole outside a bowl batter: not asked.
+  crispy-pan-fried-pork-chops' figure is an upper bound. Between a save and
+  the next compute a plan row's note reads "only the part the recipe keeps
+  counted" over its old grams. No library recipe has: a salt line with both a
+  dip print and a station print (the dip's would count in full); a station
+  print that also makes a seasoning mix the steps use only part of ("Matcher
+  v142" A: the arm weighs it at the mix's part in the line's whole and takes
+  it out at full weight, so the line's other prints would count less); or a
+  held coat none of whose lines has a record in a recipe with no bowl batter
+  and no frying oil the plan weighs (the plan would return early and the
+  station's salt would count whole; with such an oil it runs with no share and
+  the print counts 0 g) — all three read from the code, not run.
+
 **Matcher v142 (2026-12-12; the wrong-number lines of docs/KNOWN-GAPS.md,
 measured and then built in five lanes — the owner's five rulings of 2026-12-11
 and the nine fixes that needed none — A: a seasoning mix the steps make; P:
@@ -5853,7 +6083,7 @@ before → after)`.
   panko crust's ¼ teaspoon); vegan-baja-style-cauliflower-tacos|5 1.50 → 7.52
   g (562.27 → 1,144.92) (the coconut-milk batter's teaspoon). The salt of a
   coat the plan holds stays out, as before (CP9 holds the coat; its station's
-  salt has not been asked — a line of docs/KNOWN-GAPS.md). B4 — THE OWNER'S
+  salt has not been asked — a line of docs/KNOWN-GAPS.md) (since v143, 2026-12-15: asked and ruled: the station's salt counts at its flour's or crumbs' share under the coat's note — "Matcher v143", lane S). B4 — THE OWNER'S
   RULING 4: a seasoning salt line that is a part of a coat's egg or buttermilk
   dip (`_dipsOf`) no longer stays a 0 g rule row. The plan's dip arm
   (`_m52Plan`, `_dipSaltGrams`) counts the salt printed in the dip's mixing
@@ -5868,7 +6098,7 @@ before → after)`.
   473.30) (the dip's ½ teaspoon at its eggs' 39.11 %, the lane's figure, plus
   the salad's ¼ teaspoon whole — the answer the owner chose started this one
   from 359, the label with the salad's ¼ teaspoon alone). chicken-francese|8
-  does not move: its one print is the held flour's. THE CLASS: 11 rows on 11
+  does not move: its one print is the held flour's (since v143, 2026-12-15: it counts that print at the flour's share, 1.15 g, never the dip's — "Matcher v143", lane S). THE CLASS: 11 rows on 11
   labels, no energy figure.
 - **C — a kept pot, a strained browned meat, a thick slice (C1, C2: no ruling;
   C3: ruling 5).** C1 — "(DO NOT DISCARD WATER.)": a salted pot whose step,
@@ -6005,7 +6235,7 @@ before → after)`.
   rub", and one the steps use only part of only where that part and its total
   are printed. Salt printed in the flour or crumb station of a coat the plan
   holds counts nothing (nine rule rows and
-  nut-crusted-chicken-breasts-with-lemon-and-thyme|1): not asked yet. A save
+  nut-crusted-chicken-breasts-with-lemon-and-thyme|1): not asked yet (since v143, 2026-12-15: built — the ten library lines count it at the station's share, fish-and-chips|7 at its bowl batter's one f and crunchy-baked-pork-chops|0 at its crumbs' share beside its brine's ¼ cup, which counts none — "Matcher v143", lanes S and X). A save
   of a sub-recipe that moves no figure stales its readers; a sub-recipe a
   stopped server or a failed pass left interrupted stales them while they keep
   their card kcal. A person's skip of a browned row moves the browning-fat
@@ -6098,7 +6328,7 @@ arm, the six held lines).
   COAT STATION stays: cornflakes count as a crumb and "shake" with up to two
   words before "excess" ("shake off the excess") as a coat's words, so
   chicken-fried-steaks|1 and crispy-pan-fried-pork-chops|5 remain 0 g rule
-  rows. THE DRAW: a draining, squeezing, wringing or let-soak sentence that
+  rows (since v143, 2026-12-15: the station is read so still, and its salt counts at the flour's or crumbs' share: 7.22 and 1.98 g — "Matcher v143", lane S). THE DRAW: a draining, squeezing, wringing or let-soak sentence that
   says "set over (a | the) (one word) bowl with | of | containing | holding …"
   is no draw — its liquid joins what the bowl holds (`_saltCaughtInto`):
   grilled-swordfish-skewers-with-tomato-scallion-caponata|2 counts its ¾
@@ -6238,7 +6468,7 @@ arm, the six held lines).
   …", "Add the chicken pieces and turn to coat.", "Refrigerate, covered, …",
   then "dredge") stays the 0 g rule row it is in the v140 library — 445.35 mg
   of sodium a serving, where lane M's reader alone would have counted 18.04 g
-  (2,193.33 mg). Of the 16 library prints the lane read by hand as salt put
+  (2,193.33 mg) (since v143, 2026-12-15: the tablespoon stays this brine; step 2's coat-station teaspoon counts at the flour's share, 1.02 g — "Matcher v143", lane S). Of the 16 library prints the lane read by hand as salt put
   into a liquid a food then meets, the rule takes that one. Of the other 15,
   14 sit on lines that count them: 11 keep the salt in the dish by the lane's
   reading (a dressing, a liquid the food absorbs, that clings to it or that is
@@ -6343,7 +6573,7 @@ arm, the six held lines).
   horseradish-crusted-beef-tenderloin|1 drops the ¼ teaspoon of its
   panko crust as a coat station's (since v142, 2026-12-11, lane B3: a coat
   station drops its salt only where the recipe holds a coat; the crust is
-  counted whole, so it keeps its ¼ teaspoon, 9.75 g). Three counted lines carry no note where a
+  counted whole, so it keeps its ¼ teaspoon, 9.75 g) (since v143, 2026-12-15: a held coat's station drops it no longer; horseradish|1 is unchanged — "Matcher v143", lane S). Three counted lines carry no note where a
   like line does: tabbouleh|1 (no dry-draw note),
   arroz-con-pollo-latin-style-chicken-and-rice|1 (no skin note) and
   grilled-potatoes-with-garlic-and-rosemary|3 (its strained oil's ½ teaspoon,
@@ -6531,7 +6761,7 @@ command) and "Matcher v121" (the `_lostSaltPrint` arms).
   approximate (salted, then drained without a rinse — how much salt drains off
   is not written)". The three former rule rows become `auto` on 173468 by
   `density`. Unchanged: a brine's or a pot of water's salt, a rinsed draw or
-  cure (0 g), a coat station's salt (held). THE CLASS: 6 rows; the lane's
+  cure (0 g), a coat station's salt (held) (since v143, 2026-12-15: a held coat's station salt counts at its flour's or crumbs' share — "Matcher v143", lane S). THE CLASS: 6 rows; the lane's
   probe of the 364 seasoning-salt step prints of the labels' recipes and
   sections flips exactly these six, and its verifier's probe of every
   seasoning-salt line of the corpus (1,600 lines) adds two variation sections
@@ -8935,7 +9165,7 @@ This section cites symbols, never a line number.)**
   "base left", never weighed, and measures nothing), no coat station or bowl
   batter holds it (`_dipsOf`, `_batterInBowl`) (since v142, 2026-12-11, the
   owner's ruling 4: the bowl batter alone — see Matcher v142, B4) and the LINE's own medium is
-  null — asked of the salt it names and, since the owner gate (H3, below), of
+  null (since v143, 2026-12-15: a line with a coat-station print is measured on `_stationLineOf`'s gates instead — see Matcher v143, lanes S and X) — asked of the salt it names and, since the owner gate (H3, below), of
   its whole item too, as the compute asks it; the whole-line `prints.every(…)`
   medium refusal is DELETED (it is (C1), per print, now); a line whose every
   print is dropped
@@ -9030,7 +9260,7 @@ This section cites symbols, never a line number.)**
   almond-crusted-chicken-with-wilted-spinach-salad|1) (since v142, 2026-12-11, the owner's ruling 4: a bowl batter alone —
   both named lines count their dip's salt at the eggs' share, 3.21 and
   2.68 g; "Matcher v142" B4); the line's own medium
-  (v121's synthesized "Table salt, for brining").
+  (v121's synthesized "Table salt, for brining") (since v143, 2026-12-15: neither the bowl batter nor the line's own medium refuses a line with a coat-station print whose own medium is none or a brine — fish-and-chips|7 in its bowl batter, crunchy-baked-pork-chops|0 beside its brine; see Matcher v143, lanes S and X).
 - **WHAT STAYS:** `discardedMediumOf` and every medium answer (asked of the
   same synthetic `_printedSaltLine`, now once per amount (since v138, 2026-12-09: once
   per print, M1); `_lostSaltPrint` and its tables (since v138, 2026-12-09: R-A changes
@@ -9081,7 +9311,7 @@ This section cites symbols, never a line number.)**
   — the three are measured rows; a pick of 173468 weighs the eaten print and
   the Confirm stores it `density`: 9.0199, 3.0066 and 6.0133 g).
   crunchy-baked-pork-chops|0 and thick-cut-sweet-potato-fries|1 read the same
-  on every path. On the 36 every path is THE CLASS TABLE's (PINS, below).
+  on every path (since v143, 2026-12-15: crunchy-baked-pork-chops|0 is a measured row, its crumbs' ¼ teaspoon at their share — see Matcher v143, lane X). On the 36 every path is THE CLASS TABLE's (PINS, below).
 - **THE TWO-ENDING SHAPE AND ITS SIBLING (Q1, ruled A by the orchestrator and
   refined at the owner gate, below; STATED, unreachable on the cookbook).** A
   line whose dropped prints carry both endings reads one clause per ENDING, in
@@ -14571,7 +14801,7 @@ counts — never a line number.)**
   a coat's egg or buttermilk dip no longer holds the line; the plan counts the salt
   whisked into the dip at the dip's share, `_dipSaltGrams`), and
   `discardedMediumOf` finds no medium for the line nor for any print (asked of
-  `_printedSaltLine`, the line as if it printed the step's amount). DATED NOTE
+  `_printedSaltLine`, the line as if it printed the step's amount) (since v143, 2026-12-15: or the line has a coat-station print, `_stationSaltAt`, on `_stationLineOf`'s gates — see Matcher v143, lanes S and X). DATED NOTE
   (v131, 2026-11-24): the medium is asked per print since v131; a medium
   print is dropped and named, the line counted when one print is kept (see
   Matcher v131).
@@ -14602,7 +14832,7 @@ counts — never a line number.)**
   with marinade" is eaten) (since v142, 2026-12-11, lane B3: and only where the recipe
   holds a coat — a line other than a seasoning salt line held `coating`,
   `_holdsCoat`; a crust or batter counted whole keeps its salt, "Matcher
-  v142" B3); (d) S names chicken (thighs, breasts, leg
+  v142" B3) (since v143, 2026-12-15: (c') loses the print only on a line with a medium of its own other than a brine (`_stationLineOf`; lane X: a batter left in the bowl counts it at the batter's one f, a brine's line at its station's share — crunchy-baked-pork-chops|0: the crumbs'); elsewhere it names the coat station, whose salt `_m52Plan` counts at its flour's or crumbs' share — "Matcher v143", lane S); (d) S names chicken (thighs, breasts, leg
   quarters) and R or L discards the skin (since v140, 2026-12-11: no longer
   a drop — counted in full, flagged "approximate (the skin it seasons is
   discarded — how much salt goes with it is not written)"); (e') a sentence of R or L keeps a
@@ -14803,7 +15033,7 @@ counts — never a line number.)**
   crispy-salt-and-pepper-shrimp|2; (b) mushroom-bisque|3,
   duck-fatroasted-potatoes|1, crispy-potato-latkes|2; (c') chicken-kiev|8,
   lighter-chicken-parmesan|5,
-  nut-crusted-chicken-breasts-with-lemon-and-thyme|1; (d)
+  nut-crusted-chicken-breasts-with-lemon-and-thyme|1 (since v143, 2026-12-15: re-pinned to their readings, (c') no longer drops; the three synthesized coat gates likewise — "Matcher v143", lane S); (d)
   lighter-chicken-and-dumplings|1,
   french-style-chicken-and-stuffing-in-a-pot|17; (e')
   spicy-pork-tacos-al-pastor|5, cherry-tomato-salad-with-feta-and-olives|2,

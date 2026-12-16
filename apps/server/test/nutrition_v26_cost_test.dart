@@ -584,7 +584,9 @@ void main() {
           Recipe stored() => db.recipeByIdOrSlug(r.id)!.recipe;
           // EXACTLY, each path before its clock (the count kills, never the
           // backstop): one index, the reader once — but the quiet crumb
-          // coat's recompute, whose panko rows are counted (no medium read).
+          // coat's recompute, whose panko rows are counted (no medium read)
+          // (since v143, 2026-12-15: that one too — its salt line's station
+          // read, below).
           Future<void> timed(
             String step,
             Future<Object?> Function() run,
@@ -599,15 +601,11 @@ void main() {
               {
                 for (final k in ['indexes', family]) k: counts[k],
               },
-              {
-                'indexes': 1,
-                family:
-                    step == 'recompute' &&
-                        family == 'memo:coatsWithCrumbs' &&
-                        !loud
-                    ? null
-                    : 1,
-              },
+              // RE-PIN (since v143, 2026-12-15: the quiet crumb coat's
+              // recompute reads the reader once too — 0416's salt line|5
+              // asks whether its flour print is a coat station's
+              // (`_stationPrintsOf`); was null, never read).
+              {'indexes': 1, family: 1},
               reason: '$name $step',
             );
             expect(ms, lessThan(backstopMs), reason: '$name $step: $counts');

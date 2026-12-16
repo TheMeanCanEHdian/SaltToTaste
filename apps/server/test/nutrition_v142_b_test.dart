@@ -183,11 +183,21 @@ void _b4() {
     });
   }
   test("B4 neighbours: a dip line whose one print is a held coat's, and a "
-      'pepper line, stay the rule row', () async {
+      'pepper line, stay the rule row (since v143, 2026-12-15: the dip '
+      "line's station print is read)", () async {
     await _expectCorpus([
       // "Combine the flour, 1 teaspoon salt … and whisk the eggs and milk
       // together": the flour's station, held — dropped before the dip.
-      ('0420-chicken-francese.yaml', 8, 'rule'),
+      // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+      // flour's share"): the flour's station no longer drops its print —
+      // the engine reads it, and the coat plan counts it at the flour's
+      // share, never the dip's (nutrition_v143_s_test.dart: 1.15 g) (was
+      // 'rule').
+      (
+        '0420-chicken-francese.yaml',
+        8,
+        '6.013 from step 4: 1 teaspoon (no amount on the line) | approximate (the steps leave an excess of it in the bowl — how much is eaten is not written)',
+      ),
       ('0206-crunchy-baked-pork-chops.yaml', 6, 'rule'),
     ]);
   });
@@ -324,17 +334,41 @@ void _b3() {
       ),
     ]);
   });
-  test('B3 neighbours: a held coat still drops its salt', () async {
-    await _expectCorpus([
-      (
-        '0117-nut-crusted-chicken-breasts-with-lemon-and-thyme.yaml',
-        1,
-        '1.500 from step 1: ½ teaspoon (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard | null',
-      ),
-      ('0416-lighter-chicken-parmesan.yaml', 5, 'rule'),
-      ('0255-fish-and-chips.yaml', 7, 'rule'),
-    ]);
-  });
+  test(
+    'B3 neighbours: a held coat still drops its salt (since v143, '
+    "2026-12-15: its station's salt is read, the batter's too)",
+    () async {
+      await _expectCorpus([
+        // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+        // flour's share"): a held coat's station salt is no longer dropped —
+        // the engine reads it, and the coat plan counts it at its crumbs' or
+        // flour's share (nutrition_v143_s_test.dart: 2.20 and 7.87 g) (was
+        // 1.500 with "not counted: ½ teaspoon …", and 'rule'); fish-and-
+        // chips|7's batter line stays the rule row.
+        (
+          '0117-nut-crusted-chicken-breasts-with-lemon-and-thyme.yaml',
+          1,
+          '3.000 from steps 1, 2: ½ teaspoon + ½ teaspoon (no amount on the line) | null',
+        ),
+        (
+          '0416-lighter-chicken-parmesan.yaml',
+          5,
+          '18.040 from step 2: 1 tablespoon (no amount on the line) | null',
+        ),
+        // RE-PIN (since v143, 2026-12-15, lane X, the same ruling): the
+        // batter left in the bowl no longer keeps fish-and-chips|7 the rule
+        // row — its coat-station print is read, and the coat plan counts it
+        // at the batter's one f (nutrition_v143_x_test.dart: 5.68 g); the
+        // flag is the engine's existing bowl flag, which the plan's coat row
+        // replaces (was 'rule').
+        (
+          '0255-fish-and-chips.yaml',
+          7,
+          '12.027 from step 2: 2 teaspoons (no amount on the line) | approximate (the steps leave an excess of it in the bowl — how much is eaten is not written)',
+        ),
+      ]);
+    },
+  );
 }
 
 void main() {

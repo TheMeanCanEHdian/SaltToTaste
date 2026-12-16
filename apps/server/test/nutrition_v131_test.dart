@@ -60,7 +60,8 @@ void main() {
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
-    expect(matcherVersion, 120);
+    // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
+    expect(matcherVersion, 121);
   });
   synthesized();
   group(
@@ -506,7 +507,20 @@ final _rule17 = [
     0,
     [
       (null, 0.0, 'discarded', null, 'poured away — counted as 0 g', 0.0),
-      (null, 0.0, 'discarded', null, 'poured away — counted as 0 g', 0.0),
+      // RE-PIN (since v143, 2026-12-15, lane X, the owner's ruling "The
+      // flour's share"): the line is measured — its crumbs' ¼ teaspoon at
+      // their share, the brine's ¼ cup none — so the pick of 173468 weighs
+      // it and the Confirm stores it under the coat's note (measured; was
+      // (null, 0.0, 'discarded', null, 'poured away — counted as 0 g',
+      // 0.0)).
+      (
+        0.68,
+        0.68,
+        'discarded',
+        null,
+        "discarded in cooking — only the coat on the food counted · approximation (coat: 6.61 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705871 recipe: 10 g breading per 108.38 g raw pork chop; the dredge's excess not counted)",
+        0.0,
+      ),
     ],
   ),
   (
@@ -875,11 +889,17 @@ const _v121 = [
     9.019923599999998,
     'from steps 2, 5: 1 teaspoon + ½ teaspoon (no amount on the line) · not counted: 1½ tablespoons the steps drain off or discard · approximate (1 teaspoon counted in full: the steps keep its cooking liquid and add water if it runs short)',
   ),
+  // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+  // flour's share"): step 2's crumb-station ½ teaspoon is no longer lost —
+  // it counts at the crumbs' share beside step 1's ½ teaspoon counted whole,
+  // under the coat's note (measured; was 1.499993579, "from step 1: ½
+  // teaspoon (no amount on the line) · not counted: ½ teaspoon the steps
+  // drain off or discard").
   (
     '0117-nut-crusted-chicken-breasts-with-lemon-and-thyme.yaml',
     1,
-    1.499993579,
-    'from step 1: ½ teaspoon (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard',
+    2.2,
+    "discarded in cooking — only the part the recipe keeps and the coat on the food counted · approximation (coat: 31.25 g flour and 81 g dry crumbs per 680.4 g raw chicken breast — USDA FNDDS 2706442 recipe: flour (Foundation 789890) and dry crumbs (SR 174928) as separate inputs, 3.55 g flour carbohydrate and 11.905 g dry crumbs per 100 g raw (the dredge sized by the flour, the crumbs by their dry mass; a fresh bread brought to dry crumbs by carbohydrate) (no record for a nut crust; read as FNDDS 2706442's crumb crust by mass); the record's 18.75 g grated Parmesan follows its mozzarella and sauce — a topping, not read; the dredge's excess not counted)",
   ),
   // RE-PIN (v140 batch, 2026-12-11, lane S, the owner's ruling 2): the
   // rice-wine marinade is no pot — step 1's 1 teaspoon counts, unflagged
@@ -1211,7 +1231,27 @@ const _ownMention = {
 // 41, 9, 42, 30); P alone (600, 305, 307, 41, 9, 43, 30); B alone (600,
 // 307, 307, 40, 9, 42, 31); C alone (600, 298, 300, 41, 9, 42, 29); was
 // (600, 298, 300, 41, 9, 42, 30)).
-const _census = (600, 318, 318, 40, 9, 43, 30);
+// RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+// share"): 7 more lines measured and weighed and 7 fewer all-dropped — the
+// coat-station salt lines whose station print is no longer lost
+// (chicken-kiev|8, easier-fried-chicken|1, crispy-pan-fried-pork-chops|5,
+// crunchy-oven-fried-fish|2, chicken-fried-steaks|1, lighter-chicken-
+// parmesan|5, chicken-francese|8); clauses unchanged (easier-fried-
+// chicken|1 gains "not counted: 1 tablespoon the steps leave out of the
+// food", nut-crusted|1 loses its "not counted: ½ teaspoon"), one more left
+// out and one more medium print on a weighed line (that tablespoon, the
+// buttermilk brine); the line lists (subsections too) dumped on both trees
+// and diffed line by line — those 8 lines, nothing else (was (600, 318,
+// 318, 40, 9, 43, 30)).
+// RE-PIN (since v143, 2026-12-15, lane X, the same ruling): 2 more lines
+// measured and weighed and 2 fewer all-dropped — fish-and-chips|7 (its
+// coat-station print in the batter left in the bowl) and
+// crunchy-baked-pork-chops|0 (its line also the brine's); one more clause,
+// one more left out and one more medium print on a weighed line — 0206|0's
+// "not counted: ¼ cup the steps leave out of the food" (the brine); the main
+// line list dumped on both trees and diffed line by line — those 2 lines,
+// nothing else (was (600, 325, 325, 40, 10, 36, 31)).
+const _census = (600, 327, 327, 41, 11, 34, 32);
 
 /// RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): (c)'s
 /// cooking-water prints counted at a kept share or in full (measured).
@@ -1323,10 +1363,14 @@ const _queue = (11, 11, 1, 6);
 // RE-PIN (v142 lane A, 2026-12-11, the owner's ruling 1): +
 // memo:seasoningMixes 1 (the seasoning mixes the steps make and name, once
 // per index) on the compute and the GET; no other family moves (measured).
+// RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+// share"): + memo:stationPrints 1 on the GET (a decision's plan gate reads
+// the salt line's coat-station prints once per index); the compute and every
+// other family unchanged (measured).
 const _capCompute =
     '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:says":2,"memo:seasoningMixes":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
 const _capGet =
-    '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:says":2,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
+    '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":40319,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":40319,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:says":2,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:soakSentences":1,"memo:starter":1,"memo:stationPrints":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":161276,"mentions":40319,"sentences":40319,"stepPrints":40319,"stepPrintsWalked":40319,"words":201595}';
 const _capRow = '173468 auto 396.8766';
 
 Future<(SaltDatabase, Recipe)> _computed(String file) async {
@@ -1822,8 +1866,16 @@ void conditions() {
     // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): a
     // row of [_keptGrams] counts its kept share — measured on 173468.
     final m1 = _m1Grams[file] ?? _keptGrams[file];
+    // RE-PIN (since v143, 2026-12-15, lane X, the owner's ruling "The
+    // flour's share"): crunchy-baked-pork-chops|0 is measured — its step-2
+    // ¼ teaspoon is the crumbs' station, counted at their share (0.68 g,
+    // the coat's row); step 1's ¼ cup stays the brine's (was the 0 g rule
+    // row).
+    final station = file == '0206-crunchy-baked-pork-chops.yaml';
     test(
-      m1 == null
+      station
+          ? '(C5) $file|$position is measured (v143, lane X: its coat station)'
+          : m1 == null
           ? '(C5) $file|$position stays the 0 g rule row'
           : _keptGrams.containsKey(file)
           ? '(C5) $file|$position is measured (v140, kept share)'
@@ -1833,9 +1885,16 @@ void conditions() {
         final line = nutritionLines(r)[position];
         expect(
           measuredStepSalt(r, line, normalizeItem(lineItemOf(line))),
-          m1 != null,
+          m1 != null || station,
         );
         final row = d.rowOf(db, r, position);
+        if (station) {
+          expect(
+            (row.status, row.fdcId, row.grams, row.gramSource, row.hold),
+            ('auto', 173468, 0.68, 'discarded', null),
+          );
+          return;
+        }
         expect(
           (row.status, row.fdcId, row.gramSource, row.hold),
           m1 == null
@@ -1867,7 +1926,15 @@ void conditions() {
       final row = d.rowOf(db, r, position);
       expect(
         (row.fdcId, row.gramSource, row.status, row.hold),
-        (173468, 'density', 'auto', null),
+        // RE-PIN (since v143, 2026-12-15, the owner's ruling "The flour's
+        // share"): nut-crusted|1's step-2 crumb-station print counts at the
+        // crumbs' share — the coat plan's row, `discarded` (was `density`).
+        (
+          173468,
+          file.startsWith('0117-') ? 'discarded' : 'density',
+          'auto',
+          null,
+        ),
       );
       expect(row.grams, closeTo(grams, 1e-9));
       expect(

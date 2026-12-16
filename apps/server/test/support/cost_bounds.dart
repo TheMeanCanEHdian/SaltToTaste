@@ -282,6 +282,10 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
     // weighing once per line and record (a compute's old and new one).
     'memo:stepAmountsAt': lines,
     'memo:stepAmountGrams': 2 * lines,
+    // v143 (2026-12-15, the owner's ruling "The flour's share"): a seasoning
+    // salt line's coat-station prints (`_stationPrintsOf`), once per line
+    // and index.
+    'memo:stationPrints': lines,
     // v92 (M89): the counted repeats `_repeatsOf` finds — each sentence of a
     // step holding a print read once per index (`memo:stepAmounts`).
     'repeats': sentences,

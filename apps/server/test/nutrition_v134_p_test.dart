@@ -389,13 +389,26 @@ void main() {
       final f = rec(db, _easierFried);
       final before = rest(db, f, {8});
       await put(db, f, 8, {'skipped': true});
-      expect(rest(db, f, {8}), before);
+      // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+      // flour's share"): |1's step-2 teaspoon is the flour station's and
+      // counts at the flour's share (1.02 g) — the flour skipped, it keeps
+      // no share: 0 g `discarded` (was: every other row as before, |1 the
+      // 0 g rule row before and after).
+      expect(rest(db, f, {8}), [
+        for (final row in before)
+          if (row.startsWith('1 '))
+            '1 auto 173468 0.0 discarded null 1.0'
+          else
+            row,
+      ]);
       // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4 "Brine:
       // count none"): |1 "Table salt" is the 0 g rule row again, as 6746107
       // pinned — step 1's tablespoon goes into the buttermilk soak the
       // chicken is lifted out of to dredge (a brine, `_soakedSalt`), step
       // 2's teaspoon with the coat it seasons (lane M had 2192.84 mg sodium,
-      // its 18.04 g).
+      // its 18.04 g). (since v143, 2026-12-15: |1 counts step 2's teaspoon
+      // at the flour's share, 1.02 g — with the flour skipped, 0 g, so this
+      // label is unchanged.)
       expect(label(db, f), ('complete', '10/11', 638.71, 444.87));
       final c = rec(db, _cutlets);
       expect(at(db, c, 2), ('auto', 174924, '33.52', 'discarded', null));

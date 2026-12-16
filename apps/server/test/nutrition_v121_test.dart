@@ -121,12 +121,26 @@ const _arms = [
     '6.01 from step 1: 1 teaspoon (no amount on the line)',
   ),
   // (c') a crumb station that dredges / lets the excess off / coats.
-  ('0122-chicken-kiev.yaml', 8, 'rule'),
-  ('0416-lighter-chicken-parmesan.yaml', 5, 'rule'),
+  // RE-PIN (since v143, 2026-12-15, the owner's ruling "The flour's share"):
+  // (c') no longer loses the print — it names the coat station, and the
+  // engine's reading weighs the line's every counted print (was 'rule',
+  // 'rule' and 1.50 with "not counted: ½ teaspoon"); the coat plan counts
+  // each station print at its flour's or crumbs' share
+  // (nutrition_v143_s_test.dart: 3.49, 7.87, 2.20 g).
+  (
+    '0122-chicken-kiev.yaml',
+    8,
+    '5.26 from steps 2, 4: ⅛ teaspoon + ¼ teaspoon + ½ teaspoon (no amount on the line)',
+  ),
+  (
+    '0416-lighter-chicken-parmesan.yaml',
+    5,
+    '18.04 from step 2: 1 tablespoon (no amount on the line)',
+  ),
   (
     '0117-nut-crusted-chicken-breasts-with-lemon-and-thyme.yaml',
     1,
-    '1.50 from step 1: ½ teaspoon (no amount on the line) · not counted: ½ teaspoon the steps drain off or discard',
+    '3.00 from steps 1, 2: ½ teaspoon + ½ teaspoon (no amount on the line)',
   ),
   // (c') negative: a coat word with no crumb — "Flip steaks to coat both
   // sides with marinade" — the marinade is eaten.
@@ -250,7 +264,8 @@ void main() {
     // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
-    expect(matcherVersion, 120);
+    // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
+    expect(matcherVersion, 121);
   });
   group('v121 (M108: measured step salt)', skip: skipIfNoCorpus, () {
     arms();
@@ -739,7 +754,21 @@ void property() {
       // base and the merged tree and diffed line by line; lane A alone
       // (278, 284), lane P alone (281, 281), lane B alone (283, 279), lane
       // C alone (274, 288)).
-      expect((food.length, other), (294, 268));
+      // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+      // flour's share"): 7 more main lines measured — the coat-station salt
+      // lines arm (c') no longer loses (chicken-kiev|8, easier-fried-
+      // chicken|1, crispy-pan-fried-pork-chops|5, crunchy-oven-fried-
+      // fish|2, chicken-fried-steaks|1, lighter-chicken-parmesan|5,
+      // chicken-francese|8); the list dumped on the base and the tip and
+      // diffed line by line (was (294, 268)).
+      // RE-PIN (since v143, 2026-12-15, lane X, the same ruling): 2 more
+      // main lines measured — fish-and-chips|7 (its coat-station print is
+      // in the batter left in the bowl: "12.03 from step 2: 2 teaspoons")
+      // and crunchy-baked-pork-chops|0 (its line is also the brine's: "1.50
+      // from step 2: ¼ teaspoon … not counted: ¼ cup …"); the list dumped
+      // on lane S's tree and lane X's and diffed line by line — those 2
+      // lines, nothing else (was (301, 261)).
+      expect((food.length, other), (303, 259));
       expect(
         sha256.convert(utf8.encode(food.join('\n'))).toString(),
         // RE-PIN (P9b batch, v131): the list's hash with the 36 (was
@@ -816,7 +845,17 @@ void property() {
         // green-beans|3); the list diffed line by line against the base
         // tree's (8705e917…), nothing else (lane A alone 90174d5c…, P alone
         // 2eb78da7…, B alone 8d26d739…, C alone c601a7ae…).
-        '77396594458686a3dcf0538c3f091aa82e94476072471778ac2c04c14fd67084',
+        // RE-PIN (since v143, 2026-12-15, lane S): the 7 new lines and
+        // nut-crusted-chicken-breasts-with-lemon-and-thyme|1 "1.50 from step
+        // 1: ½ teaspoon … not counted: ½ teaspoon …" → "3.00 from steps 1,
+        // 2: ½ teaspoon + ½ teaspoon …" (its crumb station's print no longer
+        // lost); the list diffed line by line on both trees, nothing else
+        // (was 77396594…).
+        // RE-PIN (since v143, 2026-12-15, lane X): the 2 new lines
+        // (fish-and-chips|7, crunchy-baked-pork-chops|0), no other line
+        // moves; the list diffed line by line on both trees (was
+        // 0e964454…).
+        'c218138bc4687c2df8ccd604618163faea3d9f1b832fc2b5fe3aaba9d18081ba',
       );
     },
     timeout: const Timeout(Duration(minutes: 3)),
@@ -870,13 +909,16 @@ String _fill(String sentence) => List.filled(
 /// whether they portion a mix; QUIET unchanged (no print); measured.
 void caps() {
   group('RULE C, measured step salt at the caps', skip: skipIfNoCorpus, () {
+    // RE-PIN (since v143, 2026-12-15, the owner's ruling "The flour's
+    // share"): TRUE's GET reads the salt line's coat-station prints once
+    // (`memo:stationPrints`: 1, a decision's plan gate); the rest unchanged.
     for (final (shape, sentence, row, compute, get) in [
       (
         'TRUE',
         'Stir in ½ teaspoon salt. ',
         '173468 auto 144318.78',
         '{"allSentences":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brinedByVolume":1,"memo:browningFat":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:seasoningMixes":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":2,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
-        '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:soakSentences":1,"memo:starter":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
+        '{"allSentences":1,"carriedReads":1,"cheese":1,"ends":120,"heads":1,"hits":360,"indexes":1,"lineMentions":2,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brinedByVolume":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dips":1,"memo:dissolving":1,"memo:kept":1,"memo:keptSolids":1,"memo:labelScope":1,"memo:lastRinse":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:lostSalt":1,"memo:mentions":1,"memo:naming":2,"memo:panFatLines":1,"memo:parted":48000,"memo:parting":1,"memo:pourAway":1,"memo:printMentions":1,"memo:printedSaltMedium":48000,"memo:rinsedCureLines":1,"memo:saltLines":1,"memo:saltOrphans":1,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:soakSentences":1,"memo:starter":1,"memo:stationPrints":1,"memo:stepAmountGrams":1,"memo:stepAmounts":1,"memo:stepAmountsAt":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"mentionVisits":192000,"mentions":48000,"sentences":48000,"stepPrints":48000,"stepPrintsWalked":48000,"words":192000}',
       ),
       (
         'QUIET',
@@ -987,7 +1029,12 @@ void synthesized() {
           'Combine flour and ½ teaspoon salt in shallow dish.',
           'Dredge cutlets in flour mixture.',
         ],
-        'rule',
+        // RE-PIN (since v143, 2026-12-15, the owner's ruling "The
+        // flour's share"): (c') names the station and no longer loses the
+        // print — the engine reading weighs it (was 'rule'); the gate now
+        // decides [_m52Plan]'s station arm, pinned on the corpus rows of
+        // nutrition_v143_s_test.dart.
+        '3.01 from step 1: ½ teaspoon (no amount on the line)',
       ),
       (
         // (c') "coat both sides" with a crumb (the mojo steak's coat
@@ -997,7 +1044,12 @@ void synthesized() {
           'Combine panko and ½ teaspoon salt in bowl.',
           'Press cutlets into panko to coat both sides.',
         ],
-        'rule',
+        // RE-PIN (since v143, 2026-12-15, the owner's ruling "The
+        // flour's share"): (c') names the station and no longer loses the
+        // print — the engine reading weighs it (was 'rule'); the gate now
+        // decides [_m52Plan]'s station arm, pinned on the corpus rows of
+        // nutrition_v143_s_test.dart.
+        '3.01 from step 1: ½ teaspoon (no amount on the line)',
       ),
       (
         // (c') the crumb word `bread` alone.
@@ -1006,7 +1058,12 @@ void synthesized() {
           'Pulse bread and ½ teaspoon salt in food processor.',
           'Dredge cutlets in bread mixture.',
         ],
-        'rule',
+        // RE-PIN (since v143, 2026-12-15, the owner's ruling "The
+        // flour's share"): (c') names the station and no longer loses the
+        // print — the engine reading weighs it (was 'rule'); the gate now
+        // decides [_m52Plan]'s station arm, pinned on the corpus rows of
+        // nutrition_v143_s_test.dart.
+        '3.01 from step 1: ½ teaspoon (no amount on the line)',
       ),
       (
         // (b) "let … soak" alone (the bean soaks also drain).

@@ -108,9 +108,10 @@ void main() {
     skip: skipIfNoCorpus,
     () {
       test("S2 (ruling 4): easier-fried-chicken|1's tablespoon whisked into "
-          'the buttermilk the chicken is lifted out of to dredge is a brine; '
-          "with step 2's coat teaspoon, every print is dropped — the 0 g rule "
-          'row', () async {
+          'the buttermilk the chicken is lifted out of to dredge is a brine, '
+          "named \"not counted\"; step 2's coat teaspoon is read (since "
+          'v143, 2026-12-15 — before it every print was dropped: the 0 g '
+          'rule row)', () async {
         final salt = (await _fx.food(173468))!;
         final r = loadCorpusRecipe(_fried);
         // Both prints are READ (the reader keeps them); the soak drops one,
@@ -119,42 +120,56 @@ void main() {
           (step: 0, amount: '1 tablespoon'),
           (step: 1, amount: '1 teaspoon'),
         ]);
-        expect(_reading(r, 1, salt), 'rule');
+        // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+        // flour's share"): step 2's coat-station teaspoon is no longer lost
+        // — the engine reads it, and the coat plan counts it at the flour's
+        // share (1.02 g, S4); the soak's tablespoon stays the brine ruling 4
+        // made it, named "not counted" (was 'rule').
+        expect(
+          _reading(r, 1, salt),
+          '6.013 from step 2: 1 teaspoon (no amount on the line) · not counted: 1 tablespoon the steps leave out of the food | null',
+        );
         // S4: the same soak with the amount on the LINE is the same brine.
         expect(_medium(_typed(), 1), DiscardedMedium.brine);
       });
 
       test('S4: one answer on every path — the engine row, a Confirm, a pick '
-          'of 173468 + Confirm, a recompute, and the typed line: no salt, '
-          'sodium 445.35 mg a serving', () async {
+          'of 173468 + Confirm and a recompute (since v143: the coat '
+          "station's teaspoon at the flour's share, 1.02 g, sodium 544.18 mg "
+          'a serving; was no salt, 445.35), and the typed line', () async {
+        // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+        // flour's share"): step 2's coat-station teaspoon counts at the
+        // flour's share under the coat's note — one answer on the engine
+        // row, a Confirm, a pick of 173468 + Confirm and a recompute: 1.02 g
+        // `discarded`, sodium 544.18 mg a serving (was the rule row, no
+        // salt, 445.35; a pick alone was 'overridden|173468|null|null|null',
+        // the pick + Confirm 'confirmed|173468|0.0|unmeasured|null'). The
+        // typed line (the soak's tablespoon on the line, no step print of
+        // its own) is ruling 4's brine as before.
         final (db, _, r) = await d.computed(_fried);
-        const rule = 'confirmed|null|null|null|null';
-        expect(_row(db, r, 1), rule);
-        expect(_sodium(db, r), 445.35);
+        const engine = '173468|1.02|discarded|null';
+        expect(_row(db, r, 1), 'auto|$engine');
+        expect(_sodium(db, r), 544.18);
         final raw = nutritionLines(r)[1].raw;
         await applyMatchOverride(db, _fx, r, 1, {
           'raw': raw,
           'confirmed': true,
         });
-        expect(_row(db, r, 1), rule);
+        expect(_row(db, r, 1), 'confirmed|$engine');
         final (picked, _, p) = await d.computed(_fried);
         await applyMatchOverride(picked, _fx, p, 1, {
           'raw': raw,
           'fdc_id': 173468,
         });
-        expect(_row(picked, p, 1), 'overridden|173468|null|null|null');
+        expect(_row(picked, p, 1), 'overridden|$engine');
         await applyMatchOverride(picked, _fx, p, 1, {
           'raw': raw,
           'confirmed': true,
         });
         for (final at in ['confirmed', 'recomputed']) {
           if (at == 'recomputed') await matchAndCompute(picked, _fx, p);
-          expect(
-            _row(picked, p, 1),
-            'confirmed|173468|0.0|unmeasured|null',
-            reason: at,
-          );
-          expect(_sodium(picked, p), 445.35, reason: at);
+          expect(_row(picked, p, 1), 'confirmed|$engine', reason: at);
+          expect(_sodium(picked, p), 544.18, reason: at);
         }
         final (typed, _, _) = await d.computed(_fried);
         final t = _typed();

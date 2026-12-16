@@ -144,7 +144,10 @@ const _totals = [
   // replay 417.49 → 447.24 (+29.75); fixtures 417.18 → 446.92 (+29.74).
   (_saltimbocca, '447.69', '1790.76', '1123.0'),
   // replay 357.45 → 386.97 (+29.52); fixtures 357.13 → 386.66 (+29.53).
-  (_francese, '387.25', '1548.99', '1529.2'),
+  // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+  // share"): |8's flour-station teaspoon counts at the flour's share, 1.15 g
+  // (salt: no energy) (this test's compute): was 1529.2.
+  (_francese, '387.25', '1548.99', '1530.3'),
   // replay 258.01 → 287.54 (+29.53); fixtures equal the replay.
   (_meuniere, '288.30', '1153.22', '759.7'),
   // replay 333.21 → 353.50 (+20.29); fixtures 332.99 → 353.29 (+20.30).
@@ -230,7 +233,8 @@ void main() {
       // RE-PIN (v140 batch, 2026-12-11): matcherVersion 118 (was 117).
       // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
       // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
-      expect(matcherVersion, 120);
+      // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
+      expect(matcherVersion, 121);
     },
   );
 

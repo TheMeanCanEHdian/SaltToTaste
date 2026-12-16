@@ -1191,7 +1191,8 @@ const List<_Row> _parts = [
 /// line is no dip line), pork-schnitzel|9's garnish egg (A13: the second
 /// 'egg' line), crispy-fried|3's brine, spicy|5's garlic powder (named by no
 /// sentence), the rule rows with no record (almond|1, katsu|2, lighter|7,
-/// francese|8), the stated A13 ceiling (nut-crusted|12 black pepper and
+/// francese|8 — since v143, 2026-12-15: francese|8 counts its flour
+/// station's salt, re-pinned below), the stated A13 ceiling (nut-crusted|12 black pepper and
 /// onion-rings|5 cayenne counted whole), and the coats already held.
 const List<_Row> _negatives = [
   (
@@ -1356,17 +1357,22 @@ const List<_Row> _negatives = [
     null,
     null,
   ),
+  // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
+  // share"): francese|8's "Combine the flour, 1 teaspoon salt …" is the
+  // flour station's print — no longer lost, it counts at the flour's share
+  // under the coat's note (was the rule row with no record: null, 1.000000,
+  // null, null, 'confirmed', null, null).
   (
     _francese,
     8,
     'Table salt and ground black pepper',
-    null,
+    173468,
     '1.000000',
+    '1.15',
     null,
+    'auto',
     null,
-    'confirmed',
-    null,
-    null,
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 3.18 g carbohydrate per 100 g of the raw chicken breast — USDA FNDDS 2705980 recipe: 10 g breading per 125.77 g raw chicken breast (no record for a sautéed flour dusting; read as the baked breaded breast, the lightest coat USDA prints; FNDDS 2706416 Veal Marsala's 62.5 g flour per 617.60 g raw veal, 7.82, counts the dish's whole flour, sauce included, and is not read); the dredge's excess not counted)",
   ),
   // RE-PIN (M66 batch, v65): R3' — the cayenne goes into the panko mixture, counted whole (its v60 state); |12 is the dip now, above
   (

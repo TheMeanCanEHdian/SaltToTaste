@@ -14980,13 +14980,18 @@ bool measuredStepSalt(Recipe recipe, IngredientLine line, String normalized) {
       // egg or buttermilk dip ([_dipsOf]) no longer keeps the line the rule
       // row — the plan counts the salt whisked into the dip at the dip's
       // share and the line's other prints in full, [_dipSaltGrams].)
-      (position == null || !_batterInBowl(recipe).contains(position)) &&
-      discardedMediumOf(recipe, line, salt) == null &&
-      // v131 (the owner gate, H3): nor the line as the compute asks it
-      // ([engineOutcome]: its whole item — "Salt and pepper" heads at
-      // `pepper`, a brine's co-solute when the brine takes the pepper too):
-      // a line the compute would zero or hold as a medium stays the rule row.
-      discardedMediumOf(recipe, line, normalized) == null;
+      ((position == null || !_batterInBowl(recipe).contains(position)) &&
+              discardedMediumOf(recipe, line, salt) == null &&
+              // v131 (the owner gate, H3): nor the line as the compute asks
+              // it ([engineOutcome]: its whole item — "Salt and pepper"
+              // heads at `pepper`, a brine's co-solute when the brine takes
+              // the pepper too): a line the compute would zero or hold as a
+              // medium stays the rule row.
+              discardedMediumOf(recipe, line, normalized) == null ||
+          // (since v143, 2026-12-15, the owner's ruling "The flour's
+          // share": a line with a coat-station print, [_stationSaltAt], is
+          // measured on [_stationLineOf]'s gates instead.)
+          (position != null && _stationSaltAt(recipe, position)));
 }
 
 /// v142 (B4, the owner's ruling 4 of 2026-12-11): the grams of seasoning
@@ -14997,7 +15002,10 @@ bool measuredStepSalt(Recipe recipe, IngredientLine line, String normalized) {
 /// line's other counted prints are eaten whole ([_m52Plan]'s dip arm):
 /// chicken-katsu-crispy-pan-fried-chicken-cutlets|2's "Whisk eggs and 1
 /// teaspoon salt" is the dip's; almond-crusted-chicken-with-wilted-spinach-
-/// salad|1's salad "¼ teaspoon salt" is not.
+/// salad|1's salad "¼ teaspoon salt" is not. (since v143, 2026-12-15: never
+/// a coat station's print, [_saltPrintRead]'s arm (c) — it goes with its
+/// flour or crumbs, [_stationSaltAt]: chicken-francese 0420|8's "Combine
+/// the flour, 1 teaspoon salt … and whisk the eggs and milk together".)
 double _dipSaltGrams(
   Recipe recipe,
   IngredientLine line,
@@ -15016,6 +15024,7 @@ double _dipSaltGrams(
   for (final p in _stepReadsOf(recipe, line)) {
     final s = index.sentence((p.step, p.sentence));
     if (p.times < 1 ||
+        _saltPrintRead(recipe, p).coat ||
         !_before((p.step, p.sentence), dip) ||
         !_mixesWord.hasMatch(s) ||
         !(_eggWord.hasMatch(s) || _buttermilkWord.hasMatch(s))) {
@@ -15042,6 +15051,60 @@ double _dipSaltGrams(
       0;
 }
 
+/// v143 (2026-12-15, the owner's ruling of that day, "The flour's share"):
+/// the counted prints of seasoning salt line [position] of [recipe] that a
+/// coat station takes ([_saltPrintRead]'s arm (c), no medium of their own);
+/// the line is [_m52Plan]'s station-salt arm's (and, text only, the gate of
+/// [_m52RowOf], [_m52LineAt] and a decision's plan read) when any is.
+List<_StepRead> _stationPrintsOf(Recipe recipe, int position) {
+  final seasoning = _seasoningSaltAt(recipe);
+  if (position >= seasoning.length || !seasoning[position]) {
+    return const [];
+  }
+  // Key: the line's position — the reads are the index's own sentences.
+  return _stepIndexOf(recipe).memo(('stationPrints', position), () {
+    final line = nutritionLines(recipe)[position];
+    final salt = seasoningSaltOf(normalizeItem(lineItemOf(line)))!;
+    // A station print on a line [_stationLineOf] refuses is lost, a medium
+    // ([_saltPrintFate]), so it is never here.
+    return [
+      for (final p in _stepReadsOf(recipe, line))
+        if (p.times > 0 &&
+            _saltPrintRead(recipe, p).coat &&
+            _saltPrintFate(recipe, line, salt, p).medium == null)
+          p,
+    ];
+  });
+}
+
+/// Whether [_stationPrintsOf] holds a print of line [position].
+bool _stationSaltAt(Recipe recipe, int position) =>
+    _stationPrintsOf(recipe, position).isNotEmpty;
+
+/// v143: whether coat-station print [p] goes into the flour (else the
+/// crumbs) — the station word ([_saltCrumb]) nearest before its amount in
+/// its sentence, else the first after it in its step, else the last of the
+/// step's earlier sentences, nearest first; null when none names one.
+/// chicken-kiev step 4: "Season the flour with ¼ teaspoon salt …; season
+/// the bread crumbs with ½ teaspoon salt".
+bool? _stationFlourOf(Recipe recipe, _StepRead p) {
+  final step = _stepIndexOf(recipe).sentences[p.step];
+  final s = step[p.sentence];
+  final cut = s.indexOf(p.amount);
+  var hit = cut < 0
+      ? null
+      : _saltCrumb.allMatches(s.substring(0, cut)).lastOrNull?[0];
+  for (var j = p.sentence; hit == null && j < step.length; j++) {
+    hit = _saltCrumb.firstMatch(
+      j == p.sentence ? s.substring(max(cut, 0)) : step[j],
+    )?[0];
+  }
+  for (var j = p.sentence - 1; hit == null && j >= 0; j--) {
+    hit = _saltCrumb.allMatches(step[j]).lastOrNull?[0];
+  }
+  return hit == null ? null : hit == 'flour';
+}
+
 /// v131 (P9b): the medium a seasoning salt print [p] of [line] is dropped
 /// to, or null when it counts — the medium that takes it, a counted read
 /// ([_printedSaltMedium]), first (the medium wins); else, when the steps
@@ -15054,6 +15117,21 @@ DiscardedMedium? _droppedSaltPrint(
   String salt,
   _StepRead p,
 ) => _saltPrintFate(recipe, line, salt, p).medium;
+
+/// v143 (2026-12-15, the owner's ruling "The flour's share"): whether
+/// seasoning salt line [line] may count a coat station's print — no medium
+/// of the line's own (asked as [measuredStepSalt] asks it: of the salt and
+/// of the whole item) but a brine, whose own print stays none
+/// ([_printedSaltMedium]: crunchy-baked-pork-chops|0's ¼ cup); a batter
+/// left in the bowl takes it at the batter's one f (fish-and-chips|7). A
+/// line failing it loses the print as before v143.
+bool _stationLineOf(Recipe recipe, IngredientLine line, String salt) =>
+    [salt, normalizeItem(lineItemOf(line))].every(
+      (n) => const {
+        null,
+        DiscardedMedium.brine,
+      }.contains(discardedMediumOf(recipe, line, n)),
+    );
 
 /// [_droppedSaltPrint] and the kept share in one read: the medium a print
 /// goes to (a counted read's [_printedSaltMedium] first; else, when the
@@ -15071,7 +15149,13 @@ _saltPrintFate(Recipe recipe, IngredientLine line, String salt, _StepRead p) {
       : null;
   final medium =
       printed ??
-      (_lostSaltPrint(recipe, p) ? DiscardedMedium.cookingWater : null);
+      (_lostSaltPrint(recipe, p) ||
+              // v143: a coat station's print on a line [_stationLineOf]
+              // refuses is lost, as before.
+              (_saltPrintRead(recipe, p).coat &&
+                  !_stationLineOf(recipe, line, salt))
+          ? DiscardedMedium.cookingWater
+          : null);
   final share = p.times < 1
       ? null
       : medium == DiscardedMedium.cookingWater &&
@@ -15681,7 +15765,11 @@ DiscardedMedium? _printedSaltMedium(
 /// and R or L dredges, shakes / pats / lets the excess off or coats all
 /// (both) sides (v121 (c'): a coat word alone is no station — "Flip steaks
 /// to coat both sides with marinade"; since v142, 2026-12-11, lane B3: and
-/// the recipe holds a coat, [_holdsCoat]); (d) S names chicken and R or L
+/// the recipe holds a coat, [_holdsCoat]; since v143, 2026-12-15, the
+/// owner's ruling of that day: (c) names the station; the print is lost
+/// only on a line [_stationLineOf] refuses ([_saltPrintFate]), else
+/// [_m52Plan] counts it at its flour's or crumbs' share —
+/// [_stationSaltAt]); (d) S names chicken and R or L
 /// discards the skin; (e) a sentence of R or L keeps a remainder "for
 /// another use" or discards the extra / remaining / remainder AND names a
 /// sauce, liquid, broth, marinade, brine or water (v121 (e')). Every
@@ -15821,11 +15909,14 @@ const String stepSaltDrawFlag =
   // counted at a coat share; a coat counted whole (a pressed-on crust, a
   // batter) keeps the salt printed in it (horseradish-crusted-beef-
   // tenderloin|1, vegan-baja-style-cauliflower-tacos|5).
+  // (since v143, 2026-12-15, the owner's ruling of that day: arm (c) names
+  // the station; [_saltPrintFate] loses the print only on a line
+  // [_stationLineOf] refuses, else [_m52Plan]'s station arm counts it at
+  // its flour's or crumbs' share, [_stationSaltAt].)
   final coat = inRest(t.crumb) && after(t.coat) && _holdsCoat(recipe);
   final lost =
       (_saltPot.hasMatch(s) && ownDrain()) ||
       (drawn && !dry) ||
-      coat ||
       ((_saltLiquid.hasMatch(s) || _saltLeftLiquid.hasMatch(s)) &&
           after(t.left));
   return (
@@ -24828,7 +24919,9 @@ derivedFor(
                     _panFatAt(recipe, position) ||
                     // v96 closer 1 (verify1 D2, M78 verify2 D2's form): a
                     // browning fat the steps skim or pour off.
-                    _browningFatAt(recipe, position)
+                    _browningFatAt(recipe, position) ||
+                    // v143: a salt line with a coat-station print.
+                    _stationSaltAt(recipe, position)
                 ? _m52OnConfirm(
                     db,
                     recipe,
@@ -28207,6 +28300,11 @@ final RegExp _gratedOrShredded = RegExp(r'\b(?:grated|shredded)\b');
 ///   food ([_shallowFries], its frying oil a medium) and it has a shape
 ///   (R4); a coat held with no budget holds its dips with it (H, the
 ///   owner's Q9).
+/// - THE STATION SALT (since v143, 2026-12-15, the owner's ruling "The
+///   flour's share"): a seasoning salt line's coat-station prints
+///   ([_stationPrintsOf]) count at the share this plan gives their flour
+///   or crumbs ([_stationFlourOf]), its other counted prints whole, under
+///   the coat's note and flag; no share, 0 g.
 /// - THE FRYING OIL (Q3 a, P3-B): a line the engine zeroes as frying oil
 ///   counts u × the fried food's grams / 100 ([_friedClassOf]) on top of
 ///   its kept part — the M49-marked pour-off too (F13) — capped at the line
@@ -28350,6 +28448,12 @@ Map<int, _M52Row> _m52Plan(
       coatedFood != null &&
       shape != null &&
       (heldCoats.isNotEmpty || batter.isNotEmpty || dips.isNotEmpty);
+  // v143: the share the coat block gives the `Flour,` parts and the other
+  // (crumb) parts — the one f outside FNDDS 2706442, f_d and f_c under it;
+  // a group with no part, none — and its flag: the station-salt arm's.
+  double? flourShare;
+  double? crumbShare;
+  String? coatFlag;
   if (budgeted) {
     final parts = <({int at, double dredge, double eaten, double cho})>[];
     for (final i in [...coats, ...batter]..sort()) {
@@ -28485,6 +28589,13 @@ Map<int, _M52Row> _m52Plan(
                             : p.dredge),
                   ),
             );
+      coatFlag = flag;
+      if (parts.any((p) => flour(p.at))) {
+        flourShare = (split ? fd : f).toDouble();
+      }
+      if (parts.any((p) => !flour(p.at))) {
+        crumbShare = (split ? fc : f).toDouble();
+      }
       for (final p in parts) {
         final fp = !split
             ? f
@@ -28713,6 +28824,60 @@ Map<int, _M52Row> _m52Plan(
         basis: null,
       );
     }
+  }
+  // v143 (2026-12-15, the owner's ruling of that day, "The flour's share":
+  // "The salt goes where its flour or crumbs go"): a seasoning salt line's
+  // coat-station prints ([_stationPrintsOf]) count at the share the coat
+  // block gave that station's flour or crumbs ([_stationFlourOf]), each
+  // weighed alone, the line's other counted prints whole (`kept`); written
+  // as a coat row under the coat's own flag. A coat with no budget, or a
+  // station whose group has no part (a person skipped its flour or crumbs),
+  // counts its prints 0, as before, unflagged. After
+  // the dip arm: a station print is never the dip's ([_dipSaltGrams]).
+  for (final MapEntry(key: i, value: r) in at.entries) {
+    final station = _stationPrintsOf(recipe, i);
+    if (station.isEmpty ||
+        !engine(r) ||
+        (r.hold != null && r.hold != 'coating') ||
+        (r.status == 'auto' && belowConfidenceGate(r.confidence))) {
+      continue;
+    }
+    final normalized = normalizeItem(lineItemOf(lines[i]));
+    final record = food(r.fdcId!, lines[i]);
+    final whole = record == null
+        ? null
+        : stepAmountGrams(recipe, lines[i], record, normalized)?.grams;
+    if (whole == null) {
+      continue;
+    }
+    var inStation = 0.0;
+    double? counted;
+    for (final p in station) {
+      final g =
+          _weighPrints(recipe, [p], lines[i], record, normalized)?.grams ?? 0;
+      final share = switch (_stationFlourOf(recipe, p)) {
+        true => flourShare,
+        false => crumbShare,
+        null => null,
+      };
+      inStation += g;
+      if (share != null) {
+        counted = (counted ?? 0) + g * share;
+      }
+    }
+    final eaten = round2(max(whole - inStation, 0));
+    plan[i] = (
+      grams: round2(eaten + (counted ?? 0)),
+      // The coat's flag only where a station print has a share.
+      flag: counted == null ? null : coatFlag,
+      kept: eaten,
+      coat: true,
+      noNetUptake: false,
+      dip: false,
+      held: false,
+      cut: false,
+      basis: null,
+    );
   }
   final fryers = [
     for (final i in oils)
@@ -29148,7 +29313,9 @@ _M52Row? _m52RowOf(
       // v75 (M78): a sauté's fat the steps pour off or wipe out.
       !_panFatAt(recipe, row.position) &&
       // v96 (M94): a browning fat the steps skim or pour off.
-      !_browningFatAt(recipe, row.position)) {
+      !_browningFatAt(recipe, row.position) &&
+      // v143: a salt line with a coat-station print.
+      !_stationSaltAt(recipe, row.position)) {
     return null;
   }
   final at = (memo == null
@@ -29564,6 +29731,8 @@ bool _m52LineAt(Recipe recipe, IngredientLine line, int position) {
       _panFatAt(recipe, position) ||
       // v96 (M94): a browning fat the steps skim or pour off.
       _browningFatAt(recipe, position) ||
+      // v143: a salt line with a coat-station print.
+      _stationSaltAt(recipe, position) ||
       // v71 (M71 D-E1): a coat's mixture part the plan held — v82 closer 5
       // (verify5 D1): in either plan form, so a Confirm H resolved (0 g
       // `discarded`, no hold) once its coat has a budget again.

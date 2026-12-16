@@ -1343,8 +1343,14 @@ void persons() {
     (
       '0254-crunchy-oven-fried-fish.yaml',
       11,
-      [0, 5, 6, 7, 8, 9, 10],
+      // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+      // flour's share"): |2's salt is the bread crumbs' station's — an M52
+      // row (0 g `discarded` with the food skipped: the coat has no
+      // budget), confirmed with the rest; the un-skip re-derives its 0.55 g
+      // (was [0, 5, 6, 7, 8, 9, 10], |2 the rule row).
+      [0, 2, 5, 6, 7, 8, 9, 10],
       [
+        '2 confirmed|173468|0.55|discarded|null',
         '6 confirmed|748967|100.00|piece|null',
         '7 confirmed|2710204|41.40|portion|null',
         '8 confirmed|173472|10.00|portion|null',
@@ -1367,9 +1373,15 @@ void persons() {
       // rule row again (its step-1 tablespoon goes into the buttermilk soak
       // the chicken is lifted out of: a brine, `_soakedSalt`), so no |1
       // part (lane M had [0, 1, 3, …] and '1 confirmed|173468|18.04|…').
-      [0, 3, 4, 5, 6, 8, 9, 10],
+      // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+      // flour's share"): |1's step-2 teaspoon is the flour station's — an
+      // M52 row (0 g `discarded` with the food skipped), confirmed with the
+      // rest; the un-skip re-derives its 1.02 g (was [0, 3, 4, 5, 6, 8, 9,
+      // 10]).
+      [0, 1, 3, 4, 5, 6, 8, 9, 10],
       [
         '0 confirmed|2705393|305.00|portion|null',
+        '1 confirmed|173468|1.02|discarded|null',
         '3 confirmed|170931|6.95|density|null',
         '4 confirmed|171325|3.11|density|null',
         '5 confirmed|171329|2.32|density|null',
@@ -2954,8 +2966,11 @@ void costShapes() {
       // to 6746107's 396 — |1 "Table salt" is the 0 g rule row again (its
       // tablespoon goes into the buttermilk soak the chicken is lifted out
       // of: a brine), so the compute keys no |1 (lane M had 397).
+      // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+      // flour's share"): 397 — |1's step-2 teaspoon is the flour station's,
+      // an M52 row the compute keys (was 396).
       expect(seen, {
-        'compute': {'indexes': 1, 'plans': 3, 'm52Keys': 396},
+        'compute': {'indexes': 1, 'plans': 3, 'm52Keys': 397},
         'GET': {'indexes': 1, 'plans': 1, 'm52Keys': 1},
         'recompute': {'indexes': 1, 'plans': 1, 'm52Keys': null},
       });
@@ -3018,7 +3033,10 @@ void costShapes() {
       // to 6746107's 396 — |1 "Table salt" is the 0 g rule row again (its
       // tablespoon goes into the buttermilk soak the chicken is lifted out
       // of: a brine), no food row to confirm (lane M had 397).
-      expect(resolved(), 396);
+      // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+      // flour's share"): 397 — |1 counts its flour station's teaspoon, an
+      // M52 row resolved to 0 g `discarded` with the rest (was 396).
+      expect(resolved(), 397);
       final seen = <String, Map<String, int?>>{};
       for (final (step, run) in <(String, Future<Object?> Function())>[
         ('PUT', () => _put(db, provider, r.id, 7, {'skipped': false})),
@@ -3051,11 +3069,15 @@ void costShapes() {
       // to 6746107's 797 / 400 — |1 "Table salt" is the 0 g rule row again
       // (a brine: the buttermilk soak the chicken is lifted out of), no
       // known-food read for it (lane M had 799 / 401).
+      // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+      // flour's share"): 800 / 402 — |1's flour-station teaspoon is counted
+      // again, its record read once per plan by the station arm (2 on the
+      // PUT, 1 on the recompute) and once as a counted row (was 797 / 400).
       expect(seen, {
         'PUT': {
           'indexes': 1,
           'plans': 2,
-          'knownFoodReads': 797,
+          'knownFoodReads': 800,
           'mixTests': 30775,
           'memo:mixes': 30775,
           'memo:coatMixes': 1,
@@ -3063,7 +3085,7 @@ void costShapes() {
         'recompute': {
           'indexes': 1,
           'plans': 1,
-          'knownFoodReads': 400,
+          'knownFoodReads': 402,
           'mixTests': null,
           'memo:mixes': null,
           'memo:coatMixes': null,

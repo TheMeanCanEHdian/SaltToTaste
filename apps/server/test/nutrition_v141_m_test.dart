@@ -224,11 +224,25 @@ void main() {
         ),
       ]);
     });
-    test('M4: the coat stations M1 opens stay the rule row — cornflakes are '
-        'a crumb, "shake (off) excess" a coat', () async {
+    // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
+    // flour's share"): a coat station no longer loses its print — the
+    // engine reads the station's salt (was 'rule' on both; the name said
+    // "stay the rule row"); the coat plan counts it at its flour's or
+    // crumbs' share (nutrition_v143_s_test.dart: 7.22 and 1.98 g).
+    test('M4: the coat stations M1 opens — cornflakes are a crumb, "shake '
+        '(off) excess" a coat — are read (since v143: no longer the rule '
+        'row)', () async {
       await _expectCorpus([
-        ('0304-chicken-fried-steaks.yaml', 1, 'rule'),
-        ('0198-crispy-pan-fried-pork-chops.yaml', 5, 'rule'),
+        (
+          '0304-chicken-fried-steaks.yaml',
+          1,
+          '30.066 from step 1: 5 teaspoons (no amount on the line) | null',
+        ),
+        (
+          '0198-crispy-pan-fried-pork-chops.yaml',
+          5,
+          '3.007 from step 1: ½ teaspoon (no amount on the line) | null',
+        ),
         // Neighbour: a breaded cutlet's eaten ¾ teaspoon, read (M1).
         (
           '0415-best-chicken-parmesan.yaml',
