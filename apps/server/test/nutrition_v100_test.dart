@@ -370,7 +370,8 @@ void main() {
       // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
       // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
       // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
-      expect(matcherVersion, 121);
+      // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
+      expect(matcherVersion, 122);
     },
   );
 
@@ -4885,6 +4886,10 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:parenthetical': 1,
   },
   'TRUE GET': {
+    // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+    // share"): + the coat stations' add-ins (`_stationAddInsOf`), once per
+    // index (measured).
+    'memo:stationAddIns': 1,
     // RE-PIN (M109 batch, v122): + the rinsed-cure reader's and the
     // scraped-off flag's memos, once per index (`_rinsedCureLines`,
     // `_scrapedOffLines`); no other family moves.
@@ -5033,6 +5038,10 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:parenthetical': 1,
   },
   'QUIET GET': {
+    // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+    // share"): + the coat stations' add-ins (`_stationAddInsOf`), once per
+    // index (measured).
+    'memo:stationAddIns': 1,
     // RE-PIN (M109 batch, v122): + the rinsed-cure reader's and the
     // scraped-off flag's memos, once per index (`_rinsedCureLines`,
     // `_scrapedOffLines`); no other family moves.
@@ -5177,6 +5186,10 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:parenthetical': 1,
   },
   'PIECES GET': {
+    // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+    // share"): + the coat stations' add-ins (`_stationAddInsOf`), once per
+    // index (measured).
+    'memo:stationAddIns': 1,
     // RE-PIN (M109 batch, v122): + the rinsed-cure reader's and the
     // scraped-off flag's memos, once per index (`_rinsedCureLines`,
     // `_scrapedOffLines`); no other family moves.

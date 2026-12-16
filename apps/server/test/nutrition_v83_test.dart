@@ -356,7 +356,10 @@ void main() {
             'piece',
           ),
         );
-        expect(kcal, 527.93);
+        // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+        // share"): the oil drizzled into the Melba crumbs counts at their share
+        // .3026 (this test's compute): was 527.93.
+        expect(kcal, 440.07);
         expect(
           (carried.fdcId, carried.grams, carried.gramSource),
           (
@@ -1006,7 +1009,9 @@ void main() {
         // the tip with 119 put back gives 46e36cfd).
         // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 alone (was 78f1ead9…;
         // the tip with 120 put back gives 78f1ead9).
-        '6c2b9ceb8c3ec80d004443a04ebcc785c0335b02316e12a3bf7d5cddb28e9e11',
+        // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 alone (was 6c2b9ceb…;
+        // the tip with 121 put back gives 6c2b9ceb).
+        '65f124e13b28e87b74c3fcbe2d225aad66e80045695848a5bf41c45acaca95ad',
       );
     });
   });

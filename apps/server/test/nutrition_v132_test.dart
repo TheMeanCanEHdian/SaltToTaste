@@ -454,7 +454,8 @@ void main() {
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
     // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
-    expect(matcherVersion, 121);
+    // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
+    expect(matcherVersion, 122);
   });
 
   test('the two consts: the 13 label lines and the four bases (the page)', () {
@@ -562,7 +563,11 @@ void main() {
       expect(share(id(_cranberry), 'trans'), isEmpty);
       expect(unread(_kimchi, 'trans'), 0.9024);
       expect(unread(_steaks, 'fiber'), 0);
-      expect(filled(_steaks, 'fiber'), 0.5789);
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the flour's cayenne counts at the flour's share .2402 (0.23 ->
+      // 0.05 g), so the fiber the panel fills is a larger share (this test's
+      // compute): was 0.5789.
+      expect(filled(_steaks, 'fiber'), 0.5835);
     });
 
     test('P4 FNDDS counts as missing: classic-chicken-noodle-soup trans 0.9060 '

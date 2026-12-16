@@ -6836,6 +6836,284 @@ Map<int, int> _coatMixes(Recipe recipe) =>
       };
     });
 
+/// v144 (2026-12-16, the owner's ruling of that day, "Same share"): what
+/// the steps mix into a coat station's flour or crumbs before the food is
+/// coated — each such line (k) with the station's coat lines (`coats`, of
+/// its ingredient group) and the sentences that put it there (`at`). A
+/// station sentence mixes ([_mixesWord], or tosses or pulses), names a coat
+/// line of [recipe] (a [DiscardedMedium.coating] line or a batter left in
+/// the bowl, [_batterInBowl]) by its mention ([_stationNames]) or by the
+/// station word ([_saltCrumb]: "flour" a flour line's, the others a crumb
+/// line's), names no egg (an egg wash is no station, [_dipsOf]'s or not),
+/// and comes before the first sentence that coats the food ([_saltCoat],
+/// [_dipExcess]). Where it adds crumbs to a pan and names no vessel of
+/// its own ([_addInVessel]), what that pan already holds is in the crumbs
+/// too — the step's sentences from the one naming the pan ([_addInPan]),
+/// none wiping it out ("Melt the butter in a 12-inch skillet … Add the
+/// shallot … add the bread crumbs and ground almonds and cook", 0117). An
+/// add-in has an amount, no medium of its own, is no coat, batter or dip
+/// line and is named in no sentence that coats the food (no library line:
+/// 1084's banana peppers are named only from its first coating sentence
+/// on). Text only, once per index (`memo:stationAddIns`).
+Map<int, ({List<int> coats, Set<(int, int)> at})> _stationAddInsOf(
+  Recipe recipe,
+) => _stepIndexOf(recipe).memo(#stationAddIns, () {
+  const none = <int, ({List<int> coats, Set<(int, int)> at})>{};
+  if (!_mayHoldCoat(recipe)) {
+    return none;
+  }
+  final index = _stepIndexOf(recipe);
+  final lines = nutritionLines(recipe);
+  final heads = _headsOf(recipe);
+  final seasoning = _seasoningSaltAt(recipe);
+  final batter = _batterInBowl(recipe);
+  final coats = [
+    for (var k = 0; k < lines.length; k++)
+      if (!seasoning[k] &&
+          (batter.contains(k) ||
+              _mediumAt(recipe, k) == DiscardedMedium.coating))
+        k,
+  ];
+  if (coats.isEmpty) {
+    return none;
+  }
+  final all = [
+    for (final (i, step) in index.sentences.indexed)
+      for (var j = 0; j < step.length; j++) (i, j),
+  ];
+  bool coating((int, int) p) {
+    final s = index.sentence(p);
+    return _saltCoat.hasMatch(s) || _dipExcess.hasMatch(s);
+  }
+
+  final first = all.indexWhere(coating);
+  if (first < 0) {
+    return none;
+  }
+  final dips = _dipsOf(recipe);
+  final out = <int, ({List<int> coats, Set<(int, int)> at})>{};
+  void put(int k, List<int> named, (int, int) p) {
+    if (coats.contains(k) ||
+        dips.containsKey(k) ||
+        lines[k].amounts.isEmpty ||
+        _mediumAt(recipe, k) != null) {
+      return;
+    }
+    final group = _groupOf(recipe, k);
+    final mine = [
+      for (final c in named)
+        if (_groupOf(recipe, c) == group) c,
+    ];
+    if (mine.isEmpty) {
+      return;
+    }
+    final seen = out[k] ??= (coats: <int>[], at: <(int, int)>{});
+    for (final c in mine) {
+      if (!seen.coats.contains(c)) {
+        seen.coats.add(c);
+      }
+    }
+    seen.at.add(p);
+  }
+
+  // Each sentence's lines, read from each line's own sentences
+  // ([_addInNamedAt]) once, when a station sentence first asks.
+  Map<(int, int), List<int>>? byAt;
+  Map<(int, int), List<int>> namedBy() => byAt ??= () {
+    final m = <(int, int), List<int>>{};
+    for (var k = 0; k < lines.length; k++) {
+      if (!coats.contains(k) && lines[k].amounts.isNotEmpty) {
+        for (final q in _addInNamedAt(recipe, k)) {
+          (m[q] ??= []).add(k);
+        }
+      }
+    }
+    return m;
+  }();
+  for (var t = 0; t < first; t++) {
+    final p = all[t];
+    final s = index.sentence(p);
+    if (!(_mixesWord.hasMatch(s) || _addInMixes.hasMatch(s)) ||
+        _eggWord.hasMatch(s)) {
+      continue;
+    }
+    final word = _saltCrumb.firstMatch(s)?[0];
+    final named = [
+      for (final c in coats)
+        if (_stationNames(recipe, c, p) ||
+            (word != null &&
+                (word == 'flour') == (heads[c] == 'flour') &&
+                !_dredgeStarches.contains(heads[c])))
+          c,
+    ];
+    if (named.isEmpty) {
+      continue;
+    }
+    // The sentences that fill the station: this one, and — crumbs added
+    // to a pan with no vessel of their own — the step's sentences back to
+    // the one naming that pan (never a flour's: chicken-francese's sauce
+    // roux, "Melt 1 tablespoon of the butter in a medium saucepan … Stir in
+    // the flour").
+    final span = [p];
+    if (!_addInVessel.hasMatch(s) && named.every((c) => heads[c] != 'flour')) {
+      final step = index.sentences[p.$1];
+      for (var j = p.$2 - 1; j >= 0; j--) {
+        if (_addInWipe.hasMatch(step[j])) {
+          break;
+        }
+        if (_addInPan.hasMatch(step[j])) {
+          span.addAll([for (var x = j; x < p.$2; x++) (p.$1, x)]);
+          break;
+        }
+      }
+    }
+    for (final q in span) {
+      for (final k in namedBy()[q] ?? const <int>[]) {
+        put(k, named, q);
+      }
+    }
+  }
+  // Never a line the steps coat.
+  out.removeWhere((k, _) => _lineMentionsOf(recipe, k).any(coating));
+  return out;
+});
+
+/// Whether [_stationAddInsOf] holds line [position] of [recipe].
+bool _stationAddInAt(Recipe recipe, int position) =>
+    _stationAddInsOf(recipe).containsKey(position);
+
+/// Whether row [r] of [recipe] is an add-in the plan weighs
+/// ([_stationAddInAt]) — never the coated food ([_coatedFoodRow]: 0279's
+/// shrimp, tossed with its cornstarch), which is decided as any counted
+/// food is (v82 F6).
+bool _stationAddInRow(Recipe recipe, IngredientMatchRow r) =>
+    _stationAddInAt(recipe, r.position) && !_coatedFoodRow(recipe, r);
+
+/// v144: the sentences of [recipe] naming its line [k] for
+/// [_stationAddInsOf] — its mentions ([_lineMentionsOf]) and, within its
+/// ingredient group, the sentences naming its head or the word right
+/// before it ([_naming]: "garlic" of "garlic powder", "parmesan" of
+/// "grated Parmesan cheese", "cayenne" of the coat group's "cayenne
+/// pepper") when no other line of the group writes that word
+/// ([_groupWordsOf]). Once per line and index (`memo:addInNamed`; RULE C:
+/// a station sentence looks its lines up, never tests every line).
+Set<(int, int)> _addInNamedAt(Recipe recipe, int k) =>
+    // Key: k — the line whose sentences are read.
+    _stepIndexOf(recipe).memo(
+      ('addInNamed', k),
+      () => {
+        ..._lineMentionsOf(recipe, k),
+        for (final w in _groupWordsOf(recipe, k)) ..._naming(recipe, w),
+      },
+    );
+
+/// Whether sentence [p] of [recipe] names its line [k] ([_addInNamedAt]).
+bool _stationNames(Recipe recipe, int k, (int, int) p) =>
+    _addInNamedAt(recipe, k).contains(p);
+
+/// [_addInNamedAt]'s group words of line [k] of [recipe].
+List<String> _groupWordsOf(Recipe recipe, int k) {
+  final head = _headsOf(recipe)[k];
+  if (head == null || head.isEmpty) {
+    return const <String>[];
+  }
+  final lines = nutritionLines(recipe);
+  final (start, end) = _groupOf(recipe, k);
+  final items = [
+    for (var j = start; j < end; j++)
+      if (j != k) normalizeItem(lineItemOf(lines[j])).split(' '),
+  ];
+  final w = normalizeItem(lineItemOf(lines[k])).split(' ');
+  final h = w.lastIndexWhere((x) => _names(x, head));
+  final before = h < 1 ? null : w[h - 1];
+  return [
+    if (!items.any((i) => i.any((x) => _names(x, head)))) head,
+    if (before != null &&
+        _wordOnly.hasMatch(before) &&
+        before != 'and' &&
+        before != 'or' &&
+        !items.any((i) => i.contains(before)))
+      before,
+  ];
+}
+
+/// v144: [_stationAddInsOf]'s mixing verbs beside [_mixesWord] — "Pulse the
+/// bread, butter, …", "toss with the parsley and shallot".
+final RegExp _addInMixes = RegExp(
+  r'\b(?:toss(?:es|ed|ing)?|puls(?:e|es|ed))\b',
+);
+
+/// v144: a vessel of a station sentence's own ([_stationAddInsOf]).
+final RegExp _addInVessel = RegExp(
+  r'\b(?:bowls?|dish(?:es)?|plates?|sheets?|processor|bags?)\b',
+);
+
+/// v144: a pan whose contents the coat joins ([_stationAddInsOf]).
+final RegExp _addInPan = RegExp(r'\b(?:skillet|saucepan|pan|pot)\b');
+
+/// v144: a pan wiped out or emptied ([_stationAddInsOf]).
+final RegExp _addInWipe = RegExp(r'\bwipe|\bdiscard|\bpour off\b');
+
+/// v144: the starch coats [_saltCrumb]'s words never name.
+const Set<String> _dredgeStarches = {'cornstarch', 'starch'};
+
+/// v144: the amounts the steps print of add-in line [k] of [recipe]
+/// ([_stationAddInsOf]) — `station`, in the sentences that put it in the
+/// station; `outside`, in its other sentences — each an R-H1 print
+/// ([_stepAmount], or "a pinch of", [_addInPinch]) whose words name the line
+/// ([_formsOf] its head, [_groupWordsOf]) after words of its own only
+/// ("1 teaspoon of the black pepper" is 0149|3's, never |6's). The station
+/// counts its prints, else the line less the outside's (0149's "the
+/// remaining cayenne" after "a pinch of cayenne"), else the whole line
+/// ([_m52Plan]). Text only, once per line (`memo:addInPrints`).
+({List<_StepRead> station, List<_StepRead> outside}) _addInPrintsOf(
+  Recipe recipe,
+  int k,
+) =>
+    // Key: k — the add-in line read.
+    _stepIndexOf(recipe).memo(('addInPrints', k), () {
+      final index = _stepIndexOf(recipe);
+      final at = _stationAddInsOf(recipe)[k]!.at;
+      final line = nutritionLines(recipe)[k];
+      final head = _headsOf(recipe)[k]!;
+      final words = {..._formsOf(head), ..._groupWordsOf(recipe, k)};
+      final own = {
+        ...normalizeItem(lineItemOf(line)).split(' '),
+        ...line.raw.toLowerCase().split(_notWord),
+        'the',
+      };
+      final station = <_StepRead>[];
+      final outside = <_StepRead>[];
+      for (final (i, j) in _addInNamedAt(recipe, k)) {
+        final s = index.sentence((i, j));
+        for (final m in [
+          ..._stepAmount.allMatches(s),
+          ..._addInPinch.allMatches(s),
+        ]) {
+          final w = m[3]!.split(' ');
+          final n = w.indexWhere(words.contains);
+          if (n < 0 || !w.take(n).every(own.contains)) {
+            continue;
+          }
+          final amount = '${m[1]!.trim()} ${m[2]}'.trim();
+          (at.contains((i, j)) ? station : outside).add((
+            step: i,
+            sentence: j,
+            amount: amount,
+            times: 1,
+            shown: amount,
+          ));
+        }
+      }
+      return (station: station, outside: outside);
+    });
+
+/// v144: "a pinch of" / "a dash of" — the print R-H1's [_stepAmount] never
+/// reads, in its groups (no number, the unit, the words after).
+final RegExp _addInPinch = RegExp(
+  r"\b(?:a )?()(pinch|dash)(?:es)? of\s+((?:[a-z’'-]+ ){0,3}[a-z’'-]+)",
+);
+
 /// v56 (M58 W): the positions of [recipe]'s lines a batter leaves in the
 /// bowl ([_leftInBowl] through the dip word "batter").
 Set<int> _batterInBowl(Recipe recipe) => {
@@ -22259,7 +22537,9 @@ String? gramBasisFor(
   final m52 = recipe == null
       ? null
       : _m52RowOf(db, recipe, line, row, memo: memo);
-  final m52Flag = m52?.flag == null ? '' : ' · ${m52!.flag}';
+  // v144 (B1 f): an empty flag — a share a person's typed grams set — is
+  // the coat's wording with no figure.
+  final m52Flag = (m52?.flag ?? '').isEmpty ? '' : ' · ${m52!.flag}';
   final basis = _gramBasis(db, weighed, row, recipe, m52: m52, memo: memo);
   // A skipped row adds nothing to the totals: no "approximate" or "counted
   // as" suffix (Run 046) — its basis alone says what was measured.
@@ -24921,7 +25201,9 @@ derivedFor(
                     // browning fat the steps skim or pour off.
                     _browningFatAt(recipe, position) ||
                     // v143: a salt line with a coat-station print.
-                    _stationSaltAt(recipe, position)
+                    _stationSaltAt(recipe, position) ||
+                    // v144: a line mixed into a coat station.
+                    _stationAddInRow(recipe, placed)
                 ? _m52OnConfirm(
                     db,
                     recipe,
@@ -26158,7 +26440,7 @@ const _Fndds _parmigiana = (
 /// v88 (M88, prep51 Q4 (b)): under [_parmigiana] the two breading inputs
 /// are two budgets ([_m52Plan]), read as the record prints them by
 /// sequenceNumber (live62_raw/2706442.json): 3 flour 31.25 g — the DREDGE,
-/// the parts on a `Flour,` record, by carbohydrate: 31.25 × 77.3 %
+/// the flour lines' parts, by carbohydrate: 31.25 × 77.3 %
 /// (Foundation 789890, the input itself) / 680.4 × 100 = 3.55 g per 100 g
 /// raw; 5 dry crumbs 81 g — the CRUMB layer, every other part, by DRY MASS:
 /// 81 / 680.4 × 100 = 11.905 g per 100 g raw, a `Bread,` part brought to
@@ -28288,7 +28570,7 @@ final RegExp _gratedOrShredded = RegExp(r'\b(?:grated|shredded)\b');
 ///   lines a batter leaves in the bowl ([_batterInBowl]) are parts too —
 ///   the whole line the dredge, none eaten, never off B — every part at
 ///   the one f. v88 (M88, Q4 (b)): under FNDDS 2706442 ([_parmigiana])
-///   two budgets instead — the `Flour,` parts share the dredge's by their
+///   two budgets instead — the flour parts share the dredge's by their
 ///   carbohydrate, every other part the crumbs' by its dry-crumb mass
 ///   ([_parmigianaDredge], [_parmigianaCrumbs]); B still sizes the dip.
 /// - THE DIP (v60, M62 E-w, Q9): the lines of an egg or buttermilk dip
@@ -28305,6 +28587,16 @@ final RegExp _gratedOrShredded = RegExp(r'\b(?:grated|shredded)\b');
 ///   ([_stationPrintsOf]) count at the share this plan gives their flour
 ///   or crumbs ([_stationFlourOf]), its other counted prints whole, under
 ///   the coat's note and flag; no share, 0 g.
+/// - THE TYPED LINE (since v144, 2026-12-16, the owner's ruling "Follow my
+///   grams"): a coat, batter or dip line whose grams a person typed
+///   (`typed`) stays in the coat block as the engine's row would — the
+///   record, B, W and every share unchanged, never off B — its own row as
+///   typed; its station (the dip; a batter left in the bowl; the flour
+///   parts; the other parts) counts every other line, salt print and
+///   add-in at min(1, Σ typed ÷ Σ the typed lines' whole grams), the lines
+///   that set it its flour, starch, crumbs, nuts, eggs or buttermilk alone
+///   (`base`), unflagged (an empty flag: the coat's or dip's wording with
+///   no record figure).
 /// - THE FRYING OIL (Q3 a, P3-B): a line the engine zeroes as frying oil
 ///   counts u × the fried food's grams / 100 ([_friedClassOf]) on top of
 ///   its kept part — the M49-marked pour-off too (F13) — capped at the line
@@ -28350,7 +28642,8 @@ Map<int, _M52Row> _m52Plan(
   // Run 095 U22: a coat line a person decided (skipped, picked, typed) is
   // still a coat for whether the plan has a budget and, with none, for the
   // mixture parts held with it — the hold follows its coat whatever the
-  // verb, as it does a Confirm. It weighs nothing in the budget itself.
+  // verb, as it does a Confirm. It weighs nothing in the budget itself
+  // (since v144, 2026-12-16: typed grams on it make it a part — [typed]).
   // Only a person's row is asked, by the coat arms alone ([_coatingAt]):
   // an engine row the plan does not weigh (`unmatched`) is no decision,
   // and asking it would build the naming inversion of every reached
@@ -28400,6 +28693,19 @@ Map<int, _M52Row> _m52Plan(
   }
   bool counted(IngredientMatchRow r) => _m52Counted(r);
   bool engine(IngredientMatchRow? r) => _m52Engine(r);
+  // v144 (B, 2026-12-16, the owner's ruling of that day, "Follow my
+  // grams"): a coat, batter or dip line whose grams a person typed keeps
+  // its place in the coat block — the record, the budget and every share
+  // worked out as on the engine's row — its own row as typed; its station's
+  // share becomes the typed grams over the line's full grams.
+  bool typed(IngredientMatchRow? r) =>
+      r != null &&
+      r.status != 'skipped' &&
+      r.gramSource == GramSource.override.name &&
+      (r.grams ?? 0) > 0 &&
+      r.fdcId != null &&
+      r.description != null &&
+      r.childRecipeId == null;
   double round2(double v) => double.parse(v.toStringAsFixed(2));
   IngredientMatchRow? coated;
   if (heldCoats.isNotEmpty || batter.isNotEmpty || _shallowFries(recipe)) {
@@ -28448,17 +28754,69 @@ Map<int, _M52Row> _m52Plan(
       coatedFood != null &&
       shape != null &&
       (heldCoats.isNotEmpty || batter.isNotEmpty || dips.isNotEmpty);
-  // v143: the share the coat block gives the `Flour,` parts and the other
+  // v143: the share the coat block gives the flour parts and the other
   // (crumb) parts — the one f outside FNDDS 2706442, f_d and f_c under it;
   // a group with no part, none — and its flag: the station-salt arm's.
   double? flourShare;
   double? crumbShare;
   String? coatFlag;
+  // v144: the coat lines that share the budget (the add-in arm's stations).
+  final shared = <int>{};
+  // v144: a flour part is one whose LINE is flour (its head, the word the
+  // steps name it by), whatever record a person picks for it: USDA names
+  // other flours otherwise, e.g. "Wheat flours, bread, unenriched".
+  bool isFlour(int i) => _headsOf(recipe)[i] == 'flour';
+  // v144 (B1 c): a station is one mixture — the dip, a batter left in the
+  // bowl (every line of it, 0255's flour the dredge takes from too), the
+  // flour parts, the other (crumb) parts; each typed line's (typed,
+  // full) grams, and the station's share its typed [base] lines set: Σ
+  // typed ÷ Σ full, never above 1 (none typed, the engine's).
+  final bowl = _batterInBowl(recipe);
+  int stationOf(int i) => dips.contains(i)
+      ? 3
+      : bowl.contains(i)
+      ? 2
+      : isFlour(i)
+      ? 0
+      : 1;
+  // The lines whose typed grams set their station's share — the ruling's
+  // words: a breading's flour or crumbs (its nuts too, never its cheese), a
+  // batter's flour or starch, a dip's eggs or buttermilk. Grams typed on
+  // any other line (a batter's cayenne, a dip's mustard) are that line's
+  // alone.
+  bool base(int i) => switch (stationOf(i)) {
+    3 =>
+      _eggWord.hasMatch(normalizeItem(lineItemOf(lines[i]))) ||
+          _buttermilkWord.hasMatch(normalizeItem(lineItemOf(lines[i]))),
+    2 => _dredgeHeads.contains(_headsOf(recipe)[i]),
+    _ => !at[i]!.description!.startsWith('Cheese,'),
+  };
+  final typedAt = <int, ({double typed, double full})>{};
+  double? typedShare(int? station) {
+    var typed = 0.0;
+    var full = 0.0;
+    for (final MapEntry(key: i, value: g) in typedAt.entries) {
+      if (stationOf(i) == station && base(i)) {
+        typed += g.typed;
+        full += g.full;
+      }
+    }
+    return full > 0 ? min<double>(1, typed / full) : null;
+  }
+
+  int? flourStation;
+  int? crumbStation;
   if (budgeted) {
     final parts = <({int at, double dredge, double eaten, double cho})>[];
-    for (final i in [...coats, ...batter]..sort()) {
+    for (final i in {
+      ...coats,
+      for (final c in heldCoats)
+        if (typed(at[c])) c,
+      ...batter,
+    }.toList()..sort()) {
       final r = at[i];
-      if (!engine(r) || (r!.hold != null && r.hold != 'coating')) {
+      if (!(engine(r) || typed(r)) ||
+          (r!.hold != null && r.hold != 'coating')) {
         continue;
       }
       // v65 (M66 R3, Q5 a GATED): a nut or cheese layer joins only when a
@@ -28473,7 +28831,7 @@ Map<int, _M52Row> _m52Plan(
       final full = record == null
           ? null
           : lineGrams(db, lines[i], record, recipe: recipe);
-      if (full == null) {
+      if (full == null || (crust && typed(r))) {
         continue;
       }
       if (crust) {
@@ -28497,7 +28855,12 @@ Map<int, _M52Row> _m52Plan(
         if (!(r.status == 'auto' && belowConfidenceGate(r.confidence))) {
           final cho = (record!.nutrientsPer100g['205'] ?? 0) / 100;
           parts.add((at: i, dredge: full.grams, eaten: 0, cho: cho));
-          batterCho[i] = full.grams * cho;
+          if (typed(r)) {
+            typedAt[i] = (typed: r.grams!, full: full.grams);
+          } else {
+            // A typed line is counted at its own grams (D reads its row).
+            batterCho[i] = full.grams * cho;
+          }
         }
         continue;
       }
@@ -28518,6 +28881,9 @@ Map<int, _M52Row> _m52Plan(
         eaten: eaten,
         cho: (record.nutrientsPer100g['205'] ?? 0) / 100,
       ));
+      if (typed(r)) {
+        typedAt[i] = (typed: r.grams!, full: full.grams);
+      }
     }
     // v77 (M80-2, closer CC11): k reads the parts the budget shares — a
     // crumb or nut crust among them — so it is read after them (B is never
@@ -28537,9 +28903,11 @@ Map<int, _M52Row> _m52Plan(
         // 067/068 F5) nor a dip's: E-w sizes it `discarded`, so it was off B
         // in its engine form on the compute and not in its stored form on
         // the recompute (0255 with a starch in an egg dip: the flour 67.71
-        // g, then 89.12).
+        // g, then 89.12). v144 (B1 a): nor a part whose grams a person
+        // typed — the budget is the engine's.
         if (counted(r) &&
             !batter.contains(r.position) &&
+            !typedAt.containsKey(r.position) &&
             !_dipsOf(recipe).containsKey(r.position) &&
             _dredgeHeads.contains(_headsOf(recipe)[r.position])) {
           final record = food(r.fdcId!, lines[r.position]);
@@ -28557,12 +28925,11 @@ Map<int, _M52Row> _m52Plan(
         batter: parts.any((p) => batter.contains(p.at)),
       );
       // v88 (M88, Q4 (b)): under FNDDS 2706442 the dredge and the crumbs
-      // are the record's two inputs, each its own budget — the `Flour,`
+      // are the record's two inputs, each its own budget — the flour
       // parts share f_d by their carbohydrate, every other part f_c by its
       // dry-crumb mass ([_parmigianaDredge], [_parmigianaCrumbs]); a group
       // with no part counts nothing (no fallback to the one f).
       final split = identical(figure.read, _parmigiana);
-      bool flour(int i) => at[i]!.description!.startsWith('Flour,');
       // A group with no part has no share to read (Σ 0: never read).
       num share(double budget, double by) =>
           min(1, budget * coatedFood.grams! / 100 / by);
@@ -28571,7 +28938,7 @@ Map<int, _M52Row> _m52Plan(
           : share(
               _parmigianaDredge,
               parts
-                  .where((p) => flour(p.at))
+                  .where((p) => isFlour(p.at))
                   .fold<double>(0, (n, p) => n + p.dredge * p.cho),
             );
       final fc = !split
@@ -28579,7 +28946,7 @@ Map<int, _M52Row> _m52Plan(
           : share(
               _parmigianaCrumbs,
               parts
-                  .where((p) => !flour(p.at))
+                  .where((p) => !isFlour(p.at))
                   .fold<double>(
                     0,
                     (n, p) =>
@@ -28590,21 +28957,33 @@ Map<int, _M52Row> _m52Plan(
                   ),
             );
       coatFlag = flag;
-      if (parts.any((p) => flour(p.at))) {
+      shared.addAll(parts.map((p) => p.at));
+      if (parts.any((p) => isFlour(p.at))) {
         flourShare = (split ? fd : f).toDouble();
+        flourStation = stationOf(parts.firstWhere((p) => isFlour(p.at)).at);
       }
-      if (parts.any((p) => !flour(p.at))) {
+      if (parts.any((p) => !isFlour(p.at))) {
         crumbShare = (split ? fc : f).toDouble();
+        crumbStation = stationOf(parts.firstWhere((p) => !isFlour(p.at)).at);
       }
       for (final p in parts) {
-        final fp = !split
-            ? f
-            : flour(p.at)
-            ? fd
-            : fc;
+        // v144 (B1 a, f): a typed line's own row stands as typed; a part
+        // of its station takes the typed share, unflagged (the share is the
+        // person's, not the record's figure).
+        if (typedAt.containsKey(p.at)) {
+          continue;
+        }
+        final mine = typedShare(stationOf(p.at));
+        final fp =
+            mine ??
+            (!split
+                ? f
+                : isFlour(p.at)
+                ? fd
+                : fc);
         plan[p.at] = (
           grams: round2(fp * p.dredge + p.eaten),
-          flag: flag,
+          flag: mine == null ? flag : '',
           kept: p.eaten,
           coat: true,
           noNetUptake: false,
@@ -28630,7 +29009,9 @@ Map<int, _M52Row> _m52Plan(
     final salts = <({int at, double dredge, double eaten})>[];
     for (final i in dips) {
       final r = at[i];
-      if (!engine(r) ||
+      // v144 (B1 a): a typed dip line keeps its place (a typed salt stands
+      // as typed, its prints no part of the dip's share).
+      if (!(engine(r) || (typed(r) && !_seasoningSaltAt(recipe)[i])) ||
           (r!.hold != null && r.hold != 'coating') ||
           (r.status == 'auto' && belowConfidenceGate(r.confidence))) {
         continue;
@@ -28639,6 +29020,9 @@ Map<int, _M52Row> _m52Plan(
       final full = record == null
           ? null
           : lineGrams(db, lines[i], record, recipe: recipe);
+      if (full != null && typed(r)) {
+        typedAt[i] = (typed: r.grams!, full: full.grams);
+      }
       if (full != null && _seasoningSaltAt(recipe)[i]) {
         final dredge = _dipSaltGrams(recipe, lines[i], record!, i);
         salts.add((
@@ -28696,11 +29080,16 @@ Map<int, _M52Row> _m52Plan(
       }
     }
     final whole = dipped.fold<double>(0, (n, d) => n + d.dredge);
-    final share = whole > 0 ? min(1, wet / whole) : 0;
+    // v144 (B1 b): a typed dip line sets the dip's share, unflagged.
+    final mine = typedShare(3);
+    final share = mine ?? (whole > 0 ? min(1, wet / whole) : 0);
     for (final d in [...dipped, ...salts]) {
+      if (typedAt.containsKey(d.at)) {
+        continue;
+      }
       plan[d.at] = (
         grams: round2(share * d.dredge + d.eaten),
-        flag: _dipFlag,
+        flag: mine == null ? _dipFlag : '',
         kept: d.eaten,
         coat: true,
         noNetUptake: false,
@@ -28852,25 +29241,102 @@ Map<int, _M52Row> _m52Plan(
     }
     var inStation = 0.0;
     double? counted;
+    // v144 (B1 c): a print in a station a typed line sets the share of.
+    var byTyped = false;
     for (final p in station) {
       final g =
           _weighPrints(recipe, [p], lines[i], record, normalized)?.grams ?? 0;
-      final share = switch (_stationFlourOf(recipe, p)) {
-        true => flourShare,
-        false => crumbShare,
-        null => null,
-      };
+      final flour = _stationFlourOf(recipe, p);
+      final mine = flour == null
+          ? null
+          : typedShare(flour ? flourStation : crumbStation);
+      final share =
+          mine ??
+          switch (flour) {
+            true => flourShare,
+            false => crumbShare,
+            null => null,
+          };
       inStation += g;
       if (share != null) {
         counted = (counted ?? 0) + g * share;
+        byTyped = byTyped || mine != null;
       }
     }
     final eaten = round2(max(whole - inStation, 0));
     plan[i] = (
       grams: round2(eaten + (counted ?? 0)),
-      // The coat's flag only where a station print has a share.
-      flag: counted == null ? null : coatFlag,
+      // The coat's flag only where a station print has a share (v144: and
+      // none where a person's typed grams set it).
+      flag: counted == null
+          ? null
+          : byTyped
+          ? ''
+          : coatFlag,
       kept: eaten,
+      coat: true,
+      noNetUptake: false,
+      dip: false,
+      held: false,
+      cut: false,
+      basis: null,
+    );
+  }
+  // v144 (2026-12-16, the owner's ruling of that day, "Same share"): a
+  // line the steps mix into a budgeted coat's flour or crumbs
+  // ([_stationAddInsOf]) counts its station part ([_addInPrintsOf]) at the
+  // share this plan gave that station's coat line ([shared]: the flour
+  // parts' share, else the crumbs'), the rest of it whole (`kept`), under
+  // the coat's note and flag. A station no coat line of which shares the
+  // budget counts its part 0 where a person decided its coat (skipped —
+  // [heldCoats]; since v144 lane B a typed coat line is a part, its
+  // station at the typed share), and whole where the engine's coat is no
+  // budget part (a pressed crust, an unmatched line).
+  for (final MapEntry(key: i, value: addIn)
+      in budgeted ? _stationAddInsOf(recipe).entries : const <Never>[]) {
+    final r = at[i];
+    if (plan.containsKey(i) ||
+        !engine(r) ||
+        (r!.hold != null && r.hold != 'coating') ||
+        (r.status == 'auto' && belowConfidenceGate(r.confidence)) ||
+        _coatedFoodRow(recipe, r)) {
+      continue;
+    }
+    final station = addIn.coats.where(shared.contains).firstOrNull;
+    // v144 (B1 c): the share a typed line of that station set.
+    final mine = station == null ? null : typedShare(stationOf(station));
+    final share = station != null
+        ? mine ?? (isFlour(station) ? flourShare! : crumbShare!)
+        : addIn.coats.any((c) => heldCoats.contains(c) && !coats.contains(c))
+        ? 0.0
+        : null;
+    final record = food(r.fdcId!, lines[i]);
+    final whole = share == null || record == null
+        ? null
+        : lineGrams(db, lines[i], record, recipe: recipe)?.grams;
+    if (whole == null) {
+      continue;
+    }
+    final normalized = normalizeItem(lineItemOf(lines[i]));
+    final prints = _addInPrintsOf(recipe, i);
+    double weigh(List<_StepRead> p) => p.isEmpty
+        ? 0
+        : _weighPrints(recipe, p, lines[i], record, normalized)?.grams ?? 0;
+    final inStation = weigh(prints.station);
+    final part = inStation > 0
+        ? min(inStation, whole)
+        : max<double>(whole - weigh(prints.outside), 0);
+    final kept = round2(whole - part);
+    plan[i] = (
+      grams: round2(kept + share! * part),
+      // The coat's flag only where the station has a share (v144: and
+      // none where a person's typed grams set it).
+      flag: station == null
+          ? null
+          : mine != null
+          ? ''
+          : coatFlag,
+      kept: kept,
       coat: true,
       noNetUptake: false,
       dip: false,
@@ -28893,6 +29359,9 @@ Map<int, _M52Row> _m52Plan(
   final chips = all.any(_chipsWord.hasMatch);
   final title = recipe.title.toLowerCase();
   final friedTitle = _friedWord.hasMatch(title);
+  // v144: a coat line whose grams a person typed is still a coat on the
+  // fried food.
+  final coatHeld = coats.isNotEmpty || heldCoats.any((c) => typed(at[c]));
   final fried = <({_FriedClass kind, double grams, int at})>[];
   _FriedClass? kindOf(IngredientMatchRow r) {
     final line = lines[r.position];
@@ -28901,7 +29370,7 @@ Map<int, _M52Row> _m52Plan(
     return _friedClassOf(
       r.description!,
       words,
-      coatHeld: coats.isNotEmpty,
+      coatHeld: coatHeld,
       shape: shape,
       chips: chips || _gratedOrShredded.hasMatch(words),
     );
@@ -29315,7 +29784,12 @@ _M52Row? _m52RowOf(
       // v96 (M94): a browning fat the steps skim or pour off.
       !_browningFatAt(recipe, row.position) &&
       // v143: a salt line with a coat-station print.
-      !_stationSaltAt(recipe, row.position)) {
+      !_stationSaltAt(recipe, row.position) &&
+      // v144: a line mixed into a coat station ([_stationAddInsOf]) — a
+      // row the plan wrote (`discarded`), so a GET reads no station for the
+      // rows it never wrote.
+      !(row.gramSource == GramSource.discarded.name &&
+          _stationAddInRow(recipe, row))) {
     return null;
   }
   final at = (memo == null
@@ -29538,6 +30012,10 @@ String _m52Key(
         dip:
             dips.containsKey(i) ||
             _coatOfPart(recipe, i) != null ||
+            // v144: an add-in ([_stationAddInsOf]) is read on its line,
+            // record and hold — its engine form and the plan's `discarded`
+            // one key alike.
+            _stationAddInRow(recipe, r) ||
             cutLine(i, r) ||
             _keptSolidsAt(recipe, i) ||
             pans.contains(i) ||
@@ -29602,7 +30080,8 @@ String _m52Key(
 }
 
 /// [r]'s line of [_m52Key] ([dip]: a dip's or a cut dough's mix line, no
-/// medium; its grams only [offB]).
+/// medium; its grams only [offB] — v144 (B1 g): and a person's typed grams,
+/// which set its station's share in [_m52Plan]).
 String _m52RowKey(
   IngredientMatchRow r, {
   required bool dip,
@@ -29612,11 +30091,14 @@ String _m52RowKey(
       !dip &&
       (r.hold == 'coating' ||
           (r.hold == null && r.gramSource == GramSource.discarded.name));
+  final typed =
+      r.gramSource == GramSource.override.name && r.status != 'skipped';
   return '\n${r.position} ${_m52Weighs(r)} ${_m52Engine(r)} '
       "${r.hold == null || r.hold == 'coating'} $medium ${r.fdcId} "
       '${r.childRecipeId != null} '
       "${r.status == 'auto' && belowConfidenceGate(r.confidence)} "
-      '${offB ? r.grams : ''} ${r.description}';
+      '${offB ? r.grams : ''}${typed ? ' typed ${r.grams}' : ''} '
+      '${r.description}';
 }
 
 /// Whether [_m52Key] of a row list stays as it is when its row [row] is
@@ -29636,7 +30118,9 @@ bool _m52KeysAlike(
   final dip =
       _dipsOf(recipe).containsKey(row.position) ||
       _coatOfPart(recipe, row.position) != null ||
-      _browningFatAt(recipe, row.position);
+      _browningFatAt(recipe, row.position) ||
+      // v144: so does a coat station's add-in ([_stationAddInsOf]).
+      _stationAddInRow(recipe, row);
   return laid(row) &&
       laid(confirmed) &&
       !(_m52Counted(row) &&
@@ -29733,6 +30217,8 @@ bool _m52LineAt(Recipe recipe, IngredientLine line, int position) {
       _browningFatAt(recipe, position) ||
       // v143: a salt line with a coat-station print.
       _stationSaltAt(recipe, position) ||
+      // v144: a line mixed into a coat station ([_stationAddInsOf]).
+      _stationAddInAt(recipe, position) ||
       // v71 (M71 D-E1): a coat's mixture part the plan held — v82 closer 5
       // (verify5 D1): in either plan form, so a Confirm H resolved (0 g
       // `discarded`, no hold) once its coat has a budget again.
@@ -29778,7 +30264,9 @@ _M52Row? _m52OnConfirm(
   late final coat = () {
     if (_dipsOf(recipe).containsKey(at) ||
         // v71 (M71 D-E1): a coat's mixture part.
-        _coatOfPart(recipe, at) != null) {
+        _coatOfPart(recipe, at) != null ||
+        // v144: a line mixed into a coat station ([_stationAddInsOf]).
+        _stationAddInRow(recipe, placed)) {
       return true;
     }
     if (at >= lines.length) {

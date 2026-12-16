@@ -77,11 +77,17 @@ String _reading(Recipe r, int position, FdcFood salt) {
 const _built = [
   // X1: "whisk the flour, cornstarch, … and 2 teaspoons salt" (12.03 g) at
   // the batter's one f .4720 (flour|2 100.36 of 212.62 g).
-  (_fishChips, 7, 2, '5.68', 1112.08),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the batter's black pepper counts at the batter's share (this test's
+  // compute): was 1112.08.
+  (_fishChips, 7, 2, '5.68', 1112.07),
   // X2: "add the oil, shallot, garlic, ¼ teaspoon salt" (1.50 g) at the
   // bread's f .4539 (bread|2 82.35 of 181.44 g); step 1's ¼ cup is the
   // brine's: none.
-  (_porkChops, 0, 2, '0.68', 339.51),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the crumbs' oil, shallot, garlic, Parmesan, parsley and thyme count at the
+  // bread's share .4539 (this test's compute): was 339.51.
+  (_porkChops, 0, 2, '0.68', 327.21),
 ];
 
 void _rows() {

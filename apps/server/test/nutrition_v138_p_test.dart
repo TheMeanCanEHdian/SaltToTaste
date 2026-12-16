@@ -168,7 +168,10 @@ void main() {
         '1 auto|172336|242.53|discarded|null',
         172336,
         '1 overridden|172336|242.53|discarded|null',
-        '1011.24 complete',
+        // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+        // share"): the batter's black pepper counts at the batter's share .4720
+        // (this test's compute): was 1011.24.
+        '1011.14 complete',
       ),
       (
         '0255-fish-and-chips.yaml',
@@ -176,7 +179,10 @@ void main() {
         '1 auto|172336|242.53|discarded|null',
         2710180,
         '1 overridden|2710180|242.53|discarded|null',
-        '1020.94 complete',
+        // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+        // share"): the batter's black pepper counts at the batter's share .4720
+        // (this test's compute): was 1020.94.
+        '1020.84 complete',
       ),
       // base 0.00 g, 301.71 kcal (and the bacon fat |2 51.60 g).
       (

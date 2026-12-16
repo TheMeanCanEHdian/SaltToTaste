@@ -172,7 +172,8 @@ void keys() {
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
     // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
-    expect(matcherVersion, 121);
+    // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
+    expect(matcherVersion, 122);
   });
 
   test('P2 (S): the kind word on the decision key — any case, the whole '
@@ -658,18 +659,24 @@ void ownerGate() {
     const dropped =
         '3: 748967 auto 0.920000 50.00 egg piece null | 6: 2705393 auto 0.990000 244.00 buttermilk portion null | kcal 2644.36';
     const computed =
-        '0: 789890 auto 0.950000 96.71 $_n discarded null | $kept | kcal 2869.92';
+        // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+        // share"): the flour's cayenne |2 at the flour's share (0.23 → 0.05 g;
+        // measured): was 2869.92.
+        '0: 789890 auto 0.950000 96.71 $_n discarded null | $kept | kcal 2869.37';
     for (final (raw, confirm, totals, next) in [
       (
         amount,
         false,
-        '0: 789951 auto 0.983333 102.13 $_u discarded null | $kept | kcal 2881.59',
+        // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+        // share"): the flour's cayenne |2 counts at the flour's share .2402
+        // (this test's compute): was 2881.59.
+        '0: 789951 auto 0.983333 102.13 $_u discarded null | $kept | kcal 2881.00',
         null,
       ),
       (
         amount,
         true,
-        '0: 789951 confirmed 0.983333 102.13 $_u discarded null | $kept | kcal 2881.59',
+        '0: 789951 confirmed 0.983333 102.13 $_u discarded null | $kept | kcal 2881.00',
         null,
       ),
       (

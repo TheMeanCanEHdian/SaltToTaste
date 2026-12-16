@@ -1375,17 +1375,21 @@ const List<_Row> _negatives = [
     "discarded in cooking — only the coat on the food counted · approximation (coat: 3.18 g carbohydrate per 100 g of the raw chicken breast — USDA FNDDS 2705980 recipe: 10 g breading per 125.77 g raw chicken breast (no record for a sautéed flour dusting; read as the baked breaded breast, the lightest coat USDA prints; FNDDS 2706416 Veal Marsala's 62.5 g flour per 617.60 g raw veal, 7.82, counts the dish's whole flour, sauce included, and is not read); the dredge's excess not counted)",
   ),
   // RE-PIN (M66 batch, v65): R3' — the cayenne goes into the panko mixture, counted whole (its v60 state); |12 is the dip now, above
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 0.23 g,
+  // 0.72 kcal, `portion`).
   (
     _nutCrusted,
     8,
     '⅛ teaspoon cayenne pepper',
     170932,
     '1.000000',
-    '0.23',
-    '0.72',
+    '0.11',
+    '0.35',
     'auto',
     null,
-    '1/8 teaspoon · USDA portion',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 31.25 g flour and 81 g dry crumbs per 680.4 g raw chicken breast — USDA FNDDS 2706442 recipe: flour (Foundation 789890) and dry crumbs (SR 174928) as separate inputs, 3.55 g flour carbohydrate and 11.905 g dry crumbs per 100 g raw (the dredge sized by the flour, the crumbs by their dry mass; a fresh bread brought to dry crumbs by carbohydrate) (no record for a nut crust; read as FNDDS 2706442's crumb crust by mass); the record's 18.75 g grated Parmesan follows its mozzarella and sauce — a topping, not read; the dredge's excess not counted)",
   ),
   // RE-PIN (M69 batch, v68): budgeted since v68 (R2, the eggplant at 7.93), no longer held.
   // RE-PIN (M82 batch, v84, C1+C5a): was 76.37 g, 203.14 kcal (the v84 replay's row).
@@ -1802,7 +1806,10 @@ void main() {
       // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 515.98.
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
       // test's compute): was 527.89.
-      expect(of(_nutCrusted), ('complete', '529.00', 13)); // 575.56; 407.15
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the crust's butter, shallot, zest, thyme and cayenne count at
+      // the crumbs' share (this test's compute): was 529.00.
+      expect(of(_nutCrusted), ('complete', '471.53', 13)); // 575.56; 407.15
       // RE-PIN (M82 batch, v84): was 638.65 (the replay 638.71 → 639.11).
       // RE-PIN (M88 batch, v88): was 639.06 (the replay 639.11 → 641.38).
       // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 641.32.
@@ -1814,7 +1821,10 @@ void main() {
       // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 672.63.
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
       // test's compute): was 685.38.
-      expect(of(_kiev), ('complete', '686.56', 14)); // 667.12; 584.97
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the oil the crumbs toast in |9 at the crumbs' share .8128
+      // (28.00 → 22.76 g; measured): was 686.56.
+      expect(of(_kiev), ('complete', '674.77', 14)); // 667.12; 584.97
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the
       // v115 replay): was 832.44.
       expect(of(_crispyFried), ('complete', '836.78', 13)); // = replay; 858.08
@@ -1826,7 +1836,10 @@ void main() {
       // RE-PIN (M86 batch, v90, 958: 2727575 pork): was 475.41.
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
       // test's compute): was 489.30.
-      expect(of(_crunchy), ('complete', '488.78', 14)); // 468.90; 480.86
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the oil, shallot, garlic, Parmesan, parsley and thyme mixed
+      // into the bread at its share .4539 (measured): was 488.78.
+      expect(of(_crunchy), ('complete', '447.53', 14)); // 468.90; 480.86
       // RE-PIN (M82 batch, v84): was 367.75 (the replay 367.75 → 367.54).
       expect(of(_porkSchnitzel), (
         'complete',
@@ -1841,7 +1854,10 @@ void main() {
       // → 479.29): was 536.79.
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
       // test's compute): was 478.68.
-      expect(of(_steaks), ('complete', '480.27', 18)); // replay 479.29; 555.87
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the flour's cayenne |2 at the flour's share .2402 (measured):
+      // was 480.27.
+      expect(of(_steaks), ('complete', '480.17', 18)); // replay 479.29; 555.87
       // RE-PIN (M70 batch, v69, pE Q6): 235.22 (was 235.25) — its two
       // minced basil tablespoons on SR's chopped 2.65 g (replay 235.29 →
       // 235.26).
@@ -1855,7 +1871,11 @@ void main() {
       // 288.46.
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
       // test's compute): was 294.42.
-      expect(of(_lighter), ('complete', '295.00', 12)); // 298.97; 239.19
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the panko's oil |1 and the flour's garlic powder |4 at their
+      // stations' shares (14.00 → 9.08 g, 4.66 → 2.03 g; measured): was
+      // 295.00.
+      expect(of(_lighter), ('complete', '286.17', 12)); // 298.97; 239.19
       // RE-PIN (M86 batch, v90, 958: 2646170 chicken, 1999632 spinach): was
       // 520.26.
       expect(of(_almond), ('complete', '527.52', 11)); // 520.31; 431.67

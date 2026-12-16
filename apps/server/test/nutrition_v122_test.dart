@@ -73,7 +73,8 @@ void main() {
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
     // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
-    expect(matcherVersion, 121);
+    // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
+    expect(matcherVersion, 122);
   });
   group('v122 (M109)', skip: skipIfNoCorpus, () {
     partS();
@@ -778,8 +779,15 @@ void caps() {
           'RINSE TRUE',
           'Combine pepper in bowl. Spread pepper mixture over thighs. Rinse thighs. ',
           335,
-          '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:defatsLiquid":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:makingStep":1,"memo:mayHoldCoat":1,"memo:measuresOut":1,"memo:mentionLines":1,"memo:mixtureLines":137,"memo:namedHeads":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:seasoningMixes":1,"memo:savesRemainder":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":48960,"skinScans":2,"words":179520}',
-          '{"allSentences":1,"carriedReads":2,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:makingStep":1,"memo:measuresOut":1,"memo:mentionLines":1,"memo:mixtureLines":137,"memo:namedHeads":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:seasoningMixes":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":48960,"skinScans":2,"words":179520}',
+          // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+          // share"): + memo:stationAddIns, once per index (the coat stations'
+          // add-ins, `_stationAddInsOf`, behind its gate; measured).
+          '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:defatsLiquid":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:makingStep":1,"memo:mayHoldCoat":1,"memo:measuresOut":1,"memo:mentionLines":1,"memo:mixtureLines":137,"memo:namedHeads":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:seasoningMixes":1,"memo:savesRemainder":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:stationAddIns":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":48960,"skinScans":2,"words":179520}',
+          // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+          // share"): + memo:mayHoldCoat and memo:stationAddIns, once per
+          // index (the coat stations' add-ins, `_stationAddInsOf`, behind its
+          // gate; measured).
+          '{"allSentences":1,"carriedReads":2,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:makingStep":1,"memo:mayHoldCoat":1,"memo:measuresOut":1,"memo:mentionLines":1,"memo:mixtureLines":137,"memo:namedHeads":1,"memo:naming":2,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:seasoningMixes":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:setAsideLine":2,"memo:skinSentences":1,"memo:starter":1,"memo:stationAddIns":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":48960,"skinScans":2,"words":179520}',
         ),
         (
           'SCRAPE TRUE',

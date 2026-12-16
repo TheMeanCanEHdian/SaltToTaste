@@ -81,9 +81,14 @@ String _reading(Recipe r, int position, FdcFood salt) {
 const _oracle = [
   // "combine the flour, garlic powder, 1 tablespoon salt" (18.04 g) at the
   // flour's f_d .4364.
-  ('0416-lighter-chicken-parmesan.yaml', 5, 3, '7.87', _coat, 712.8),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the label's sodium moves with the station's other add-ins, now at the
+  // station's share (this test's compute): was 712.8.
+  ('0416-lighter-chicken-parmesan.yaml', 5, 3, '7.87', _coat, 712.52),
   // "Mix the flour, 5 teaspoons salt" (30.07 g) at the flour's f .2402.
-  ('0304-chicken-fried-steaks.yaml', 1, 0, '7.22', _coat, 922.24),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // as above: was 922.24.
+  ('0304-chicken-fried-steaks.yaml', 1, 0, '7.22', _coat, 922.23),
   // Step 2's ⅛ and step 4's ½ teaspoon in the crumbs (f_c .8128), step
   // 4's ¼ teaspoon in the flour (f_d .2910).
   ('0122-chicken-kiev.yaml', 8, 7, '3.49', _coat, 930.42),
@@ -92,7 +97,9 @@ const _oracle = [
   ('0198-crispy-pan-fried-pork-chops.yaml', 5, 0, '1.98', _coat, 315.42),
   // Step 2's teaspoon in the flour (f .1699); step 1's tablespoon is the
   // buttermilk brine's: none (c).
-  ('0149-easier-fried-chicken.yaml', 1, 8, '1.02', _coat, 544.18),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // as above (the buttermilk's ¼ cup mixed into the flour): was 544.18.
+  ('0149-easier-fried-chicken.yaml', 1, 8, '1.02', _coat, 383.22),
   // Step 1's ½ teaspoon on the chicken whole (b) + step 2's ½ teaspoon
   // cooked into the crust at the crumbs' f_c .4675.
   (
@@ -101,10 +108,14 @@ const _oracle = [
     5,
     '2.20',
     _keptCoat,
-    451.36,
+    // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+    // as above: was 451.36.
+    450.0,
   ),
   // "Pulse the bread, butter, ¼ teaspoon salt" at the bread's f .3634.
-  ('0254-crunchy-oven-fried-fish.yaml', 2, 0, '0.55', _coat, 669.3),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // as above: was 669.3.
+  ('0254-crunchy-oven-fried-fish.yaml', 2, 0, '0.55', _coat, 667.94),
   // "Combine the flour, 1 teaspoon salt … and whisk the eggs and milk
   // together": the flour's .1911 (d), never the eggs' .1783.
   ('0420-chicken-francese.yaml', 8, 9, '1.15', _coat, 266.08),
@@ -227,8 +238,8 @@ void _paths() {
 }
 
 void _neighbours() {
-  test("must not move: a coat counted whole, a dip's salt, the station's "
-      'other add-ins', () async {
+  test("must not move: a coat counted whole, a dip's salt; the station's "
+      "other add-ins at the station's share (since v144)", () async {
     for (final (file, position, want) in [
       // v142 B3: a pressed-on crust counted whole keeps its salt whole.
       (
@@ -252,16 +263,19 @@ void _neighbours() {
         3,
         ('auto', 173468, '3.01', 'discarded', null),
       ),
-      // The other add-ins of a station count whole (not asked).
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): they count at the station's share under the coat's note —
+      // nutrition_v144_a_test.dart (were 4.66 g and 9.07 g `density`; at
+      // v143 the other add-ins of a station counted whole, not asked).
       (
         '0416-lighter-chicken-parmesan.yaml',
         4,
-        ('auto', 171325, '4.66', 'density', null),
+        ('auto', 171325, '2.03', 'discarded', null),
       ),
       (
         '0149-easier-fried-chicken.yaml',
         9,
-        ('auto', 172804, '9.07', 'density', null),
+        ('auto', 172804, '1.54', 'discarded', null),
       ),
     ]) {
       final (db, _, r) = await d.computed(file);

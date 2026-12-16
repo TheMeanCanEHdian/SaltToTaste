@@ -381,7 +381,9 @@ void main() {
 
     // NEIGHBOURS: a coat skip the rule must leave as it was — a BUDGETED
     // coat's seasonings stay counted (easier-fried-chicken|8: the 9 other
-    // rows unchanged, not held), and a multi-part coat re-splits its budget
+    // rows unchanged, not held — since v144, 2026-12-16: the add-ins mixed
+    // into that flour count their station part at 0 g, see below), and a
+    // multi-part coat re-splits its budget
     // over the parts left (breaded-chicken-cutlets|3: the bread |2 33.52 →
     // 72.31 g, the egg |4 and oil |5 unchanged).
     test('U22 neighbours: 0149|8 and 0114|3 coat skips as before', () async {
@@ -394,12 +396,24 @@ void main() {
       // counts at the flour's share (1.02 g) — the flour skipped, it keeps
       // no share: 0 g `discarded` (was: every other row as before, |1 the
       // 0 g rule row before and after).
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the buttermilk |0, black pepper |3, garlic powder |4,
+      // paprika |5, cayenne |6 and baking powder |9 mixed into the flour
+      // keep no share of it either — their station part counts 0 g, the rest
+      // (the brine's part) in full: 244.00, 2.32, 0.78, 0.58, 0.11 and 0 g
+      // `discarded` (was: each as before the skip — 254.36, 3.11, 1.18,
+      // 0.88, 0.17, 1.54 g at the flour's share).
+      const freed = {
+        '0 ': '0 auto 2705393 244.0 discarded null 0.9900000000000001',
+        '1 ': '1 auto 173468 0.0 discarded null 1.0',
+        '3 ': '3 auto 170931 2.32 discarded null 1.0',
+        '4 ': '4 auto 171325 0.78 discarded null 0.9333333333333333',
+        '5 ': '5 auto 171329 0.58 discarded null 0.9',
+        '6 ': '6 auto 170932 0.11 discarded null 1.0',
+        '9 ': '9 auto 172804 0.0 discarded null 0.8500000000000001',
+      };
       expect(rest(db, f, {8}), [
-        for (final row in before)
-          if (row.startsWith('1 '))
-            '1 auto 173468 0.0 discarded null 1.0'
-          else
-            row,
+        for (final row in before) freed[row.substring(0, 2)] ?? row,
       ]);
       // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4 "Brine:
       // count none"): |1 "Table salt" is the 0 g rule row again, as 6746107
@@ -409,7 +423,9 @@ void main() {
       // its 18.04 g). (since v143, 2026-12-15: |1 counts step 2's teaspoon
       // at the flour's share, 1.02 g — with the flour skipped, 0 g, so this
       // label is unchanged.)
-      expect(label(db, f), ('complete', '10/11', 638.71, 444.87));
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the freed rows above (measured): was 638.71 kcal, 444.87 mg.
+      expect(label(db, f), ('complete', '10/11', 624.67, 250.98));
       final c = rec(db, _cutlets);
       expect(at(db, c, 2), ('auto', 174924, '33.52', 'discarded', null));
       await put(db, c, 3, {'skipped': true});

@@ -224,7 +224,10 @@ const _totals = [
   // RE-PIN (M102 batch, v115): the batter's unbleached flour on 789951 —
   // the coat re-solves (the v115 replay 1,017.71 → 1,020.77, +3.06): was
   // 1017.88.
-  (_fishChips, 'complete', '1020.94'),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the batter's black pepper counts at the batter's share .4720 (this test's
+  // compute): was 1020.94.
+  (_fishChips, 'complete', '1020.84'),
   // replay 382.59 → 548.68 (+166.09); fixtures 382.72 → 548.82 (+166.10).
   (_steakFries, 'complete', '548.82'),
   // replay 1,079.57 → 1,245.66 (+166.09); fixtures 1,079.70 → 1,245.80
@@ -308,7 +311,8 @@ void main() {
       // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
       // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
       // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
-      expect(matcherVersion, 121);
+      // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
+      expect(matcherVersion, 122);
     },
   );
 

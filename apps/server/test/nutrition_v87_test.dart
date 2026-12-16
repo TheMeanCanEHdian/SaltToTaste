@@ -305,7 +305,10 @@ const Map<String, (String, String, String)> _totals = {
   // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
   // share"): |5's flour-station tablespoon counts at the flour's share, 7.87
   // g (salt: no energy) (this test's compute): was 1770.50.
-  _lighter: ('complete', '295.00', '1778.40'), // replay 288.50; v86 297.64
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the olive oil and garlic powder count at the crumbs' and the flour's shares
+  // (this test's compute): was 295.00, 1778.40.
+  _lighter: ('complete', '286.17', '1770.80'), // replay 288.50; v86 297.64
   // RE-PIN (M86 batch, v90, 958: 2685577 eggplant): was 451.60.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 446.01.
@@ -359,7 +362,8 @@ void main() {
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
     // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
-    expect(matcherVersion, 121);
+    // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
+    expect(matcherVersion, 122);
   });
 
   test("the four rank-as reads: the cached 'parmesan cheese' answer under "

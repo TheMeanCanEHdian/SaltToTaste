@@ -351,7 +351,10 @@ const Map<String, (String, String, String)> _totals = {
   // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
   // share"): |8's station prints count at the crumbs' and flour's shares,
   // 3.49 g (salt: no energy) (this test's compute): was 1333.20.
-  _kiev: ('complete', '686.56', '1336.70'), // replay 672.70; v87 668.42
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the oil the crumbs are toasted in counts at the crumbs' share f_c .8128
+  // (this test's compute): was 686.56, 1336.70.
+  _kiev: ('complete', '674.77', '1331.40'), // replay 672.70; v87 668.42
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken, 2685580 tomato): was 288.46.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 294.42.
@@ -360,7 +363,10 @@ const Map<String, (String, String, String)> _totals = {
   // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
   // share"): |5's flour-station tablespoon counts at the flour's share, 7.87
   // g (salt: no energy) (this test's compute): was 1770.50.
-  _lighter: ('complete', '295.00', '1778.40'), // replay 288.50; v87 298.43
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the panko's oil |1 and the flour's garlic powder |4 at their stations'
+  // shares (14.00 → 9.08 g, 4.66 → 2.03 g; measured): was 295.00, 1778.40.
+  _lighter: ('complete', '286.17', '1770.80'), // replay 288.50; v87 298.43
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 641.32.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 650.68.
@@ -376,7 +382,10 @@ const Map<String, (String, String, String)> _totals = {
   // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
   // share"): |1's crumb-station ½ teaspoon counts at the crumbs' share,
   // 1.50 → 2.20 g (salt: no energy) (this test's compute): was 1132.90.
-  _nut: ('complete', '529.00', '1133.60'), // replay 516.05; v87 566.38
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the butter, shallot, zest, thyme and cayenne cooked into the crumbs at
+  // their share .4675 (measured): was 529.00, 1133.60.
+  _nut: ('complete', '471.53', '1084.70'), // replay 516.05; v87 566.38
 };
 
 void main() {
@@ -418,7 +427,8 @@ void main() {
     // RE-PIN (v141 batch, 2026-12-11): matcherVersion 119 (was 118).
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
     // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
-    expect(matcherVersion, 121);
+    // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
+    expect(matcherVersion, 122);
   });
 
   test("pin (7) — the figures: FNDDS 2706442's two inputs by sequenceNumber "
@@ -681,17 +691,23 @@ void main() {
       expect(_row(db, kiev.id, 12).grams?.toStringAsFixed(2), '116.88');
     });
 
-    test("min(1, …)'s cap: typed grams on nut-crusted|2's almonds (a "
-        "person's 80 g — nutrition_v80's CC11 value) leave the panko the "
-        "crumbs' only part: its dry mass under the crumbs' 94.50 g budget, so "
-        'f_c = 1 and it counts its whole line; the flour keeps f_d', () async {
+    test("min(1, …)'s cap: f_c = 1 once the crumbs' budget meets their dry "
+        "mass — nut-crusted|0's chicken typed 4,000 g: the panko counts its "
+        "whole line; (since v144, 2026-12-16) typed grams on nut-crusted|2's "
+        "almonds (a person's 80 g) give the panko the almonds' share, the "
+        'flour keeps f_d', () async {
       final db = freshDb();
       final nut = await _compute(db, fdc, loadCorpusRecipe(_nut));
-      await applyMatchOverride(db, fdc, nut, 2, {
-        'raw': nutritionLines(nut)[2].raw,
-        'grams': 80,
+      // RE-PIN (since v144, 2026-12-16, lane B — the owner's ruling "Follow
+      // my grams"): typed almonds keep their place in the crumbs' budget, so
+      // the cap is no longer reached through them (was 59.15, f_c = 1); the
+      // cap is reached here through the coated food, as kiev|10's f_d test
+      // reaches f_d's.
+      await applyMatchOverride(db, fdc, nut, 0, {
+        'raw': nutritionLines(nut)[0].raw,
+        'grams': 4000,
       });
-      final panko = _row(db, nut.id, 5);
+      var panko = _row(db, nut.id, 5);
       final whole = lineGrams(
         db,
         nutritionLines(nut)[5],
@@ -706,13 +722,31 @@ void main() {
         ),
         ('59.15', '59.15', 'discarded'),
       );
-      // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the
-      // v115 replay): was 36.45.
-      expect(_row(db, nut.id, 9).grams?.toStringAsFixed(2), '38.50');
       expect(
         gramBasisFor(db, nutritionLines(nut)[5], panko, recipe: nut),
-        _crumb(),
+        _crumb(nut: true),
       );
+      final db2 = freshDb();
+      final nut2 = await _compute(db2, fdc, loadCorpusRecipe(_nut));
+      await applyMatchOverride(db2, fdc, nut2, 2, {
+        'raw': nutritionLines(nut2)[2].raw,
+        'grams': 80,
+      });
+      panko = _row(db2, nut2.id, 5);
+      // RE-PIN (since v144, lane B): 80 g of the almonds' whole line is the
+      // crumbs' share — the panko at it (was 59.15, its whole line), the
+      // coat's wording alone (was `_crumb()`).
+      expect(
+        (panko.grams?.toStringAsFixed(2), panko.gramSource),
+        ('33.09', 'discarded'),
+      );
+      expect(
+        gramBasisFor(db2, nutritionLines(nut2)[5], panko, recipe: nut2),
+        'discarded in cooking — only the coat on the food counted',
+      );
+      // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the
+      // v115 replay): was 36.45.
+      expect(_row(db2, nut2.id, 9).grams?.toStringAsFixed(2), '38.50');
     });
 
     // STATED (the person path — no corpus row types grams, and no corpus
@@ -760,9 +794,9 @@ void main() {
       );
     });
 
-    test('the converse (CC11, unchanged): typed grams on the CRUMB line '
-        "(kiev|7, a person's 40 g) leave no `Bread,` part — the flour reads "
-        "C2's default 3.18 at the one f, as at v87", () async {
+    test('the converse (CC11): typed grams on the CRUMB line (kiev|7, a '
+        "person's 40 g) — (since v144, 2026-12-16) the line stays a `Bread,` "
+        "part, so the flour keeps the record's f_d and note", () async {
       final db = freshDb();
       final kiev = await _compute(db, fdc, loadCorpusRecipe(_kiev));
       await applyMatchOverride(db, fdc, kiev, 7, {
@@ -772,16 +806,15 @@ void main() {
       final flour = _row(db, kiev.id, 11);
       expect(
         (flour.grams?.toStringAsFixed(2), flour.gramSource),
-        // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
-        // test's compute): was 34.99.
-        ('36.95', 'discarded'),
+        // RE-PIN (since v144, 2026-12-16, lane B — the owner's ruling
+        // "Follow my grams"): the typed crumbs keep their place, the flour
+        // its engine figure (the replay's 41.25 g); was 36.95 (M102, v115:
+        // was 34.99) on C2's 3.18.
+        ('41.25', 'discarded'),
       );
       expect(
         gramBasisFor(db, nutritionLines(kiev)[11], flour, recipe: kiev),
-        contains(
-          'coat: 3.18 g carbohydrate per 100 g of the raw chicken breast — '
-          'USDA FNDDS 2705980',
-        ),
+        _crumb(),
       );
     });
   });

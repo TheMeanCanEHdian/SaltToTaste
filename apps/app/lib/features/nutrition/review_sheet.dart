@@ -5,6 +5,7 @@ import 'package:salt_shared/salt_shared.dart' show HoldDecision;
 
 import 'package:salt_app/core/api/nutrition_repository.dart';
 import 'package:salt_app/core/theme/salt_theme.dart';
+import 'package:salt_app/core/util/timestamps.dart';
 import 'package:salt_app/core/widgets/salt_badge.dart';
 import 'package:salt_app/features/nutrition/apply_to_all_strip.dart';
 import 'package:salt_app/features/nutrition/match_fix_panel.dart';
@@ -1199,8 +1200,10 @@ String? _summaryLine(NutritionState state) {
     parts.add('$skipped skipped');
   }
   final computedAt = nutrition.computedAt;
-  if (computedAt != null && computedAt.length >= 10) {
-    parts.add('computed ${computedAt.substring(0, 10)}');
+  if (computedAt != null && DateTime.tryParse(computedAt) != null) {
+    // v144: the viewer's LOCAL day — the wire stamp is UTC, and a label
+    // computed in the evening read as the next day's.
+    parts.add('computed ${formatTimestamp(computedAt).split(' ').first}');
   }
   return parts.join(' · ');
 }

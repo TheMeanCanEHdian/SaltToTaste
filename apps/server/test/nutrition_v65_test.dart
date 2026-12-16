@@ -275,17 +275,21 @@ const List<_Row> _reach = [
     null,
     "discarded in cooking — only the coat on the food counted · approximation (coat: 31.25 g flour and 81 g dry crumbs per 680.4 g raw chicken breast — USDA FNDDS 2706442 recipe: flour (Foundation 789890) and dry crumbs (SR 174928) as separate inputs, 3.55 g flour carbohydrate and 11.905 g dry crumbs per 100 g raw (the dredge sized by the flour, the crumbs by their dry mass; a fresh bread brought to dry crumbs by carbohydrate) (no record for a nut crust; read as FNDDS 2706442's crumb crust by mass); the record's 18.75 g grated Parmesan follows its mozzarella and sauce — a topping, not read; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 0.23 g,
+  // 0.72 kcal, `portion`).
   (
     _nutCrusted,
     8,
     '⅛ teaspoon cayenne pepper',
     170932,
     '1.000000',
-    '0.23',
-    '0.72',
+    '0.11',
+    '0.35',
     'auto',
     null,
-    '1/8 teaspoon · USDA portion',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 31.25 g flour and 81 g dry crumbs per 680.4 g raw chicken breast — USDA FNDDS 2706442 recipe: flour (Foundation 789890) and dry crumbs (SR 174928) as separate inputs, 3.55 g flour carbohydrate and 11.905 g dry crumbs per 100 g raw (the dredge sized by the flour, the crumbs by their dry mass; a fresh bread brought to dry crumbs by carbohydrate) (no record for a nut crust; read as FNDDS 2706442's crumb crust by mass); the record's 18.75 g grated Parmesan follows its mozzarella and sauce — a topping, not read; the dredge's excess not counted)",
   ),
   // RE-PIN (M80 batch, v80, M80-2: as |2) (was 18.28 g, 66.90 kcal).
   // RE-PIN (M82 batch, v84, C5a): was 69.65 g, 254.92 kcal (the v84 replay's row).
@@ -2164,8 +2168,11 @@ void main() {
       final fn = w * bn / dips.fold<double>(0, (a, b) => a + b);
       expect(fn.toStringAsFixed(5), '0.18399');
       expect(g2(fn * dips[2]), '0.11');
-      expect(rowOf(_nutCrusted, 8).gramSource, 'portion');
-      expect(g2(rowOf(_nutCrusted, 8).grams!), '0.23');
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the cayenne, mixed into the crumbs, counts at their share f_c
+      // .4675 (was 'portion', 0.23 g whole).
+      expect(rowOf(_nutCrusted, 8).gramSource, 'discarded');
+      expect(g2(rowOf(_nutCrusted, 8).grams!), '0.11');
       // L192: best-chicken-parmesan — no coat line; the dip alone opens
       // the budget (R4) on the breast's C1 5.73 (2705975, the record its
       // oil already reads): W = 26.68 g over 50 + 7.54.
@@ -2516,7 +2523,10 @@ void main() {
       // RE-PIN (M86 batch, v90, 958: 2646170 chicken breast): was 515.98.
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
       // test's compute): was 527.89.
-      expect(of(_nutCrusted), ('complete', '529.00', 13)); // 575.56; 360.45
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the crust's butter, shallot, zest, thyme and cayenne count at
+      // the crumbs' share (this test's compute): was 529.00.
+      expect(of(_nutCrusted), ('complete', '471.53', 13)); // 575.56; 360.45
       // RE-PIN (M70 batch, v69, pE Q6): 235.22 (was 235.25) — its minced
       // basil on SR's chopped 2.65 g (replay 235.29 → 235.26).
       // RE-PIN (M80 batch, v80, M80-2): 298.93 (was 235.22; the v80 replay
@@ -2529,7 +2539,11 @@ void main() {
       // 288.46.
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
       // test's compute): was 294.42.
-      expect(of(_lighter), ('complete', '295.00', 12)); // 298.97; 232.29
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the panko's oil |1 and the flour's garlic powder |4 at their
+      // stations' shares (14.00 → 9.08 g, 4.66 → 2.03 g; measured): was
+      // 295.00.
+      expect(of(_lighter), ('complete', '286.17', 12)); // 298.97; 232.29
       // RE-PIN (M70 batch, v69, pE Q6): 486.48 (was 486.52) — its chopped
       // basil tablespoons on SR's 2.65 g (replay 486.50 → 486.46).
       // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 486.48.

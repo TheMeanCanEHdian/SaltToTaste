@@ -1342,6 +1342,10 @@ const List<_Row> _unmoved = [
     '0.00',
     'no amount on the line — counted as 0 g',
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 305.00 g,
+  // 131.15 kcal, `portion`).
   (
     '0149-easier-fried-chicken.yaml',
     null,
@@ -1350,11 +1354,11 @@ const List<_Row> _unmoved = [
     2705393,
     'Buttermilk',
     '0.990000',
-    '305.00',
+    '254.36',
     'auto',
     null,
-    '131.15',
-    '1 1/4 cup · USDA portion',
+    '109.37',
+    "discarded in cooking — only the part the recipe keeps and the coat on the food counted · approximation (coat: 3.18 g carbohydrate per 100 g of the raw chicken — USDA FNDDS 2705980 recipe: 10 g breading per 125.77 g raw chicken breast; the dredge's excess not counted)",
   ),
   // RE-PIN (v141 batch, 2026-12-11, lane S, the owner's ruling 4 "Brine:
   // count none"): back to 6746107's pin, the 0 g `confirmed` seasoning rule
@@ -1394,6 +1398,10 @@ const List<_Row> _unmoved = [
     '0.04',
     'dash ≈ 1/16 tsp (USDA tbsp portion)',
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 6.95 g,
+  // 17.44 kcal, `density`).
   (
     '0149-easier-fried-chicken.yaml',
     null,
@@ -1402,12 +1410,16 @@ const List<_Row> _unmoved = [
     170931,
     'Spices, pepper, black',
     '1.000000',
-    '6.95',
+    '3.11',
     'auto',
     null,
-    '17.44',
-    '3 teaspoon ≈ 15 mL',
+    '7.81',
+    "discarded in cooking — only the part the recipe keeps and the coat on the food counted · approximation (coat: 3.18 g carbohydrate per 100 g of the raw chicken — USDA FNDDS 2705980 recipe: 10 g breading per 125.77 g raw chicken breast; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 3.11 g,
+  // 10.28 kcal, `density`).
   (
     '0149-easier-fried-chicken.yaml',
     null,
@@ -1416,12 +1428,16 @@ const List<_Row> _unmoved = [
     171325,
     'Spices, garlic powder',
     '0.933333',
-    '3.11',
+    '1.18',
     'auto',
     null,
-    '10.28',
-    '1 teaspoon ≈ 5 mL',
+    '3.91',
+    "discarded in cooking — only the part the recipe keeps and the coat on the food counted · approximation (coat: 3.18 g carbohydrate per 100 g of the raw chicken — USDA FNDDS 2705980 recipe: 10 g breading per 125.77 g raw chicken breast; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 2.32 g,
+  // 6.53 kcal, `density`).
   (
     '0149-easier-fried-chicken.yaml',
     null,
@@ -1430,12 +1446,16 @@ const List<_Row> _unmoved = [
     171329,
     'Spices, paprika',
     '0.900000',
-    '2.32',
+    '0.88',
     'auto',
     null,
-    '6.53',
-    '1 teaspoon ≈ 5 mL',
+    '2.48',
+    "discarded in cooking — only the part the recipe keeps and the coat on the food counted · approximation (coat: 3.18 g carbohydrate per 100 g of the raw chicken — USDA FNDDS 2705980 recipe: 10 g breading per 125.77 g raw chicken breast; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 0.45 g,
+  // 1.43 kcal, `portion`).
   (
     '0149-easier-fried-chicken.yaml',
     null,
@@ -1444,11 +1464,11 @@ const List<_Row> _unmoved = [
     170932,
     'Spices, pepper, red or cayenne',
     '1.000000',
-    '0.45',
+    '0.17',
     'auto',
     null,
-    '1.43',
-    '1/4 teaspoon · USDA portion',
+    '0.54',
+    "discarded in cooking — only the part the recipe keeps and the coat on the food counted · approximation (coat: 3.18 g carbohydrate per 100 g of the raw chicken — USDA FNDDS 2705980 recipe: 10 g breading per 125.77 g raw chicken breast; the dredge's excess not counted)",
   ),
   (
     '0149-easier-fried-chicken.yaml',
@@ -1481,6 +1501,10 @@ const List<_Row> _unmoved = [
     '172.41',
     "discarded in cooking — only the coat on the food counted · approximation (coat: 3.18 g carbohydrate per 100 g of the raw chicken — USDA FNDDS 2705980 recipe: 10 g breading per 125.77 g raw chicken breast; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 9.07 g,
+  // 4.63 kcal, `density`).
   (
     '0149-easier-fried-chicken.yaml',
     null,
@@ -1489,11 +1513,11 @@ const List<_Row> _unmoved = [
     172804,
     'Leavening agents, baking powder, double-acting, straight phosphate',
     '0.850000',
-    '9.07',
+    '1.54',
     'auto',
     null,
-    '4.63',
-    '2 teaspoon ≈ 10 mL',
+    '0.79',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 3.18 g carbohydrate per 100 g of the raw chicken — USDA FNDDS 2705980 recipe: 10 g breading per 125.77 g raw chicken breast; the dredge's excess not counted)",
   ),
   (
     '0149-easier-fried-chicken.yaml',
@@ -2243,6 +2267,10 @@ const List<_Row> _unmoved = [
     '175.40',
     "discarded in cooking — only the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 28.36 g,
+  // 203.35 kcal, `density`).
   (
     '0254-crunchy-oven-fried-fish.yaml',
     null,
@@ -2251,11 +2279,11 @@ const List<_Row> _unmoved = [
     173430,
     'Butter, without salt',
     '1.000000',
-    '28.36',
+    '10.31',
     'auto',
     null,
-    '203.35',
-    '2 tablespoon ≈ 30 mL',
+    '73.92',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge's excess not counted)",
   ),
   // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
   // share"): step 1's ¼ teaspoon is pulsed into the bread crumbs (the crumbs' share) — no longer lost, it counts at that share under the coat's
@@ -2274,6 +2302,10 @@ const List<_Row> _unmoved = [
     '0.00',
     "discarded in cooking — only the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 7.50 g,
+  // 2.70 kcal, `portion`).
   (
     '0254-crunchy-oven-fried-fish.yaml',
     null,
@@ -2282,12 +2314,16 @@ const List<_Row> _unmoved = [
     2709796,
     'Parsley, raw',
     '0.910000',
-    '7.50',
+    '2.73',
     'auto',
     null,
-    '2.70',
-    '2 tablespoon · USDA portion',
+    '0.98',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 10.00 g,
+  // 7.20 kcal, `portion`).
   (
     '0254-crunchy-oven-fried-fish.yaml',
     null,
@@ -2296,11 +2332,11 @@ const List<_Row> _unmoved = [
     170499,
     'Shallots, raw',
     '0.920000',
-    '10.00',
+    '3.63',
     'auto',
     null,
-    '7.20',
-    '1 tablespoon · USDA portion',
+    '2.61',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge's excess not counted)",
   ),
   // RE-PIN (M82 batch, v84, C1+C5a): was 53.82 g, 196.98 kcal (the v84 replay's row).
   (
@@ -2523,6 +2559,10 @@ const List<_Row> _unmoved = [
     '1.55',
     "discarded in cooking — only the coat on the food counted · approximation (coat: 15.38 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706244 recipe: 25 g breading (USDA 99995000, 40.1 % carbohydrate) per 65 g raw cod, matched by its carbohydrate; the batter's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 0.29 g,
+  // 0.73 kcal, `density`).
   (
     '0255-fish-and-chips.yaml',
     null,
@@ -2531,11 +2571,11 @@ const List<_Row> _unmoved = [
     170931,
     'Spices, pepper, black',
     '1.000000',
-    '0.29',
+    '0.14',
     'auto',
     null,
-    '0.73',
-    '1/8 teaspoon ≈ 1 mL',
+    '0.35',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 15.38 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706244 recipe: 25 g breading (USDA 99995000, 40.1 % carbohydrate) per 65 g raw cod, matched by its carbohydrate; the batter's excess not counted)",
   ),
   // RE-PIN (since v143, 2026-12-15, lane X, the owner's ruling "The flour's
   // share"): step 2's 2 teaspoons are the flour station's, in the batter
@@ -3348,6 +3388,10 @@ const List<_Row> _unmoved = [
     '0.00',
     "discarded in cooking — only the coat on the food counted · approximation (coat: 8.79 g carbohydrate per 100 g of the raw beef — USDA FNDDS 2705842 recipe: 20 g breading per 90.99 g raw beef steak; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 0.23 g,
+  // 0.72 kcal, `portion`).
   (
     '0304-chicken-fried-steaks.yaml',
     null,
@@ -3356,11 +3400,11 @@ const List<_Row> _unmoved = [
     170932,
     'Spices, pepper, red or cayenne',
     '1.000000',
-    '0.23',
+    '0.05',
     'auto',
     null,
-    '0.72',
-    '1/8 teaspoon · USDA portion',
+    '0.16',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 8.79 g carbohydrate per 100 g of the raw beef — USDA FNDDS 2705842 recipe: 20 g breading per 90.99 g raw beef steak; the dredge's excess not counted)",
   ),
   (
     '0304-chicken-fried-steaks.yaml',
@@ -7225,6 +7269,10 @@ const List<_Row> _unmoved = [
     '84.62',
     'discarded in cooking — only the coat on the food counted · approximation (coat: 3.94 g carbohydrate per 100 g of the raw squid — derived from USDA SR Legacy 171982 "Mollusks, squid, mixed species, cooked, fried"; the dredge\'s excess not counted)',
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 13.60 g,
+  // 6.94 kcal, `density`).
   (
     '1084-rhode-islandstyle-fried-calamari.yaml',
     null,
@@ -7233,12 +7281,16 @@ const List<_Row> _unmoved = [
     172804,
     'Leavening agents, baking powder, double-acting, straight phosphate',
     '0.850000',
-    '13.60',
+    '1.48',
     'auto',
     null,
-    '6.94',
-    '1 tablespoon ≈ 15 mL',
+    '0.75',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 3.94 g carbohydrate per 100 g of the raw squid — derived from USDA SR Legacy 171982 \"Mollusks, squid, mixed species, cooked, fried\"; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+  // share"): mixed into the coat's flour or crumbs before coating, it
+  // counts at that station's share under the coat's note (was 1.15 g,
+  // 2.89 kcal, `portion`).
   (
     '1084-rhode-islandstyle-fried-calamari.yaml',
     null,
@@ -7247,11 +7299,11 @@ const List<_Row> _unmoved = [
     170931,
     'Spices, pepper, black',
     '1.000000',
-    '1.15',
+    '0.13',
     'auto',
     null,
-    '2.89',
-    '1/2 teaspoon · USDA portion',
+    '0.33',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 3.94 g carbohydrate per 100 g of the raw squid — derived from USDA SR Legacy 171982 \"Mollusks, squid, mixed species, cooked, fried\"; the dredge's excess not counted)",
   ),
   (
     '1084-rhode-islandstyle-fried-calamari.yaml',

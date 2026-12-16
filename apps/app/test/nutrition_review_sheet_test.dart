@@ -363,6 +363,42 @@ void main() {
     return cubit;
   }
 
+  testWidgets("v144: the header's compute date is the viewer's local day", (
+    tester,
+  ) async {
+    // Half an hour after and half an hour before midnight UTC: in every zone
+    // but UTC's own, one of the two is another day than the wire's.
+    for (final wire in const [
+      '2026-12-12T00:30:00.000000Z',
+      '2026-12-12T23:30:00.000000Z',
+    ]) {
+      final local = DateTime.parse(wire).toLocal();
+      String two(int v) => v.toString().padLeft(2, '0');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await open(
+        tester,
+        seeded: _SeededCubit(
+          _state().copyWith(
+            nutrition: RecipeNutrition.fromJson({
+              'status': 'partial',
+              'serving_basis': 8,
+              'matched_count': 3,
+              'total_count': 5,
+              'computed_at': wire,
+            }),
+          ),
+        ),
+      );
+      expect(
+        find.textContaining(
+          'computed ${local.year}-${two(local.month)}-${two(local.day)}',
+        ),
+        findsOneWidget,
+        reason: wire,
+      );
+    }
+  });
+
   testWidgets('list groups lines by their real bucket', (tester) async {
     await open(tester);
     expect(find.text('Ingredient matches'), findsOneWidget);

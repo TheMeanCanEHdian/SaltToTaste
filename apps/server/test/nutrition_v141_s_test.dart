@@ -149,7 +149,12 @@ void main() {
         final (db, _, r) = await d.computed(_fried);
         const engine = '173468|1.02|discarded|null';
         expect(_row(db, r, 1), 'auto|$engine');
-        expect(_sodium(db, r), 544.18);
+        // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+        // share"): the buttermilk, black pepper, garlic powder, paprika,
+        // cayenne and baking powder mixed into the flour count at its share
+        // .1699 — the buttermilk's ¼ cup mixed in (its sodium among them), the
+        // rest of it the soak's (this test's compute): was 544.18.
+        expect(_sodium(db, r), 383.22);
         final raw = nutritionLines(r)[1].raw;
         await applyMatchOverride(db, _fx, r, 1, {
           'raw': raw,
@@ -169,13 +174,16 @@ void main() {
         for (final at in ['confirmed', 'recomputed']) {
           if (at == 'recomputed') await matchAndCompute(picked, _fx, p);
           expect(_row(picked, p, 1), 'confirmed|$engine', reason: at);
-          expect(_sodium(picked, p), 544.18, reason: at);
+          expect(_sodium(picked, p), 383.22, reason: at);
         }
         final (typed, _, _) = await d.computed(_fried);
         final t = _typed();
         await d.editAndCompute(typed, _fx, t);
         expect(_row(typed, t, 1), 'auto|173468|0.0|discarded|null');
-        expect(_sodium(typed, t), 445.35);
+        // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+        // share"): the flour's add-ins at its share, as on the untyped
+        // recipe (544.18 → 383.22; measured): was 445.35.
+        expect(_sodium(typed, t), 284.39);
       });
 
       test('NEIGHBOURS: a marinade keeps its salt — the shrimp (tossed WITH '

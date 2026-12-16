@@ -6131,7 +6131,10 @@ void main() {
           // 288.46.
           // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951
           // (this test's compute): was 294.42.
-          '295.00',
+          // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+          // share"): the olive oil and garlic powder count at the crumbs' and
+          // the flour's shares (this test's compute): was 295.00.
+          '286.17',
         ), // replay complete 235.29 → complete 235.26
         (
           // RE-PIN (M82 batch, v84): was 246.13 (the replay 246.13 → 252.03).

@@ -664,14 +664,20 @@ const _totals = [
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken, 2685580 tomato): was 288.46.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 294.42.
-  (_lighter, 'complete', '295.00'),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the olive oil and garlic powder count at the crumbs' and the flour's shares
+  // (this test's compute): was 295.00.
+  (_lighter, 'complete', '286.17'),
   // 540.19 → 667.12.
   // RE-PIN (M82 batch, v84): was 667.05 (the replay 667.12 → 668.42).
   // RE-PIN (M88 batch, v88): was 668.35 (the replay 668.42 → 672.70).
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 672.63.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 685.38.
-  (_kiev, 'complete', '686.56'),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the oil the crumbs toast in |9 at the crumbs' share .8128 (28.00 → 22.76
+  // g; measured): was 686.56.
+  (_kiev, 'complete', '674.77'),
   // 544.51 → 638.71.
   // RE-PIN (M82 batch, v84): was 638.65 (the replay 638.71 → 639.11).
   // RE-PIN (M88 batch, v88): was 639.06 (the replay 639.11 → 641.38).
@@ -685,7 +691,10 @@ const _totals = [
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 515.98.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 527.89.
-  (_nut, 'complete', '529.00'),
+  // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+  // the butter, shallot, zest, thyme and cayenne cooked into the crumbs at
+  // their share .4675 (measured): was 529.00.
+  (_nut, 'complete', '471.53'),
 ];
 
 /// STATED synthesized (M80-1): 0315 whose S3 FRIES the rings — its "Bake,
@@ -1146,10 +1155,11 @@ void main() {
     });
 
     test('CC11 — the crust flags are read off the parts the budget shares, '
-        "never the line list: a person's typed grams on lighter|0's panko "
-        '(the real PUT) leave no crumb part — the flour and Parmesan read '
-        "C2's 3.18; typed on nut-crusted|2's almonds, the crumbs stay (12.12) "
-        'and no nut stands in', () async {
+        "never the line list: (since v144, 2026-12-16: a person's typed "
+        "grams keep the line a part — lighter|0's panko typed keeps the "
+        'crumbs and FNDDS 2706442, its Parmesan at the typed share; '
+        "nut-crusted|2's almonds typed, the panko at their share, the flour "
+        "on the record's note)", () async {
       final lighter = await variant(loadCorpusRecipe(_lighter), 'typed');
       await applyMatchOverride(db, provider, lighter, 0, {
         'raw': nutritionLines(lighter)[0].raw,
@@ -1159,25 +1169,31 @@ void main() {
         (rowIn(lighter.id, 0).grams, rowIn(lighter.id, 0).gramSource),
         (60.0, 'override'),
       );
-      for (final position in [2, 3]) {
-        final basis = basisOf(lighter, position)!;
-        expect(
-          basis,
-          contains(
-            'coat: 3.18 g carbohydrate per 100 g of the raw chicken '
-            'breast — USDA FNDDS 2705980',
-          ),
-          reason: '|$position',
-        );
-      }
+      // RE-PIN (since v144, 2026-12-16, lane B — the owner's ruling "Follow
+      // my grams"): a typed crumb line keeps its place in the budget, so the
+      // crumb part stays and the record with it (FNDDS 2706442; was: no
+      // crumb part, C2's 3.18 of 2705980 on both rows). The flour |3 keeps
+      // the record's note; the Parmesan |2, of the panko's station, takes
+      // the person's share and reads the coat's wording alone.
+      expect(basisOf(lighter, 3), _crumb());
+      expect(
+        basisOf(lighter, 2),
+        'discarded in cooking — only the coat on the food counted',
+      );
       final nut = await variant(loadCorpusRecipe(_nut), 'typed');
       await applyMatchOverride(db, provider, nut, 2, {
         'raw': nutritionLines(nut)[2].raw,
         'grams': 80,
       });
-      for (final position in [5, 9]) {
-        expect(basisOf(nut, position), _crumb(), reason: '|$position');
-      }
+      // RE-PIN (since v144, lane B): the panko |5 shares the typed almonds'
+      // station — the coat's wording alone (was `_crumb()`); the flour |9
+      // keeps the record's note, the almonds still a part, so the nut
+      // stands in as on the engine's rows (was `_crumb()`).
+      expect(
+        basisOf(nut, 5),
+        'discarded in cooking — only the coat on the food counted',
+      );
+      expect(basisOf(nut, 9), _crumb(nut: true));
     });
 
     test('the onion arm is C2 only — STATED synthesized: the fried copy '

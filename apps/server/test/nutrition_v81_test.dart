@@ -3166,7 +3166,11 @@ const List<String> _onionFamilies = [
 const Map<String, Map<String, int?>> _onionCounts = {
   'compute': {
     'memo:coatLineSentences': 1,
-    'memo:named': 12,
+    // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+    // share"): memo:named 12 → 15 — the add-in reader's namings
+    // (`_addInNamedAt`: each line's group words through `_naming`), once
+    // per word and index (measured).
+    'memo:named': 15,
     'memo:reservedUse': 1,
     'memo:fryVerbAt': 1,
     'memo:bundles': 1,
@@ -3176,7 +3180,9 @@ const Map<String, Map<String, int?>> _onionCounts = {
   },
   'GET': {
     'memo:coatLineSentences': 1,
-    'memo:named': 9,
+    // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+    // share"): memo:named 9 → 15, as the compute's (measured).
+    'memo:named': 15,
     'memo:reservedUse': 1,
     'memo:fryVerbAt': 1,
     'memo:bundles': 1,
@@ -3186,7 +3192,12 @@ const Map<String, Map<String, int?>> _onionCounts = {
   },
   'recompute': {
     'memo:coatLineSentences': 1,
-    'memo:named': 9,
+    // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+    // share"): memo:named 9 → 15, memo:bundles null → 1,
+    // memo:setAsideLine 3 → 4, memo:foodNaming 1 → 2 — the add-in gate's
+    // coated-food test (`_stationAddInRow` → `_coatedFoodRow`) on the
+    // recompute's rows: the compute's and the GET's counts (measured).
+    'memo:named': 15,
     // RE-PIN (M97 batch, v100): reservedUse / fryVerbAt / oilOwners null →
     // 1 each — the recompute's plan builds memo:browningFat, whose NEW
     // shallow-fry scan (before the skim's return) reads R0's `_mediumAt`
@@ -3196,9 +3207,9 @@ const Map<String, Map<String, int?>> _onionCounts = {
     // memo returned before any medium read.
     'memo:reservedUse': 1,
     'memo:fryVerbAt': 1,
-    'memo:bundles': null,
+    'memo:bundles': 1,
     'memo:oilOwners': 1,
-    'memo:setAsideLine': 3,
-    'memo:foodNaming': 1,
+    'memo:setAsideLine': 4,
+    'memo:foodNaming': 2,
   },
 };

@@ -153,6 +153,10 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
       // v71 closer 1 (verify1 D2): whether any line could be a coat — the
       // D-E1 gate's first test.
       'memo:mayHoldCoat',
+      // v144 (2026-12-16, the owner's ruling "Same share"): the lines mixed
+      // into a coat station's flour or crumbs (`_stationAddInsOf`) — once
+      // per index, behind `memo:mayHoldCoat`.
+      'memo:stationAddIns',
       // v72 (M72 R-E3): the braised pairs' gate — a step sentence skimming
       // fat, a fat separator, a defatted liquid — once per index.
       'memo:defatsLiquid',
@@ -286,6 +290,11 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
     // salt line's coat-station prints (`_stationPrintsOf`), once per line
     // and index.
     'memo:stationPrints': lines,
+    // v144 (2026-12-16, the owner's ruling "Same share"): the sentences
+    // naming a line (`_addInNamedAt`) and an add-in's station prints
+    // (`_addInPrintsOf`), once per line and index.
+    'memo:addInNamed': lines,
+    'memo:addInPrints': lines,
     // v92 (M89): the counted repeats `_repeatsOf` finds — each sentence of a
     // step holding a print read once per index (`memo:stepAmounts`).
     'repeats': sentences,

@@ -589,7 +589,9 @@ void plans() {
     // coat |0 96.71 → 102.13 g (353.96 → 365.63 kcal) and the gravy's |12
     // 26.58 g × (3.58 − 3.66) (−2.13): +9.54 (the v115 replay's rows): was
     // 2872.1.
-    expect(await steaksWith((t) => t), ('850.485', '2881.6'));
+    // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+    // the flour's cayenne |2 counts at the flour's share .2402: was 2881.6.
+    expect(await steaksWith((t) => t), ('850.485', '2881.0'));
   });
 
   test("F4 (the fleet's, STATED): one more dip sentence appended to S2 — "
@@ -607,7 +609,10 @@ void plans() {
       // RE-PIN (M100 batch, v113, W9a): |7 on raw top round 2646173 (its
       // cached hit's 146 kcal here; was the cooked 2705826, 187): was 3220.7.
       // RE-PIN (M102 batch, v115): as F4's baseline — was 2872.1.
-      ('850.485', '2881.6'),
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the flour's cayenne |2 counts at the flour's share .2402: was
+      // 2881.6.
+      ('850.485', '2881.0'),
     );
   });
 
@@ -626,7 +631,10 @@ void plans() {
       // RE-PIN (M100 batch, v113, W9a): |7 on raw top round 2646173 (its
       // cached hit's 146 kcal here; was the cooked 2705826, 187): was 3220.7.
       // RE-PIN (M102 batch, v115): as F4's baseline — was 2872.1.
-      ('850.485', '2881.6'),
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the flour's cayenne |2 counts at the flour's share .2402: was
+      // 2881.6.
+      ('850.485', '2881.0'),
     );
   });
 
@@ -648,7 +656,10 @@ void plans() {
       // RE-PIN (M100 batch, v113, W9a): |7 on raw top round 2646173 (its
       // cached hit's 146 kcal here; was the cooked 2705826, 187): was 3220.7.
       // RE-PIN (M102 batch, v115): as F4's baseline — was 2872.1.
-      ('850.485', '2881.6'),
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the flour's cayenne |2 counts at the flour's share .2402: was
+      // 2881.6.
+      ('850.485', '2881.0'),
     );
   });
 
@@ -667,7 +678,10 @@ void plans() {
       // RE-PIN (M100 batch, v113, W9a): |7 on raw top round 2646173 (its
       // cached hit's 146 kcal here; was the cooked 2705826, 187): was 3220.7.
       // RE-PIN (M102 batch, v115): as F4's baseline — was 2872.1.
-      ('850.485', '2881.6'),
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the flour's cayenne |2 counts at the flour's share .2402: was
+      // 2881.6.
+      ('850.485', '2881.0'),
     );
   });
 
@@ -1311,7 +1325,10 @@ void persons() {
       // does not weigh ([_m52Plan]'s `heldCoats`, `_coatingAt`) never asks
       // its line: no mixing sentence is tested (was 2, 1 and 2).
       'mixTests': null,
-      'memo:mayHoldCoat': null,
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the plan's add-in arm asks `_stationAddInsOf`, behind the
+      // once-per-index `_mayHoldCoat` gate (measured; was null).
+      'memo:mayHoldCoat': 1,
       'memo:mixes': null,
     });
     await _put(db, fdc, r.id, 0, {'skipped': true});
@@ -1363,7 +1380,11 @@ void persons() {
       // RE-PIN (M86 batch, v90, 958: 2684444 cod): was 1408.3556.
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
       // test's compute): was 1433.8701.
-      '1432.0633',
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the butter |1, parsley |3 and shallot |4 pulsed into the bread
+      // re-derive at the crumbs' share on the un-skip (measured): was
+      // 1432.0633.
+      '1296.3334',
     ),
     (
       '0149-easier-fried-chicken.yaml',
@@ -1379,18 +1400,26 @@ void persons() {
       // rest; the un-skip re-derives its 1.02 g (was [0, 3, 4, 5, 6, 8, 9,
       // 10]).
       [0, 1, 3, 4, 5, 6, 8, 9, 10],
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the buttermilk, spices and baking powder mixed
+      // into the flour count at its share .1699, re-derived on the un-skip
+      // as the compute derives them (were 305.00 `portion`, 6.95, 3.11, 2.32
+      // `density`, 0.45 `portion`, 9.07 `density`).
       [
-        '0 confirmed|2705393|305.00|portion|null',
+        '0 confirmed|2705393|254.36|discarded|null',
         '1 confirmed|173468|1.02|discarded|null',
-        '3 confirmed|170931|6.95|density|null',
-        '4 confirmed|171325|3.11|density|null',
-        '5 confirmed|171329|2.32|density|null',
-        '6 confirmed|170932|0.45|portion|null',
-        '9 confirmed|172804|9.07|density|null',
+        '3 confirmed|170931|3.11|discarded|null',
+        '4 confirmed|171325|1.18|discarded|null',
+        '5 confirmed|171329|0.88|discarded|null',
+        '6 confirmed|170932|0.17|discarded|null',
+        '9 confirmed|172804|1.54|discarded|null',
       ],
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
       // test's compute): was 2721.7335.
-      '2727.2503',
+      // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+      // share"): the parts above at the flour's share on the un-skip
+      // (measured): was 2727.2503.
+      '2680.6833',
     ),
   ]) {
     test(
@@ -3077,15 +3106,24 @@ void costShapes() {
         'PUT': {
           'indexes': 1,
           'plans': 2,
-          'knownFoodReads': 800,
-          'mixTests': 30775,
-          'memo:mixes': 30775,
+          // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+          // share"): + 6 record reads — the add-in arm weighs the flour
+          // station's add-ins (|0 |3 |4 |5 |6 |9) on the PUT (measured; was
+          // 800).
+          'knownFoodReads': 806,
+          // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+          // share"): one mixing test fewer on the PUT (measured; was 30775).
+          'mixTests': 30774,
+          'memo:mixes': 30774,
           'memo:coatMixes': 1,
         },
         'recompute': {
           'indexes': 1,
           'plans': 1,
-          'knownFoodReads': 402,
+          // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
+          // share"): + 6, the add-in arm's reads of the flour station's
+          // add-ins (measured; was 402).
+          'knownFoodReads': 408,
           'mixTests': null,
           'memo:mixes': null,
           'memo:coatMixes': null,

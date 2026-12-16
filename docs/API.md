@@ -5665,6 +5665,231 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v144 (2026-12-16; what is mixed into a breading counts at the
+breading's share, and that share follows the grams a person types — two of the
+owner's rulings of 2026-12-16, "Same share (Recommended)" and "Follow my grams
+(Recommended)" — built in two lanes, A and B, with one app line, C.
+matcherVersion 121 → 122: 31 stored rows and 12 labels move, and every label
+reads stale at the deploy; no new note, no migration, no USDA request, no
+salt_shared lib file, no contract golden, no new package; one app file; NOT
+deployed).** THE RULINGS are the owner's dialog answers of 2026-12-16. Asked
+how everything else mixed into a breading's flour or crumbs should count
+(butter, oil, baking powder, garlic powder, herbs; the flour, the crumbs and,
+since v143, the salt mixed into them count at the part that sticks): "They
+count at the share of the flour or crumbs they are mixed into, under the note
+the coat already shows." The other answer offered was "Leave them whole".
+Asked what should happen when a person types grams on a breaded recipe's flour
+or crumb line: "The share becomes your grams divided by the full amount on the
+line. In the example, 50 g of the 425 g of flour is 11.8%, so 11.8% of the
+flour's salt counts: about 684 mg a serving (my arithmetic). Salt whisked into
+an egg dip would follow typed egg grams the same way." The other answers
+offered were "Keep the app's share" and "Leave it at 0 g". The first question
+quoted the orchestrator's arithmetic for five recipes and said "Other breaded
+recipes may move too": seven more do (12 in all), and the largest fall in
+energy is on one of those (oven-fried-chicken). Asked about the matches
+panel's "computed" date: "Fix it with v144 (Recommended)". Everything else
+below is the orchestrator's, under the standing authorization of 2026-10-07.
+WHERE EACH RULE IS WRITTEN: the rule is written once, here; notes dated "since
+v144, 2026-12-16" stand beside the older sentences of this file the batch
+makes untrue (search for "since v144"). Figures below are the gate's replay.
+
+- **A — a station's add-ins count at its share.** AN ADD-IN (engine.dart
+  `_stationAddInsOf`, text only, once per recipe) is a line that has an
+  amount, is no coat line, no line of a batter left in the bowl and no egg or
+  buttermilk dip's line, has no medium of its own, and is named in a STATION
+  SENTENCE together with a coat line of its own ingredient group. A station
+  sentence comes before the first sentence that coats the food (`_saltCoat`,
+  `_dipExcess`), mixes (whisk, combine, stir, beat, mix or sift — or toss or
+  pulse), does not contain the word "egg" or "eggs", and names the coat line —
+  a line whose medium is `coating`, or a bowl batter's — by its own words or
+  by the station word: "flour" for a line whose head is flour; "crumb",
+  "crumbs", "panko", "bread" or "cornflakes" for any other coat line but a
+  starch's. Where that sentence names no vessel (bowl, dish, plate, sheet,
+  processor, bag) and its coat is no flour, what the step put in the pan
+  before it is in the crumbs too, back to the nearest sentence naming the pan,
+  unless one between wipes, discards or pours off
+  (nut-crusted-chicken-breasts-with-lemon-and-thyme's butter and shallot,
+  browned before the panko and almonds join them). A line that a coating
+  sentence names is never one. THE SHARE (`_m52Plan`'s add-in arm, after the
+  station salt's): the one the coat block gave the first of the add-in's coat
+  lines that shares the budget — the flour lines' share for a flour, the other
+  parts' for any other, the two shares of "Matcher v143". THE PART: what the
+  station sentences print of the line, where they print an amount, at most the
+  line's grams; else the line less what its other sentences print ("a pinch of
+  cayenne" in easier-fried-chicken's marinade leaves the rest to its flour);
+  else the whole line. That part counts × the share, the rest in full. THE
+  ROW: the engine's own rows only (no typed grams, no hold but `coating`, no
+  auto match below the confidence gate), never the coated food itself
+  (crispy-salt-and-pepper-shrimp|0), `discarded`, under the coat's existing
+  wording and the coat's own flag: "discarded in cooking — only the coat on
+  the food counted · …", or "… only the part the recipe keeps and the coat on
+  the food counted · …" where a part counts in full. WHERE THERE IS NO SHARE:
+  a coat with no budget (maple-glazed-pork-tenderloin, held) leaves its
+  add-ins as they were, and so would a coat counted outside the budget (a
+  pressed crust; no library recipe has an add-in at one); where a person
+  skipped the station's only coat line its add-ins' station part counts 0 g,
+  and where another coat line of the station is left in the budget that line's
+  share carries them.
+  nut-crusted-chicken-breasts-with-lemon-and-thyme |3 56.72 → 26.52, |4 30.00
+  → 14.02, |6 4.00 → 1.87, |7 0.80 → 0.37, |8 0.23 → 0.11; chicken-kiev |9
+  28.00 → 22.76; easier-fried-chicken |0 305.00 → 254.36, |3 6.95 → 3.11, |4
+  3.11 → 1.18, |5 2.32 → 0.88, |6 0.45 → 0.17, |9 9.07 → 1.54;
+  oven-fried-chicken |7 56.00 → 16.95; crunchy-baked-pork-chops |3 28.00 →
+  12.71, |4 10.00 → 4.54, |5 8.45 → 3.84, |7 7.09 → 3.22, |8 7.50 → 3.40, |9
+  0.40 → 0.18; crunchy-oven-fried-fish |1 28.36 → 10.31, |3 7.50 → 2.73, |4
+  10.00 → 3.63; fish-and-chips |6 0.29 → 0.14; chicken-fried-steaks |2 0.23 →
+  0.05; lighter-chicken-parmesan |1 14.00 → 9.08, |4 4.66 → 2.03;
+  orange-flavored-chicken |14 2.29 → 0.92, |15 0.45 → 0.18;
+  crispy-fish-sandwiches-with-tartar-sauce |8 3.01 → 2.31;
+  rhode-islandstyle-fried-calamari |3 13.60 → 1.48, |4 1.15 → 0.13 (grams).
+- **B — a mixture's share follows the grams a person types on its flour,
+  crumbs or eggs.** Grams typed on a coat, batter or dip line (an `override`
+  row on a record, above 0 g, not skipped) no longer take it out of the coat
+  plan (`_m52Plan`, `typed`): the coat's record, its budget, the dip's and
+  every other share stay what they are with the engine's row there. Its own
+  row stays as typed. A MIXTURE (`stationOf`) is the egg or buttermilk dip; a
+  batter left in the bowl, every line of it; the other flour lines; or the
+  other crumb parts. A line is a flour by its own words (its head noun,
+  `isFlour`), whatever record a person picks for it: USDA names other flours
+  otherwise, e.g. "Wheat flours, bread, unenriched" and "Wheat flour, white,
+  cake, enriched", and read by the record's name, as before v144, such a pick
+  left the flour's salt at 0 g (chicken-fried-steaks|0 picked to the bread
+  flour: 455.48 mg of sodium a serving on the v143 tree, 942.53 now) and filed
+  the flour with the crumbs. Where a person typed grams on a BASE line of it
+  (`base`: an egg or buttermilk line of a dip; a flour, starch, crumb or panko
+  line of a batter; any coat line of a flour or crumb station but a cheese),
+  every other line of that mixture that counts at its share — the coat lines,
+  the salt printed in it, its add-ins — counts at the typed grams ÷ the line's
+  full grams, never above 1; with several typed base lines, their sum over the
+  sum of their full grams. Every other mixture keeps the engine's figures.
+  Grams typed on any other line of a mixture (a batter's cayenne or beer, a
+  dip's mustard, the crumbs' Parmesan, the salt) are that line's alone and
+  move nothing else. THE NOTE: a row counted at a typed share reads the coat's
+  or the dip's existing wording with no record figure after it ("discarded in
+  cooking — only the coat on the food counted"), because the share is the
+  person's; a flag of the line's own stays (a Dijon mustard's "FDC holds no
+  Dijon mustard"). THE FRYING OIL: a coat whose grams a person typed is still
+  a coat on the fried food, so the oil keeps its record and its note. A
+  Confirm, and a pick with no grams, are as before: picking the same food back
+  gives every row the engine's figure. Two row lists that differ only in typed
+  grams never share a cached plan (`_m52RowKey`). Measured on copies of the
+  gate's replay through the shipped PUT (grams; the label's sodium, mg a
+  serving):
+  chicken-fried-steaks|0 typed 50 g: |1 7.22 → 3.54, |2 0.05 → 0.03 (922.29 →
+  684.22); lighter-chicken-parmesan|3 typed 20 g: |4 2.03 → 1.31, |5 7.87 →
+  5.09 (879.71 → 699.98); oven-fried-chicken|8 typed 60 g: |7 16.95 → 23.70
+  (830.85 → 856.41); nut-crusted-chicken-breasts-with-lemon-and-thyme|5 typed
+  10 g: |1 2.20 → 1.75, |2 66.85 → 24.18, |3 26.52 → 9.59, |4 14.02 → 5.07, |6
+  1.87 → 0.68, |7 0.37 → 0.14, |8 0.11 → 0.04 (449.90 → 373.13);
+  easier-fried-chicken|8 typed 60 g: |0 254.36 → 256.91, |1 1.02 → 1.27, |3
+  3.11 → 3.30, |4 1.18 → 1.27, |5 0.88 → 0.95, |6 0.17 → 0.18, |9 1.54 → 1.92
+  (383.22 → 415.68); fish-and-chips|2 typed 60 g: |3 26.76 → 16.00, |4 0.42 →
+  0.25, |5 0.55 → 0.33, |6 0.14 → 0.08, |7 5.68 → 3.39, |8 2.14 → 1.28, |10
+  160.58 → 96.00 (1,111.74 → 871.54); crunchy-oven-fried-fish|0 typed 40 g: |1
+  10.31 → 6.25, |2 0.55 → 0.33, |3 2.73 → 1.65, |4 3.63 → 2.20 (667.66 →
+  614.26); chicken-katsu-crispy-pan-fried-chicken-cutlets|1 typed 30 g: |2
+  3.21 → 1.80 (574.35 → 430.20).
+  ONE READING IS THE ORCHESTRATOR'S: the ruling speaks of the line typed on;
+  that the mixture's other coat lines follow it too (nut-crusted's almonds
+  beside typed panko, fish-and-chips' cornstarch beside typed flour), and that
+  no other line of a mixture sets its share, is how "what is mixed into it"
+  was read.
+- **C — the matches panel's "computed" date is the viewer's local day**
+  (apps/app review_sheet.dart): the stamp is stored and sent in UTC, and a
+  label computed at 9:02 PM read as the next day's.
+- **WHAT MOVES** (the gate's cache-only replay of the whole library, both
+  orders, against the v143 reference set): 31 stored rows and 12 labels move.
+  Energy falls on 11 labels (the most on oven-fried-chicken, 87.86 kcal a
+  serving less) and stays on 1; sodium falls on 10 (the most on
+  rhode-islandstyle-fried-calamari, 239.28 mg a serving less) and stays on 2;
+  no label status moves and no figure of energy or sodium rises. Every other
+  stored row and label is equal, column by column; no section's label moves.
+  Digest 768122.76 | 1882100.9 | 1342 → 767867.40 | 1881855.9 | 1342 (Σ kcal a
+  serving | Σ total grams | labels). Lane B moves none of them: the library
+  holds no row with typed grams. By serving:
+  nut-crusted-chicken-breasts-with-lemon-and-thyme 529.40 → 471.93 kcal,
+  451.26 → 449.90 mg of sodium; chicken-kiev 686.99 → 675.20 kcal, sodium
+  unchanged; easier-fried-chicken 681.81 → 670.17 kcal, 544.18 → 383.22 mg of
+  sodium; oven-fried-chicken 527.93 → 440.07 kcal, sodium unchanged;
+  crunchy-baked-pork-chops 488.02 → 446.77 kcal, 339.51 → 327.21 mg of sodium;
+  crunchy-oven-fried-fish 357.98 → 324.05 kcal, 669.02 → 667.66 mg of sodium;
+  fish-and-chips 1,020.77 → 1,020.67 kcal, 1,111.75 → 1,111.74 mg of sodium;
+  chicken-fried-steaks 480.88 → 480.79 kcal, 922.30 → 922.29 mg of sodium;
+  lighter-chicken-parmesan 295.22 → 286.39 kcal, 879.99 → 879.71 mg of sodium;
+  orange-flavored-chicken 574.58 → 574.36 kcal, 1,269.54 → 1,175.68 mg of
+  sodium; crispy-fish-sandwiches-with-tartar-sauce energy unchanged, 1,400.26
+  → 1,332.76 mg of sodium; rhode-islandstyle-fried-calamari 194.58 → 192.40
+  kcal, 324.55 → 85.27 mg of sodium.
+- **THE GATE (2026-12-16).** THE LANES' VERIFIERS (wf_a2b550c7-e23; two
+  readers told to refute the whole patch): the figures reader replayed the
+  library on the bare v143 tree and on the patched one, matched all 31 rows to
+  the orchestrator's hand-worked figures within 0.01 g, worked every panel
+  number of three labels by hand and passed it with two low findings (the
+  sodium the owner had been told for easier-fried-chicken, about 396 mg,
+  against 383.22; a sentence of a lane's report); the paths reader ran the
+  person paths on the 31 rows, 27 typed cases, and 22 mutants, and failed the
+  patch on one finding — in oven-fried-chicken the salt mixed into the eggs
+  does not follow typed egg grams, because that egg mixture counts whole and
+  is no dip (below: stated, not built). THE ORCHESTRATOR'S OWN SWEEP typed
+  grams, at half and at twice what counts, on each of the 147 library lines
+  that read a coat or dip note (36 recipes) and compared every other row: it
+  found that grams typed on a spice, a liquid or a cheese rescaled its whole
+  mixture (fish-and-chips' cayenne moved the beer), that a batter's flour did
+  not follow its typed cornstarch, and that a typed coat changed the frying
+  oil's note — all three corrected in lane B before the gate, each with its
+  test; on the tree as committed all 238 other rows that move in the 294
+  trials read the bare wording of a typed share, every other row keeps the
+  engine's grams and note, and picking the same food back gives every row the
+  engine's figures (0 requests). THE ORCHESTRATOR'S GATE, on the tree as
+  committed: the cache-only replay of the whole library in both orders (no
+  USDA request; the reversed order equal to the forward one) moves exactly
+  these 31 rows and 12 labels against the v143 reference set, each row within
+  0.02 g of the orchestrator's arithmetic, and no section row, bucket or note;
+  the orchestrator's 10 own mutants — four on the first ruling (the part
+  counted whole; the other station's share; the coat's flag dropped; a line's
+  part outside the station taken with it), two on the second (no typed share;
+  the typed line out of the budget) and one per correction (the three above
+  and the flour line's, lane B) — are each killed by a value; a pick of the
+  row's own record, a Confirm, a compute, then after a skip (which takes the
+  line off the label) a pick back and a compute, on each of the 31 rows, store
+  and show the engine's row (0 divergent, 0 requests); the app's date test
+  fails with the old line put back. THE SUITES, with the corpus, run whole
+  after the last change of code or test (one code comment was reworded after
+  them): server 4,701 passed and 4 skipped, salt_shared 317 passed, app 778
+  passed (the local Flutter 3.50.1; CI pins 3.44.3). The corpus-free load of
+  the 51 changed or new server test files passes (308 passed, 1,094 skipped);
+  dart format would change one of the 56 changed Dart files (the app's review
+  sheet test, in a test older than this batch) and dart analyze reports no
+  error and no warning. THE TEXT CHECK: four readers told to refute the docs
+  and the orchestrator's three corrections (wf_c0e389c1-357) returned 15
+  findings. Two, the code reader's, were one fault of the code: a flour line
+  picked to a record not named "Flour,…" was filed with the crumbs, so grams
+  typed on it set the crumbs' share and the flour's salt counted 0 g —
+  corrected (`isFlour`, lane B above) with its test, and every check above run
+  again on the corrected tree. The other 13 were sentences, each corrected. A
+  second round (wf_ce8be8b9-caa, two readers) picked six flour records on each
+  of the library's 31 flour lines that are discarded in part or held with a
+  coat, typed half the grams and picked the first record back: no row of
+  another mixture moves, no salt or add-in falls to 0 g and the return gives
+  the engine's figures (yeasted-doughnuts|0 is a cut dough, no coat: its
+  frying oil moves, as on v143). Its six findings were sentences and one code
+  comment, corrected in the readers' words.
+- **STATED, NOT BUILT (each a line of docs/KNOWN-GAPS.md).** The egg mixtures
+  of four recipes count whole, because no step lets their excess drip off and
+  the egg dip of "matcher v61" (matcherVersion 60) asks for that word:
+  oven-fried-chicken, crunchy-oven-fried-fish, orange-flavored-chicken and
+  chicken-francese-2; grams typed on their eggs move nothing else.
+  parmesan-crusted-chicken-cutlets|3 "¼ cup grated Parmesan cheese plus 6
+  ounces, shredded" keeps counting its ¼ cup whole, with its pressed crust
+  (184.27 g; the share would give 176.01, the orchestrator's arithmetic): one
+  line is both the crust and the flour's add-in. A person's skip of a
+  breading's only flour or crumb line takes the salt printed in it to 0 g
+  ("counted as 0 g"), as since v143, and since v144 the station part of
+  everything else mixed into it too, which counted whole before; and a skipped
+  egg line leaves the dip's salt at 0 g under the dip's note. Between a save
+  and the next compute an add-in's note falls back as every coat row's does
+  ("Matcher v143").
+
 **Matcher v143 (2026-12-16; the salt printed in the flour or crumb station of
 a coat the plan holds — the owner's ruling of 2026-12-15, "The flour's share
 (Recommended)" — built in two lanes: S, the eight lines the owner saw figures
@@ -5681,7 +5906,8 @@ a copy of the library, then a skeptic told to refute it re-ran them.
 library, all on ten lines. THE RULING: the owner's dialog answer of
 2026-12-15, asked with the replayed figures of eight recipes and with the
 closest precedent stated (the garlic powder, baking powder, butter and spices
-mixed into the same flour or crumbs count in full) — "The flour's share
+mixed into the same flour or crumbs count in full; since v144, 2026-12-16,
+they count at the station's share — "Matcher v144", lane A) — "The flour's share
 (Recommended)": "The salt goes where its flour or crumbs go: it counts at the
 share of them that sticks, under the coat's existing note (no new note)." The
 other answers offered were "All of it" and "Leave as today". The owner also
@@ -5717,7 +5943,9 @@ after (the label's sodium, mg a serving, before → after)`.
   the plan weighs on its own record — no grams typed by a person, not held (or
   held `coating`), not an auto match below the confidence gate. Each
   coat-station print is weighed alone and counted × the share the coat block
-  gave ITS station's parts: the `Flour,` parts' share when the station word
+  gave ITS station's parts: the `Flour,` parts' share (since v144,
+  2026-12-16: the flour lines', whatever record a person picks for them —
+  "Matcher v144", lane B) when the station word
   (flour, crumb, crumbs, panko, bread, cornflakes) nearest before the amount
   in its sentence is "flour", the other parts' (the crumbs') share for any
   other word; with no station word before the amount, the first one from the
@@ -5725,7 +5953,10 @@ after (the label's sodium, mg a serving, before → after)`.
   earlier sentences, nearest sentence first (`_stationFlourOf`). The two
   shares are the coat's one f, or under FNDDS 2706442 the dredge's f_d and the
   crumbs' f_c ("Matcher v88"). A station whose group has no part in the plan —
-  for example a person skipped or typed its only flour or crumb line, or none
+  for example a person skipped or typed its only flour or crumb line (since
+  v144, 2026-12-16: skipped only — a typed line stays a part, and its
+  station's share becomes the typed grams over the line's full grams,
+  "Matcher v144", lane B), or none
   of its lines has a record — has no share, and neither has a coat with no
   budget: its print counts 0 g. The line's OTHER counted prints (what
   `stepAmountGrams` weighs, less the station's) count in full. THE DIP:
@@ -5811,7 +6042,11 @@ after (the label's sodium, mg a serving, before → after)`.
   grams), eggplant-parmesan|4 (below), and every other add-in of the ten
   stations, which counts as before: whole outside a bowl batter
   (fish-and-chips' cayenne, paprika and baking powder, lines of its bowl
-  batter, at the batter's share). NO NEW NOTE: both wordings were on stored
+  batter, at the batter's share) (since v144, 2026-12-16: an add-in the
+  steps mix into a held coat's flour or crumbs before the food is coated
+  counts its station part at that station's share, under the coat's note —
+  "Matcher v144", lane A; 31 rows of 12 recipes move, eight of the recipes
+  among these ten). NO NEW NOTE: both wordings were on stored
   rows before the batch (59 and 3 rows, the verifier's count), and each moved
   row carries the flag its own coat rows carry. crispy-pan-fried-pork-chops'
   315.42 is an upper bound on a label that already reads partial: its
@@ -5837,7 +6072,10 @@ after (the label's sodium, mg a serving, before → after)`.
   the v142 tree; the one exception, a station print that also makes a
   seasoning mix the steps use only part of, is in no library recipe: below);
   and a skip of the flour rightly takes its salt with it. It is a line of
-  docs/KNOWN-GAPS.md with its measured figures. Its other findings were texts
+  docs/KNOWN-GAPS.md with its measured figures (since v144, 2026-12-16: asked
+  and built — a typed line stays a part and what is mixed with it follows the
+  typed grams, "Matcher v144", lane B; that line now holds the skip alone).
+  Its other findings were texts
   and two analyzer infos, all folded in before the gate's run. THE
   ORCHESTRATOR'S GATE, on the tree as committed: the cache-only replay of the
   whole library in both orders (no USDA request; the reversed order equal to
@@ -5881,8 +6119,11 @@ after (the label's sodium, mg a serving, before → after)`.
   in the same headed ingredient group), so guard (i) of "Matcher v121" refuses
   the line before any print is read. Grams typed on a coat's flour, crumb or
   dip line drop the salt mixed into it to 0 g where that line was the only
-  part of its group (or its dip's only sized line). The station's other
-  add-ins count whole outside a bowl batter: not asked.
+  part of its group (or its dip's only sized line) (since v144, 2026-12-16:
+  asked and built — the share follows the typed grams, "Matcher v144", lane B).
+  The station's other
+  add-ins count whole outside a bowl batter: not asked (since v144,
+  2026-12-16: asked and built — "Matcher v144", lane A).
   crispy-pan-fried-pork-chops' figure is an upper bound. Between a save and
   the next compute a plan row's note reads "only the part the recipe keeps
   counted" over its old grams. No library recipe has: a salt line with both a
@@ -7870,7 +8111,9 @@ briefs fix/f3/briefs/. This section cites symbols, never a line number.)**
   skipped, picked or typed grams on (`heldCoats`: a `skipped`, `overridden` or
   `confirmed` row M52 does not weigh, on a coating line that is no dip) is
   still the coat for whether the plan has a budget and for the mixture parts
-  held with it; it weighs nothing in the budget.
+  held with it; it weighs nothing in the budget (since v144, 2026-12-16:
+  typed grams keep it a part of the budget, worked out as on the engine's
+  row; what they set is "Matcher v144", lane B).
   maple-glazed-pork-tenderloin|6 "¼ cup cornstarch": a skip, typed 10 g, a
   pick of its own record, or a Confirm then typed 10 g keeps |7–|9 held
   `coating` (partial, sodium 146.52 or 146.67 mg a serving on the recorded
@@ -23366,7 +23609,8 @@ alone, calls 0).** The dredge's own figure:
 - **The two shares (`_m52Plan`'s parts loop, NEW arm keyed on
   `identical(figure.read, _parmigiana)`; `_parmigianaDredge`,
   `_parmigianaCrumbs`, `_dryCrumbCarb`).** The budgeted parts on a `Flour,`
-  record are the DREDGE: f_d = min(1, 3.55 × raw ÷ 100 ÷ Σ their dredge ×
+  record (since v144, 2026-12-16: the flour lines, whatever record a person
+  picks for them) are the DREDGE: f_d = min(1, 3.55 × raw ÷ 100 ÷ Σ their dredge ×
   carbohydrate) (31.25 × 77.3 % / 680.4 × 100 = 3.5503); every other part is
   the CRUMB layer: f_c = min(1, 11.905 × raw ÷ 100 ÷ Σ w) (81 / 680.4 × 100
   = 11.9048 g dry crumbs per 100 g raw), w = a `Bread,` part's dredge grams
@@ -23426,7 +23670,9 @@ it out of the parts (an `override` row is no plan part), so the crumbs keep
 their OWN budget — kiev|11 typed: kiev|7 stays 147.47 g (v87: the whole
 12.12 at one f, f = 1, 181.44 g); typed grams on the crumb line leave no
 `Bread,` part and keep CC11's C2 3.18 (kiev|7 typed: the flour 34.99 g,
-as at v87). GATE-P on base dbb6092 and on v88 (person_sweeps run.sh, 12
+as at v87) (since v144, 2026-12-16: a typed line stays a part — the record,
+the budget and the other station stay the engine's: kiev|7 typed keeps the
+`Bread,` part and FNDDS 2706442, the flour 41.25 g; "Matcher v144", lane B). GATE-P on base dbb6092 and on v88 (person_sweeps run.sh, 12
 shards, fresh snapshot-29 copies): sw5 31,229, sw6 36,916, sw7 1,839, sw8
 56,043 combos, 0 divergent, 0 refused, 0 errors on both, calls 0 (sw8's
 1,542 combos on the four recipes include the typed 77 g on each flour
@@ -23438,7 +23684,9 @@ fixtures' 789890 / 174928 carbohydrate beside v80's 12.12; this flag read
 here character for character; the negatives; the totals; a second compute
 writes nothing; the four typed-grams paths — the flour, the crumb line,
 nut-crusted's almonds, leaving the panko at f_c = 1, its whole 59.15 g
-line, and kiev|10's chicken at 4,000 g, past the 3,086.50 g where 3.55 ×
+line (since v144, 2026-12-16: the panko at the typed almonds' share, 33.09
+g, and f_c's cap reached by nut-crusted|0's chicken typed 4,000 g —
+"Matcher v144", lane B), and kiev|10's chicken at 4,000 g, past the 3,086.50 g where 3.55 ×
 raw ÷ 100 meets the flour line's 109.57 g carbohydrate, leaving kiev|11 at
 f_d = 1, its whole 141.75 g line), each mutant killed by a value pin
 (snapshot copy, anchor
@@ -24750,7 +24998,8 @@ pattern D calls this mixture eaten — the hold follows its coat). Since Run
 095 U22 (matcher v134) it follows its coat whatever the coat's verb: a
 coat line a person skipped, picked or typed grams on is still the coat for
 whether M52's plan has a budget and for the parts held with it
-(`heldCoats`; it weighs nothing in the budget) — before, only a Confirm
+(`heldCoats`; it weighs nothing in the budget — since v144, 2026-12-16,
+typed grams keep it a part of the budget, "Matcher v144", lane B) — before, only a Confirm
 kept the parts held, and a skip of 0235's cornstarch let |7–|9 count whole
 (the v70 F9 revert: sodium 146.52 → 1,312.03 mg a serving on the deployed
 library); now they stay held (partial 9/13, 146.52), and a Confirm of each
@@ -25735,7 +25984,8 @@ crumbs, panko, sandwich bread); `nutCrust` — one on a `Nuts,` record — makes
 it a stand-in. `_m52Plan` reads k AFTER its parts loop (closer CC11): the two
 tests read the parts the budget shares under the loop's own filters, never
 the line list — a person's typed grams on the crumb line leave the rest at
-C2's 3.18. The budget, f and W are unchanged (since matcher v88, M88, the
+C2's 3.18 (since v144, 2026-12-16: no longer — typed grams keep the line a
+part, so the record stays the engine's; "Matcher v144", lane B). The budget, f and W are unchanged (since matcher v88, M88, the
 parts on this read share two budgets of their own — the flour parts f_d by
 carbohydrate, every other part f_c by dry-crumb mass — not the one f; B and
 W unchanged). The flag at v80 (re-worded by matcher v88, M88 — see that

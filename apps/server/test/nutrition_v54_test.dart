@@ -2731,8 +2731,12 @@ _whole = [
     // kcal gross), the beer |10 154.50 → 160.58 g (the v115 replay's row), so
     // the ethanol removed rises 26.96 × 6.08 / 100 × 15 % = 0.25: was
     // 4038.97, 4032.72, 154.50.
-    4051.44,
-    4044.95,
+    // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
+    // the batter's black pepper |6 counts at the batter's share .4720 (0.29 ->
+    // 0.14 g, -0.38 kcal) before and after the ethanol alike: was 4051.44,
+    // 4044.95.
+    4051.06,
+    4044.57,
     0,
     0,
     [(10, 2710616, 160.58, 85)],
