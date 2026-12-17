@@ -136,7 +136,10 @@ void main() {
         'portion',
         '3/4 cup · USDA portion + 1 tablespoon',
       ));
-      expect(_label(db, r), ('complete', '471.91', 13, 13));
+      // RE-PIN (Matcher v151, lane c): 0857|2 "6 ounces bittersweet chocolate" on
+      // SR 170272 (60-69 %), 170.10 g × (579 − 546) / 100 = 56.13 kcal ÷ 12
+      // = 4.68 — was 471.91.
+      expect(_label(db, r), ('complete', '476.59', 13, 13));
     });
 
     test("P1: pot roast (0083|7) adds its sauce broth at the range's "

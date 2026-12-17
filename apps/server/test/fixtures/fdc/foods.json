@@ -29425,5 +29425,55 @@
     "description": "serving"
    }
   ]
+ },
+ "173632": {
+  "fdc_id": 173632,
+  "description": "Chicken, broilers or fryers, wing, meat only, raw",
+  "data_type": "SR Legacy",
+  "nutrients": {
+   "208": 126.0,
+   "203": 21.97,
+   "204": 3.54,
+   "205": 0.0,
+   "291": 0.0,
+   "269": 0.0,
+   "301": 13.0,
+   "303": 0.88,
+   "304": 22.0,
+   "305": 155.0,
+   "306": 194.0,
+   "307": 81.0,
+   "401": 1.2,
+   "404": 0.059,
+   "405": 0.101,
+   "406": 7.359,
+   "415": 0.53,
+   "432": 4.0,
+   "435": 4.0,
+   "418": 0.38,
+   "320": 18.0,
+   "323": 0.13,
+   "328": 0.1,
+   "430": 0.0,
+   "606": 0.94,
+   "645": 0.85,
+   "646": 0.8,
+   "605": 0.07,
+   "601": 57.0
+  },
+  "portions": [
+   {
+    "gram_weight": 29.0,
+    "amount": 1.0,
+    "unit": null,
+    "description": "wing, bone and skin removed"
+   },
+   {
+    "gram_weight": 17.0,
+    "amount": 1.0,
+    "unit": null,
+    "description": "wing, bone and skin removed (yield from 1 lb ready-to-cook chicken)"
+   }
+  ]
  }
 }

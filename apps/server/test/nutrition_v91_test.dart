@@ -109,7 +109,8 @@ void main() {
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
-    expect(matcherVersion, 128);
+    // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
+    expect(matcherVersion, 129);
   });
 
   group(

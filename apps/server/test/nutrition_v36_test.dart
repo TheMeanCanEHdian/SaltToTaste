@@ -44,7 +44,10 @@ void main() {
           // kcal ÷ 12 servings.
           // RE-PIN (v149 lane P1): the pan's paste counts, |0 + 14.18 g
           // butter × 7.17 + |1 5.40 g cocoa × 2.28 = 113.98 kcal ÷ 12 = 9.50.
-          expect(before.caloriesPerServing, closeTo(471.91, 0.05));
+          // RE-PIN (Matcher v151, lane c): 0857|2's bittersweet chocolate on
+          // SR 170272 (60-69 %), 170.10 g × (579 − 546) / 100 = 56.13 kcal ÷
+          // 12 = 4.68 — was 471.91.
+          expect(before.caloriesPerServing, closeTo(476.59, 0.05));
           final rows = db.ingredientMatchesFor(r.id);
           final row0 = rows.firstWhere((x) => x.position == 0);
           expect((row0.status, row0.fdcId), ('auto', 173430));
@@ -161,7 +164,10 @@ void main() {
           // kcal ÷ 12 servings.
           // RE-PIN (v149 lane P1): the pan's paste counts, |0 + 14.18 g
           // butter × 7.17 + |1 5.40 g cocoa × 2.28 = 113.98 kcal ÷ 12 = 9.50.
-          expect(before.caloriesPerServing, closeTo(471.91, 0.05));
+          // RE-PIN (Matcher v151, lane c): 0857|2's bittersweet chocolate on
+          // SR 170272 (60-69 %), 170.10 g × (579 − 546) / 100 = 56.13 kcal ÷
+          // 12 = 4.68 — was 471.91.
+          expect(before.caloriesPerServing, closeTo(476.59, 0.05));
           final grams = d.rowOf(db, r, 0).grams!;
           v28.dropFood(path, 173430);
           final fault = v28.FoodFault(

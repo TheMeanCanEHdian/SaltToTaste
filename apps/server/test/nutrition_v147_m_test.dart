@@ -202,7 +202,9 @@ void main() {
           '0905-chocolate-volcano-cakes-with-espresso-ice-cream.yaml',
           1,
           '1½ tablespoons finely ground espresso beans',
-          '678.50',
+          // RE-PIN (Matcher v151, lane c): |4's 8 ounces bittersweet on SR
+          // 170272, 226.80 g × 33 / 100 ÷ 8 = 9.36 — was 678.50.
+          '687.86',
         ),
         (
           '1193-crispy-tempeh-with-sambal-sauce.yaml',

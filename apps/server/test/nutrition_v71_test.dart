@@ -6998,13 +6998,16 @@ const List<_Row> _unmoved = [
     null,
     4,
     '8 ounces bittersweet chocolate, chopped fine',
-    170271,
-    'Chocolate, dark, 45- 59% cacao solids',
-    '0.866667',
+    // RE-PIN (Matcher v151, lane c): bittersweet on SR 170272 (60-69 %),
+    // ranked under its own words at 1.0; 226.80 g × 5.79 = 1313.15 kcal —
+    // was 170271, 0.866667, 1238.31 (× 5.46).
+    170272,
+    'Chocolate, dark, 60-69% cacao solids',
+    '1.000000',
     '226.80',
     'auto',
     null,
-    '1238.31',
+    '1313.15',
     'from 8 ounce',
   ),
   (

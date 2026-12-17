@@ -132,7 +132,11 @@ void main() {
       );
       expect(await basis(_galettes, 1), 'from 3 3/8 ounce · $_crepesSaved');
       expect(await basis(_galettes, 10), '1 tablespoon ≈ 15 mL');
-      expect(kcal(_galettes), '416.63'); // fixtures; the library: 416.66
+      // RE-PIN (Matcher v151, lane a5): its 22.69 + 14.18 g of salted
+      // butter on stick SR 173410 (717 kcal a 100 g, was whipped 173411's
+      // 731): 36.87 × −0.14 ÷ 4 = −1.29 (was '416.63'; the library 416.66
+      // → 415.37).
+      expect(kcal(_galettes), '415.34'); // fixtures; the library: 415.37
       expect(shown(_crepes, 1), ('141.75', 'weight', null));
       // 36 g of sugar with lane P's "plus 8 teaspoons for sprinkling".
       expect(kcal(_crepes), '328.77');

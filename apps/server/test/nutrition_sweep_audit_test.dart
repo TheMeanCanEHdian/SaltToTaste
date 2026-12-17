@@ -1394,8 +1394,11 @@ void main() {
     // solution) and 175082 (Mission 8-inch tortilla) are recorded, each a
     // hit in a recorded search and each differing from its hit in some digit
     // (measured): was 579, 439.
-    expect(compared, 586);
-    expect(differ, 446);
+    // RE-PIN (Matcher v151): + the detail of 173632 (wing, meat only), a hit
+    // in a recorded search that differs in some digit (measured): was 586,
+    // 446.
+    expect(compared, 587);
+    expect(differ, 447);
   });
 
   group('lazy food details on real corpus recipes', skip: skipIfNoCorpus, () {

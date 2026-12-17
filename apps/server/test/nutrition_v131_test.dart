@@ -68,7 +68,8 @@ void main() {
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
-    expect(matcherVersion, 128);
+    // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
+    expect(matcherVersion, 129);
   });
   synthesized();
   group(
@@ -1299,7 +1300,10 @@ const _kcal = [
   // at its 1 cup, 513.27 → 234.30 kcal ÷ 4 (was 895.23).
   // RE-PIN (v148 lane R5): its walnuts 7.53 g less × 6.7866 ÷ 4 (measured;
   // was 825.49).
-  812.71,
+  // RE-PIN (Matcher v151, lane a1): its 85.05 g of goat cheese on the soft
+  // SR 173435 (264 kcal a 100 g, was 2705716's 364): 85.05 × −1.00 ÷ 4
+  // (measured; was 812.71).
+  791.45,
   700.65,
   583.66,
   584.77,
@@ -1311,7 +1315,9 @@ const _kcal = [
   // RE-PIN (v150 lane R5): the aligot's 113.40 g of mozzarella on SR
   // 170845 (299 kcal a 100 g, was 296): 113.40 × 0.03 ÷ 6 (measured; was
   // 355.7).
-  356.27,
+  // RE-PIN (Matcher v151): that mozzarella on the low-moisture SR 170846
+  // (318 kcal a 100 g, was 299): 113.40 × 0.19 ÷ 6 (measured; was 356.27).
+  359.86,
   492.49,
   723.43,
   418.8,

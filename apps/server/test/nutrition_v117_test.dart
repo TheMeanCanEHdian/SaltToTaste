@@ -267,12 +267,14 @@ const _unmoved = [
     '907.18',
     null,
   ),
+  // RE-PIN (v151 lane a2): kept (no hold), and since v151 on the meat-only
+  // 173632 at AH-102 item 590's 31 % — step 3 discards the skin.
   (
     '0095-lighter-chicken-and-dumplings.yaml',
     9,
     '1 pound chicken wings',
-    2727568,
-    '226.80',
+    173632,
+    '140.61',
     null,
   ),
   // W1-E: the ground stock meat a shipped guard keeps.
@@ -344,7 +346,8 @@ void main() {
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
-    expect(matcherVersion, 128);
+    // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
+    expect(matcherVersion, 129);
   });
   group(
     'v117 (M104: the strain and discard step readers)',

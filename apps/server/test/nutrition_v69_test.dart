@@ -1566,10 +1566,12 @@ const List<_Row> _negatives = [
     2710180,
     'Vegetable oil, NFS',
     '0.923333',
-    '66.27',
+    // RE-PIN (Matcher v151, lane a6): 5.5 % of the peeled 783.15 g (AH-102
+    // item 1880, 65 %) × 9.00 kcal (was '66.27', '596.43').
+    '43.07',
     'auto',
     null,
-    '596.43',
+    '387.63',
     'discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 5.5 % of the raw plantains\' weight — derived from USDA SR Legacy 168200 "Plantains, yellow, fried, Latino restaurant")',
   ),
   // RE-PIN (M95 batch, v97): was 40.82 g, 367.38 kcal on SR 170698's derived 6.0 % (the v97 replay's row: 2709458's read 12.51 %).
@@ -2032,10 +2034,12 @@ const List<_Row> _negatives = [
     2710180,
     'Vegetable oil, NFS',
     '0.923333',
-    '81.08',
+    // RE-PIN (Matcher v151, lane a6): 5.5 % of the peeled 958.21 g × 9.00
+    // kcal (was '81.08', '729.72').
+    '52.70',
     'auto',
     null,
-    '729.72',
+    '474.30',
     'discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 5.5 % of the raw plantains\' weight — derived from USDA SR Legacy 168200 "Plantains, yellow, fried, Latino restaurant")',
   ),
   // RE-PIN (M82 batch, v84, C6a): was 26.13 g, 230.99 kcal (the v84 replay's row).
@@ -2075,9 +2079,11 @@ const List<_Row> _negatives = [
     null,
     14,
     '2 quarts canola oil for frying',
-    172360,
-    'Oil, industrial, canola (partially hydrogenated) oil for deep fat frying',
-    '0.888889',
+    // RE-PIN (Matcher v151, lane a4): SR 172336, ranked top in the 'canola oil'
+    // answer (was 172360, its industrial frying oil, at '0.888889').
+    172336,
+    'Oil, canola',
+    '1.000000',
     // RE-PIN (fix134 batch, v134, U38): the batter's printed weights (|0
     // 150.00 → 141.75 g, |1 213.00 → 184.27 g) — was '40.72', '359.96'.
     // RE-PIN (lane M, v147): + the ajwain's 1 g on dried thyme in the batter
@@ -5808,7 +5814,9 @@ void main() {
           // RE-PIN (v150 lane R5): its 113.40 g of mozzarella on SR 170845
           // (299 kcal a 100 g, was 296): + 113.40 × 0.03 ÷ 4 (measured; was
           // 511.40).
-          '512.25',
+          // RE-PIN (Matcher v151): its 113.40 g of block mozzarella on SR 170846
+          // (318 kcal a 100 g, was 299): × 0.19 ÷ 4 (measured; was 512.25).
+          '517.63',
         ), // replay complete 512.44 → complete 512.70
         (
           // RE-PIN (M82 batch, v84): was 646.79 (the replay 646.74 → 646.35).
@@ -5817,7 +5825,9 @@ void main() {
           // RE-PIN (M85 batch, v87): was 646.40 (the replay 646.35 → 644.29).
           // RE-PIN (M86 batch, v90, 958: 2685581 tomatoes, 2346386 cream): was
           // 644.34.
-          '631.01',
+          // RE-PIN (Matcher v151): its 113.40 g of block mozzarella on SR 170846
+          // (318 kcal a 100 g, was 299): × 0.19 ÷ 4 (measured; was 631.01).
+          '636.40',
         ), // replay complete 646.48 → complete 646.74
         (
           // RE-PIN (M82 batch, v84): was 714.17 (the replay 714.17 → 716.10).
@@ -6022,7 +6032,9 @@ void main() {
           // RE-PIN (M85 batch, v87): was 585.65 (the replay 585.65 → 582.57).
           // RE-PIN (M90 batch, v89): the replay 582.57 → 582.46: was 582.57.
           // RE-PIN (M86 batch, v90, 958: 2346386 cream): was 582.46.
-          '580.25',
+          // RE-PIN (Matcher v151): its 226.80 g of block mozzarella on SR 170846
+          // (318 kcal a 100 g, was 299): × 0.19 ÷ 8 (measured; was 580.25).
+          '585.63',
         ), // replay complete 584.63 → complete 584.87
         (
           // RE-PIN (M82 batch, v84): was 647.55 (the replay 647.55 → 646.85).
@@ -6030,7 +6042,9 @@ void main() {
           'complete',
           // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 645.70.
           // RE-PIN (M85 batch, v87): was 646.85 (the replay 646.85 → 641.37).
-          '641.37',
+          // RE-PIN (Matcher v151): its 226.80 g of block mozzarella on SR 170846
+          // (318 kcal a 100 g, was 299): × 0.19 ÷ 6 (measured; was 641.37).
+          '648.55',
         ), // replay complete 645.76 → complete 645.70
         (
           // RE-PIN (M82 batch, v84): was 560.37 (the replay 560.35 → 559.50).
@@ -6051,7 +6065,9 @@ void main() {
           // RE-PIN (M90 batch, v89): the replay 627.01 → 626.87: was 627.03.
           // RE-PIN (M86 batch, v90, 958: 2685581 tomatoes, 2346386 cream,
           // 2685577 eggplant, 2685568 squash +2 more): was 626.89.
-          '610.04',
+          // RE-PIN (Matcher v151): its 340.19 g of block mozzarella on SR 170846
+          // (318 kcal a 100 g, was 299): × 0.19 ÷ 8 (measured; was 610.04).
+          '618.12',
         ), // replay complete 627.78 → complete 627.89
         (
           // RE-PIN (M82 batch, v84): was 832.42 (the replay 832.19 → 831.92).
@@ -6060,7 +6076,9 @@ void main() {
           // RE-PIN (M85 batch, v87): was 832.16 (the replay 831.92 → 828.50).
           // RE-PIN (M86 batch, v90, 958: 2514744 beef, 2346386 cream, 2685582
           // tomato): was 828.73.
-          '823.84',
+          // RE-PIN (Matcher v151): its 453.59 g of block mozzarella on SR 170846
+          // (318 kcal a 100 g, was 299): × 0.19 ÷ 6 (measured; was 823.84).
+          '838.20',
         ), // replay complete 831.83 → complete 832.19
         (
           // RE-PIN (M82 batch, v84): was 2682.87 (the replay 2682.77 → 2681.63).
@@ -6071,7 +6089,9 @@ void main() {
           // RE-PIN (M86 batch, v90, 958: 2685581 tomatoes): was 2679.67.
           // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951
           // (this test's compute): was 2657.45.
-          '2639.02',
+          // RE-PIN (Matcher v151): its 453.59 g of block mozzarella on SR 170846
+          // (318 kcal a 100 g, was 299): × 0.19 ÷ 2 (measured; was 2639.02).
+          '2682.11',
         ), // replay complete 2680.08 → complete 2680.00
         (
           // RE-PIN (M82 batch, v84): was 773.03 (the replay 773.03 → 772.11).
@@ -6089,7 +6109,9 @@ void main() {
           // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 540.67.
           // RE-PIN (M85 batch, v87): was 542.52 (the replay 542.52 → 540.46).
           // RE-PIN (M106 batch, v119): tomato-and-mozzarella-tart|3 226.80 → 199.58 g (× 0.88) — was '540.46'.
-          '539.10',
+          // RE-PIN (Matcher v151): its 113.40 g of block mozzarella on SR 170846
+          // (318 kcal a 100 g, was 299): × 0.19 ÷ 4 (measured; was 539.10).
+          '544.49',
         ), // replay complete 540.71 → complete 540.67
         (
           // RE-PIN (M82 batch, v84): was 286.01 (the replay 286.31 → 285.95).
@@ -6136,7 +6158,9 @@ void main() {
           // RE-PIN (M85 batch, v87): was 488.68 (the replay 488.66 → 485.58).
           // RE-PIN (M86 batch, v90, 958: 2685581 tomatoes, 2646170 chicken):
           // was 485.60.
-          '480.44',
+          // RE-PIN (Matcher v151): its 56.70 g of block mozzarella on SR 170846
+          // (318 kcal a 100 g, was 299): × 0.19 ÷ 4 (measured; was 480.44).
+          '483.13',
         ), // replay complete 486.50 → complete 486.46
         (
           // RE-PIN (M82 batch, v84): was 298.93 (the replay 298.97 → 297.64).

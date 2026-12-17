@@ -4453,7 +4453,8 @@ keeps its oil at 0 g.
 
 Reach: exactly 5 rows (+5,107.46 kcal per batch), each 0 g before:
 pakoras-south-asian-spiced-vegetable-fritters|14 → 40.72 g (+359.96 on
-canola 172360, 8.84 kcal a gram; mix 483.06 g),
+canola 172360, since matcher v151 the cooking oil 172336, each 8.84 kcal a
+gram; mix 483.06 g),
 lumpiang-shanghai-with-seasoned-vinegar|17 → 99.34 (+894.06; mix 1,303.73
 — the DIPPING SAUCE's 186.85 out), falafel|11 → 85.55 (+769.95; 395.35),
 yeasted-doughnuts|7 → 213.80 (+1,924.20; 1,278.71 — the GLAZE's 368.94
@@ -5702,6 +5703,269 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v151 (2026-12-17; the right record of a few foods, the peel of
+plantains, and a syrup the steps discard — the orchestrator's choice under the
+owner's standing authorization of 2026-10-07. matcherVersion 128 → 129: 83
+stored rows of 74 recipes move (and the shown note of 1 more) and the figures
+of 65 labels; every label reads stale at the deploy; no new sentence in the
+app (the two plantain notes are an existing sentence with a new source in it,
+USDA AH-102 item 1880); no app file, no migration, no salt_shared lib file,
+the figures of one recipe in two shared contract goldens, no new package, no
+USDA request to build it; the deploy needs no USDA detail or search beyond
+those the batches v147 to v150 name (the new records whose details the cache
+lacks, 170846, 170272, 173435 and 169727, are on lines that print their
+weight); NOT deployed).** A fourth check of the labels compared the food of
+counted lines with what each recipe's note and steps ask for; what it found
+that needs a ruling is in the owner's questions, and its limits are three
+lines of docs/KNOWN-GAPS.md.
+
+- **M — mozzarella** (matcher.dart `_rankAs`, `_formPhrases`, `normalizeItem`;
+  tool/panel_fills.tsv). Plain or whole-milk mozzarella, named alone and not
+  called fresh, counts on SR 170846, "Cheese, mozzarella, whole milk, low
+  moisture" ("whole-milk or part-skim", eggplant-parmesan|14, stays on
+  part-skim 170847): the book asks for "low-moisture, shrink-wrapped
+  mozzarella" (tomato-and-mozzarella-tart) and "a block cheese, not fresh
+  mozzarella" (cast-iron-pan-pizza). A line that says fresh stays on SR
+  170845, whole milk: "fresh" before "mozzarella" or "whole-milk" is now part
+  of the food's name, where it was dropped. Part-skim and low-fat lines stay.
+  170846 publishes no trans fat; that figure reads from the part-skim
+  low-moisture record 170845's reads from (329370), scaled to its own fat.
+- **C — bittersweet chocolate** (matcher.dart `_synonyms`, `_rankAs`;
+  tool/panel_fills.tsv). Bittersweet chocolate named alone or first counts on
+  SR 170272, 60–69 % cacao: the notes that print a cacao share for the
+  recipe's own bar print 60 % (one prints 60 to 65 %). Semisweet chocolate,
+  named alone or first, stays on SR 170271, 45–59 %, and semisweet chips on
+  FNDDS 2710333, "Chocolate chips". "Bittersweet" was read as "dark", as
+  semisweet is; a person's decision on one no longer reaches the other. 170272
+  publishes no vitamin D; it reads 0 from SR 170274, as 170271 does.
+- **A — six more foods** (matcher.dart `_rankAs`, `_queryRewrites`,
+  `_formPhrases`; engine.dart `_skinlessRecords`; grams.dart `ah102Records`,
+  `produceYields`). Goat cheese counts on SR 173435, the soft type, and no
+  longer on FNDDS 2705716, whose figures are the semisoft type's. Wings in a
+  recipe that discards the skin count as meat alone, SR 173632 at the 31 %
+  USDA's yield table gives a wing's meat, as thighs already count at theirs.
+  "Fresh fettuccine" counts on refrigerated fresh pasta, SR 169727; "fresh or
+  dried" still counts dry. "Canola oil for frying" counts on canola oil, SR
+  172336, not on an industrial hydrogenated frying oil with 27 g of trans fat
+  in 100 g. "Salted butter" counts on stick butter, SR 173410, not on whipped.
+  Peeled ripe plantains bought by weight count their flesh, 65 % (USDA AH-102
+  item 1880), and their frying oil follows the peeled weight.
+- **P — a discarded syrup** (engine.dart `_drainedMention`, `_syrupDiscarded`,
+  `_cupAmountEnd`, `_dividedSaltPrint`, `_potShareOf`). When a step boils the
+  sugar in water it names in the sugar's sentence, and the next step drains
+  and discards the syrup ("Drain cranberries, discarding syrup"), the cups the
+  boiling step prints just before the sugar are left out, and the rest of the
+  line counts, under the sentence divided salt already has. One recipe has it:
+  the cranberry topping of pavlova-with-fruit-and-whipped-cream, whose 1 cup
+  goes into the syrup and whose ½ cup the berries are rolled in.
+- **THE ROWS** (grams before → after; a dash is no grams).
+  salad-with-herbed-baked-goat-cheese-and-vinaigrette |6 340.19, the food
+  alone; cast-iron-baked-ziti-with-charred-tomatoes |10 113.40, the food
+  alone; skillet-baked-ziti |11 113.40, the food alone;
+  lighter-chicken-and-dumplings |9 226.80 → 140.61, and its food;
+  pollo-en-mole-poblano-chicken-in-puebla-style-mole |4 28.35, the food alone;
+  indoor-clambake |6 113.44, the food alone;
+  campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto |8 85.05, the
+  food alone; fettuccine-alfredo |4 255.15, the food alone; baked-ziti |15
+  226.80, the food alone; baked-manicotti |8 226.80, the food alone;
+  vegetable-lasagna |22 340.19, the food alone;
+  lasagna-with-hearty-tomato-meat-sauce |16 453.59, the food alone;
+  one-hour-pizza |20 170.10, the food alone; crisp-thin-crust-pizza |7 226.80,
+  the food alone; new-yorkstyle-thin-crust-pizza |14 226.80, the food alone;
+  thin-crust-whole-wheat-pizza-with-garlic-oil-three-cheeses-and-basil |16
+  226.80, the food alone; deep-dish-pizza-with-tomatoes-mozzarella-and-basil
+  |9 170.10, the food alone; chicago-style-deep-dish-pizza |17 453.59, the
+  food alone; cast-iron-pan-pizza |14 198.45, the food alone;
+  thick-crust-sicilian-style-pizza |18 340.19, the food alone;
+  the-best-gluten-free-pizza |16 226.80, the food alone;
+  tomato-and-mozzarella-tart |5 113.40, the food alone; best-chicken-parmesan
+  |10 56.70, the food alone;
+  galettes-completes-buckwheat-crepes-with-ham-egg-and-cheese |6 22.69, the
+  food alone, |10 14.18, the food alone;
+  french-mashed-potatoes-with-cheese-and-garlic-aligot |5 113.40, the food
+  alone; platanos-maduros-fried-sweet-plantains |0 66.27 → 43.07, |1 1,204.85
+  → 783.15; chocolate-cookies |10 113.40, the food alone;
+  peanut-butter-cookies |4 226.89, the food alone;
+  chocolate-chunk-oatmeal-cookies-with-pecans-and-dried-cherries |7 113.40,
+  the food alone; florentine-lace-cookies |9 113.40, the food alone;
+  chewy-brownies |11 170.10, the food alone; fudgy-low-fat-brownies |4 56.70,
+  the food alone; millionaires-shortbread |10 226.80, the food alone;
+  chocolate-truffles |0 340.19, the food alone; rich-chocolate-bundt-cake |2
+  170.10, the food alone; chocolate-caramel-layer-cake |24 170.10, the food
+  alone; yellow-sheet-cake-with-chocolate-frosting |15 56.70, the food alone;
+  simple-chocolate-sheet-cake-with-milk-chocolate-frosting |5 226.80, the food
+  alone; dark-chocolate-cupcakes |1 56.70, the food alone;
+  chocolate-raspberry-torte |0 226.80, the food alone, |11 141.75, the food
+  alone; flourless-chocolate-cake |1 453.59, the food alone; torta-caprese |1
+  170.10, the food alone; hot-fudge-pudding-cake |6 56.70, the food alone;
+  bittersweet-chocolate-roulade |1 170.10, the food alone, |11 its note alone
+  (the section it borrows counts more energy); bittersweet-chocolate-roulade §
+  "Dark Chocolate Ganache" |2 170.10, the food alone;
+  caramel-espresso-yule-log-with-meringue-bracket-style-mushrooms-and-chocolate-cr
+  |5 56.70, the food alone, |27 170.10, the food alone;
+  triple-chocolate-mousse-cake |1 198.45, the food alone, |9 198.45, the food
+  alone; chocolate-volcano-cakes-with-espresso-ice-cream |4 226.80, the food
+  alone; chocolate-espresso-dacquoise |15 170.10, the food alone;
+  wicked-good-boston-cream-pie |17 113.40, the food alone;
+  chocolate-pots-de-creme |0 283.50, the food alone; creamy-chocolate-pudding
+  |10 113.40, the food alone; dark-chocolate-mousse |0 226.80, the food alone;
+  chocolate-semifreddo |0 226.80, the food alone;
+  make-ahead-chocolate-souffles |2 226.80, the food alone;
+  pavlova-with-fruit-and-whipped-cream § "Orange, Cranberry, and Mint Topping"
+  |0 297.67 → 99.22; chocolate-cream-pie-with-all-butter-crust |6 170.10, the
+  food alone; best-chocolate-tart |10 255.15, the food alone, |15 56.70, the
+  food alone; popovers |4 0.00, the food alone;
+  baci-di-dama-italian-hazelnut-cookies |5 56.70, the food alone;
+  pastelon-puerto-rican-sweet-plantain-and-picadillo-casserole |6 1,474.17 →
+  958.21, |7 81.08 → 52.70; pakoras-south-asian-spiced-vegetable-fritters |14
+  37.69, the food alone;
+  caramel-espresso-yule-log-with-meringue-bracket-style-mushrooms-and-chocolate-cr-2
+  |5 56.70, the food alone, |27 170.10, the food alone;
+  caramelized-onion-pear-and-bacon-tart |8 113.40, the food alone;
+  profiteroles |11 170.10, the food alone; nutella-tart |2 56.70, the food
+  alone. Nine more change only the name they are grouped by, same food and
+  grams: italian-pasta-salad|11; pasta-caprese|6;
+  pizza-al-taglio-with-arugula-and-fresh-mozzarella|14;
+  ultimate-grilled-pizza|14; fudgy-triple-chocolate-brownies|0;
+  german-chocolate-cake|9; tiramisu|10;
+  chocolate-cream-pie-with-oreo-cookie-crust|8;
+  ricotta-calzones-with-sausage-and-broccoli-rabe|12.
+- **THE LABELS.** Energy, kcal a serving, then sodium, mg, then what the label
+  is now: salad-with-herbed-baked-goat-cheese-and-vinaigrette 441.98 → 385.28
+  kcal, 569.16 → 594.11 mg, 15 of 15 lines;
+  cast-iron-baked-ziti-with-charred-tomatoes 512.25 → 517.63 kcal, 820.82 →
+  884.32 mg, 11 of 11 lines; skillet-baked-ziti 631.04 → 636.43 kcal, 1,093.33
+  → 1,156.83 mg, 12 of 12 lines; lighter-chicken-and-dumplings 560.34 → 524.55
+  kcal, 1,120.42 → 1,107.60 mg, 18 of 18 lines;
+  pollo-en-mole-poblano-chicken-in-puebla-style-mole 633.02 → 635.36 kcal,
+  741.33 → 740.34 mg, 16 of 16 lines; indoor-clambake 977.32 → 973.35 kcal,
+  2,171.99 → 2,189.00 mg, 7 of 7 lines;
+  campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto 812.71 →
+  791.45 kcal, 633.29 → 642.65 mg, 9 of 9 lines; fettuccine-alfredo 630.87 →
+  577.93 kcal, 466.67 → 479.43 mg, 7 of 7 lines; baked-ziti 580.25 → 585.63
+  kcal, 1,002.08 → 1,065.58 mg, 16 of 16 lines; baked-manicotti 641.37 →
+  648.55 kcal, 1,369.74 → 1,454.41 mg, 15 of 15 lines; vegetable-lasagna
+  610.06 → 618.14 kcal, 1,119.28 → 1,214.53 mg, 25 of 25 lines;
+  lasagna-with-hearty-tomato-meat-sauce 823.64 → 838.01 kcal, 1,151.41 →
+  1,320.75 mg, 17 of 17 lines; one-hour-pizza 1,027.12 → 1,043.28 kcal,
+  3,375.25 → 3,565.76 mg, 21 of 21 lines; crisp-thin-crust-pizza 387.43 →
+  394.61 kcal, 443.98 → 528.65 mg, 8 of 8 lines;
+  new-yorkstyle-thin-crust-pizza 713.37 → 724.14 kcal, 1,938.02 → 2,065.02 mg,
+  15 of 15 lines;
+  thin-crust-whole-wheat-pizza-with-garlic-oil-three-cheeses-and-basil
+  1,640.27 → 1,661.81 kcal, 3,183.26 → 3,437.27 mg, 18 of 18 lines;
+  deep-dish-pizza-with-tomatoes-mozzarella-and-basil 857.17 → 865.25 kcal,
+  1,343.95 → 1,439.21 mg, 12 of 12 lines; chicago-style-deep-dish-pizza
+  2,639.08 → 2,682.17 kcal, 4,092.19 → 4,600.22 mg, 19 of 19 lines;
+  cast-iron-pan-pizza 663.88 → 673.31 kcal, 1,274.09 → 1,385.22 mg, 15 of 15
+  lines; thick-crust-sicilian-style-pizza 858.48 → 869.25 kcal, 1,514.81 →
+  1,641.81 mg, 19 of 19 lines; the-best-gluten-free-pizza 1,736.06 → 1,757.60
+  kcal, 4,186.39 → 4,440.40 mg, 16 of 17 lines; tomato-and-mozzarella-tart
+  539.10 → 544.49 kcal, 683.32 → 746.83 mg, 9 of 9 lines;
+  best-chicken-parmesan 480.66 → 483.36 kcal, 1,220.82 → 1,252.57 mg, 21 of 21
+  lines; galettes-completes-buckwheat-crepes-with-ham-egg-and-cheese 416.66 →
+  415.37 kcal, 698.50 → 704.03 mg, 12 of 12 lines;
+  french-mashed-potatoes-with-cheese-and-garlic-aligot 356.24 → 359.83 kcal,
+  833.23 → 875.56 mg, 8 of 8 lines; platanos-maduros-fried-sweet-plantains
+  345.98 → 224.88 kcal, 0.00 → 0.00 mg, 3 of 3 lines; chocolate-cookies 256.71
+  → 259.05 kcal, 118.50 → 117.51 mg, 11 of 11 lines; peanut-butter-cookies
+  194.25 → 193.36 kcal, 143.76 → 147.54 mg, 11 of 11 lines;
+  chocolate-chunk-oatmeal-cookies-with-pecans-and-dried-cherries 338.84 →
+  341.18 kcal, 142.72 → 141.73 mg, 12 of 12 lines; florentine-lace-cookies
+  148.63 → 150.19 kcal, 29.25 → 28.59 mg, 10 of 10 lines; chewy-brownies
+  254.84 → 257.18 kcal, 82.34 → 81.35 mg, 12 of 12 lines;
+  fudgy-low-fat-brownies 120.68 → 121.85 kcal, 60.24 → 59.75 mg, 12 of 12
+  lines; millionaires-shortbread 205.99 → 207.86 kcal, 92.42 → 91.62 mg, 11 of
+  11 lines; chocolate-truffles 44.22 → 45.98 kcal, 4.78 → 4.03 mg, 8 of 8
+  lines; rich-chocolate-bundt-cake 471.91 → 476.59 kcal, 351.74 → 349.75 mg,
+  13 of 13 lines; chocolate-caramel-layer-cake 756.89 → 761.57 kcal, 551.20 →
+  549.21 mg, 26 of 26 lines; yellow-sheet-cake-with-chocolate-frosting 567.25
+  → 568.81 kcal, 246.48 → 245.82 mg, 16 of 16 lines;
+  simple-chocolate-sheet-cake-with-milk-chocolate-frosting 796.89 → 803.13
+  kcal, 219.39 → 216.74 mg, 13 of 13 lines; dark-chocolate-cupcakes 348.50 →
+  350.06 kcal, 205.43 → 204.77 mg, 12 of 12 lines; chocolate-raspberry-torte
+  503.62 → 513.76 kcal, 137.82 → 133.52 mg, 13 of 13 lines;
+  flourless-chocolate-cake 391.28 → 403.75 kcal, 54.25 → 48.96 mg, 5 of 5
+  lines; torta-caprese 365.91 → 370.59 kcal, 124.09 → 122.10 mg, 9 of 9 lines;
+  hot-fudge-pudding-cake 325.54 → 327.88 kcal, 174.85 → 173.86 mg, 13 of 13
+  lines; bittersweet-chocolate-roulade 743.54 → 757.57 kcal, 116.80 → 110.85
+  mg, 12 of 12 lines; bittersweet-chocolate-roulade § "Dark Chocolate Ganache"
+  1,766.39 → 1,822.52 kcal, 81.02 → 57.21 mg, 4 of 4 lines;
+  caramel-espresso-yule-log-with-meringue-bracket-style-mushrooms-and-chocolate-cr
+  936.95 → 944.43 kcal, 296.81 → 293.63 mg, 30 of 30 lines;
+  triple-chocolate-mousse-cake 562.82 → 573.74 kcal, 94.75 → 90.12 mg, 18 of
+  18 lines; chocolate-volcano-cakes-with-espresso-ice-cream 678.50 → 687.86
+  kcal, 89.43 → 85.46 mg, 9 of 10 lines; chocolate-espresso-dacquoise 626.96 →
+  632.57 kcal, 134.46 → 132.08 mg, 20 of 20 lines;
+  wicked-good-boston-cream-pie 741.44 → 746.12 kcal, 393.44 → 391.45 mg, 18 of
+  18 lines; chocolate-pots-de-creme 498.68 → 510.37 kcal, 112.78 → 107.82 mg,
+  13 of 13 lines; creamy-chocolate-pudding 428.44 → 434.68 kcal, 150.84 →
+  148.20 mg, 11 of 11 lines; dark-chocolate-mousse 399.36 → 411.84 kcal, 88.91
+  → 83.61 mg, 9 of 9 lines; chocolate-semifreddo 278.77 → 285.01 kcal, 77.60 →
+  74.96 mg, 8 of 8 lines; make-ahead-chocolate-souffles 464.35 → 476.83 kcal,
+  140.71 → 135.41 mg, 11 of 11 lines; pavlova-with-fruit-and-whipped-cream §
+  "Orange, Cranberry, and Mint Topping" 1,545.50 → 781.48 kcal, 74.45 → 72.46
+  mg, 4 of 4 lines; chocolate-cream-pie-with-all-butter-crust 579.37 → 586.39
+  kcal, 268.32 → 265.34 mg, 11 of 11 lines; best-chocolate-tart 434.64 →
+  443.22 kcal, 123.89 → 120.25 mg, 17 of 17 lines;
+  baci-di-dama-italian-hazelnut-cookies 67.38 → 67.96 kcal, 9.90 → 9.65 mg, 6
+  of 6 lines; pastelon-puerto-rican-sweet-plantain-and-picadillo-casserole
+  731.71 → 583.55 kcal, 897.60 → 897.60 mg, 16 of 16 lines;
+  pakoras-south-asian-spiced-vegetable-fritters 212.27 kcal and 403.46 mg as
+  before, saturated fat 1.19 → 0.93 g, trans fat 2.55 → 0.04 g;
+  caramel-espresso-yule-log-with-meringue-bracket-style-mushrooms-and-chocolate-cr-2
+  936.95 → 944.43 kcal, 296.81 → 293.63 mg, 29 of 29 lines;
+  caramelized-onion-pear-and-bacon-tart 381.64 → 367.47 kcal, 664.27 → 670.50
+  mg, 10 of 10 lines; profiteroles 679.61 → 688.97 kcal, 247.53 → 243.56 mg,
+  13 of 13 lines; nutella-tart 721.60 → 723.94 kcal, 102.56 → 101.57 mg, 7 of
+  7 lines.
+- **WHAT MOVES** (the gate's cache-only replay of the whole library, both
+  orders, against the v150 reference set): 83 stored rows of 74 recipes move
+  (and the shown note of 1 more) and 65 labels: 69 rows change their food (1
+  of them their grams too), 5 their grams alone (1 of them its gram source
+  too), 9 the name they are grouped by alone. Energy rises on 53 labels and
+  falls on 11 (the most on bittersweet-chocolate-roulade § "Dark Chocolate
+  Ganache", +56.13 kcal a serving, and on pavlova-with-fruit-and-whipped-cream
+  § "Orange, Cranberry, and Mint Topping", −764.02); sodium rises on 25 and
+  falls on 37 (the most on chicago-style-deep-dish-pizza, 4,092.19 → 4,600.22
+  mg). Every other stored row and label is equal in every figure and note but
+  for the version-keyed hashes and the timestamps. Digest (energy a serving |
+  total grams | labels) 768507.19 | 1882500.6 | 1342 → 767749.69 | 1881226.6 |
+  1342.
+- **THE MARKS.** Four label lines gain or lose the sign "≥" (a quarter or more
+  of the line's food has a record with no figure for it), and none turns to or
+  from "not known": on fettuccine-alfredo dietary fiber, total sugars and
+  vitamin D gain it, for the fresh pasta's record publishes none of the three,
+  and trans fat on chocolate-volcano-cakes-with-espresso-ice-cream loses it.
+  The sentence under the label about a similar food's figures changes on none.
+- **THE CHECKS.** THE ORCHESTRATOR'S GATE, on the tree as committed: the
+  cache-only replay of the whole library in both orders (no USDA request; the
+  reversed order equal to the forward one) moves exactly these rows and labels
+  against the v150 reference set, and no review note; the orchestrator's 24
+  own mutants, at least one for each rule above, are each killed by a test; on
+  each of the 83 moved rows that hold a food, a pick of the row's own record,
+  a Confirm, a compute, then after a skip a pick back and a compute store and
+  count the engine's figures (0 requests), and show its note; but popovers|4,
+  a line with no amount, keeps no note after a pick (the label is the same),
+  as the older lines with no amount do (six of them measured). THE SUITES,
+  with the corpus, run whole after the last change of code or test: server
+  4,820 passed and 4 skipped, salt_shared 317 passed, app 778 passed (the
+  local Flutter 3.50.1; CI pins 3.44.3). The corpus-free load of the 55
+  changed or new server test files passes (288 passed, 1,020 skipped); dart
+  format changes none of the 59 changed Dart files and dart analyze reports no
+  error. The gate skipped each counted line of each of the library's 1,342
+  recipes and sections alone and un-skipped it (12,950 skips): 12 skips move
+  another line, each the skip of a flour, crumb or cornstarch coat line, under
+  the exception; no label rises; every un-skip gives every line back but for
+  acquacotta-tuscan-white-bean-and-escarole-soup|16 and
+  acquacotta-tuscan-white-bean-and-escarole-soup|17, whose foods were picked
+  and need a search the cache does not hold, as before. THE TEXT CHECK: four
+  readers of these texts and the code (wf_ed61447c-c9d) found nothing wrong in
+  the code and ten false, stale or too wide sentences, none of them a figure
+  of a row or a label (one was an estimate in docs/KNOWN-GAPS.md); two more
+  readers of the corrections (wf_50dfc911-00c) found two rules still too wide,
+  corrected in their own words.
+
 **Matcher v150 (2026-12-17; the right record and the right weight — the
 orchestrator's choice under the owner's standing authorization of 2026-10-07.
 matcherVersion 127 → 128: 29 stored rows of 29 recipes move and the figures of
@@ -5728,7 +5992,8 @@ narrowed, in three of its lines (N below).
   172428, flagged (green for yellow); FNDDS "Dal" is a cooked, salted dish.
   "Mozzarella cheese" and "fresh mozzarella cheese" with no fat named count on
   SR 170845, whole milk, as "whole-milk mozzarella" does: FNDDS 2705722
-  publishes part-skim's figures. Home-fried taco shells count on SR 175067,
+  publishes part-skim's figures (since matcher v151 only the fresh ones do; see
+  there). Home-fried taco shells count on SR 175067,
   baked without added salt, each 13 g.
 - **G — the weight** (grams.dart `_densities`, `_approximateDensities`,
   `_pieceWeights`, `_perArea`, `_portionServingWords`, `volumeSiblings`;
@@ -11925,7 +12190,8 @@ This section cites symbols, never a line number.)**
 - **THE RULE — engine.dart `_dividedSaltPrint(recipe, line, normalized,
   medium)` (new, private; `git grep -c "_dividedSaltPrint(" --
   apps/server/lib` → 3 lines, engine.dart alone: its definition and its two
-  calls; 9 lines with its doc references).** The printed amount of the medium's share of a SALT line, or
+  calls; 9 lines with its doc references).** The printed amount of the medium's share of a SALT line (since
+  matcher v151 of a sugar line too, see there), or
   null. Non-null only when (i) the medium is `DiscardedMedium.cookingWater` or
   `DiscardedMedium.saltBath`, (ii) `headNounOf(normalized) == 'salt'`, and
   (iii) the dish's share is one the engine already reads as WRITTEN: an eaten
@@ -14104,7 +14370,9 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   retain moisture)", variant, the owner's ruling "Shrimp only" reversing
   that NONE line; grades 78 / 48 / 59; 161 fill ids; the md5 above is
   v125's closed table. Every other NONE line — tri-tip, lamb, Italian
-  sausage … — stays refused.)
+  sausage … — stays refused.) (since v151, 2026-12-17: 187 lines — 170846 ←
+  329370 and 170272 ← 170274 added, both variant; grades 78 / 48 / 61; still
+  161 fill ids; the refusal lines 184.)
 - **THE GENERATED FILE `apps/server/lib/src/nutrition/panel_fills.g.dart`**
   (the server's first generated Dart file; its precedent the app's
   `lucide_catalog.g.dart`) — an ORDINARY LIBRARY (RULED Q3 / OQ4: no `part`)
@@ -14135,7 +14403,8 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   of 174210, fetched that day — and the header reads "185 lines; 462 raw
   files read, 0 skipped; 161 fill ids."; the new entry is `175179:
   PanelFill(174210, 1.01, {…})`, of which only `'291': 0`, `'269': 0` and
-  `'328': 0.1` reach a total: 175179 publishes the other seven itself.)
+  `'328': 0.1` reach a total: 175179 publishes the other seven itself.) (Since v151 the header reads 187
+  lines, with the same raw files and fill ids.)
 - **THE GENERATOR `tool/gen_panel_fills.dart`** — RAW FILES ALONE (ruled: no
   database, no cached detail, no hit): the TSV and the raw details of every
   `--raw-dir` through `readRawDetails`. The committed run reads RAW3, the
@@ -14173,7 +14442,8 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   refuses first at `refused: no raw for fill 168804 (own 167587)`. THE TSV ↔
   TABLE LINK over all 184 (own ids == `panelFills.keys`, fill id == `from`,
   each entry's comment carrying the TSV's own description and grade).
-  (since v140, 2026-12-11: 185 lines, the refusal lines 181 → 182.)
+  (since v140, 2026-12-11: 185 lines, the refusal lines 181 → 182.) (Since v151:
+  187 and 184.)
   THE REGENERATION TEST re-runs the header's own command and compares the two
   files BYTE for byte — where the archive the header names exists (the main
   checkout: `.claude/` is git-ignored, so it SKIPS in a worktree or on CI,

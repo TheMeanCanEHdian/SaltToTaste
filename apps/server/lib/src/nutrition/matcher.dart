@@ -120,8 +120,8 @@ const Map<String, String> _synonyms = {
   'salted': 'with salt',
   'scallions': 'green onions',
   'scallion': 'green onion',
-  // FDC files bittersweet/semisweet bars under "Chocolate, dark, <n>%".
-  'bittersweet': 'dark',
+  // FDC files semisweet bars under "Chocolate, dark, <n>%". Bittersweet is
+  // its own item (v151, [_rankAs] 'bittersweet chocolate').
   'semisweet': 'dark',
 };
 
@@ -224,7 +224,7 @@ const Map<String, String> _synonyms = {
 /// stored rows move (the panzanella's second step-printed salt, the
 /// oil-packed tuna on the light-tuna record), so every computed recipe reads
 /// stale at the deploy.
-const int matcherVersion = 128;
+const int matcherVersion = 129;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).
@@ -311,8 +311,16 @@ final RegExp _foldedChar = RegExp('[${_folded.keys.join()}]');
 /// Prep words that name the PRODUCT when they precede these foods: a can of
 /// crushed or diced tomatoes is a different food from a fresh one (FDC files
 /// them apart), and stripping the word folded 51 canned lines into the
-/// 9 fresh ones under one key.
-const Set<String> _formPhrases = {'crushed tomatoes', 'diced tomatoes'};
+/// 9 fresh ones under one key. v151: fresh mozzarella too, a moister cheese
+/// than the block the book shreds ([_rankAs]); fresh fettuccine, the
+/// refrigerated noodle ([_queryRewrites]).
+const Set<String> _formPhrases = {
+  'crushed tomatoes',
+  'diced tomatoes',
+  'fresh mozzarella',
+  'fresh whole-milk',
+  'fresh fettuccine',
+};
 
 /// The FDC search query for an ingredient item: lowercased, accents folded,
 /// parentheticals and stop-words removed, synonyms applied, whitespace
@@ -328,12 +336,11 @@ String normalizeItem(String item) {
   final words = <String>[];
   for (var i = 0; i < raw.length; i++) {
     final word = raw[i];
-    if (word.isEmpty || _stopWords.contains(word)) {
-      continue;
-    }
     final formWord =
         i + 1 < raw.length && _formPhrases.contains('$word ${raw[i + 1]}');
-    if (_prepWords.contains(word) && !formWord) {
+    if (word.isEmpty ||
+        ((_stopWords.contains(word) || _prepWords.contains(word)) &&
+            !formWord)) {
       continue;
     }
     // How a leaf is packed is not the food: "½ cup loosely packed fresh
@@ -883,6 +890,10 @@ const Map<String, String> _queryRewrites = {
   'bay leaves': 'bay leaf',
   'parsley leaves': 'parsley',
   'vegetable oil for frying': 'vegetable oil',
+  // v151 (lane a4): 'canola oil for frying' answered only FDC's industrial
+  // partially hydrogenated frying oils (172360: 27 g trans a 100 g) — the
+  // cooking oil is SR 172336 "Oil, canola". Reach: 1137|14.
+  'canola oil for frying': 'canola oil',
   // 'bacon' alone returns bits, meatless and turkey bacon before pork.
   'bacon': 'pork cured bacon unprepared',
   // Every bare 'shrimp' answer is a dish (cocktail, scampi, fried).
@@ -920,6 +931,9 @@ const Map<String, String> _queryRewrites = {
   'bucatini': 'pasta dry enriched',
   'tagliatelle': 'pasta dry enriched',
   'fettuccine': 'pasta dry enriched',
+  // v151 (lane a3): the refrigerated noodle ([_formPhrases]), as 'lo mein
+  // noodles' below. Reach: 0363|4; "fresh or dried" keys 'fettuccine'.
+  'fresh fettuccine': 'pasta fresh-refrigerated plain as purchased',
   'pappardelle': 'pasta dry enriched',
   'orzo': 'pasta dry enriched',
   'ditalini': 'pasta dry enriched',
@@ -1026,6 +1040,9 @@ const Map<String, String> _queryRewrites = {
   // The normalizer spells 'salted' "with salt": the target re-searched from
   // the sheet must land on the same cache key.
   'butter with salt': 'butter salted',
+  // v151 (lane a5): and "salted butter" keys 'with salt butter' — it read
+  // its own answer's top, SR 173411 "Butter, whipped, with salt".
+  'with salt butter': 'butter salted',
   'european-style without salt butter': 'without salt butter',
   'cream of coconut': 'coconut cream canned sweetened',
   'gelatin': 'gelatins dry powder unsweetened',
@@ -2586,13 +2603,39 @@ const Map<String, (String, String)> _rankAs = {
   // (cup 196 g) in the cached 'green split peas' answer; green for yellow,
   // flagged ([approximationRecords]). Reach: 1 library line.
   'channa dal': ('green split peas', 'peas green split mature seeds raw'),
-  // v150 (lane R5): mozzarella (a "fresh" one keys here too) sat on FNDDS
-  // 2705722 "Cheese, Mozzarella, NFS", whose figures are part-skim
-  // 2705723's — SR 170845 "Cheese, mozzarella, whole milk", in the key's
-  // own cached answer, where plain 'mozzarella' already reads.
-  // 'low-fat mozzarella cheese' stays on part-skim 170847. Reach: the 6
-  // library rows of the key, each weighed as before.
-  'mozzarella cheese': ('mozzarella cheese', 'cheese mozzarella whole milk'),
+  // v150, v151: mozzarella sat on FNDDS 2705722 "Cheese, Mozzarella, NFS",
+  // whose figures are part-skim 2705723's. A FRESH one counts on SR 170845
+  // "Cheese, mozzarella, whole milk"; every other on SR 170846 "Cheese,
+  // mozzarella, whole milk, low moisture", the cheese the book's notes ask
+  // for ("be sure to use low-moisture, shrink-wrapped mozzarella", 0399;
+  // "Use a block cheese, not fresh mozzarella", 0389; 0383), each in the
+  // key's own cached answer. 'low-fat mozzarella cheese' stays on part-skim
+  // 170847. Reach: 5 fresh rows, 18 others, each weighed as before.
+  'fresh mozzarella cheese': (
+    'mozzarella cheese',
+    'cheese mozzarella whole milk',
+  ),
+  'fresh whole-milk mozzarella cheese': (
+    'whole-milk mozzarella cheese',
+    'cheese mozzarella whole milk',
+  ),
+  'mozzarella': ('mozzarella', 'cheese mozzarella whole milk low moisture'),
+  'mozzarella cheese': (
+    'mozzarella cheese',
+    'cheese mozzarella whole milk low moisture',
+  ),
+  'whole milk mozzarella cheese': (
+    'whole milk mozzarella cheese',
+    'cheese mozzarella whole milk low moisture',
+  ),
+  'whole-milk mozzarella': (
+    'whole-milk mozzarella',
+    'cheese mozzarella whole milk low moisture',
+  ),
+  'whole-milk mozzarella cheese': (
+    'whole-milk mozzarella cheese',
+    'cheese mozzarella whole milk low moisture',
+  ),
   // v150 (lane R6): the home-fried shells (0478|15; the subsection fries
   // corn tortillas and adds no salt) on SR 175067 "Taco shells, baked,
   // without added salt", not the salted 172800 — in the line's own cached
@@ -2601,6 +2644,33 @@ const Map<String, (String, String)> _rankAs = {
   'home-fried taco shells': (
     'home-fried taco shells',
     'taco shells baked without added salt',
+  ),
+  // v151 (lane a1): the library's goat cheese is the fresh log ("creamy
+  // cheese rounds", 0041; crumbled, 0337, 1177), not FNDDS 2705716 "Cheese,
+  // goat", whose figures are the semisoft 173433's — SR 173435 "Cheese,
+  // goat, soft type" of the key's own cached answer. Reach: 3 library rows,
+  // each weighed as before.
+  'goat cheese': ('goat cheese', 'cheese goat soft type'),
+  // v151 (lane c): a bittersweet bar — named alone or FIRST — is SR 170272
+  // "Chocolate, dark, 60-69% cacao solids", in the cached 'dark chocolate'
+  // answer: the book's bittersweet, wherever it prints one, is 60 % cacao
+  // (Ghirardelli 60% Cacao Bittersweet; 0932's "about 60 percent", 0930's
+  // "60 percent bittersweet"). Semisweet named first or alone, and "dark
+  // chocolate", stay on SR 170271 (45-59 %); semisweet-first keeps its old
+  // answer and words. No library line prints its own percentage. Reach: the
+  // 44 library bittersweet lines; 40 move, 4 semisweet-first stay.
+  'bittersweet chocolate': (
+    'dark chocolate',
+    'chocolate dark 60-69% cacao solids',
+  ),
+  'bittersweet or dark chocolate': (
+    'dark chocolate',
+    'chocolate dark 60-69% cacao solids',
+  ),
+  'bittersweet': ('dark chocolate', 'chocolate dark 60-69% cacao solids'),
+  'dark or bittersweet chocolate': (
+    'dark or dark chocolate',
+    'dark or dark chocolate',
   ),
 };
 
@@ -2675,7 +2745,7 @@ String? leftAlternative(
   // An animal is a rewrite key ('chicken' is the whole bird) but before a
   // longer B it is the adjective: "chicken or vegetable broth"; so are
   // 'dill' ("dill or sweet pickles") and 'dark' ("dark or light brown
-  // sugar", "bittersweet or semisweet chocolate").
+  // sugar").
   // A second "or" makes a list of foods, never an adjective: "crushed
   // saltines (about 16) or quick oatmeal or 1⅓ cups fresh bread crumbs"
   // (Meatloaf with Brown Sugar-Ketchup Glaze, 0306) is the saltines, which

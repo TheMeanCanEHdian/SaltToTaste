@@ -4301,7 +4301,7 @@ double? _potShareOf(Recipe recipe, IngredientLine line) {
   final part = share == null
       ? null
       : volumeMlOf(parseIngredientLine('$share salt').amounts);
-  return own == null || part == null ? null : part / own;
+  return own == null || part == null || part >= own ? null : part / own;
 }
 
 /// The first line of [recipe] whose head noun is [head] — a recipe lists a
@@ -8376,6 +8376,15 @@ bool _drainedWater(Recipe recipe, IngredientLine line) =>
             later())) {
       return (step, at);
     }
+    // v151 (lane P): a sugar's syrup that the next step's drain discards —
+    // "Bring 1 cup sugar and 1 cup water to boil …" then "Drain
+    // cranberries, discarding syrup" (0940 pavlova's cranberry topping |0,
+    // the library's one such step, scanned 2026-12-17).
+    if (sugar &&
+        hasNext(step) &&
+        index.hits(_syrupDiscarded, step + 1).isNotEmpty) {
+      return (step, at);
+    }
     // The liquid must stay behind (above): no "evaporat" before the
     // skimmer, no "reserv"/"ladle" after it.
     final own = index.firstFrom(_skimmer, step, at);
@@ -8396,10 +8405,24 @@ bool _drainedWater(Recipe recipe, IngredientLine line) =>
     }
     return null;
   });
-  return found == null
-      ? null
-      : (share: found.share, step: found.value.$1, at: found.value.$2);
+  if (found == null) {
+    return null;
+  }
+  final (step, at) = found.value;
+  // v151 (lane P): a sugar's pot share written in cups before its mention
+  // ("1 cup sugar" of 0940's "1½ cups … sugar, divided"), read as
+  // [_spoonAmountEnd] reads spoons.
+  final before = index.lower[step].substring(at < 64 ? 0 : at - 64, at);
+  final cup = sugar && found.share == null
+      ? _cupAmountEnd.firstMatch(before)?.group(1)?.trim()
+      : null;
+  return (share: found.share ?? cup, step: step, at: at);
 }
+
+final RegExp _syrupDiscarded = RegExp(
+  r'\bdrain\w*\b[^.]*\bdiscard\w*\s+(?:the\s+)?syrup\b',
+);
+final RegExp _cupAmountEnd = RegExp('($_amountRun(?:cups?))\\s+\$');
 
 /// v141 (the owner's ruling 2 of 2026-12-11, "count the share"): a salt
 /// LINE with its own amount whose whole amount goes into drained cooking
@@ -9094,13 +9117,16 @@ bool shellEatenIn(Recipe recipe) => RegExp(
 /// meat figure in one step; a whole bird its ready-to-cook yield).
 /// v122 (M109 R3): a turkey thigh on SR 171533 "…, meat and skin, raw"
 /// moves to SR 174518 "…, meat only, raw" (cached): the key 'bone-in turkey
-/// thigh' is a move key.
+/// thigh' is a move key. v151 (lane a2): a wing on 2727568 moves to SR
+/// 173632 "Chicken, broilers or fryers, wing, meat only, raw" (cached) —
+/// 0095|9, whose step discards the skin of its thighs and wings.
 const Map<int, int> _skinlessRecords = {
   2727567: 2646171,
   172378: 173619,
   171447: meatOnlyBroiler,
   2727569: 2646170,
   171533: 174518,
+  2727568: 173632,
 };
 
 /// v49 (M47 Q11): the raw record a weight of shellfish bought in the shell
@@ -15433,12 +15459,15 @@ String? _dividedSaltPrint(
   String normalized,
   DiscardedMedium? medium,
 ) {
+  final head = headNounOf(normalized);
   if (medium != DiscardedMedium.cookingWater &&
           medium != DiscardedMedium.saltBath ||
-      headNounOf(normalized) != 'salt') {
+      head != 'salt' && head != 'sugar') {
     return null;
   }
-  final eaten = _eatenPlusPart(recipe, line, 'salt');
+  // v151 (lane P): a sugar line by its written pot share alone (0940
+  // pavlova's syrup, [_drainedMention]).
+  final eaten = head == 'salt' ? _eatenPlusPart(recipe, line, 'salt') : null;
   if (eaten != null) {
     return eaten.text == plusPartOf(line.raw)?.text
         ? _plusLead(line.raw)

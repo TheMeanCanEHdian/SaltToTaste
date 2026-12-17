@@ -75,8 +75,11 @@ const List<_Row> _reach = [
     null,
     14,
     '2 quarts canola oil for frying',
-    172360,
-    '0.888889',
+    // RE-PIN (Matcher v151, lane a4): on SR 172336 "Oil, canola", not the
+    // industrial partially hydrogenated 172360, the top of the 'canola oil'
+    // answer (was 172360 at '0.888889').
+    172336,
+    '1.000000',
     // RE-PIN (fix134 batch, v134, U38): the batter 37.12 g lighter — |0 the
     // onion's printed "(1½ cups/5 ounces)" 150.00 → 141.75 g and |1 the
     // potato's "(1½ cups/6½ ounces)" 213.00 → 184.27 g: was '40.72', '359.96'.
@@ -613,8 +616,10 @@ const List<_Row> _uptakes = [
     '3 cups vegetable oil',
     2710180,
     '0.923333',
-    '66.27',
-    '596.43',
+    // RE-PIN (Matcher v151, lane a6): 5.5 % of the peeled 783.15 g (AH-102
+    // item 1880, 65 %) × 9.00 kcal (was '66.27', '596.43').
+    '43.07',
+    '387.63',
     null,
     'discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 5.5 % of the raw plantains\' weight — derived from USDA SR Legacy 168200 "Plantains, yellow, fried, Latino restaurant")',
   ),
@@ -649,8 +654,10 @@ const List<_Row> _uptakes = [
     '¾ cup vegetable oil for frying',
     2710180,
     '0.923333',
-    '81.08',
-    '729.72',
+    // RE-PIN (Matcher v151, lane a6): 5.5 % of the peeled 958.21 g × 9.00
+    // kcal (was '81.08', '729.72').
+    '52.70',
+    '474.30',
     null,
     'discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 5.5 % of the raw plantains\' weight — derived from USDA SR Legacy 168200 "Plantains, yellow, fried, Latino restaurant")',
   ),

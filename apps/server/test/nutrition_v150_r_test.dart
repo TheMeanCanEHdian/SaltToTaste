@@ -4,8 +4,9 @@
 //   R3 "50 percent light cheddar cheese" on reduced-fat 2705710 (`_rankAs`).
 //   R4 "channa dal (yellow split peas)" on dry split peas 172428, by its
 //      cup, flagged (`_rankAs`, `approximationRecords`).
-//   R5 'mozzarella cheese' (a "fresh" one too) on whole-milk 170845; the
-//      low-fat line stays on part-skim 170847 (`_rankAs`).
+//   R5 'mozzarella cheese' on whole-milk 170845 — since v151 a "fresh" one
+//      alone, the others on the low-moisture 170846; the low-fat line stays
+//      on part-skim 170847 (`_rankAs`).
 //   R6 the home-fried taco shells on unsalted 175067, by its own medium
 //      shell (`_rankAs`).
 // Every valid input is a real corpus recipe on the recorded fixtures (the
@@ -110,9 +111,9 @@ void main() {
       expect(_label(db, r), ('complete', '614.05', 20, 20));
     });
 
-    test("R5: the key 'mozzarella cheese' on whole-milk 170845 — \"fresh\" "
-        '(0327|6) and plain (0068|10) — and the low-fat line (0416|10) '
-        'stays on part-skim 170847', () async {
+    test("R5: \"fresh\" mozzarella (0327|6) on whole-milk 170845, plain "
+        '(0068|10) since v151 on the low-moisture 170846, and the low-fat '
+        'line (0416|10) stays on part-skim 170847', () async {
       final (db, _, caprese) = await d.computed('0327-pasta-caprese.yaml');
       expect(await _row(db, caprese, 6), (
         '12 ounces fresh mozzarella cheese, cut into ½-inch cubes',
@@ -131,11 +132,12 @@ void main() {
         (plain.$1, plain.$2, plain.$3),
         (
           '4 ounces mozzarella cheese, shredded (1 cup)',
-          170845,
+          170846,
           '113.40',
         ),
       );
-      expect(_label(db2, ziti), ('complete', '512.25', 11, 11));
+      // RE-PIN (Matcher v151): 113.40 g × 0.19 ÷ 4 (measured; was 512.25).
+      expect(_label(db2, ziti), ('complete', '517.63', 11, 11));
       final (db3, _, parm) = await d.computed(
         '0416-lighter-chicken-parmesan.yaml',
       );

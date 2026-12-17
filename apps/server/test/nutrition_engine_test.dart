@@ -46,7 +46,10 @@ void main() {
         'instant espresso powder',
       );
       expect(normalizeItem('Confectioners’ sugar'), 'powdered sugar');
-      expect(normalizeItem('bittersweet chocolate'), 'dark chocolate');
+      // RE-PIN (Matcher v151, lane c): bittersweet is its own item (it
+      // reads SR 170272 by `_rankAs`); semisweet still reads 'dark'.
+      expect(normalizeItem('bittersweet chocolate'), 'bittersweet chocolate');
+      expect(normalizeItem('semisweet chocolate'), 'dark chocolate');
     });
 
     test('water never costs an FDC request', () {

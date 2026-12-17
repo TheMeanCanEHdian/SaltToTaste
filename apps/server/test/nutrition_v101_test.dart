@@ -543,7 +543,9 @@ const _kibbehHash =
     // the tip with 126 put back gives 616c0ee7).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 alone (was a9bc1482…;
     // the tip with 127 put back gives a9bc1482).
-    '0c3f3ec75d27e1150f84229130fc8cb2a611679340c5ad7eb36da12a6c5480f9';
+    // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 alone (was 0c3f3ec7…;
+    // the tip with 128 put back gives 0c3f3ec7).
+    '7944f8a18df3157fd947e6e1892dfc04c5803240c560f5facbb94d86fcb5eb8a';
 
 /// U7 (LOW; Sonnet S1): `defatsSentence` had no negation guard — 0492's
 /// "(do not skim the fat from the liquid)" counted as skimming, so a person

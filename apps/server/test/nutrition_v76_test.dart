@@ -100,7 +100,10 @@ const _sectionRows = [
 const _totals = [
   // RE-PIN (M90 batch, v89, brown sugar): its brown sugar |3 at the print
   // (6.88 → 6.20 g; the replay 381.96 → 381.64): was 381.96, 3055.71.
-  (_tart, 'complete', '381.64', '3053.15'),
+  // RE-PIN (Matcher v151, lane a1): its 113.40 g of goat cheese on the soft
+  // SR 173435 (264 kcal a 100 g, was 364): −113.40 kcal a batch, −14.17 a
+  // serving of 8 (was 381.64, 3053.15).
+  (_tart, 'complete', '367.47', '2939.75'),
   // RE-PIN (M82 batch, v84, C5a): its 2 tablespoons flour |16 15.08 → 17.72
   // g (the replay 469.49 → 471.10): was 469.49, 2816.96.
   // RE-PIN (M86 batch, v90, 958: 2685580 tomato): was 471.10, 2826.61.

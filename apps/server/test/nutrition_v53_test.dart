@@ -256,13 +256,15 @@ _rows = [
     "discarded in cooking — only the part the recipe keeps counted · approximate (the difference of the yield's printed volumes: 2 cups in, about 1¾ cups out as shallot oil — the ¼ cup the shallots, the pan and the towel keep counted as eaten)",
   ),
   // O4p 5.5 % × 1204.85 g (derived, SR 168200) — named by its "Fried …" title, no steps printed
+  // RE-PIN (Matcher v151, lane a6): of the peeled 783.15 g (AH-102 item
+  // 1880, 65 %): 5.5 % × 783.15 (was '66.27').
   (
     '0706-platanos-maduros-fried-sweet-plantains.yaml',
     null,
     0,
     '3 cups vegetable oil',
     2710180,
-    '66.27',
+    '43.07',
     'discarded',
     null,
     'discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 5.5 % of the raw plantains\' weight — derived from USDA SR Legacy 168200 "Plantains, yellow, fried, Latino restaurant")',

@@ -7,7 +7,7 @@
 //   --raw-dir ../../.claude/diag/2026-11-20/live59_raw
 //   --raw-dir ../../.claude/diag/2026-12-11/live60_raw
 //   --out lib/src/nutrition/panel_fills.g.dart
-// 185 lines; 462 raw files read, 0 skipped; 161 fill ids.
+// 187 lines; 462 raw files read, 0 skipped; 161 fill ids.
 
 import 'package:salt_server/src/nutrition/nutrients.dart';
 
@@ -240,6 +240,21 @@ const Map<int, PanelFill> panelFills = {
     '303': 8.13,
     '306': 568,
   }),
+  // Chocolate, dark, 60-69% cacao solids ← Candies, chocolate, dark, NFS
+  // (45-59% cacao solids 90%; 60-69% cacao solids 5%; 70-85% cacao solids 5%)
+  // (variant)
+  170272: PanelFill(170274, 32.2, {
+    '606': 18.993,
+    '605': 0.106,
+    '601': 7,
+    '307': 23,
+    '291': 7.2,
+    '269': 46.14,
+    '328': 0,
+    '301': 57,
+    '303': 8.13,
+    '306': 568,
+  }),
   // Sugar, turbinado ← Sugars, granulated (variant)
   170674: PanelFill(169655, 0, {
     '606': 0,
@@ -255,6 +270,18 @@ const Map<int, PanelFill> panelFills = {
   // Cheese, mozzarella, whole milk ← Cheese, mozzarella, low moisture,
   // part-skim (variant)
   170845: PanelFill(329370, 20.4, {
+    '606': 11.7,
+    '605': 0.705,
+    '601': 65,
+    '307': 699,
+    '269.3': 1.81,
+    '301': 693,
+    '303': 0.2,
+    '306': 116,
+  }),
+  // Cheese, mozzarella, whole milk, low moisture ← Cheese, mozzarella, low
+  // moisture, part-skim (variant)
+  170846: PanelFill(329370, 20.4, {
     '606': 11.7,
     '605': 0.705,
     '601': 65,

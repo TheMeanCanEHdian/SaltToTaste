@@ -381,7 +381,10 @@ void u4() {
     // RE-PIN (M105 batch, v118): rich-chocolate-bundt-cake|3 instant espresso at the labels' 2.0 g a teaspoon, 2.12 → 2.00 g (−0.42 kcal ÷ 12 servings) — was 462.45.
     // RE-PIN (v149 lane P1): the pan's paste counts, |0 + 14.18 g butter ×
     // 7.17 + |1 5.40 g cocoa × 2.28 = 113.98 kcal ÷ 12 = 9.50 — was 462.41.
-    expect(m.caloriesPerServing, closeTo(471.91, 0.01));
+    // RE-PIN (Matcher v151, lane c): 0857|2 "6 ounces bittersweet chocolate" on
+    // SR 170272 (60-69 %), 170.10 g × (579 − 546) / 100 = 56.13 kcal ÷ 12
+    // = 4.68 — was 471.91.
+    expect(m.caloriesPerServing, closeTo(476.59, 0.01));
     // RE-PIN (v149 lane P1): 12 + 1 tablespoons, 170.166 × 13 / 12.
     expect(d.rowOf(db, r, 0).grams, closeTo(184.347, 0.001));
   });

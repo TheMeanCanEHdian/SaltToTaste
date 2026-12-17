@@ -1033,9 +1033,10 @@ const Map<String, (Set<String>, double, String, String)> _perInch = {
 /// its "(N-inch)" lines take SR 175082 "Mission Flour Tortillas, Soft Taco,
 /// 8 inch"'s 'serving' 51 g over that round's area (the baguette's per-inch
 /// form: one sized piece ÷ its size), 1.0146 g a square inch (to 4 places):
-/// 51.0 g an 8-inch, 28.7 g a 6-inch; the same on 175082 itself, a person's pick
-/// (its 'serving' names no tortilla, and the piece table's 26 g would weigh
-/// an 8-inch one at half its 51 g). Reach: 0472|0, 0070|20, 0484|11, 0485|5.
+/// 51.0 g an 8-inch, 28.7 g a 6-inch; the same on 175082 itself, a person's
+/// pick (its 'serving' names no tortilla, and the piece table's 26 g would
+/// weigh an 8-inch one at half its 51 g). Reach: 0472|0, 0070|20, 0484|11,
+/// 0485|5.
 const Map<String, (Set<String>, double, Set<int>, String)> _perArea = {
   'pitas?': (
     {'', 'piece'},
@@ -2838,6 +2839,8 @@ const Map<int, ({String species, bool meatOnly})> ah102Records = {
   173619: (species: 'chicken', meatOnly: true),
   171052: (species: 'chicken', meatOnly: true),
   2646170: (species: 'chicken', meatOnly: true),
+  // v151 (lane a2): the skinless wing (engine `_skinlessRecords`).
+  173632: (species: 'chicken', meatOnly: true),
   171081: (species: 'turkey', meatOnly: false),
   171093: (species: 'turkey', meatOnly: false),
   171533: (species: 'turkey', meatOnly: false),
@@ -4560,6 +4563,17 @@ produceYields = {
           'USDA AH-102 item 496: cassava, common, bitter, raw → pared root '
           '74 % (limited data; brown skin and thin inner layer 26); the '
           'woody stem ends and core the steps also cut are not deducted',
+    ),
+  ],
+  // v151 (lane a6; AH-102 printed p. 85): ripe plantains bought by weight
+  // and peeled (0706|1, 1123|6).
+  2710817: [
+    (
+      words: 'peeled',
+      share: 0.65,
+      flag:
+          'USDA AH-102 item 1880: plantains, fully ripe → flesh, raw 65 % '
+          '(56–85; skin 35)',
     ),
   ],
   // v119 (batch M106 S6, prep52 design_v2 P7; AH-102 printed pp. 62, 67

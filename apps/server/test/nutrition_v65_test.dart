@@ -2570,7 +2570,10 @@ void main() {
       // Parmesan lines on 170848).
       // RE-PIN (M86 batch, v90, 958: 2685581 tomatoes, 2646170 chicken): was
       // 485.60.
-      expect(of(_bestParmesan), ('complete', '480.44', 21)); // 486.50; 500.12
+      // RE-PIN (Matcher v151): its 56.70 g of mozzarella on the low-moisture
+      // SR 170846 (318 kcal a 100 g, was 299): × 0.19 ÷ 4 (measured; was
+      // 480.44).
+      expect(of(_bestParmesan), ('complete', '483.13', 21)); // 486.50; 500.12
       // RE-PIN (M80 batch, v80, M80-1): complete 10/10 (was partial, 217.50,
       // 2; = the v80 replay).
       // RE-PIN (M82 batch, v84): was 532.09 (the replay 532.09 → 541.73).

@@ -584,8 +584,10 @@ const List<_Row> _negatives = [
     '3 cups vegetable oil',
     2710180,
     '0.923333',
-    '66.27',
-    '596.43',
+    // RE-PIN (Matcher v151, lane a6): 5.5 % of the peeled 783.15 g (AH-102
+    // item 1880, 65 %) × 9.00 kcal (was '66.27', '596.43').
+    '43.07',
+    '387.63',
     'auto',
     null,
     "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 5.5 % of the raw plantains' weight — derived from USDA SR Legacy 168200 \"Plantains, yellow, fried, Latino restaurant\")",
@@ -656,8 +658,10 @@ const List<_Row> _negatives = [
     '¾ cup vegetable oil for frying',
     2710180,
     '0.923333',
-    '81.08',
-    '729.72',
+    // RE-PIN (Matcher v151, lane a6): 5.5 % of the peeled 958.21 g × 9.00
+    // kcal (was '81.08', '729.72').
+    '52.70',
+    '474.30',
     'auto',
     null,
     "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 5.5 % of the raw plantains' weight — derived from USDA SR Legacy 168200 \"Plantains, yellow, fried, Latino restaurant\")",
@@ -694,8 +698,10 @@ const List<_Row> _negatives = [
     '1137-pakoras-south-asian-spiced-vegetable-fritters.yaml',
     14,
     '2 quarts canola oil for frying',
-    172360,
-    '0.888889',
+    // RE-PIN (Matcher v151, lane a4): SR 172336 "Oil, canola", ranked top in
+    // the 'canola oil' answer (was 172360 at '0.888889').
+    172336,
+    '1.000000',
     // RE-PIN (fix134 batch, v134, Run 095 U38): the batter's onion |0 and
     // potato |1 weigh their printed "(1½ cups/5 ounces)" and "(1½ cups/6½
     // ounces)" (141.75 and 184.27 g; were the piece table's 150 and 213 g),

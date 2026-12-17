@@ -645,9 +645,13 @@ void main() {
     // RE-PIN (Matcher v140, 2026-12-11, the owner's ruling "Shrimp only"):
     // one TSV line added, raw shrimp 175179 ← 174210 (a new fill id):
     // 184 → 185 entries, 160 → 161 fill ids.
-    test('185 entries; no key is a nutrientSiblings key or target; no entry '
+    // RE-PIN (Matcher v151): one line added, low-moisture whole-milk
+    // mozzarella 170846 ← 329370, the fill of 170845: 185 → 186 entries.
+    // RE-PIN (Matcher v151, lane c): + 170272 ← 170274 (the bittersweet
+    // bar, 170271's fill): 186 → 187 entries, still 161 fill ids.
+    test('187 entries; no key is a nutrientSiblings key or target; no entry '
         'fills from itself', () {
-      expect(panelFills.length, 185);
+      expect(panelFills.length, 187);
       for (final MapEntry(:key, :value) in panelFills.entries) {
         expect(nutrientSiblings.containsKey(key), isFalse, reason: '$key');
         expect(nutrientSiblings.containsValue(key), isFalse, reason: '$key');
@@ -677,8 +681,8 @@ void main() {
       }
     });
 
-    test('NO OWN IS FNDDS: on the 178 table keys the fixtures hold (131 '
-        'foods.json entries, 47 search hits only) the data type is not '
+    test('NO OWN IS FNDDS: on the 182 table keys the fixtures hold (134 '
+        'foods.json entries, 48 search hits only) the data type is not '
         'Survey (FNDDS); the 4th TSV column is the record’s description', () {
       var entries = 0;
       var hits = 0;
@@ -704,7 +708,10 @@ void main() {
       // RE-PIN (Matcher v150, lane G): the fixtures now record the details of
       // 2346397 (steel-cut oats, a hit only until then) and 2710821 (wild
       // rice, dry, raw), both table keys: (132, 47) → (134, 46), 180 keys.
-      expect((entries, hits), (134, 46));
+      // RE-PIN (Matcher v151): + 170846, a hit only: (134, 47), 181 keys.
+      // RE-PIN (Matcher v151, lane c): + 170272, a hit only in the recorded
+      // 'dark chocolate' answer: (134, 48), 182 keys.
+      expect((entries, hits), (134, 48));
     });
 
     test('THE NARROWED BRAISE PIN: each of the 9 braisedKept / dryHeatKept '
@@ -731,11 +738,13 @@ void main() {
 
     // RE-PIN (Matcher v140, 2026-12-11): + the shrimp line (variant):
     // 184 → 185 lines, 58 → 59 variant.
-    test('THE TSV ↔ TABLE LINK over all 185 lines: own ids == panelFills keys, '
-        'fill id == from; grades 78 exact / 48 parent / 59 variant; the '
+    // RE-PIN (Matcher v151): + the low-moisture mozzarella line (variant).
+    // RE-PIN (Matcher v151, lane c): + the 170272 line (variant).
+    test('THE TSV ↔ TABLE LINK over all 187 lines: own ids == panelFills keys, '
+        'fill id == from; grades 78 exact / 48 parent / 61 variant; the '
         'comment above each generated entry carries the own description and '
         'the grade', () {
-      expect(tsv.length, 185);
+      expect(tsv.length, 187);
       expect({for (final f in tsv) int.parse(f[0])}, panelFills.keys.toSet());
       final grades = <String, int>{};
       for (final f in tsv) {
@@ -752,7 +761,7 @@ void main() {
         expect(comment, startsWith('${f[3]} ← '), reason: f[0]);
         expect(comment, endsWith(' (${f[2]})'), reason: f[0]);
       }
-      expect(grades, {'exact': 78, 'parent': 48, 'variant': 59});
+      expect(grades, {'exact': 78, 'parent': 48, 'variant': 61});
     });
 
     test('THE IMPORT GRAPH: the generated file imports nutrients.dart alone '
@@ -1122,7 +1131,7 @@ void main() {
     });
 
     test('P18 a fill with no raw → 65, every one printed in own id order; '
-        'THE COMMITTED TSV passes P6–P13 on all 185 lines and refuses here '
+        'THE COMMITTED TSV passes P6–P13 on all 187 lines and refuses here '
         'first at fill 168804 (own 167587)', () async {
       final two = Directory('${temp.path}/two')..createSync();
       for (final id in ['172184', '172183']) {
@@ -1142,7 +1151,9 @@ void main() {
       expect(lines.first, 'refused: no raw for fill 168804 (own 167587)');
       // RE-PIN (Matcher v140, 2026-12-11): the shrimp line's fill 174210
       // has no raw in the mini set: 181 → 182 refusal lines.
-      expect(lines.length, 182);
+      // RE-PIN (Matcher v151): nor has 170846's: 183.
+      // RE-PIN (Matcher v151, lane c): nor has 170272's (fill 170274): 184.
+      expect(lines.length, 184);
       expect(File(pre).readAsBytesSync(), before);
     });
 
