@@ -67,7 +67,8 @@ void main() {
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
-    expect(matcherVersion, 127);
+    // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
+    expect(matcherVersion, 128);
   });
   synthesized();
   group(
@@ -1307,7 +1308,10 @@ const _kcal = [
   701.02,
   699.1,
   844.25,
-  355.7,
+  // RE-PIN (v150 lane R5): the aligot's 113.40 g of mozzarella on SR
+  // 170845 (299 kcal a 100 g, was 296): 113.40 × 0.03 ÷ 6 (measured; was
+  // 355.7).
+  356.27,
   492.49,
   723.43,
   418.8,
@@ -1317,7 +1321,10 @@ const _kcal = [
   727.33,
   373.08,
   569.71,
-  825.55,
+  // RE-PIN (v150 lane R5): the caprese's 340.19 g of fresh mozzarella on SR
+  // 170845 (299 kcal a 100 g, was 296): 340.19 × 0.03 ÷ 4 (measured; was
+  // 825.55).
+  828.1,
   641.06,
   774.08,
   1049.56,

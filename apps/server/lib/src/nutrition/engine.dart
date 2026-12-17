@@ -182,7 +182,14 @@ double? _firstPublished(FdcFood record, NutrientDef def) {
 const _plantNoCholesterol = {
   748608, 1999628, 2727583, 2747662, 173745, 172241, //
   2747675, 2644281, 171186, 2261420, 747430, 2003586,
+  // v150: pearled farro, red leaf lettuce.
+  2710828, 2346390,
 };
+
+/// v150: its vitamin D twin (a fungus or a fortified food may hold some, so
+/// not the list above): pearled farro, cooked khorasan wheat, sriracha — the
+/// plant records that alone left a library label's vitamin D "not known".
+const _plantNoVitaminD = {2710828, 169744, 171186};
 
 /// v132 (batch PB3): the page's "can't matter" cases — a record that lists no
 /// saturated or trans fat but publishes under 0.5 g of fat per 100 g, or no
@@ -190,6 +197,7 @@ const _plantNoCholesterol = {
 /// the panel fill ([unfilled]): its missing figure leaves the line no lower.
 bool _cantMatter(String key, FdcFood unfilled) {
   if (key == 'cholesterol') return _plantNoCholesterol.contains(unfilled.fdcId);
+  if (key == 'vitamin_d') return _plantNoVitaminD.contains(unfilled.fdcId);
   final base = lineBaseKeys[key];
   if (base == null) return false;
   final v = _firstPublished(unfilled, _defsByKey[base]!);
@@ -5613,13 +5621,9 @@ String? _firstPartOf(String raw) =>
 
 /// [raw] up to its "plus", the trailing comma cut.
 String _beforePlus(String raw) {
-  final at =
-      RegExp(
-        '\\bplus\\s+(?=[\\d$vulgarFractionChars])',
-        caseSensitive: false,
-      ).firstMatch(
-        raw.replaceAllMapped(RegExp(r'\([^)]*\)'), (p) => ' ' * p[0]!.length),
-      )!;
+  final at = plusOpener.firstMatch(
+    raw.replaceAllMapped(RegExp(r'\([^)]*\)'), (p) => ' ' * p[0]!.length),
+  )!;
   return raw.substring(0, at.start).replaceFirst(RegExp(r'[\s,]+$'), '');
 }
 
@@ -21518,11 +21522,14 @@ Future<(FdcFood, GramResolution?)> gramsFor(
   // ([lineGrams]): its detail is fetched once, like the food's own.
   final sibling = volumeSiblings[detail.fdcId];
   // v84 (M82 C3a): a counted piece's printed volume reads it too (v120,
-  // M107: any piece, not a clove alone).
+  // M107: any piece, not a clove alone); v150 (lane G): a leek cup too
+  // ([lineGrams]).
   if (sibling != null &&
       (withDetail == null ||
           _pieceVolumeOnSibling(line, withDetail) ||
-          _cutOnSibling(line, detail) != null) &&
+          _cutOnSibling(line, detail) != null ||
+          (detail.fdcId == 2709935 &&
+              withDetail.source == GramSource.portion)) &&
       _foodFromCache(db, sibling) == null &&
       volumeMlOf(line.amounts) != null) {
     await _cachedFood(db, provider, sibling);
@@ -21668,10 +21675,18 @@ GramResolution? lineGrams(
     );
   }
   final siblingId = food == null ? null : volumeSiblings[food.fdcId];
-  final cut = food == null ? null : _cutOnSibling(line, food);
+  // v150 (lane G): a leek cup on FNDDS 2709935's own cooked '1 cup' 170 g
+  // weighs its raw sibling's cup ([volumeSiblings]); its piece and weight
+  // lines keep theirs (a weight on the sibling loses the record's AH-102
+  // leek yield). Reach: 0268|7, 0448|3, 0450|3.
+  final leek = food?.fdcId == 2709935;
+  final cut = food == null || leek ? null : _cutOnSibling(line, food);
   if (siblingId == null ||
       volumeMlOf(line.amounts) == null ||
-      (own != null && !_pieceVolumeOnSibling(line, own) && cut == null)) {
+      (own != null &&
+          (leek
+              ? own.source != GramSource.portion
+              : !_pieceVolumeOnSibling(line, own) && cut == null))) {
     return own;
   }
   final sibling = _foodFromCache(db, siblingId);

@@ -56,10 +56,12 @@ const _lines = [
   'sugars', 'protein', 'vitamin_d', 'calcium', 'iron', 'potassium',
 ];
 
-/// U5's twelve plant records, written here (never read from the engine).
+/// U5's twelve plant records and v150's two (pearled farro, red leaf
+/// lettuce), written here (never read from the engine).
 const _plants = {
   748608, 1999628, 2727583, 2747662, 173745, 172241, //
   2747675, 2644281, 171186, 2261420, 747430, 2003586,
+  2710828, 2346390,
 };
 
 final Map<String, dynamic> _foods =

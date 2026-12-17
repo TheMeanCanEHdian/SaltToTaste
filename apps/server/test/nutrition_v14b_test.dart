@@ -333,11 +333,14 @@ void main() {
       db.upsertRecipe(recipe, sourceSlug: 'src', contentHash: 'h');
       await matchAndCompute(db, provider, recipe);
       final row = db.ingredientMatchesFor('r').single;
+      // RE-PIN (v150 lane R6): on SR 175067 "Taco shells, baked, without
+      // added salt", its 'medium (approx 5" dia)' 13 g each (was 172800,
+      // 103.2 g).
       expect(
         (row.fdcId, row.gramSource, row.status),
-        (172800, 'piece', 'auto'),
+        (175067, 'piece', 'auto'),
       );
-      expect(row.grams, closeTo(103.2, 0.001));
+      expect(row.grams, closeTo(104.0, 0.001));
     });
   });
 

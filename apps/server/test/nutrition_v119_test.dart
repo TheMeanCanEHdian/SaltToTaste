@@ -202,12 +202,15 @@ const _unmoved = [
     '453.59',
     'from 1 pound',
   ),
+  // RE-PIN (v150 lane R6): the shells on unsalted SR 175067, by its
+  // 'medium (approx 5" dia)' 13 g each — still no shell refuse (was
+  // 172800, 103.20 g).
   (
     '0478-ground-beef-tacos.yaml|15',
     '8 Home-Fried Taco Shells',
-    172800,
+    175067,
     'piece',
-    '103.20',
+    '104.00',
     '8 · USDA per-item weight',
   ),
   (
@@ -345,7 +348,8 @@ void main() {
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
-    expect(matcherVersion, 127);
+    // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
+    expect(matcherVersion, 128);
   });
   group(
     'v119 (M106: shell and produce refuse)',

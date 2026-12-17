@@ -5785,7 +5785,10 @@ void main() {
           'partial',
           // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 492.07.
           // RE-PIN (M86 batch, v90, 958: 2710822 arugula): was 493.99.
-          '493.63',
+          // RE-PIN (v150 lane R5): its 226.80 g of fresh mozzarella on SR
+          // 170845 (299 kcal a 100 g, was 296): + 226.80 × 0.03 ÷ 8 (measured;
+          // was 493.63).
+          '494.48',
         ), // replay partial 491.54 → partial 492.07
         (
           // RE-PIN (M82 batch, v84): was 723.42 (the replay 722.98 → 722.78).
@@ -5802,7 +5805,10 @@ void main() {
           // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 512.70.
           // RE-PIN (M85 batch, v87): was 513.66 (the replay 513.66 → 511.61).
           // RE-PIN (M86 batch, v90, 958: 2685580 tomato): was 511.61.
-          '511.40',
+          // RE-PIN (v150 lane R5): its 113.40 g of mozzarella on SR 170845
+          // (299 kcal a 100 g, was 296): + 113.40 × 0.03 ÷ 4 (measured; was
+          // 511.40).
+          '512.25',
         ), // replay complete 512.44 → complete 512.70
         (
           // RE-PIN (M82 batch, v84): was 646.79 (the replay 646.74 → 646.35).
@@ -5877,7 +5883,10 @@ void main() {
           'complete',
           // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 825.96.
           // RE-PIN (M106 batch, v119): pasta-caprese|5 680.39 → 598.74 g (× 0.88) — was '829.22'.
-          '825.55',
+          // RE-PIN (v150 lane R5): its 340.19 g of fresh mozzarella on SR
+          // 170845 (299 kcal a 100 g, was 296): + 340.19 × 0.03 ÷ 4
+          // (measured; was 825.55).
+          '828.10',
         ), // replay complete 825.69 → complete 825.96
         (
           // RE-PIN (M82 batch, v84): was 217.98 (the replay 217.92 → 217.16).

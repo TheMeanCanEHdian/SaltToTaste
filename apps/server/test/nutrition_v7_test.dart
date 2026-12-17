@@ -562,10 +562,19 @@ void main() {
     test('M13: a volume line reads the portion it names, else the median '
         '(Pasta, dry, enriched 169736)', () async {
       final pasta = await food(169736);
-      // Harira (0026): no "cup orzo" portion — the median, 91 g a cup.
-      expect(gramsOf('½ cup orzo', pasta)!.grams, closeTo(45.5, 0.01));
-      // Italian wedding soup (0402) names no shape: the median too.
-      expect(gramsOf('1 cup ditalini pasta', pasta)!.grams, closeTo(91, 0.01));
+      // RE-PIN (v150 lane G): orzo and ditalini now weigh their own keys
+      // (the labels' median 194 g a cup; the corpus's 8 ounces = 1½ cups; were the
+      // median, 45.5 and 91); soupe au pistou's (0029) orecchiette names no
+      // shape and keeps the median, 91 g a cup.
+      expect(gramsOf('½ cup orzo', pasta)!.grams, closeTo(97, 0.01));
+      expect(
+        gramsOf('1 cup ditalini pasta', pasta)!.grams,
+        closeTo(151.20, 0.01),
+      );
+      expect(
+        gramsOf('½ cup orecchiette or other short pasta', pasta)!.grams,
+        closeTo(45.5, 0.01),
+      );
       // "Nuts, almonds" (170567): "cup, sliced" 92 g for sliced almonds
       // (Almond-Crusted Chicken 0042), not the first-listed whole 143 g; a
       // line naming no form reads the whole nut since matcher v8 (the

@@ -701,7 +701,10 @@ void main() {
       // then: (131, 47) → (132, 46).
       // RE-PIN (Matcher v149, 2026-12-17): the almond lines' recorded searches
       // add one table key as a hit only: (132, 46) → (132, 47), 179 keys.
-      expect((entries, hits), (132, 47));
+      // RE-PIN (Matcher v150, lane G): the fixtures now record the details of
+      // 2346397 (steel-cut oats, a hit only until then) and 2710821 (wild
+      // rice, dry, raw), both table keys: (132, 47) → (134, 46), 180 keys.
+      expect((entries, hits), (134, 46));
     });
 
     test('THE NARROWED BRAISE PIN: each of the 9 braisedKept / dryHeatKept '

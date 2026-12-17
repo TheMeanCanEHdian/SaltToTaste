@@ -505,9 +505,12 @@ void main() {
       expect(subRecipeCountsItsFood(lineOf(raw)), isTrue);
       await matchAndCompute(db, fixtures, recipeOf(db: db, [raw]));
       final row = db.ingredientMatchesFor('r').single;
+      // RE-PIN (v150 lane R6): the shells on SR 175067 "Taco shells, baked,
+      // without added salt", by its 'medium (approx 5" dia)' 13 g each (was
+      // 172800's 'shell' 12.9 g, 103.2 g).
       expect(
         (row.fdcId, row.grams, row.gramSource, row.status),
-        (172800, 103.2, 'piece', 'auto'),
+        (175067, 104.0, 'piece', 'auto'),
       );
       expect(fixtures.searchCalls, 1);
     });

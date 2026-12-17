@@ -224,7 +224,7 @@ const Map<String, String> _synonyms = {
 /// stored rows move (the panzanella's second step-printed salt, the
 /// oil-packed tuna on the light-tuna record), so every computed recipe reads
 /// stale at the deploy.
-const int matcherVersion = 127;
+const int matcherVersion = 128;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).
@@ -1684,9 +1684,12 @@ const Map<String, (String, String)> _rankAs = {
     'beef chuck shoulder clod top blade steak separable lean and fat '
         'trimmed to 0 fat choice raw',
   ),
+  // v150: the bird the line names first is sold with a salted solution — SR
+  // 172870, in the same cached answer (it read 171081, a plain turkey).
+  // Reach: 0155|6.
   'frozen butterball or kosher turkey': (
     'turkey whole meat and skin raw',
-    'turkey whole meat and skin raw',
+    'turkey whole with added solution meat and skin raw',
   ),
   // A search hit with no cached detail (the 14 other salmon lines count on
   // it): a weight line needs none.
@@ -2560,6 +2563,44 @@ const Map<String, (String, String)> _rankAs = {
   'boneless shell sirloin steaks': (
     'boneless shell sirloin steaks',
     'beef top sirloin steak raw',
+  ),
+  // v150 (lane R2): "2 pounds boneless beef steaks" (0186|0) sat on flank
+  // 2646175, the cut its prep note says to avoid; the note's first cut,
+  // strip — Foundation 2727572 "Beef, short loin (NY strip steak), raw",
+  // the cached 'strip steaks' answer's top. One of the five cuts the note
+  // allows: flagged ([approximationRecords]). Reach: 1 library line.
+  'boneless beef steaks': (
+    'strip steaks',
+    'beef short loin ny strip steak raw',
+  ),
+  // v150 (lane R3): "8 ounces 50 percent light cheddar cheese" (0302|8) sat
+  // on the full-fat Foundation 328637 — FNDDS 2705710 "Cheese, Cheddar,
+  // reduced fat", in the line's own cached answer. Reach: 1 library line.
+  '50 percent light cheddar cheese': (
+    '50 percent light cheddar cheese',
+    'cheese cheddar reduced fat',
+  ),
+  // v150 (lane R4): "½ cup channa dal (yellow split peas)" (0567|18), a dry
+  // pulse the curry simmers until tender, sat on FNDDS 2707427 "Dal", a
+  // cooked, salted dish — SR 172428 "Peas, green, split, mature seeds, raw"
+  // (cup 196 g) in the cached 'green split peas' answer; green for yellow,
+  // flagged ([approximationRecords]). Reach: 1 library line.
+  'channa dal': ('green split peas', 'peas green split mature seeds raw'),
+  // v150 (lane R5): mozzarella (a "fresh" one keys here too) sat on FNDDS
+  // 2705722 "Cheese, Mozzarella, NFS", whose figures are part-skim
+  // 2705723's — SR 170845 "Cheese, mozzarella, whole milk", in the key's
+  // own cached answer, where plain 'mozzarella' already reads.
+  // 'low-fat mozzarella cheese' stays on part-skim 170847. Reach: the 6
+  // library rows of the key, each weighed as before.
+  'mozzarella cheese': ('mozzarella cheese', 'cheese mozzarella whole milk'),
+  // v150 (lane R6): the home-fried shells (0478|15; the subsection fries
+  // corn tortillas and adds no salt) on SR 175067 "Taco shells, baked,
+  // without added salt", not the salted 172800 — in the line's own cached
+  // answer; each weighs its 'medium (approx 5" dia)' 13 g (was 172800's
+  // 'shell' 12.9 g). Reach: 1 library line.
+  'home-fried taco shells': (
+    'home-fried taco shells',
+    'taco shells baked without added salt',
   ),
 };
 
@@ -3628,6 +3669,10 @@ const Map<String, int> approximationRecords = {
   // v147 (lane M2; [_rankAs]): ajwain on dried thyme, the recipe's own
   // substitute.
   'ajwain': 170938,
+  // v150 (lane R; [_rankAs]): unnamed boneless steaks on strip, the prep
+  // note's first cut; yellow channa dal on dry green split peas.
+  'boneless beef steaks': 2727572,
+  'channa dal': 172428,
 };
 
 /// Whether the food [fdcId] ([description]) on the line [raw], whose

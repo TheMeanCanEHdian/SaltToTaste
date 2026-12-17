@@ -1388,8 +1388,14 @@ void main() {
     // measured).
     // RE-PIN (Matcher v149, 2026-12-17): SR 170567 (almonds, blanched) is
     // recorded and one hit carries it: was 578, 438.
-    expect(compared, 579);
-    expect(differ, 439);
+    // RE-PIN (Matcher v150, 2026-12-17): the details of 172428 (split peas),
+    // 175067 (taco shells, without added salt), 169246 (leeks, raw), 2346397
+    // (steel-cut oats), 2710821 (wild rice), 172870 (turkey with added
+    // solution) and 175082 (Mission 8-inch tortilla) are recorded, each a
+    // hit in a recorded search and each differing from its hit in some digit
+    // (measured): was 579, 439.
+    expect(compared, 586);
+    expect(differ, 446);
   });
 
   group('lazy food details on real corpus recipes', skip: skipIfNoCorpus, () {

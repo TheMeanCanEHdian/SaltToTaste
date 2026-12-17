@@ -359,7 +359,9 @@ const List<(String, int, String, int, String, String)> _pins = [
     '0155-roast-turkey-for-a-crowd.yaml',
     6,
     '1 (18- to 22-pound) frozen Butterball or kosher turkey, fully thawed; giblets, neck, and tailpiece removed and reserved for gravy',
-    171081,
+    // RE-PIN (Matcher v150, 2026-12-17): the turkey with added solution, SR
+    // 172870, by the same yield (was 171081).
+    172870,
     // RE-PIN (M48): 6501.63 → 5910.57 g, the printed 18–22 lb range at its
     // midpoint (was its top); the basis names the range.
     '5910.57',

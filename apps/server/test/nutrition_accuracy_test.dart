@@ -1291,8 +1291,16 @@ void main() {
         201,
       );
       // 'sheet' is the head of "phyllo sheets"; 'phyllo' with a sheet unit.
-      expect(gramsOf('14 (14 by 9-inch) phyllo sheets, thawed')!.grams, 266);
-      expect(gramsOf('10 (14 by 9-inch) sheets phyllo, thawed')!.grams, 190);
+      // RE-PIN (v150 lane G): 11.4 g a sheet, the Athens label's 5 sheets =
+      // 57 g (was SR 172791's unsized 19 g: 266 and 190).
+      expect(
+        gramsOf('14 (14 by 9-inch) phyllo sheets, thawed')!.grams,
+        closeTo(159.6, 1e-9),
+      );
+      expect(
+        gramsOf('10 (14 by 9-inch) sheets phyllo, thawed')!.grams,
+        closeTo(114, 1e-9),
+      );
       expect(gramsOf('3 large egg yolks')!.grams, 51);
       expect(
         gramsOf('4 jalapeño chiles, stemmed, seeded, and minced')!.grams,

@@ -225,7 +225,10 @@ void picks() {
     // RE-PIN (v148 lane R1): |10 "2 cups beef broth" on the regular SR
     // 171538 (7 kcal a 100 g, was 172889's 6): 473.18 g × 0.01 = +4.73 (was
     // '1732.02').
-    ('0402-italian-wedding-soup.yaml', 15, 170000, 0, '0.00', '1736.75'),
+    // RE-PIN (v150 lane G): |22 "1 cup ditalini pasta" at the corpus's
+    // "8 ounces (1½ cups) ditalini", 151.20 g (was 91 g, SR 169736's median
+    // shape cup): 60.20 g × 3.71 = +223.33 (was '1736.75').
+    ('0402-italian-wedding-soup.yaml', 15, 170000, 0, '0.00', '1960.08'),
   ]) {
     test('P1: $file|$at pick $food → |$sib $food $grams g, confidence 1, '
         'E $energy in the PUT (mutants m1, m6)', () async {

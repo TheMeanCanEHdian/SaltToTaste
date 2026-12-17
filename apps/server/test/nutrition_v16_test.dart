@@ -808,8 +808,8 @@ void main() {
         'count — "8 Home-Fried Taco Shells (recipe follows)" (Ground Beef '
         'Tacos, 0478) in two recipes, one left on "Vegetable oil, NFS" by an '
         'older engine (synthesized: a stated exception): the pick of "Taco '
-        'shells, baked" (172800) on the other gives it 8 shells\' grams, '
-        'never the 0 g sub-recipe', () async {
+        'shells, baked, without added salt" (175067) on the other gives it '
+        "8 shells' grams, never the 0 g sub-recipe", () async {
       final db = tempDb();
       final provider = FixtureProvider();
       const raw = '8 Home-Fried Taco Shells (recipe follows)';
@@ -832,12 +832,13 @@ void main() {
           clearGramSource: true,
         ),
       );
+      // RE-PIN (v150 lane R6): the line's record is SR 175067 (was 172800).
       await applyMatchOverride(db, provider, b, 0, {
-        'fdc_id': 172800,
+        'fdc_id': 175067,
         'apply_to_all': true,
       });
       final row = rowAt(db, 0, id: 'a');
-      expect((row.fdcId, row.grams), (172800, counted));
+      expect((row.fdcId, row.grams), (175067, counted));
     });
 
     // Classic Guacamole's (0471) citrus rule line: the engine counts the

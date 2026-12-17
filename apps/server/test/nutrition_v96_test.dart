@@ -455,7 +455,9 @@ const _totals = [
   // → 11.24 g — replay 970.47 → 970.53; fixtures 970.55 → 970.60.
   (_gravy, 'complete', '970.60'),
   // replay 1341.15 → 1315.68 (-25.47); fixtures 1341.14 → 1315.67, partial (the replay complete).
-  (_bouillabaisse, 'partial', '1315.67'),
+  // RE-PIN (v150 lane G): |3's leek cup on raw SR 169246's 89 g (was the
+  // cooked 170 g): −81 g × 0.61 / 4 = −12.35 (replay 1303.33).
+  (_bouillabaisse, 'partial', '1303.32'),
   // replay 844.03 → 838.75 (-5.28); fixtures 844.08 → 838.79.
   // RE-PIN (M100 batch, v113, W2b): |9's bulk pork sausage on 172934 (288
   // kcal; was the cooked blend 167694, 307) — replay 838.75 → 817.20;
@@ -606,7 +608,8 @@ void main() {
       // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
       // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
       // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
-      expect(matcherVersion, 127);
+      // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
+      expect(matcherVersion, 128);
     },
   );
 

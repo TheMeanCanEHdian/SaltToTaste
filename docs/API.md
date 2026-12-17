@@ -3122,7 +3122,8 @@ whitefish fillets` (reads `cod`) → `fish cod atlantic wild caught raw`
 (2684444); `flat-iron steaks` → `beef chuck shoulder clod top blade steak
 separable lean and fat trimmed to 0 fat choice raw` (172125); `frozen
 butterball or kosher turkey` (reads `turkey whole meat and skin raw`) →
-the same words (171081); `salmon steaks`, `skin-on side of salmon` (read
+the same words (171081; since matcher v150, 2026-12-17, the turkey with added
+solution of the same answer, 172870); `salmon steaks`, `skin-on side of salmon` (read
 `salmon steaks`) → `fish salmon raw` (2706284, a search hit: a weight line
 needs no detail); `turkey drumsticks and thighs`, `turkey leg quarters`
 (read `bone-in turkey thighs`) → `turkey retail parts thigh meat and skin
@@ -4760,7 +4761,8 @@ pocket pita may weigh less) — the alternative reading, FNDDS's unnamed
 "large" 85 g (an 8-inch pita ≥ SR's 6½"), is not taken (F3: larger than 6½"
 does not say large rather than extra large), nor SR's 6½" 60 g scaled by
 area (90.89 g; its 4" gives 112.00); the "(N-inch) flour tortillas" sibling
-(no per-area portion on 2707824) is a later item; the crab cake's record is
+(no per-area portion on 2707824) is a later item (built by matcher v150,
+2026-12-17: "Matcher v150", G); the crab cake's record is
 unfloured while the recipe's cake is dredged — a floured cake may absorb more
 than 7.69 %; lean only under-counts the seam fat a trimmed top sirloin roast
 keeps; the rack is Australian frenched against the recipe's preferred
@@ -5699,6 +5701,183 @@ invariant the dual-fleet review found broken on a non-corpus input:
   2 MB body bounded them before. Every corpus recipe validates.
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
+
+**Matcher v150 (2026-12-17; the right record and the right weight — the
+orchestrator's choice under the owner's standing authorization of 2026-10-07.
+matcherVersion 127 → 128: 29 stored rows of 29 recipes move and the figures of
+29 labels; every label reads stale at the deploy; the new notes are existing
+sentences with a new source in them; no app file, no migration, no salt_shared
+lib file, one line of one shared contract golden moves by less than 0.000001
+g, no new package, the USDA details 175067, 172870 and (raw, for its cup)
+169726 and three Branded label searches (steel-cut oats, orzo, phyllo)
+fetched, and two details (172870, 175067) to fetch at the deploy; NOT
+deployed).** A third check of the labels compared the food and the weight of
+counted lines with other lines of the library, the book's own prints and
+USDA's records; two gaps of docs/KNOWN-GAPS.md that needed no ruling were
+narrowed, in three of its lines (N below).
+
+- **R — the record a line counts on** (matcher.dart `_rankAs`,
+  `approximationRecords`; grams.dart `ah102Records`). The whole turkey whose
+  line names a frozen Butterball or kosher bird first counts on SR 172870, the
+  turkey with added solution, with the same yield as 171081
+  (roast-turkey-for-a-crowd). "Boneless beef steaks" that name no cut count on
+  strip steak, Foundation 2727572, the first cut the recipe's note names, and
+  no longer on flank, the cut that note says to avoid; flagged as an
+  approximation. "50 percent light cheddar cheese" counts on FNDDS 2705710,
+  reduced fat. "Channa dal (yellow split peas)" counts as dry split peas, SR
+  172428, flagged (green for yellow); FNDDS "Dal" is a cooked, salted dish.
+  "Mozzarella cheese" and "fresh mozzarella cheese" with no fat named count on
+  SR 170845, whole milk, as "whole-milk mozzarella" does: FNDDS 2705722
+  publishes part-skim's figures. Home-fried taco shells count on SR 175067,
+  baked without added salt, each 13 g.
+- **G — the weight** (grams.dart `_densities`, `_approximateDensities`,
+  `_pieceWeights`, `_perArea`, `_portionServingWords`, `volumeSiblings`;
+  engine.dart `lineGrams`, `gramsFor`). Sandwich bread in ½-inch cubes weighs
+  the book's 1½ pounds = 12 cups, 56.7 g a cup, on the one cup line of that
+  cut (carrot-ginger-soup's croutons, which broccoli-cheese-soup borrows).
+  "Thin slices prosciutto" counted bare weigh USDA's '1 thin slice' 9.2 g,
+  where FNDDS's '1 surface inch' 0.35 g, an area, was read as a slice. A leek
+  line that prints a cup, a counted one included, weighs raw SR 169246's 89 g
+  a cup, the record its nutrients already read, where its own record, FNDDS
+  2709935, gives 170 g; a leek line weighed by its weight or by the piece
+  keeps its own. A counted phyllo sheet weighs 11.4 g (the Athens label, 5
+  sheets = 57 g); the library's two counted lines are 14 by 9-inch sheets.
+  Steel-cut oats weigh 40 g a ¼ cup (makers' labels), ditalini 8 ounces for 1½
+  cups (the book), orzo 194 g a cup (the median of six makers' labels, which
+  range from 112 to 224 g), wild rice SR 169726's 160 g a cup. Flour tortillas
+  with a printed "(N-inch)" weigh by their area, on USDA's 8-inch Mission
+  tortilla of 51 g: 51 g an 8-inch, 28.7 g a 6-inch; the same where a person
+  picks that 8-inch record (SR 175082) itself.
+- **N — two small gaps narrowed** (engine.dart `_plantNoCholesterol`,
+  `_plantNoVitaminD`, `_cantMatter`; grams.dart `plusOpener`, `_plusPartOf`).
+  Dry pearled farro and red leaf lettuce (cholesterol), and dry pearled farro,
+  cooked khorasan wheat and sriracha (vitamin D) are plant records whose
+  missing figure can't matter, so they no longer mark that line "not known" or
+  "≥". ", with 1 teaspoon adobo sauce" counts as "plus 1 teaspoon adobo sauce"
+  does, and only for a part of the line's own food (the chipotle butter of
+  roast-beef-tenderloin).
+- **THE ROWS** (grams before → after; a dash is no grams). carrot-ginger-soup
+  § "Buttery Croutons" |2 70.00 → 113.40; wild-rice-and-mushroom-soup |7
+  201.10 → 160.00; broccoli-cheese-soup |13 126.50 → 169.90, the figures of
+  the section it borrows; harira-moroccan-lentil-and-chickpea-soup |17 45.50 →
+  97.00; italian-pasta-salad |11 226.80, the food alone;
+  cast-iron-baked-ziti-with-charred-tomatoes |10 113.40, the food alone;
+  skillet-chicken-fajitas |20 260.00 → 286.87; roast-turkey-for-a-crowd |6
+  5,910.57, the food alone; sous-vide-perfect-seared-steaks |0 907.18, the
+  food alone; roast-beef-tenderloin § "Chipotle and Garlic Butter with Lime
+  and Cilantro" |1 15.00 → 21.50; cod-baked-in-foil-with-leeks-and-carrots |7
+  340.00 → 178.00; light-macaroni-and-cheese |8 226.80, the food alone;
+  pasta-caprese |6 340.19, the food alone;
+  pizza-al-taglio-with-arugula-and-fresh-mozzarella |14 226.80, the food
+  alone; italian-wedding-soup |22 91.00 → 151.20;
+  french-mashed-potatoes-with-cheese-and-garlic-aligot |5 113.40, the food
+  alone; french-style-stuffed-chicken-breasts |3 170.00 → 89.00;
+  chicken-bouillabaisse |3 170.00 → 89.00; quesadillas |0 52.00 → 102.00;
+  ground-beef-tacos |15 103.20 → 104.00, and its food; grilled-chicken-fajitas
+  |11 260.00 → 286.87; steak-fajitas |5 260.00 → 286.87; indian-curry |18
+  120.00 → 98.00, and its food;
+  grilled-stuffed-chicken-breasts-with-prosciutto-and-fontina |6 1.40 → 36.80;
+  wild-rice-pilaf-with-pecans-and-dried-cranberries |4 201.10 → 160.00;
+  ten-minute-steel-cut-oatmeal |1 97.00 → 160.00; apple-strudel |9 266.00 →
+  159.60; easy-apple-strudel |11 190.00 → 114.00;
+  ricotta-calzones-with-sausage-and-broccoli-rabe |12 226.80, the food alone.
+- **THE LABELS.** Energy, kcal a serving, then sodium, mg, then what the label
+  is now: carrot-ginger-soup § "Buttery Croutons" 617.22 → 732.66 kcal, 347.96
+  → 560.61 mg, 4 of 4 lines; wild-rice-and-mushroom-soup 338.57 → 314.01 kcal,
+  1,380.50 → 1,380.44 mg, 19 of 19 lines; broccoli-cheese-soup 292.82 → 312.06
+  kcal, 768.29 → 803.73 mg, 14 of 14 lines;
+  harira-moroccan-lentil-and-chickpea-soup 383.84 → 415.68 kcal, 910.73 →
+  911.25 mg, 21 of 21 lines; italian-pasta-salad 493.63 → 494.48 kcal, 893.07
+  → 832.68 mg, 14 of 15 lines; cast-iron-baked-ziti-with-charred-tomatoes
+  511.40 → 512.25 kcal, 881.21 → 820.82 mg, 11 of 11 lines;
+  skillet-chicken-fajitas 722.25 → 742.80 kcal, 1,601.08 → 1,648.11 mg, 24 of
+  24 lines; roast-turkey-for-a-crowd 463.39 → 507.72 kcal, 461.92 → 662.88 mg,
+  10 of 10 lines; sous-vide-perfect-seared-steaks 605.06 → 665.03 kcal, 116.35
+  → 97.73 mg, 3 of 3 lines; roast-beef-tenderloin § "Chipotle and Garlic
+  Butter with Lime and Cilantro" 548.77 → 554.82 kcal, 1,493.05 → 1,631.11 mg,
+  7 of 7 lines; cod-baked-in-foil-with-leeks-and-carrots 307.59 → 282.89 kcal,
+  714.19 → 706.09 mg, 10 of 10 lines; light-macaroni-and-cheese 547.80 →
+  495.64 kcal, 781.05 → 766.31 mg, 9 of 9 lines; pasta-caprese 825.55 → 828.10
+  kcal, 900.89 → 719.73 mg, 10 of 10 lines;
+  pizza-al-taglio-with-arugula-and-fresh-mozzarella 817.98 → 819.68 kcal,
+  1,703.86 → 1,583.09 mg, 16 of 16 lines; italian-wedding-soup 289.54 → 326.76
+  kcal, 1,284.71 → 1,285.31 mg, 22 of 24 lines;
+  french-mashed-potatoes-with-cheese-and-garlic-aligot 355.67 → 356.24 kcal,
+  873.49 → 833.23 mg, 8 of 8 lines; french-style-stuffed-chicken-breasts
+  452.47 → 440.11 kcal, 624.89 → 620.84 mg, 14 of 14 lines;
+  chicken-bouillabaisse 1,315.68 → 1,303.33 kcal, 1,407.62 → 1,403.57 mg, 28
+  of 28 lines; quesadillas 191.55 → 268.05 kcal, 403.29 → 578.29 mg, 5 of 5
+  lines; ground-beef-tacos 400.52 → 399.39 kcal, 717.50 → 637.81 mg, 20 of 20
+  lines; grilled-chicken-fajitas 625.36 → 645.91 kcal, 1,789.17 → 1,836.20 mg,
+  12 of 12 lines; steak-fajitas 331.78 → 342.06 kcal, 293.28 → 316.80 mg, 6 of
+  6 lines; indian-curry 568.37 → 614.05 kcal, 763.48 → 672.00 mg, 20 of 20
+  lines; grilled-stuffed-chicken-breasts-with-prosciutto-and-fontina 470.03 →
+  487.28 kcal, 236.36 → 475.31 mg, 7 of 7 lines;
+  wild-rice-pilaf-with-pecans-and-dried-cranberries 541.26 → 516.70 kcal,
+  429.82 → 429.75 mg, 14 of 14 lines; ten-minute-steel-cut-oatmeal 91.96 →
+  151.68 kcal, 145.74 → 145.79 mg, 3 of 3 lines; apple-strudel 356.56 → 303.54
+  kcal, 323.11 → 237.45 mg, 11 of 11 lines; easy-apple-strudel 441.91 → 404.03
+  kcal, 240.81 → 179.63 mg, 13 of 13 lines;
+  ricotta-calzones-with-sausage-and-broccoli-rabe 811.48 → 812.61 kcal,
+  1,391.18 → 1,310.66 mg, 19 of 19 lines.
+- **WHAT MOVES** (the gate's cache-only replay of the whole library, both
+  orders, against the v149 reference set): 29 stored rows of 29 recipes move
+  and 29 labels: 11 rows change their food (2 of them their grams too), 18
+  their grams alone (3 rows change their gram source with them). Energy rises
+  on 20 labels and falls on 9 (the most on carrot-ginger-soup § "Buttery
+  Croutons", +115.44 kcal a serving, and on apple-strudel, −53.02); sodium
+  rises on 12 and falls on 17 (the most on
+  grilled-stuffed-chicken-breasts-with-prosciutto-and-fontina, 236.36 → 475.31
+  mg). Every other stored row and label is equal in every figure and note but
+  for what THE MARKS below says (and the version-keyed hashes and the
+  timestamps). Digest (energy a serving | total grams | labels) 768177.64 |
+  1882676.4 | 1342 → 768507.19 | 1882500.6 | 1342.
+- **THE MARKS** (the share of a label line's food whose record has no figure
+  for it, `line_sums`): on 28 labels whose figures stay the same that share
+  alone moves, by the two lists above. A line reaches or leaves the quarter
+  that marks it on seven labels: vitamin D is no longer marked on
+  simple-farro, wheat-berry-salad-with-radicchio-dried-cherries-and-pecans and
+  the gochujang paste of best-grilled-chicken-thighs, nor cholesterol on
+  simple-farro; trans fat is no longer marked on
+  cast-iron-baked-ziti-with-charred-tomatoes and
+  ricotta-calzones-with-sausage-and-broccoli-rabe, and now is on
+  light-macaroni-and-cheese and ground-beef-tacos, whose new records publish
+  none; sugars now is on ground-beef-tacos, for the same reason. On
+  italian-pasta-salad and pasta-caprese trans fat stays marked but reads "≥"
+  where it read "not known" (whole-milk mozzarella publishes some), and
+  light-macaroni-and-cheese no longer says that some amounts use a similar
+  food's figures. One more line moves by less than 0.000001 g (shrimp-salad's
+  0.2 g of tarragon, the plus part read by its cut word): the shared contract
+  golden nutrition_matches_held_liquid.json takes it.
+- **THE CHECKS.** THE ORCHESTRATOR'S GATE, on the tree as committed: the
+  cache-only replay of the whole library in both orders (no USDA request; the
+  reversed order equal to the forward one) moves exactly these rows and labels
+  against the v149 reference set, and no review note; the orchestrator's 27
+  own mutants, at least one for each rule above, are each killed by a test; on
+  each of the 28 moved rows that hold a food, a pick of the row's own record,
+  a Confirm, a compute, then after a skip a pick back and a compute store and
+  count the engine's figures (0 requests), and show its note but on the lines
+  that count 0 g (0 of them), which read "poured away — counted as 0 g" after
+  a pick or a Confirm, as older lines of that kind do. THE SUITES, with the
+  corpus, run whole after the last change of code or test: server 4,804 passed
+  and 4 skipped, salt_shared 317 passed, app 778 passed (the local Flutter
+  3.50.1; CI pins 3.44.3). The corpus-free load of the 57 changed or new
+  server test files passes (463 passed, 989 skipped); dart format changes none
+  of the 60 changed Dart files and dart analyze reports no error. The gate
+  skipped each counted line of each of the library's 1,342 recipes and
+  sections alone and un-skipped it (12,950 skips): 12 skips move another line,
+  each the skip of a flour, crumb or cornstarch coat line, under the
+  exception; no label rises; every un-skip gives every line back but for
+  acquacotta-tuscan-white-bean-and-escarole-soup|16 and
+  acquacotta-tuscan-white-bean-and-escarole-soup|17, whose foods were picked
+  and need a search the cache does not hold, as before. THE TEXT CHECK: four
+  readers of these texts and the code (wf_ca34db12-ede) found fifteen false,
+  stale or too narrow sentences, none of them a figure of a row or a label,
+  and one wrong weight on a person's pick (a flour tortilla picked on SR
+  175082, the record the new weight comes from, weighed 26 g), which was fixed
+  and is pinned by a test; three more readers of the corrections
+  (wf_a4c11584-7fb) found six sentences still wrong, corrected in their own
+  words.
 
 **Matcher v149 (2026-12-17; printed second amounts, and food the steps throw
 away or keep for another meal — the orchestrator's choice under the owner's
@@ -27228,7 +27407,7 @@ split bone-in chicken breast (or thighs or drumsticks)" is breast); else
 the record's own part. The RECORD decides the figure (Y13): a meat-only
 record (2646171, 173619, 171052, 2646170, 174518, 171497) reads the
 part's MEAT figure, a meat-and-skin record (171447, 2727566–69, 172378,
-171081, 171533) meat and skin — whoever put the row there (a person's
+171081, 171533; since matcher v150 172870) meat and skin — whoever put the row there (a person's
 pick of 2646171 for Chicken Teriyaki's skin-eaten thighs reads 59 %, where
 v39 kept meat-and-skin grams on the meat record). A skin-discarded part
 therefore reads its meat figure in ONE step from the printed weight (Y12:

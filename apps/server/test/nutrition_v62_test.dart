@@ -286,10 +286,13 @@ const List<_Row> _negatives = [
     '2 (8-inch) flour tortillas',
     2707824,
     '0.990000',
-    '52.00',
-    '159.12',
+    // RE-PIN (v150 lane G): the 8-inch flour tortilla by area on SR 175082's
+    // 8-inch 51 g (was the corn-sized 26 g key): 2 × π × 4² × 1.0146.
+    '102.00',
+    '312.12',
     null,
-    '2 × 26 g each',
+    '2 × 51.00 g each (8-inch round: 50.27 sq in × 1.0146 g per surface inch)'
+        ' · approximate (FDC: 1 Mission flour tortilla (8 inch) = 51 g, π × 4²)',
   ),
   (
     _skilletFajitas,
@@ -297,10 +300,12 @@ const List<_Row> _negatives = [
     '8–12 (6-inch) flour tortillas, warmed',
     2707824,
     '0.990000',
-    '260.00',
-    '795.60',
+    // RE-PIN (v150 lane G): 10 × π × 3² × 1.0146 (was 10 × 26 g).
+    '286.87',
+    '877.83',
     null,
-    '8–12 × 26 g each',
+    '8–12 × 28.69 g each (6-inch round: 28.27 sq in × 1.0146 g per surface '
+        'inch) · approximate (FDC: 1 Mission flour tortilla (8 inch) = 51 g, π × 3²)',
   ),
   (
     _grilledFajitas,
@@ -308,10 +313,12 @@ const List<_Row> _negatives = [
     '8–12 (6-inch) flour tortillas',
     2707824,
     '0.990000',
-    '260.00',
-    '795.60',
+    // RE-PIN (v150 lane G): 10 × π × 3² × 1.0146 (was 10 × 26 g).
+    '286.87',
+    '877.83',
     null,
-    '8–12 × 26 g each',
+    '8–12 × 28.69 g each (6-inch round: 28.27 sq in × 1.0146 g per surface '
+        'inch) · approximate (FDC: 1 Mission flour tortilla (8 inch) = 51 g, π × 3²)',
   ),
   (
     _steakFajitas,
@@ -319,10 +326,12 @@ const List<_Row> _negatives = [
     '8–12 (6-inch) flour tortillas',
     2707824,
     '0.990000',
-    '260.00',
-    '795.60',
+    // RE-PIN (v150 lane G): 10 × π × 3² × 1.0146 (was 10 × 26 g).
+    '286.87',
+    '877.83',
     null,
-    '8–12 × 26 g each',
+    '8–12 × 28.69 g each (6-inch round: 28.27 sq in × 1.0146 g per surface '
+        'inch) · approximate (FDC: 1 Mission flour tortilla (8 inch) = 51 g, π × 3²)',
   ),
   (
     _arugula,

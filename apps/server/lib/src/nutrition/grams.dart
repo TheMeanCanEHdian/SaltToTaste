@@ -421,6 +421,28 @@ const List<(String, double)> _densities = [
   ('malted milk powder', 21 / (3 * 14.7868)),
   ('whole farro', 47 / (0.25 * 236.588)),
   ('xanthan gum', 9 / 14.7868),
+  // v150 (lane G). The corpus's ½-inch cubes of sandwich bread, 56.70 g a
+  // cup — "1½ pounds … high-quality white sandwich bread, cut into ½-inch
+  // cubes (about 12 cups)" (0156|4; 0178|0's 2 pounds = 16 cups agrees) —
+  // over SR 174924's 'cup, cubes' 35 g ([_approximateDensities]). Keyed on
+  // the one line it sizes, the ½-inch cut's only cup line (0015's Buttery
+  // Croutons|2): 0207|12 (¼-inch) and 0233|0 (¾-inch, crusts removed) are
+  // other cuts.
+  ('slices sandwich bread', 1.5 * 453.592 / (12 * 236.588)),
+  // Steel-cut oats (Foundation 2346397, a 40 g racc only) at the makers' ¼
+  // cup = 40 g (FDC Branded, live63), not rolled 'oats' 0.41 — 0775|1.
+  ('steel-cut oats', 40 / (0.25 * 236.588)),
+  // Ditalini at the corpus's own "8 ounces (1½ cups) ditalini" (0340|13;
+  // 1131|8's tubetti agrees), not SR 169736's median shape cup 91 g —
+  // 0402|22.
+  ('ditalini', 8 * 28.3495 / (1.5 * 236.588)),
+  // Dry orzo at 194 g a cup, the median of six dry-orzo labels whose 55–56 g
+  // print as ¼ cup (×3), ⅓ cup (×2) and ½ cup (FDC Branded, live63) —
+  // 0026|17.
+  ('orzo', 194 / 236.588),
+  // Raw wild rice (Foundation 2710821, a racc only) at SR 169726 "Wild rice,
+  // raw"'s own 'cup' 160 g (live63), not white rice's 0.85 — 0018|7, 0709|4.
+  ('wild rice', 160 / 236.588),
 ];
 
 /// The [_densities] keys that weigh on a stand-in's figure — flagged
@@ -496,6 +518,23 @@ const Map<String, (String? label, bool recordFirst)> _approximateDensities = {
   'xanthan gum': (
     "xanthan gum labels (FDC Branded 2287701 Hodgson Mill, 2014723 Bob's "
         'Red Mill and two more): 1 tablespoon = 9 g',
+    false,
+  ),
+  // v150 (lane G): the corpus's print and the labels ([_densities]).
+  'slices sandwich bread': (
+    'ATK: 1½ pounds high-quality white sandwich bread, cut into ½-inch cubes '
+        '≈ 12 cups',
+    false,
+  ),
+  'steel-cut oats': (
+    'steel-cut oats labels (FDC Branded 2285250 Quaker, 2033575 365 Everyday '
+        'Value; the modal of sixteen ¼-cup labels, 36–84 g): ¼ cup = 40 g',
+    false,
+  ),
+  'ditalini': ('ATK: 8 ounces ditalini = 1½ cups', false),
+  'orzo': (
+    'orzo labels (FDC Branded 2616364 Riviana, 2484513 Wegmans; the median '
+        'of six dry orzo labels, 55–56 g printed as ¼ to ½ cup): 1 cup = 194 g',
     false,
   ),
   // v118 (M105 S8c): the corpus's packet over 169599's envelope.
@@ -754,8 +793,17 @@ const List<(String, double)> _pieceWeights = [
   ('english muffin', 60),
   ('graham cracker', 14),
   ('ladyfinger', 11),
-  ('phyllo', 19), // per sheet
-  ('phyllo sheet', 19), // 'sheet' is the head of "phyllo sheets"
+  // v150 (lane G; the owner's Q11 standing rule): a 14 by 9-inch phyllo
+  // sheet at the Athens label's 5 sheets = 57 g (FDC Branded 2679563,
+  // live63; [_phylloLabel]), not SR 172791's 'sheet dough' 19 g of no
+  // stated size. No label prints its sheet's size: of the nine sheet
+  // labels, three print 11.4–12.5 g a sheet, half the 25 g of four more —
+  // the corpus halves a 14 by 18-inch sheet into two 14 by 9 (0099, 0956
+  // prep notes); Apollo's 16 g and Market Basket's 35 g are other sheets.
+  // 0099's "8 ounces (14 by 9-inch) phyllo" lays 18 sheets, at most 12.6 g
+  // each. Reach: 0956|9, 0957|11.
+  ('phyllo', 57 / 5), // per sheet
+  ('phyllo sheet', 57 / 5), // 'sheet' is the head of "phyllo sheets"
   ('puff pastry', 245), // per sheet (a standard frozen sheet)
   ('vanilla bean', 4),
   // v37 (Z8): ATK's own DIY bitters sugar cubes in Champagne Cocktail — "¾
@@ -882,6 +930,9 @@ const Map<String, String> _approximatePieces = {
   'leaf lettuce leaves': "SR 168431's 'leaf outer' portion read as one leaf",
   'nori': _noriLabel,
   'gim': _noriLabel,
+  // v150 (lane G).
+  'phyllo': _phylloLabel,
+  'phyllo sheet': _phylloLabel,
   // v37.
   'sugar cube': 'ATK: ¾ cup sugar makes 64 cubes',
   'sea scallop': 'ATK: 1½ pounds large sea scallops ≈ 16 to 24',
@@ -908,6 +959,12 @@ const Map<String, String> _approximatePieces = {
 const String _noriLabel =
     'nori labels: 1 sheet = 2.5 g (FDC Branded 2488997 and four more; all '
     'nine whole-sheet labels print 2.1–2.8 g)';
+
+/// The phyllo label a 14 by 9-inch sheet reads (v150, lane G; live63, FDC
+/// Branded).
+const String _phylloLabel =
+    'Athens label: 5 sheets = 57 g (FDC Branded 2679563; two Wegmans labels '
+    'print 4 sheets = 50 g)';
 
 /// v31 (Q6, ruled 2026-10-03): pieces FDC weighs by no length, sized by
 /// the "(N-inch)" or "about N inches long" the line prints × a per-inch
@@ -965,21 +1022,33 @@ const Map<String, (Set<String>, double, String, String)> _perInch = {
 /// by its printed "(N-inch)" diameter on the record publishing the per-AREA
 /// portion — FNDDS 2707616's own '1 surface inch' 2.0 g × π (N/2)² (an
 /// 8-inch pita 100.53 g; [_perAreaGrams]), flagged "derived". Item word →
-/// (the units it is counted in, g per square inch, the fdcId it must be on
-/// — that record alone, never a description prefix: the other 'Bread,
+/// (the units it is counted in, g per square inch, the fdcIds it may be on
+/// — those records alone, never a description prefix: the other 'Bread,
 /// pita…' records publish no surface inch and SR 174915 prints its own
 /// 4" / 6½" pitas — label).
-/// ponytail: pita only — prosciutto 2705879 and the FNDDS records
-/// 2707997, 2708006–09, 2708750 and 2709129 print a surface inch too, but
-/// no corpus "(N-inch)" count line sits on them; the flour tortilla 2707824
-/// prints none (the "(N-inch) flour tortillas" sibling is a later item).
-const Map<String, (Set<String>, double, int, String)> _perArea = {
+/// ponytail: pitas and flour tortillas only — prosciutto 2705879 and the
+/// FNDDS records 2707997, 2708006–09, 2708750 and 2709129 print a surface
+/// inch too, but no corpus "(N-inch)" count line sits on them. v150 (lane
+/// G): the flour tortilla 2707824 prints no surface inch and no diameter —
+/// its "(N-inch)" lines take SR 175082 "Mission Flour Tortillas, Soft Taco,
+/// 8 inch"'s 'serving' 51 g over that round's area (the baguette's per-inch
+/// form: one sized piece ÷ its size), 1.0146 g a square inch (to 4 places):
+/// 51.0 g an 8-inch, 28.7 g a 6-inch; the same on 175082 itself, a person's pick
+/// (its 'serving' names no tortilla, and the piece table's 26 g would weigh
+/// an 8-inch one at half its 51 g). Reach: 0472|0, 0070|20, 0484|11, 0485|5.
+const Map<String, (Set<String>, double, Set<int>, String)> _perArea = {
   'pitas?': (
     {'', 'piece'},
     2.0,
-    2707616,
+    {2707616},
     "derived from USDA FNDDS 2707616 '1 surface inch' 2 g × the printed "
         "diameter's area",
+  ),
+  'flour tortillas?': (
+    {'', 'piece'},
+    1.0146, // 51 g ÷ π × 4² (50.27 sq in)
+    {2707824, 175082},
+    'FDC: 1 Mission flour tortilla (8 inch) = 51 g',
   ),
 };
 
@@ -1040,11 +1109,11 @@ _perAreaGrams(String normalizedItem, String? raw, String unit, FdcFood? food) {
   if (raw == null || food == null) {
     return null;
   }
-  for (final MapEntry(:key, value: (units, perSqIn, record, label))
+  for (final MapEntry(:key, value: (units, perSqIn, records, label))
       in _perArea.entries) {
     if (!units.contains(unit) ||
         !RegExp('\\b$key\\b').hasMatch(normalizedItem) ||
-        food.fdcId != record) {
+        !records.contains(food.fdcId)) {
       continue;
     }
     final d = _printedLength.allMatches(raw).map((m) => m[1]).nonNulls;
@@ -1169,6 +1238,11 @@ const Map<int, int> volumeSiblings = {
   // its only cup) → SR "Nuts, almonds": 'cup, sliced' 92 g, 'cup, slivered'
   // 108 g — for a sliced or slivered cup only (engine `_cutOnSibling`).
   170568: 170567,
+  // v150 (lane G): FNDDS 2709935 "Leeks"'s '1 cup' 170 g is its cooked
+  // cup; a leek cup weighs raw SR 169246's 'cup' 89 g, the record its
+  // nutrients already read (engine nutrientSiblings), even over the
+  // record's own cup (engine `lineGrams`).
+  2709935: 169246,
 };
 
 /// v68 (batch M70, pE Q6; prep49 design_v2 §2 M70): records whose volume
@@ -1894,6 +1968,10 @@ const Set<String> _portionServingWords = {
   'piece',
   'pieces',
   'portion',
+  // v150 (lane G): FNDDS's '1 surface inch' is an area, never one item —
+  // "4 thin slices prosciutto" (0628|6) read 2705879's 0.35 g ahead of its
+  // '1 thin slice' 9.2 g. The pitas weigh it through [_perArea].
+  'surface',
   // Package nouns ('sleeve' was here for '30 saltine crackers', audit 2: the
   // record's "1 cracker" portion now sizes it, no line moves, audit 4).
   'box',
@@ -2763,6 +2841,8 @@ const Map<int, ({String species, bool meatOnly})> ah102Records = {
   171081: (species: 'turkey', meatOnly: false),
   171093: (species: 'turkey', meatOnly: false),
   171533: (species: 'turkey', meatOnly: false),
+  // v150: the whole turkey with added solution (0155|6), as 171081.
+  172870: (species: 'turkey', meatOnly: false),
   // v113 (M100 W6): the leg record the leg quarters and the drumsticks and
   // thighs now land ([approximationRecords]); without it they fall to the
   // gross weight (no yield table holds 171493).
@@ -3221,6 +3301,16 @@ int? memoCapForTest;
 @visibleForTesting
 int plusPartReads = 0;
 
+/// What opens a second amount: "plus" before a number; v150: ", with" too,
+/// for a part of the SAME food only (0214 § Chipotle and Garlic Butter|1
+/// ", with 1 teaspoon adobo sauce", as its twin 0272's "plus"; 0836's "1
+/// recipe butter cookie dough …, with 1 teaspoon grated lime zest added" is
+/// no second food). Engine `_beforePlus` cuts a line at the same place.
+final RegExp plusOpener = RegExp(
+  '(?:\\bplus|, *(with))\\s+(?=[\\d$vulgarFractionChars])',
+  caseSensitive: false,
+);
+
 PlusPart? _plusPartOf(String raw) {
   // "(about 2 tablespoons plus 2 teaspoons)" restates the first amount. The
   // blanking keeps every position, so [raw] still shows where a paren was.
@@ -3228,10 +3318,7 @@ PlusPart? _plusPartOf(String raw) {
     RegExp(r'\([^)]*\)'),
     (paren) => ' ' * paren[0]!.length,
   );
-  final plus = RegExp(
-    '\\bplus\\s+(?=[\\d$vulgarFractionChars])',
-    caseSensitive: false,
-  ).firstMatch(text);
+  final plus = plusOpener.firstMatch(text);
   if (plus == null) {
     return null;
   }
@@ -3310,7 +3397,7 @@ PlusPart? _plusPartOf(String raw) {
       (firstWords.contains('chipotle') &&
           secondWords.length == 2 &&
           secondWords.containsAll(const ['adobo', 'sauce']));
-  if (use != null && !sameFood) {
+  if ((use != null || plus[1] != null) && !sameFood) {
     return null;
   }
   return PlusPart(
@@ -5029,7 +5116,10 @@ GramResolution? _resolveGrams({
         ? null
         : _foodGramsPerMl(
             volumeFood,
-            raw ?? normalizedItem,
+            // v150: a "plus" part ([words]) reads the line's cut word as its
+            // first part does: "1½ cups plus ⅓ cup blanched sliced almonds"
+            // (0870|0) picked on 170567 is 1⅚ sliced cups.
+            raw ?? words ?? normalizedItem,
             null,
             _volumeAliases[unit],
           );

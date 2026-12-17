@@ -167,7 +167,8 @@ void main() {
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
-    expect(matcherVersion, 127);
+    // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
+    expect(matcherVersion, 128);
   });
 
   test('the energy def reads 208, then 958 (Specific Atwater), then 957 '

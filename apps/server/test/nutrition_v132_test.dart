@@ -164,12 +164,18 @@ double? _first(Map<String, double> per100, List<String> numbers) {
 const _plantNoCholesterol = {
   748608, 1999628, 2727583, 2747662, 173745, 172241, //
   2747675, 2644281, 171186, 2261420, 747430, 2003586,
+  // v150: pearled farro, red leaf lettuce.
+  2710828, 2346390,
 };
+
+/// v150: the plant records that held a library label's vitamin D unread.
+const _plantNoVitaminD = {2710828, 169744, 171186};
 
 /// The page's "can't matter" cases on [record] (before the fill); since
 /// Run 095 U5 also cholesterol on a plant record that publishes none.
 bool _explained(FdcFood record, String key) => switch (key) {
   'cholesterol' => _plantNoCholesterol.contains(record.fdcId),
+  'vitamin_d' => _plantNoVitaminD.contains(record.fdcId),
   'saturated' || 'trans' => switch (_first(record.nutrientsPer100g, const [
     '204',
     '298',
@@ -460,7 +466,8 @@ void main() {
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
-    expect(matcherVersion, 127);
+    // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
+    expect(matcherVersion, 128);
   });
 
   test('the two consts: the 13 label lines and the four bases (the page)', () {

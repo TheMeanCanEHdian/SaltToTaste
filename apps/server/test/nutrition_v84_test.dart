@@ -118,10 +118,12 @@ const List<_Row> _slices = [
     2,
     '3 large slices high-quality sandwich bread, cut into ½-inch cubes (about 2 cups)',
     174924,
-    'portion',
-    '70.00',
-    '186.20',
-    '2 cup · USDA portion',
+    // RE-PIN (v150 lane G): the corpus's ½-inch cubes, 56.70 g a cup (was
+    // the record's 'cup, cubes' 35 g, 'portion' 70.00 g, 186.20 kcal).
+    'density',
+    '113.40',
+    '301.64',
+    '2 cup ≈ 473 mL · approximate (ATK: 1½ pounds high-quality white sandwich bread, cut into ½-inch cubes ≈ 12 cups)',
   ),
   // v82: 84.00 g, 223.44 kcal (piece)
   (
@@ -582,7 +584,8 @@ void main() {
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
-    expect(matcherVersion, 127);
+    // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
+    expect(matcherVersion, 128);
   });
 
   group('matcher v84 (batch M82) — whole recipes', skip: skipIfNoCorpus, () {

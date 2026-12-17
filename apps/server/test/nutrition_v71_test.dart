@@ -4296,11 +4296,13 @@ const List<_Row> _unmoved = [
     169736,
     'Pasta, dry, enriched',
     '1.000000',
-    '91.00',
+    // RE-PIN (v150 lane G): the corpus's "8 ounces (1½ cups) ditalini" (was
+    // 91.00 g, 337.61 kcal, SR 169736's median shape cup).
+    '151.20',
     'auto',
     null,
-    '337.61',
-    '1 cup · USDA portion',
+    '560.94',
+    '1 cup ≈ 237 mL · approximate (ATK: 8 ounces ditalini = 1½ cups)',
   ),
   // RE-PIN (M106 batch, v119): italian-wedding-soup|23 340.19 → 217.72 g (× 0.64) — was grams '340.19', kcal '119.07', basis 'from 12 ounce'.
   (

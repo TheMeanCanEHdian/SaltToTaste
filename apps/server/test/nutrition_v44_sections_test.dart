@@ -462,13 +462,15 @@ void main() {
                 'easy-peel hard-cooked egg',
                 '4 × 50 g each',
               ),
+              // RE-PIN (v150 lane R6): on SR 175067, its 'medium (approx 5"
+              // dia)' 13 g each (was 172800 at 0.508333, 103.20 g).
               (
                 '0478-ground-beef-tacos.yaml',
                 15,
-                172800,
-                'Taco shells, baked',
-                '0.508333',
-                '103.20',
+                175067,
+                'Taco shells, baked, without added salt',
+                '1.000000',
+                '104.00',
                 'piece',
                 'home-fried taco shell',
                 '8 · USDA per-item weight',
@@ -1110,9 +1112,12 @@ void main() {
             '3 large slices high-quality sandwich bread, cut into ½-inch cubes (about 2 cups)',
             174924,
             'Bread, white, commercially prepared (includes soft bread crumbs)',
-            '70.00',
+            // RE-PIN (v150 lane G): the corpus's ½-inch cubes, 56.70 g a cup
+            // (was the record's 'cup, cubes' 35 g: 70.00, '2 cup · USDA
+            // portion').
+            '113.40',
             'auto',
-            '2 cup · USDA portion',
+            '2 cup ≈ 473 mL · approximate (ATK: 1½ pounds high-quality white sandwich bread, cut into ½-inch cubes ≈ 12 cups)',
           ),
           (
             _mushroomSoup,

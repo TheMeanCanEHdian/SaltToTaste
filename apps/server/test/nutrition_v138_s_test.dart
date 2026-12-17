@@ -319,7 +319,10 @@ const _computedRows = [
     11.999972978,
     967.53,
   ),
-  ('0956-apple-strudel.yaml', 5, 1.5033206, 323.11),
+  // RE-PIN (v150 lane G): |9's 14 phyllo sheets at the Athens label's 11.4
+  // g (was SR 172791's unsized 19 g): −106.4 g × 4.83 mg / 6 = −85.66 (was
+  // 323.11).
+  ('0956-apple-strudel.yaml', 5, 1.5033206, 237.45),
   ('0315-pinto-beanbeet-burgers.yaml', 0, 9.019923599999998, 905.31),
   // RE-PIN (v142 batch, 2026-12-11, lane C1): + step 2's tablespoon at
   // 1¼ cups of 3 quarts (measured; was 3.0066412, 257.69).

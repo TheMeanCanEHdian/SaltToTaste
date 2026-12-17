@@ -123,7 +123,8 @@ void main() {
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
-    expect(matcherVersion, 127);
+    // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
+    expect(matcherVersion, 128);
   });
 
   test("U37: 'country-style bread' reads the 'crusty bread' rank-as pair; "
@@ -435,7 +436,9 @@ void wholeRecipes() {
       'confirmed',
       null,
     ));
-    expect(row(_pastaSalad, 11).$2, 2705722);
+    // RE-PIN (v150 lane R5): the fresh mozzarella on whole-milk SR 170845
+    // (was FNDDS 2705722 "Cheese, Mozzarella, NFS"), the same 8 ounces.
+    expect(row(_pastaSalad, 11).$2, 170845);
     expect(row(_pastaSalad, 11).$4, '226.80');
   });
 

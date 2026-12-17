@@ -477,7 +477,9 @@ void main() {
       ]);
       await matchAndCompute(db, provider, a);
       await matchAndCompute(db, provider, b);
-      expect(rowAt(db, 0, id: 'a').fdcId, 172800);
+      // RE-PIN (v150 lane R6): the shells' record is SR 175067 "Taco
+      // shells, baked, without added salt" (was 172800).
+      expect(rowAt(db, 0, id: 'a').fdcId, 175067);
       final applied = await applyMatchOverride(db, provider, b, 0, {
         'fdc_id': 2710180,
         'apply_to_all': true,
@@ -654,7 +656,9 @@ void main() {
     test('P1: a marked count picked over the gate whose food gives no grams '
         'is the sub-recipe — "8 Home-Fried Taco Shells (recipe follows)" '
         '(0478) with "Taco shells, baked" cached portion-less', () async {
-      final db = tempDb()..fdcFoodCachePut(172800, await stripped(172800));
+      // RE-PIN (v150 lane R6): the line's record is SR 175067 "Taco shells,
+      // baked, without added salt" (was 172800), cached portion-less here.
+      final db = tempDb()..fdcFoodCachePut(175067, await stripped(175067));
       await matchAndCompute(
         db,
         FixtureProvider(),
@@ -697,7 +701,8 @@ void main() {
     test('E11: an un-skip returns a skipped rule row to itself — the taco '
         "shells' sub-recipe row (their record cached portion-less, P1) and "
         "0405's 'Salt and pepper' — never an auto row on no food", () async {
-      final db = tempDb()..fdcFoodCachePut(172800, await stripped(172800));
+      // RE-PIN (v150 lane R6): the shells' record is SR 175067 (was 172800).
+      final db = tempDb()..fdcFoodCachePut(175067, await stripped(175067));
       final r = recipeOf(db: db, [
         ['8 Home-Fried Taco Shells (recipe follows)', 'Salt and pepper'],
       ]);

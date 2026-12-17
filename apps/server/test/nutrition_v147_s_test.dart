@@ -69,10 +69,12 @@ const _oracle = [
     'Chipotle and Garlic Butter with Lime and Cilantro',
     1,
     171186,
-    '15.00',
+    // RE-PIN (v150): its ", with 1 teaspoon adobo sauce" counts as 0272's
+    // "plus" does, 6.5 g (was 15.00 g; 548.77 kcal, 1493.05 mg).
+    '21.50',
     'piece',
-    '1 × 15 g each · $_labels · $_standIn',
-    ('complete', 548.77, 1493.05, '7/7'),
+    '1 × 15 g each · $_labels + 1 teaspoon adobo sauce · $_standIn',
+    ('complete', 554.82, 1631.11, '7/7'),
   ),
   (
     '0272-pan-roasted-halibut-steaks.yaml',

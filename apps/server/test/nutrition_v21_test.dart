@@ -1150,7 +1150,9 @@ _moved = [
     null,
     'ditalini pasta',
     169736,
-    '91.00',
+    // RE-PIN (v150 lane G): the corpus's "8 ounces (1½ cups) ditalini",
+    // 226.796 / 1.5 (was 91.00, SR 169736's median shape cup).
+    '151.20',
     'M1',
     'counted',
     true,
@@ -2300,7 +2302,9 @@ _moved = [
     null,
     'phyllo sheets',
     172791,
-    '266.00',
+    // RE-PIN (v150 lane G): 14 × 11.4 g, the Athens label's 5 sheets = 57 g
+    // (was 14 × 19 g, SR 172791's unsized sheet).
+    '159.60',
     'M1',
     'counted',
     true,
