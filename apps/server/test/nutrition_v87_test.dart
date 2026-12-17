@@ -363,7 +363,8 @@ void main() {
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
     // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
     // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
-    expect(matcherVersion, 122);
+    // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
+    expect(matcherVersion, 123);
   });
 
   test("the four rank-as reads: the cached 'parmesan cheese' answer under "
@@ -679,6 +680,9 @@ const Map<String, int> _shared = {
   'memo:reservedWhole': 1,
   'memo:discards': 1,
   'memo:dips': 1,
+  // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
+  // (measured).
+  'memo:dipSentences': 1,
   'memo:leftInBowl': 1,
   'memo:keptSolids': 1,
   // RE-PIN (M94 batch, v96): + the browning-fat reader's memo, once

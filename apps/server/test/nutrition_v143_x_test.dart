@@ -87,7 +87,9 @@ const _built = [
   // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
   // the crumbs' oil, shallot, garlic, Parmesan, parsley and thyme count at the
   // bread's share .4539 (this test's compute): was 339.51.
-  (_porkChops, 0, 2, '0.68', 327.21),
+  // RE-PIN (since v145, 2026-12-16): the 6 tablespoons of flour whisked into
+  // the egg whites at the dip's share: was 327.21.
+  (_porkChops, 0, 2, '0.68', 326.9),
 ];
 
 void _rows() {

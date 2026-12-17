@@ -168,7 +168,7 @@ void _rules() {
   test(
     "(c) the share is the station's, every other station the engine's: "
     "0254's bread |0 typed 40 g of 181.44 — its butter, salt, parsley and "
-    'shallot at .2205, the |5 flour (57.17) and the egg dip unmoved; '
+    'shallot at .2205, the |5 flour (27.15) and the egg dip unmoved; '
     "0255's batter is one station — the flour |2 typed 60 g of 212.62 "
     'moves its cornstarch, beer, salt, baking powder and pepper',
     () async {
@@ -180,9 +180,15 @@ void _rules() {
         2: '0.33',
         3: '1.65',
         4: '2.20',
-        5: '57.17',
-        6: '100.00',
-        7: '41.40',
+        // RE-PIN (since v145, 2026-12-16): its 5 tablespoons whisked into the
+        // egg mixture at the dip's share (was 57.17).
+        5: '27.15',
+        // RE-PIN (since v145, 2026-12-16, the owner's go to count only
+        // the part of the egg mixture that sticks): the egg dip is the
+        // coat's dip now — at its own share of the engine's W, still unmoved
+        // by the typed bread (was 100.00 and 41.40, the whole lines).
+        6: '32.21',
+        7: '13.33',
       });
       expect(await _basis(db, r, 5), flour);
       final (db2, _, r2) = await d.computed('0255-fish-and-chips.yaml');

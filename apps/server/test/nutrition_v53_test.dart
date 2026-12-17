@@ -122,10 +122,13 @@ _rows = [
     // 789890, grams 57.01.
     '¼ cup plus 5 tablespoons unbleached all-purpose flour',
     789951,
-    '57.17',
+    // RE-PIN (since v145, 2026-12-16, the owner's go to count only the part
+    // of the egg mixture that sticks): the flour whisked into the egg mixture
+    // counts at the dip's share, under the coat's own note: was 57.17.
+    '27.15',
     'discarded',
     null,
-    'discarded in cooking — only "plus 5 tablespoons unbleached all-purpose flour" and the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge\'s excess not counted)',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge's excess not counted)",
   ),
   // C3 3.94 (SR 171982, derived): f capped at 1 — its 2-tablespoon dredge part whole + the eaten 3 tablespoons
   // RE-PIN (M90 batch, v89, cornstarch: its coat share re-solves): was 39.92 g (the v89 replay's row).
@@ -685,10 +688,13 @@ _rows = [
     789951,
     // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the v115
     // replay): was 69.04.
-    '69.24',
+    // RE-PIN (since v145, 2026-12-16, the owner's go to count only the part
+    // of the egg mixture that sticks): the flour whisked into the egg mixture
+    // counts at the dip's share, under the coat's own note: was 69.24.
+    '38.56',
     'discarded',
     null,
-    'discarded in cooking — only "plus 6 tablespoons unbleached all-purpose flour" and the coat on the food counted · approximation (coat: 6.61 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705871 recipe: 10 g breading per 108.38 g raw pork chop; the dredge\'s excess not counted)',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 6.61 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705871 recipe: 10 g breading per 108.38 g raw pork chop; the dredge's excess not counted)",
   ),
   // C2 legs 3.10 (2705998; P3 had 3.25): 1060 × 3.10 / 100 = 32.86 g CHO ÷ Melba toast 76.6 %
   (

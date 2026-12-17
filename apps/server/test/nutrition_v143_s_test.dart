@@ -115,7 +115,10 @@ const _oracle = [
   // "Pulse the bread, butter, ¼ teaspoon salt" at the bread's f .3634.
   // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
   // as above: was 669.3.
-  ('0254-crunchy-oven-fried-fish.yaml', 2, 0, '0.55', _coat, 667.94),
+  // RE-PIN (since v145, 2026-12-16, the owner's go to count only the part
+  // of the egg mixture that sticks): the egg dip |6–|10 at its share — the
+  // mayonnaise's sodium: was 667.94.
+  ('0254-crunchy-oven-fried-fish.yaml', 2, 0, '0.55', _coat, 593.94),
   // "Combine the flour, 1 teaspoon salt … and whisk the eggs and milk
   // together": the flour's .1911 (d), never the eggs' .1783.
   ('0420-chicken-francese.yaml', 8, 9, '1.15', _coat, 266.08),

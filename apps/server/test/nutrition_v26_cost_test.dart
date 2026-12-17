@@ -627,7 +627,10 @@ void main() {
               // — 789951's carbohydrate re-solves the 400 lines' one f: was
               // 35.61 and 53.33 (the counts unchanged).
               ('memo:setsOut', false) => {('discarded', null, '35.62')},
-              ('memo:setsOut', true) => {('discarded', null, '53.34')},
+              // RE-PIN (since v145, 2026-12-16): each line's 6 tablespoons
+              // whisked into the egg whites count at the dip's share: was
+              // 53.34 (the counts unchanged).
+              ('memo:setsOut', true) => {('discarded', null, '22.66')},
               (_, false) => {('density', null, '88.72')},
               // RE-PIN (M88 batch, v88): the crumb coat reads FNDDS 2706442
               // — the panko shares the crumbs' own budget by its dry mass,

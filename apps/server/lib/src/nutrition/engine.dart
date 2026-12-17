@@ -6467,9 +6467,11 @@ Map<int, Set<String>> _leftInBowl(Recipe recipe) =>
       final index = _stepIndexOf(recipe);
       final heads = _headsOf(recipe);
       final out = <int, Set<String>>{};
+      final dipAt = _dipSentencesOf(recipe);
       for (final (i, sentences) in index.sentences.indexed) {
         for (final (j, s) in sentences.indexed) {
-          final m = _dipExcess.firstMatch(s);
+          // A dip sentence ([_dipsOf]'s) is no other dip word's.
+          final m = dipAt.containsKey((i, j)) ? null : _dipExcess.firstMatch(s);
           // v60 (M62 E): a dip in an egg or buttermilk mixture is
           // [_dipsOf]'s (its lines are the mixture's, never every line of
           // the food word).
@@ -6543,7 +6545,15 @@ Map<int, Set<String>> _leftInBowl(Recipe recipe) =>
 
 /// v60 (M62 E, Q9): the lines of an egg or buttermilk dip whose excess the
 /// steps leave in the bowl — "Dip in the egg mixture, allowing the excess
-/// to drip off" ([_dipExcess]'s first arm) — each with the dip sentence as
+/// to drip off" ([_dipExcess]'s first arm; since v145, 2026-12-16, the
+/// owner's go "Yes, go ahead and build v145", only the part that sticks: in
+/// a recipe with no such sentence and with a coat line — some line
+/// [discardedMediumOf] reads as [DiscardedMedium.coating], asked only when a
+/// sentence below is written — the same dip with no "excess", "coat the
+/// chicken on both sides with the egg mixture" (0150), "Place half of the
+/// chicken pieces in the egg whites and turn to coat" (0525):
+/// [_dipNoExcess]; every reader of a dip sentence reads
+/// [_dipSentencesOf]) — each with the dip sentence as
 /// written (an H row's `hold_note`, [holdNoteOf]) and where it is, (step,
 /// sentence) (v65, M66 R2: a part a LATER step writes is eaten outside the
 /// dip, [_m52Plan]); once per recipe. A line
@@ -6564,27 +6574,23 @@ Map<int, Set<String>> _leftInBowl(Recipe recipe) =>
 /// pepper": cayenne) — at every sentence writing it (0117's "beat the
 /// eggs, mustard, and black pepper" is |12's, not the first pepper line's;
 /// 0315's bare "cayenne" is |5's); a line with none rides A13's order.
-/// ponytail: one token, and a line WITH an own word is named only where
-/// that word is written — a mixing sentence calling it by its bare head
-/// ("the salt, pepper, and cayenne") names it no longer (v64's A13 nth
-/// did); only a line with no own word (told apart by a word further from
-/// its head, or by none) rides A13's nth mention. No A13 fallback for an
+/// Only a line with no own word (told apart by a word further from its
+/// head, or by none) rides A13's nth mention; no A13 fallback for an
 /// own-word line: 0117|8 cayenne, its word only in the crumb sentence,
-/// would take the egg sentence's "black pepper" back. Read a bare-head
-/// mention no sibling's own word claims if a pin ever needs it.
+/// would take the egg sentence's "black pepper" back.
+/// v145 (2026-12-16): the other lines of the ingredient group the dip's
+/// base (its eggs or buttermilk) stands in are the dip's too where a mixing
+/// sentence names them by the group's words ([_addInNamedAt]: 0150's "salt",
+/// the brine's being another group's, and "garlic powder") or by a head
+/// written bare ([_bareHeadsOf]: 0150's "pepper" beside "cayenne").
 Map<int, ({String text, (int, int) at})> _dipsOf(
   Recipe recipe,
 ) => _stepIndexOf(recipe).memo(#dips, () {
   final index = _stepIndexOf(recipe);
   final dips = <RegExp, List<(int, int)>>{};
-  for (final (i, sentences) in index.sentences.indexed) {
-    for (final (j, s) in sentences.indexed) {
-      if (_dipExcess.firstMatch(s)?[1] case final noun?) {
-        (dips[noun.startsWith('buttermilk') ? _buttermilkWord : _eggWord] ??=
-                [])
-            .add((i, j));
-      }
-    }
+  for (final MapEntry(key: p, value: noun) in _dipSentencesOf(recipe).entries) {
+    (dips[noun.startsWith('buttermilk') ? _buttermilkWord : _eggWord] ??= [])
+        .add(p);
   }
   if (dips.isEmpty) {
     return const <int, ({String text, (int, int) at})>{};
@@ -6605,11 +6611,10 @@ Map<int, ({String text, (int, int) at})> _dipsOf(
       final t = index.sentence(p);
       return !dipAt.contains(p) && _mixesWord.hasMatch(t) && base.hasMatch(t);
     }();
-    for (final (k, head) in heads.indexed) {
-      if (head == null) {
-        continue;
-      }
-      for (final p in _lineMentionsOf(recipe, k)) {
+    // Reads line [k] into the first dip after a mixing sentence of
+    // [mentions] (in order).
+    void read(int k, Iterable<(int, int)> mentions) {
+      for (final p in mentions) {
         if (!_before(p, dipped.last)) {
           break;
         }
@@ -6619,6 +6624,32 @@ Map<int, ({String text, (int, int) at})> _dipsOf(
             at[k] = dip;
           }
           break;
+        }
+      }
+    }
+
+    for (final (k, head) in heads.indexed) {
+      if (head != null) {
+        read(k, _lineMentionsOf(recipe, k));
+      }
+    }
+    // v145: the other lines of the ingredient group the dip's base stands
+    // in, as that group's words name them.
+    final groups = {
+      for (final k in at.keys)
+        if (base.hasMatch(normalizeItem(lineItemOf(lines[k]))))
+          _groupOf(recipe, k),
+    };
+    for (final group in groups) {
+      final bare = _bareHeadsOf(recipe, group, mixes);
+      for (var k = group.$1; k < group.$2; k++) {
+        if (heads[k] != null && at[k] == null) {
+          read(
+            k,
+            {..._addInNamedAt(recipe, k), ...?bare[k]}.toList()..sort(
+              (a, b) => _before(a, b) ? -1 : 1,
+            ),
+          );
         }
       }
     }
@@ -6647,6 +6678,138 @@ Map<int, ({String text, (int, int) at})> _dipsOf(
   };
 });
 
+/// The dip sentences of [recipe] ([_dipsOf]'s rule), (step, sentence) in
+/// order, each with its noun ("egg mixture", "egg whites", "buttermilk
+/// mixture"): one answer for every reader asking whether a sentence is a
+/// dip ([_dipsOf], [_leftInBowl], [_stationAddInsOf], [_dipMixturesOf]).
+/// RULE C: once per index; [_dipNoExcess] runs only on a sentence that
+/// contains "egg" or "buttermilk" (every one of its nouns does); the coat
+/// line is asked only when such a sentence matches and no sentence matches
+/// [_dipExcess]'s egg or buttermilk arm.
+Map<(int, int), String> _dipSentencesOf(
+  Recipe recipe,
+) => _stepIndexOf(recipe).memo(#dipSentences, () {
+  final index = _stepIndexOf(recipe);
+  final excess = <(int, int), String>{};
+  final plain = <(int, int), String>{};
+  for (final (i, sentences) in index.sentences.indexed) {
+    for (final (j, s) in sentences.indexed) {
+      if (_dipExcess.firstMatch(s)?[1] case final noun?) {
+        excess[(i, j)] = noun;
+      } else if (s.contains('egg') || s.contains('buttermilk')) {
+        if (_dipNoExcess.firstMatch(s) case final m?) {
+          plain[(i, j)] = (m[1] ?? m[2])!;
+        }
+      }
+    }
+  }
+  if (excess.isNotEmpty || plain.isEmpty) {
+    return excess;
+  }
+  if (_mayHoldCoat(recipe)) {
+    for (var k = 0; k < nutritionLines(recipe).length; k++) {
+      if (_coatingAt(recipe, k)) {
+        return plain;
+      }
+    }
+  }
+  return const <(int, int), String>{};
+});
+
+/// v145 (2026-12-16), for [_dipsOf]: within the ingredient group [group], the
+/// sentences [mixes] holds for that write bare a head two or more of its
+/// lines share ("salt, pepper, …, and cayenne", 0150), each under the one
+/// line it can mean: the only one of them whose own word
+/// ([_lineMentionsOf]'s) the sentence does not write. None where two are
+/// left, or where the head stands after an own word only ("black pepper",
+/// 0117: never its cayenne pepper).
+Map<int, List<(int, int)>> _bareHeadsOf(
+  Recipe recipe,
+  (int, int) group,
+  bool Function((int, int)) mixes,
+) {
+  final heads = _headsOf(recipe);
+  final sharing = <String, List<int>>{};
+  for (var k = group.$1; k < group.$2; k++) {
+    if (heads[k] case final head?) {
+      (sharing[head] ??= []).add(k);
+    }
+  }
+  final out = <int, List<(int, int)>>{};
+  for (final MapEntry(key: head, value: lines) in sharing.entries) {
+    if (lines.length < 2) {
+      continue;
+    }
+    final at = _naming(recipe, head).where(mixes).toList();
+    if (at.isEmpty) {
+      continue;
+    }
+    // Each line's own word (null: none), and the sentences writing it.
+    final words = [for (final k in lines) _ownWordsOf(recipe)[k].word];
+    final written = [
+      for (final w in words)
+        if (w == null) const <(int, int)>{} else _naming(recipe, w).toSet(),
+    ];
+    final own = words.nonNulls.map(RegExp.escape).join('|');
+    final bare = RegExp(
+      '${own.isEmpty ? '' : '(?<!\\b(?:$own) )'}\\b${RegExp.escape(head)}',
+    );
+    for (final p in at) {
+      final left = [
+        for (final (n, k) in lines.indexed)
+          if (!written[n].contains(p)) k,
+      ];
+      if (left.length == 1 && bare.hasMatch(_stepIndexOf(recipe).sentence(p))) {
+        (out[left.single] ??= []).add(p);
+      }
+    }
+  }
+  return out;
+}
+
+/// v145 (2026-12-16), for [_m52Plan]: the sentences of [recipe] that mix its
+/// egg or buttermilk dip — those [_dipsOf] reads the dip's lines by. Once per
+/// plan (RULE C: a line looks its part up in these, never in every step).
+List<String> _dipMixturesOf(Recipe recipe) {
+  final dips = _dipSentencesOf(recipe);
+  final last = <RegExp, (int, int)>{
+    for (final MapEntry(key: dip, value: noun) in dips.entries)
+      (noun.startsWith('buttermilk') ? _buttermilkWord : _eggWord): dip,
+  };
+  return [
+    if (last.isNotEmpty)
+      for (final (i, sentences) in _stepIndexOf(recipe).sentences.indexed)
+        for (final (j, s) in sentences.indexed)
+          if (_mixesWord.hasMatch(s) &&
+              !dips.containsKey((i, j)) &&
+              last.entries.any(
+                (e) => _before((i, j), e.value) && e.key.hasMatch(s),
+              ))
+            s,
+  ];
+}
+
+/// v145 (2026-12-16), for [_m52Plan]: whether coat line [k]'s part used
+/// outside the dredge ([_eatenPlusPart], else [_eatenOutsideMedium]) is
+/// whisked into the dip — its amount and head written in a sentence of
+/// [mixtures] ([_dipMixturesOf]): "whisk in the remaining 5 tablespoons flour
+/// until smooth" (0254), "whisk the egg whites and mustard together; add the
+/// remaining 6 tablespoons flour" (0206).
+bool _whiskedIntoDip(Recipe recipe, int k, List<String> mixtures) {
+  if (mixtures.isEmpty) {
+    return false;
+  }
+  final line = nutritionLines(recipe)[k];
+  final head = headNounOf(normalizeItem(lineItemOf(line)));
+  final part =
+      _eatenPlusPart(recipe, line, head)?.text ??
+      _eatenOutsideMedium(recipe, line, head, DiscardedMedium.coating)?.text;
+  final lead = part == null ? null : _plusLead(part);
+  return head != null &&
+      lead != null &&
+      mixtures.any((s) => s.contains(lead) && _names(s, head));
+}
+
 /// Where a sentence of [recipe] names its line [k] (v65, M66 R3', read by
 /// [_dipsOf]; v71, M71 D-E1 by [_coatPartsOf]): every [_naming] of its head
 /// when no other line shares it; of its OWN word when one does — the token
@@ -6660,54 +6823,7 @@ List<(int, int)> _lineMentionsOf(Recipe recipe, int k) {
   if (head == null) {
     return const [];
   }
-  final own = _ownWords[recipe] ??= () {
-    final lines = nutritionLines(recipe);
-    final count = <String, int>{};
-    for (final head in heads.nonNulls) {
-      count[head] = (count[head] ?? 0) + 1;
-    }
-    // Each shared head's lines' words, and in how many of them each word
-    // stands.
-    final words = <int, List<String>>{};
-    final shared = <String, Map<String, int>>{};
-    for (final (j, head) in heads.indexed) {
-      if (head != null && count[head]! > 1) {
-        final w = words[j] = normalizeItem(lineItemOf(lines[j])).split(' ');
-        final tally = shared[head] ??= {};
-        for (final x in w.toSet()) {
-          tally[x] = (tally[x] ?? 0) + 1;
-        }
-      }
-    }
-    final seen = <String, int>{};
-    return [
-      for (final (j, head) in heads.indexed)
-        if (head == null)
-          (word: null, nth: 0, unique: true)
-        else
-          (
-            // Line j's own word: the one before its head, in no other line
-            // of it.
-            word: count[head] == 1
-                ? null
-                : () {
-                    final w = words[j]!;
-                    final h = w.lastIndexWhere((x) => _names(x, head));
-                    final word = h < 1 ? null : w[h - 1];
-                    return word == null ||
-                            !_wordOnly.hasMatch(word) ||
-                            word == 'and' ||
-                            word == 'or' ||
-                            shared[head]![word] != 1
-                        ? null
-                        : word;
-                  }(),
-            nth: seen[head] = (seen[head] ?? -1) + 1,
-            unique: count[head] == 1,
-          ),
-    ];
-  }();
-  final (:word, :nth, :unique) = own[k];
+  final (:word, :nth, :unique) = _ownWordsOf(recipe)[k];
   final all = _naming(recipe, word ?? head);
   return unique || word != null
       ? all
@@ -6715,6 +6831,58 @@ List<(int, int)> _lineMentionsOf(Recipe recipe, int k) {
       ? [all[nth]]
       : const [];
 }
+
+/// Each line's own word, its place among the lines of its head and whether
+/// it is the only one ([_lineMentionsOf]); once per Recipe instance.
+List<({String? word, int nth, bool unique})> _ownWordsOf(Recipe recipe) =>
+    _ownWords[recipe] ??= () {
+      final heads = _headsOf(recipe);
+      final lines = nutritionLines(recipe);
+      final count = <String, int>{};
+      for (final head in heads.nonNulls) {
+        count[head] = (count[head] ?? 0) + 1;
+      }
+      // Each shared head's lines' words, and in how many of them each word
+      // stands.
+      final words = <int, List<String>>{};
+      final shared = <String, Map<String, int>>{};
+      for (final (j, head) in heads.indexed) {
+        if (head != null && count[head]! > 1) {
+          final w = words[j] = normalizeItem(lineItemOf(lines[j])).split(' ');
+          final tally = shared[head] ??= {};
+          for (final x in w.toSet()) {
+            tally[x] = (tally[x] ?? 0) + 1;
+          }
+        }
+      }
+      final seen = <String, int>{};
+      return [
+        for (final (j, head) in heads.indexed)
+          if (head == null)
+            (word: null, nth: 0, unique: true)
+          else
+            (
+              // Line j's own word: the one before its head, in no other line
+              // of it.
+              word: count[head] == 1
+                  ? null
+                  : () {
+                      final w = words[j]!;
+                      final h = w.lastIndexWhere((x) => _names(x, head));
+                      final word = h < 1 ? null : w[h - 1];
+                      return word == null ||
+                              !_wordOnly.hasMatch(word) ||
+                              word == 'and' ||
+                              word == 'or' ||
+                              shared[head]![word] != 1
+                          ? null
+                          : word;
+                    }(),
+              nth: seen[head] = (seen[head] ?? -1) + 1,
+              unique: count[head] == 1,
+            ),
+      ];
+    }();
 
 final Expando<List<({String? word, int nth, bool unique})>> _ownWords =
     Expando();
@@ -6846,11 +7014,13 @@ Map<int, int> _coatMixes(Recipe recipe) =>
 /// station word ([_saltCrumb]: "flour" a flour line's, the others a crumb
 /// line's), names no egg (an egg wash is no station, [_dipsOf]'s or not),
 /// and comes before the first sentence that coats the food ([_saltCoat],
-/// [_dipExcess]). Where it adds crumbs to a pan and names no vessel of
-/// its own ([_addInVessel]), what that pan already holds is in the crumbs
-/// too — the step's sentences from the one naming the pan ([_addInPan]),
-/// none wiping it out ("Melt the butter in a 12-inch skillet … Add the
-/// shallot … add the bread crumbs and ground almonds and cook", 0117). An
+/// [_dipExcess]; since v145, 2026-12-16, any dip sentence of [_dipsOf]'s
+/// rule, [_dipSentencesOf]). Where it adds crumbs to a pan and names no
+/// vessel of its own ([_addInVessel]), what that pan already holds is in the
+/// crumbs too — the step's sentences from the one naming the pan
+/// ([_addInPan]), none wiping it out ("Melt the butter in a 12-inch
+/// skillet … Add the shallot … add the bread crumbs and ground almonds and
+/// cook", 0117). An
 /// add-in has an amount, no medium of its own, is no coat, batter or dip
 /// line and is named in no sentence that coats the food (no library line:
 /// 1084's banana peppers are named only from its first coating sentence
@@ -6881,9 +7051,12 @@ Map<int, ({List<int> coats, Set<(int, int)> at})> _stationAddInsOf(
     for (final (i, step) in index.sentences.indexed)
       for (var j = 0; j < step.length; j++) (i, j),
   ];
+  final dipAt = _dipSentencesOf(recipe);
   bool coating((int, int) p) {
     final s = index.sentence(p);
-    return _saltCoat.hasMatch(s) || _dipExcess.hasMatch(s);
+    return _saltCoat.hasMatch(s) ||
+        _dipExcess.hasMatch(s) ||
+        dipAt.containsKey(p);
   }
 
   final first = all.indexWhere(coating);
@@ -7121,16 +7294,31 @@ Set<int> _batterInBowl(Recipe recipe) => {
     if (value.contains('batter')) key,
 };
 
+/// A dip, coat or dredge in an egg or buttermilk mixture (the mixtures
+/// before the bare nouns: "egg mixture" never reads as "egg") — the verb arm
+/// of [_dipExcess] and [_dipNoExcess] (the rule: [_dipsOf]).
+const String _dipInMixture =
+    r'\b(?:dip|coat|dredg)\w*\b[^.]*?\b(?:in|into|with) '
+    r'(?:the )?(egg(?: white)? mixture|buttermilk mixture|egg whites?|eggs?)\b';
+
 final RegExp _dipExcess = RegExp(
   // v60 (M62 E): a dip, coat or dredge in an egg or buttermilk mixture with
   // "excess" anywhere in its sentence — first, and from the sentence's
-  // start, so it wins wherever it matches (the mixtures before the bare
-  // nouns: "egg mixture" never reads as "egg").
-  r'^(?=.*excess).*?\b(?:dip|coat|dredg)\w*\b[^.]*?\b(?:in|into|with) '
-  r'(?:the )?(egg(?: white)? mixture|buttermilk mixture|egg whites?|eggs?)\b|'
+  // start, so it wins wherever it matches (since v145, 2026-12-16, the same
+  // dip with no "excess" is [_dipNoExcess]'s, as [_dipsOf] rules).
+  '^(?=.*excess).*?$_dipInMixture|'
   r'\b(?:scrap|shak|let|allow)\w*\b[^.]*\bexcess (chocolate|batter|glaze|'
   r'egg|coating)\b|\bdiscard (?:the )?remaining (glaze|dough)\b|'
   r'\blet the excess run off|won.t need all of it',
+);
+
+/// Since v145 (2026-12-16): the same dip with no "excess" — the verb arm, or
+/// "Place half of the chicken pieces in the egg whites and turn to coat"
+/// (0525) — a dip only as [_dipsOf] rules it ([_dipSentencesOf]).
+final RegExp _dipNoExcess = RegExp(
+  '$_dipInMixture|'
+  r'\bplace\b[^.]*?\bin (?:the )?(egg(?: white)? mixture|buttermilk mixture|'
+  r'egg whites?|eggs?)\b[^.]*?\bturn to coat\b',
 );
 final RegExp _eggWord = RegExp(r'\beggs?\b');
 final RegExp _buttermilkWord = RegExp(r'\bbuttermilk\b');
@@ -22954,7 +23142,12 @@ String? _gramBasis(
     // A person's confirm of a held medium with no eaten part (B6).
     final also = m52What == null ? '' : ' and $m52What';
     late final yielded = _yieldOilFlagOf(recipe, line);
-    if (m52What != null && plus == null && m52!.kept <= 0) {
+    // v145: a plus coat row the plan keeps no part of (its eaten part
+    // whisked into the dip, [_whiskedIntoDip], or none) reads as the coat
+    // alone.
+    if (m52What != null &&
+        m52!.kept <= 0 &&
+        (plus == null || (m52.coat && !m52.dip))) {
       return 'discarded in cooking — only $m52What counted';
     }
     // v127 (M110): a person's 0 g on a line the engine reads as `fatKept`
@@ -28574,10 +28767,13 @@ final RegExp _gratedOrShredded = RegExp(r'\b(?:grated|shredded)\b');
 ///   carbohydrate, every other part the crumbs' by its dry-crumb mass
 ///   ([_parmigianaDredge], [_parmigianaCrumbs]); B still sizes the dip.
 /// - THE DIP (v60, M62 E-w, Q9): the lines of an egg or buttermilk dip
-///   ([_dipsOf]) of a budgeted coat count f_w = min(1, W / Σ their whole
+///   ([_dipsOf]; since v145, 2026-12-16, with or without "excess" as it
+///   rules) of a budgeted coat count f_w = min(1, W / Σ their whole
 ///   grams), W = [_breadingWetPerCarb] × B (v65, M66 R1: never the parts'
 ///   Σ) — the coat's parts unchanged; a part of a dip line a later step
-///   writes counts whole on top (R2); a dip with no coat or batter line
+///   writes counts whole on top (R2); a coat line's part whisked into the
+///   dip counts at f_w, sharing none of W (since v145: [_whiskedIntoDip]; at
+///   1 where no line sizes the dip); a dip with no coat or batter line
 ///   beside it opens the budget where the recipe shallow-fries the coated
 ///   food ([_shallowFries], its frying oil a medium) and it has a shape
 ///   (R4); a coat held with no budget holds its dips with it (H, the
@@ -28807,7 +29003,11 @@ Map<int, _M52Row> _m52Plan(
   int? flourStation;
   int? crumbStation;
   if (budgeted) {
-    final parts = <({int at, double dredge, double eaten, double cho})>[];
+    // v145: read only where a coat line has a part used outside the dredge.
+    late final mixtures = _dipMixturesOf(recipe);
+    // v145: [whisked], the part of the line the steps whisk into the dip.
+    final parts =
+        <({int at, double dredge, double whisked, double eaten, double cho})>[];
     for (final i in {
       ...coats,
       for (final c in heldCoats)
@@ -28854,7 +29054,13 @@ Map<int, _M52Row> _m52Plan(
         // nothing and shares nothing).
         if (!(r.status == 'auto' && belowConfidenceGate(r.confidence))) {
           final cho = (record!.nutrientsPer100g['205'] ?? 0) / 100;
-          parts.add((at: i, dredge: full.grams, eaten: 0, cho: cho));
+          parts.add((
+            at: i,
+            dredge: full.grams,
+            whisked: 0,
+            eaten: 0,
+            cho: cho,
+          ));
           if (typed(r)) {
             typedAt[i] = (typed: r.grams!, full: full.grams);
           } else {
@@ -28875,10 +29081,12 @@ Map<int, _M52Row> _m52Plan(
         continue;
       }
       final eaten = base.grams ?? 0;
+      final whisked = eaten > 0 && _whiskedIntoDip(recipe, i, mixtures);
       parts.add((
         at: i,
         dredge: max(full.grams - eaten, 0),
-        eaten: eaten,
+        whisked: whisked ? eaten : 0,
+        eaten: whisked ? 0 : eaten,
         cho: (record.nutrientsPer100g['205'] ?? 0) / 100,
       ));
       if (typed(r)) {
@@ -28913,85 +29121,6 @@ Map<int, _M52Row> _m52Plan(
           final record = food(r.fdcId!, lines[r.position]);
           budget -= r.grams! * (record?.nutrientsPer100g['205'] ?? 0) / 100;
         }
-      }
-    }
-    final carbs = parts.fold<double>(0, (n, p) => n + p.dredge * p.cho);
-    if (carbs > 0) {
-      final f = min(1, max(budget, 0) / carbs);
-      final flag = _coatFlag(
-        figure,
-        _m52FoodName(coatedFood.description!),
-        shape,
-        batter: parts.any((p) => batter.contains(p.at)),
-      );
-      // v88 (M88, Q4 (b)): under FNDDS 2706442 the dredge and the crumbs
-      // are the record's two inputs, each its own budget — the flour
-      // parts share f_d by their carbohydrate, every other part f_c by its
-      // dry-crumb mass ([_parmigianaDredge], [_parmigianaCrumbs]); a group
-      // with no part counts nothing (no fallback to the one f).
-      final split = identical(figure.read, _parmigiana);
-      // A group with no part has no share to read (Σ 0: never read).
-      num share(double budget, double by) =>
-          min(1, budget * coatedFood.grams! / 100 / by);
-      final fd = !split
-          ? 0.0
-          : share(
-              _parmigianaDredge,
-              parts
-                  .where((p) => isFlour(p.at))
-                  .fold<double>(0, (n, p) => n + p.dredge * p.cho),
-            );
-      final fc = !split
-          ? 0.0
-          : share(
-              _parmigianaCrumbs,
-              parts
-                  .where((p) => !isFlour(p.at))
-                  .fold<double>(
-                    0,
-                    (n, p) =>
-                        n +
-                        (at[p.at]!.description!.startsWith('Bread,')
-                            ? p.dredge * p.cho / _dryCrumbCarb
-                            : p.dredge),
-                  ),
-            );
-      coatFlag = flag;
-      shared.addAll(parts.map((p) => p.at));
-      if (parts.any((p) => isFlour(p.at))) {
-        flourShare = (split ? fd : f).toDouble();
-        flourStation = stationOf(parts.firstWhere((p) => isFlour(p.at)).at);
-      }
-      if (parts.any((p) => !isFlour(p.at))) {
-        crumbShare = (split ? fc : f).toDouble();
-        crumbStation = stationOf(parts.firstWhere((p) => !isFlour(p.at)).at);
-      }
-      for (final p in parts) {
-        // v144 (B1 a, f): a typed line's own row stands as typed; a part
-        // of its station takes the typed share, unflagged (the share is the
-        // person's, not the record's figure).
-        if (typedAt.containsKey(p.at)) {
-          continue;
-        }
-        final mine = typedShare(stationOf(p.at));
-        final fp =
-            mine ??
-            (!split
-                ? f
-                : isFlour(p.at)
-                ? fd
-                : fc);
-        plan[p.at] = (
-          grams: round2(fp * p.dredge + p.eaten),
-          flag: mine == null ? flag : '',
-          kept: p.eaten,
-          coat: true,
-          noNetUptake: false,
-          dip: false,
-          held: false,
-          cut: false,
-          basis: null,
-        );
       }
     }
     // v60 (M62 E-w): the dip on the food — W = [_breadingWetPerCarb] × C,
@@ -29081,15 +29210,99 @@ Map<int, _M52Row> _m52Plan(
     }
     final whole = dipped.fold<double>(0, (n, d) => n + d.dredge);
     // v144 (B1 b): a typed dip line sets the dip's share, unflagged.
-    final mine = typedShare(3);
-    final share = mine ?? (whole > 0 ? min(1, wet / whole) : 0);
+    final dipTyped = typedShare(3);
+    final dipShare = dipTyped ?? (whole > 0 ? min(1, wet / whole) : 0);
+    // v145 (2026-12-16, the owner's "Yes, go ahead and build v145" and
+    // "Include them (Recommended)"): a coat line's part whisked into the dip
+    // ([_whiskedIntoDip]) counts at the dip's share, never sharing W itself
+    // (as the salts) — whole where no line sizes the dip.
+    final whiskedShare = dipTyped ?? (whole > 0 ? dipShare : 1);
+    final carbs = parts.fold<double>(0, (n, p) => n + p.dredge * p.cho);
+    if (carbs > 0) {
+      final f = min(1, max(budget, 0) / carbs);
+      final flag = _coatFlag(
+        figure,
+        _m52FoodName(coatedFood.description!),
+        shape,
+        batter: parts.any((p) => batter.contains(p.at)),
+      );
+      // v88 (M88, Q4 (b)): under FNDDS 2706442 the dredge and the crumbs
+      // are the record's two inputs, each its own budget — the flour
+      // parts share f_d by their carbohydrate, every other part f_c by its
+      // dry-crumb mass ([_parmigianaDredge], [_parmigianaCrumbs]); a group
+      // with no part counts nothing (no fallback to the one f).
+      final split = identical(figure.read, _parmigiana);
+      // A group with no part has no share to read (Σ 0: never read).
+      num share(double budget, double by) =>
+          min(1, budget * coatedFood.grams! / 100 / by);
+      final fd = !split
+          ? 0.0
+          : share(
+              _parmigianaDredge,
+              parts
+                  .where((p) => isFlour(p.at))
+                  .fold<double>(0, (n, p) => n + p.dredge * p.cho),
+            );
+      final fc = !split
+          ? 0.0
+          : share(
+              _parmigianaCrumbs,
+              parts
+                  .where((p) => !isFlour(p.at))
+                  .fold<double>(
+                    0,
+                    (n, p) =>
+                        n +
+                        (at[p.at]!.description!.startsWith('Bread,')
+                            ? p.dredge * p.cho / _dryCrumbCarb
+                            : p.dredge),
+                  ),
+            );
+      coatFlag = flag;
+      shared.addAll(parts.map((p) => p.at));
+      if (parts.any((p) => isFlour(p.at))) {
+        flourShare = (split ? fd : f).toDouble();
+        flourStation = stationOf(parts.firstWhere((p) => isFlour(p.at)).at);
+      }
+      if (parts.any((p) => !isFlour(p.at))) {
+        crumbShare = (split ? fc : f).toDouble();
+        crumbStation = stationOf(parts.firstWhere((p) => !isFlour(p.at)).at);
+      }
+      for (final p in parts) {
+        // v144 (B1 a, f): a typed line's own row stands as typed; a part
+        // of its station takes the typed share, unflagged (the share is the
+        // person's, not the record's figure).
+        if (typedAt.containsKey(p.at)) {
+          continue;
+        }
+        final mine = typedShare(stationOf(p.at));
+        final fp =
+            mine ??
+            (!split
+                ? f
+                : isFlour(p.at)
+                ? fd
+                : fc);
+        plan[p.at] = (
+          grams: round2(fp * p.dredge + whiskedShare * p.whisked + p.eaten),
+          flag: mine == null ? flag : '',
+          kept: p.eaten,
+          coat: true,
+          noNetUptake: false,
+          dip: false,
+          held: false,
+          cut: false,
+          basis: null,
+        );
+      }
+    }
     for (final d in [...dipped, ...salts]) {
       if (typedAt.containsKey(d.at)) {
         continue;
       }
       plan[d.at] = (
-        grams: round2(share * d.dredge + d.eaten),
-        flag: mine == null ? _dipFlag : '',
+        grams: round2(dipShare * d.dredge + d.eaten),
+        flag: dipTyped == null ? _dipFlag : '',
         kept: d.eaten,
         coat: true,
         noNetUptake: false,

@@ -2758,7 +2758,8 @@ stay `no_match` (a person's pick then reads the line held `coating`, like
 any line hold). A divided
 line's part set out in the coat's dish is the dredge's: 0206's "¼ cup plus
 6 tablespoons" flour holds with its 6 tablespoons whisked into the egg
-whites as the eaten part. Held until the server's `coatingFraction` switch
+whites as the eaten part (since v145, 2026-12-16, a part whisked into a dip
+counts at the dip's share: "Matcher v145", E2). Held until the server's `coatingFraction` switch
 — null, no figure set — gives the share a dredged
 food keeps; since matcher v53 (M52) the engine's own row counts its share
 of a coat budget sized from the coated food, unheld — sautéed dustings,
@@ -3804,7 +3805,8 @@ grams × the record's nutrient 205), so a fresh-bread breading counts more
 grams than a flour dredge for the same carbohydrate (since matcher v88, M88,
 FNDDS 2706442's read splits them: its flour parts share a dredge budget by
 carbohydrate, its other parts a crumb budget by dry-crumb mass); a written part eaten
-outside the dredge counts on top, as before. The row is unheld,
+outside the dredge counts on top, as before (since v145, 2026-12-16: at the
+dip's share where the steps whisk it into the dip — "Matcher v145", E2). The row is unheld,
 `gram_source: discarded` (as a held medium's eaten part already is: the
 excess is thrown away, the kept part counted — and the recompute finds the
 plan's rows by it, reading no other line's detectors), its basis
@@ -4498,7 +4500,10 @@ no grams move") for an egg or buttermilk dip. (The trigger) a sentence that
 dips, coats or dredges the food **in / into / with (the) egg mixture, egg
 white mixture, buttermilk mixture, egg whites or eggs** and holds "excess"
 anywhere ("Using tongs, dip both sides of the cutlets in the egg mixture,
-allowing the excess to drip off") — the mixtures read before the bare nouns,
+allowing the excess to drip off") (since v145, 2026-12-16: or, in a recipe
+with no such sentence and with a line held as a coat, the same sentence with
+no "excess" and "Place half of the chicken pieces in the egg whites and turn
+to coat" — "Matcher v145") — the mixtures read before the bare nouns,
 and the sentence read as this dip wherever it matches (never also as the
 shipped "excess egg" food word, which took every egg line). (The lines) the
 lines a mixing sentence (whisk, combine, stir, beat, mix, sift) naming the
@@ -4514,7 +4519,9 @@ oven-fried-onion-rings|5 cayenne is not reached; spicy-fried-chicken-
 sandwiches|5 garlic powder is named by no sentence. Read once per recipe and
 base word (engine `_dipsOf`). (Since matcher v65 a shared head's line is
 told apart by its own word — M66 R3', below: the pepper and onion-ring
-ceilings closed.)
+ceilings closed; since v145, 2026-12-16, a line in the ingredient group of
+the dip's eggs or buttermilk is reached by the group's words too, the garlic
+powder above among them — "Matcher v145", E3.)
 
 (E-w) In a recipe that budgets its coat without the dips (M52's coated food
 and shape with a coat or batter part), the dip lines count **W = 1.17 g a
@@ -4580,7 +4587,8 @@ crispy-fried 858.08 → 832.44, pork chops 506.39 → 480.50, crunchy 480.86 →
 onion-rings 249.84 → 217.86, parmesan-crusted 167.60 → 153.54, francese
 449.08 → 407.44. Kept: the egg dips no "excess" sentence names
 (crunchy-oven-fried-fish|6, orange-flavored-chicken|12, oven-fried-chicken|9,
-the other chicken-francese|6), the frying oils' kept parts beaten into the
+the other chicken-francese|6 — since v145, 2026-12-16, each a dip of its coat:
+"Matcher v145"), the frying oils' kept parts beaten into the
 dip (breaded|5, stuffed|12, pork-schnitzel|3), pork-schnitzel|9's
 hard-cooked egg garnish, crispy-fried-chicken|3's brine, the rows with no
 record, the ceiling rows, every coat part of the 13 recipes, the 36 uptake
@@ -4592,7 +4600,8 @@ breading, 8.71 % of it crumbs; the read wet share is egg 15 g and WATER 120
 g, the recipe's egg or buttermilk read at the same mass;
 crunchy-baked-pork-chops|10's 6 tablespoons of flour whisked INTO the whites
 stays a whole eaten part (45.24 g) while the whites scale (≈ −96 kcal if
-scaled); almond-crusted|6's zest — 1 of its 1¼ teaspoons goes in the dip —
+scaled) (since v145, 2026-12-16, it counts at the whites' share: "Matcher
+v145", E2); almond-crusted|6's zest — 1 of its 1¼ teaspoons goes in the dip —
 scales whole (−1.86); a dip's oil (chicken-schnitzel|2) scales as dip, not
 as frying oil; crispy-fried-chicken falls (−11.0 % on the calibration) with
 no crumb line to offset; §2's one-f gap — a dip taking a large f from a coat
@@ -5012,7 +5021,10 @@ word further from its head has no own word and rides A13's order; and a
 line WITH an own word is named only where that word is written, so a mixing
 sentence calling it by its bare head ("the salt, pepper, and cayenne") no
 longer names it, as v64's A13 did (on that STATED synthesized onion-rings
-edit |4 counts whole, out of the held dip; pinned). No A13 fallback is read
+edit |4 counts whole, out of the held dip; pinned) (since v145, 2026-12-16:
+within the ingredient group of the dip's eggs or buttermilk, a bare head names
+the one line sharing it whose own word the sentence does not write — on that
+edit |4 is in the dip, pinned: "Matcher v145", E3). No A13 fallback is read
 for it — nut-crusted|8 cayenne, its word only in the crumb sentence, would
 take the egg sentence's "black pepper" back.
 
@@ -5665,6 +5677,205 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v145 (2026-12-16; the egg mixture of a breaded food counts at the
+part of it that sticks, also where no step says "excess" — the owner's go of
+2026-12-16, "Yes, go ahead and build v145". matcherVersion 122 → 123: 17
+stored rows of 5 recipes move, all in grams, and 5 labels; on one row each of
+2 more recipes only the note the matches list shows changes, which is not
+stored; every label reads stale at the deploy; no new note, no app file, no
+migration, no USDA request, no salt_shared lib file, no contract golden, no
+new package; NOT deployed).** THE RULING. "Matcher v144" left the egg mixtures
+of four recipes counting whole, and the owner was told: "Four recipes dip the
+food in an egg mixture, and the app counts all of it, even though some stays
+in the bowl. I'd count only the part that sticks, as we now do for flour and
+crumbs." The question, "Should I build v145, so the app counts only the part
+of the egg mixture that sticks to the food in oven-fried chicken, crunchy
+oven-fried fish, chicken francese and orange-flavored chicken?", was answered
+"Yes, go ahead and build v145". A fifth recipe, crunchy-baked-pork-chops,
+whisks flour into an egg mixture that already counted at its share; asked by
+dialog the same day whether v145 should change it too, the owner chose
+"Include them (Recommended)" ("Only the flour that sticks would count, the
+same as in the fish recipe"). Everything else below is the orchestrator's,
+under the standing authorization of 2026-10-07. WHERE EACH RULE IS WRITTEN:
+here, once; notes dated "since v145, 2026-12-16" stand beside the older
+sentences of this file the batch makes untrue. Figures below are the gate's
+replay.
+
+- **E1 — a dip with no "excess"** (engine.dart `_dipSentencesOf`, the one
+  answer to which sentences are a dip, read by `_dipsOf`, `_leftInBowl`,
+  `_stationAddInsOf` and `_dipMixturesOf`). A recipe's dip sentences are those
+  of "matcher v61": a word starting "dip", "coat" or "dredg", then "in",
+  "into" or "with", then (the) "egg mixture", "egg white mixture", "buttermilk
+  mixture", "egg white(s)" or "egg(s)", with "excess" anywhere in the
+  sentence. Where a recipe has none of those and at least one of its lines is
+  held as a coat, its dip sentences are the same wording with no "excess" —
+  "coat the chicken on both sides with the egg mixture" (oven-fried-chicken),
+  "coat the fillet with the egg mixture" (crunchy-oven-fried-fish), "coat 4
+  cutlets with egg mixture" (chicken-francese-2) — or "place … in (the)" one
+  of those nouns "… turn to coat" ("Place half of the chicken pieces in the
+  egg whites and turn to coat", orange-flavored-chicken). From there the dip
+  is v61's: its lines count W ÷ Σ their whole grams, never above 1, W being
+  1.173 × the coat's carbohydrate budget, under the dip's existing note and
+  flag. matzo-brei's "until matzo is thoroughly coated with egg" is no dip:
+  none of its lines is held as a coat.
+- **E2 — flour whisked into the egg mixture counts at the dip's share**
+  (`_whiskedIntoDip`, `_m52Plan`). The part of a coat line the steps use
+  outside the dredge, which counted whole, is read against the sentences that
+  mix the dip (`_dipMixturesOf`: whisk, combine, stir, beat, mix or sift,
+  naming "egg" or "buttermilk" as the dip does, before its last dip sentence,
+  and no dip sentence themselves): where one of them writes that part's amount
+  and the line's food, the part counts at the dip's share — "whisk in the
+  remaining 5 tablespoons flour" (crunchy-oven-fried-fish), "add the remaining
+  6 tablespoons flour and whisk" (crunchy-baked-pork-chops),
+  oven-fried-onion-rings' remaining ¼ cup, at a share of 1. It takes none of W
+  from the mixture's other lines, and it is outside the coat's budget: about
+  14.3 g of the fish's flour and 22.5 g of the pork chops' count this way.
+  Where no line sizes the dip it counts whole, as before. THE NOTE: such a row
+  keeps no part of its own, so it reads the coat's existing "discarded in
+  cooking — only the coat on the food counted" with the coat's own flag, where
+  it named the whisked part ("plus 5 tablespoons unbleached all-purpose flour"
+  on the fish, "plus 6 tablespoons …" on the pork chops, "the part the recipe
+  keeps" on the onion rings, whose row moves in its note alone); that flag
+  gives the coat's figure alone, not the dip's share the whisked part counts
+  at. Any other coat line's part used outside the dredge counts whole, as
+  before (crispy-salt-and-pepper-shrimp|8, chicken-francese-2|5).
+- **E3 — a line of the mixture called by a shared or a bare word** (`_dipsOf`,
+  `_bareHeadsOf`). The dip's lines were those a mixing sentence names as
+  "matcher v61" and "matcher v65" (R3') read the whole recipe's lines: by a
+  food word or a word of its own no other line shares, else by the order the
+  lines of that food are named in. A line they leave out that stands in the
+  same ingredient group as the dip's eggs or buttermilk is now the dip's too
+  where a mixing sentence names it (a) by its food word, or the word right
+  before it, when no other line of that group writes that word
+  (oven-fried-chicken's "salt", the brine's salt being in another group, and
+  its "garlic powder"); or (b) by a food word two or more lines of the group
+  share, written bare (not right after a word of their own, as "black pepper"
+  is), when it is the only one of them whose own word the sentence does not
+  write ("pepper" beside "cayenne": the black pepper). This is what brings
+  oven-fried-chicken's ¾ teaspoon of salt to 1.40 g. It also puts
+  spicy-fried-chicken-sandwiches|5, garlic powder, in its egg mixture: no plan
+  sizes that dip, so its grams stay and it takes the note its mixture's other
+  lines already read. Read over the whole recipe instead of the group, the
+  same words reach four lines of other foods (the orchestrator's first build,
+  caught by the replay; the four are pinned:
+  almond-crusted-chicken-with-wilted-spinach-salad|9,
+  pork-schnitzel-breaded-pork-cutlets|9, chicken-francese|2,
+  nut-crusted-chicken-breasts-with-lemon-and-thyme|8).
+- **THE ROWS** (grams). oven-fried-chicken |9 100.00 → 31.11, |10 15.53 →
+  4.83, |11 0.99 → 0.31, |12 4.51 → 1.40, |13 1.16 → 0.36, |14 0.49 → 0.15,
+  |15 0.78 → 0.24, |16 0.45 → 0.14; crunchy-baked-pork-chops |10 69.24 →
+  38.56; crunchy-oven-fried-fish |5 57.17 → 27.15, |6 100.00 → 32.21, |7 41.40
+  → 13.33, |8 10.00 → 3.22, |9 1.16 → 0.37, |10 0.45 → 0.14;
+  orange-flavored-chicken |12 99.00 → 48.68; chicken-francese-2 |6 150.00 →
+  53.35 (grams). The note alone: oven-fried-onion-rings|0 and
+  spicy-fried-chicken-sandwiches|5.
+- **TYPED GRAMS AND SKIPS** follow "Matcher v144", lane B, and E2: grams typed
+  on the eggs set the share of everything in the mixture, the whisked flour
+  included. Measured on copies of the gate's replay through the shipped PUT
+  (grams; the label's sodium, mg a serving, then energy, kcal a serving):
+  oven-fried-chicken|9 typed 50 g: |10 4.83 → 7.76, |11 0.31 → 0.49, |12 1.40
+  → 2.25, |13 0.36 → 0.58, |14 0.15 → 0.25, |15 0.24 → 0.39, |16 0.14 → 0.23
+  (477.62 → 574.20; 411.06 → 419.02); crunchy-oven-fried-fish|6 typed 50 g: |5
+  27.15 → 35.03, |7 13.33 → 20.70, |8 3.22 → 5.00, |9 0.37 → 0.58, |10 0.14 →
+  0.23 (593.66 → 613.09; 222.77 → 249.36); crunchy-baked-pork-chops|11 typed
+  50 g: |10 38.56 → 42.93, |12 19.69 → 23.52 (326.90 → 340.85; 419.31 →
+  424.93); oven-fried-chicken|9 skipped: |10 4.83 → 15.53, |11 0.31 → 0.99,
+  |12 1.40 → 4.51, |13 0.36 → 1.16, |14 0.15 → 0.49, |15 0.24 → 0.78, |16 0.14
+  → 0.45 (477.62 → 798.61; 411.06 → 403.07); crunchy-oven-fried-fish|6
+  skipped: |5 27.15 → 54.06, |7 13.33 → 38.49, |8 3.22 → 9.30, |9 0.37 → 1.08,
+  |10 0.14 → 0.42 (593.66 → 630.01; 222.77 → 279.16);
+  crunchy-baked-pork-chops|11 skipped: |10 38.56 → 69.24, |12 19.69 → 46.58
+  (326.90 → 383.78; 419.31 → 445.12); crunchy-baked-pork-chops|2 skipped: |0
+  0.68 → 0.00, |3 12.71 → 0.00, |4 4.54 → 0.00, |5 3.84 → 0.00, |7 3.22 →
+  0.00, |8 3.40 → 0.00, |9 0.18 → 0.00, |10 38.56 → 57.91 (326.90 → 150.09;
+  419.31 → 347.58).
+  A skip of the eggs leaves the film on the food its size (W is unchanged), so
+  the mixture's other lines share all of it, up to their full grams, and a
+  figure can rise: crunchy-oven-fried-fish's energy, the mayonnaise taking the
+  eggs' part and the whisked flour rising with the share, and
+  oven-fried-chicken's sodium, its salt counting whole again. A line of
+  docs/KNOWN-GAPS.md.
+- **WHAT MOVES** (the gate's cache-only replay of the whole library, both
+  orders, against the v144 reference set): 17 stored rows of 5 recipes move,
+  all in grams, and 5 labels. Two more rows (oven-fried-onion-rings|0,
+  spicy-fried-chicken-sandwiches|5) change only the note the matches list
+  shows, which is built when the row is read and is not stored. Energy and
+  sodium fall on every one of the five (energy the most on
+  crunchy-oven-fried-fish, 101.28 kcal a serving less; sodium the most on
+  oven-fried-chicken, 353.23 mg); no label status moves. Every other stored
+  row and label is equal in every figure and note (only the version-keyed
+  hashes and the timestamps differ); no section's label moves. Digest
+  767867.40 | 1881855.9 | 1342 → 767678.90 | 1881459.2 | 1342 (Σ kcal a
+  serving | Σ total grams | labels). By serving:
+  oven-fried-chicken 440.07 → 411.06 kcal, 830.85 → 477.62 mg of sodium;
+  crunchy-baked-pork-chops 446.77 → 419.31 kcal, 327.21 → 326.90 mg of sodium;
+  crunchy-oven-fried-fish 324.05 → 222.77 kcal, 667.66 → 593.66 mg of sodium;
+  orange-flavored-chicken 574.36 → 567.45 kcal, 1,175.68 → 1,154.80 mg of
+  sodium; chicken-francese-2 387.03 → 363.19 kcal, 1,118.55 → 1,097.77 mg of
+  sodium.
+- **THE GATE (2026-12-16).** THE BUILD (wf_7e758d78-160, four agents): the
+  fixer built E1 alone and said so; its three verifiers each failed it for
+  oven-fried-chicken's salt, pepper and garlic powder still counting whole,
+  and two of them also because E2 was not built. The orchestrator built E2 and
+  E3. THE SECOND ROUND (wf_dfba72f1-580, three verifiers told to refute the
+  whole patch): the figures reader replayed the library in both orders,
+  matched every row to the orchestrator's hand-worked figures within 0.01 g,
+  worked 29 nutrient totals of each of the five labels by hand with no
+  difference and passed it; the paths reader ran picks, Confirms, skips, typed
+  grams and recomputes on the moved rows and passed it; the code reader failed
+  it on cost — the dip sentences were read again by each of their readers, so
+  a hostile recipe at the editor's caps took up to 18.6 s a compute where the
+  version before took 7.1 — and ran 22 mutants: thirteen were killed and nine
+  change nothing in the tests or in a whole-library replay (a line of
+  docs/KNOWN-GAPS.md). The dip sentences are now read once per recipe, and the
+  wording with no "excess" only in a sentence that writes "egg" or
+  "buttermilk"; the same recipes take 2.3, 7.2 and 3.8 s (2.3, 7.1 and 2.1
+  before v145), and the third is a test. THE ORCHESTRATOR'S GATE, on the tree
+  as committed: the cache-only replay of the whole library in both orders (no
+  USDA request; the reversed order equal to the forward one) moves the grams
+  of exactly these 17 rows, the note of these two and five labels against the
+  v144 reference set, each of the 17 rows within 0.02 g of the orchestrator's
+  arithmetic, and no section row, bucket or review note; the orchestrator's 8
+  own mutants — two on E1 (no dip; the coat-line condition dropped), two on E2
+  (the flour whole; the note naming the plus part), three on E3 (no bare word;
+  no group words; the whole recipe instead of the group) and one on the cost
+  (the dip sentences read by each reader) — are each killed by a value; a pick
+  of the row's own record, a Confirm, a compute, then after a skip a pick back
+  and a compute, on each of the 19 rows, store and show the engine's row (0
+  divergent, 0 requests); grams typed, at half and at twice what counts, on
+  each of the 162 library lines that read a coat or dip note (36 recipes):
+  every other row that moves is of the typed line's own mixture and reads a
+  typed share's bare wording, but the flour rows with a part whisked into it
+  (crunchy-oven-fried-fish|5, crunchy-baked-pork-chops|10,
+  oven-fried-onion-rings|0), whose dredge still counts at the record's figure,
+  so they keep the coat's flag; every row of another mixture keeps the
+  engine's grams and note, and picking the same food back gives every row the
+  engine's figures (0 requests); THE SUITES, with the corpus, run whole after
+  the last change of code or test: server 4,712 passed and 4 skipped,
+  salt_shared 317 passed, app 778 passed (the local Flutter 3.50.1; CI pins
+  3.44.3). The corpus-free load of the 49 changed or new server test files
+  passes (307 passed, 1,114 skipped); dart format changes none of the 52
+  changed Dart files and dart analyze reports no error and no warning. THE
+  TEXT CHECK: four readers told to refute the texts and the code
+  (wf_6255cdfd-29e: the rules, the records, docs/KNOWN-GAPS.md, the code)
+  returned 17 findings, two of them the same, every one on a sentence or a
+  code comment and none on what the app does; the code reader ran 714 typed
+  grams, skips, Confirms and picks on the 22 recipes that read a dip note with
+  no failure, and found the cost fix reads the same dip sentences on all
+  24,173 step sentences of the library. Two readers of the corrected texts
+  (wf_7e7d9b86-d05) returned seven more, on sentences alone. Each is
+  corrected, most in the reader's words, and the suites above ran after the
+  last of them that touched a code or test file.
+- **STATED, NOT BUILT (each a line of docs/KNOWN-GAPS.md).** The tablespoon of
+  oil beaten into the eggs of breaded-chicken-cutlets|5,
+  stuffed-chicken-cutlets-with-ham-and-cheddar|12 and
+  pork-schnitzel-breaded-pork-cutlets|3 counts whole while those eggs count at
+  their share: the line is the frying oil's, and its part outside the pan was
+  kept whole by "matcher v61". The egg mixtures of
+  spicy-fried-chicken-sandwiches and
+  salad-with-herbed-baked-goat-cheese-and-vinaigrette count whole: neither
+  recipe has a coat budget to size its dip by.
+
 **Matcher v144 (2026-12-16; what is mixed into a breading counts at the
 breading's share, and that share follows the grams a person types — two of the
 owner's rulings of 2026-12-16, "Same share (Recommended)" and "Follow my grams
@@ -5699,7 +5910,8 @@ makes untrue (search for "since v144"). Figures below are the gate's replay.
   buttermilk dip's line, has no medium of its own, and is named in a STATION
   SENTENCE together with a coat line of its own ingredient group. A station
   sentence comes before the first sentence that coats the food (`_saltCoat`,
-  `_dipExcess`), mixes (whisk, combine, stir, beat, mix or sift — or toss or
+  `_dipExcess`; since v145, 2026-12-16, or any dip sentence of "Matcher
+  v145", E1), mixes (whisk, combine, stir, beat, mix or sift — or toss or
   pulse), does not contain the word "egg" or "eggs", and names the coat line —
   a line whose medium is `coating`, or a bowl batter's — by its own words or
   by the station word: "flour" for a line whose head is flour; "crumb",
@@ -5761,7 +5973,10 @@ makes untrue (search for "since v144"). Figures below are the gate's replay.
   every other line of that mixture that counts at its share — the coat lines,
   the salt printed in it, its add-ins — counts at the typed grams ÷ the line's
   full grams, never above 1; with several typed base lines, their sum over the
-  sum of their full grams. Every other mixture keeps the engine's figures.
+  sum of their full grams. Every other mixture keeps the engine's figures
+  (since v145, 2026-12-16: but a coat line's part whisked into an egg or
+  buttermilk dip follows grams typed on the dip's eggs or buttermilk —
+  "Matcher v145", E2).
   Grams typed on any other line of a mixture (a batter's cayenne or beer, a
   dip's mustard, the crumbs' Parmesan, the salt) are that line's alone and
   move nothing else. THE NOTE: a row counted at a typed share reads the coat's
@@ -5830,7 +6045,8 @@ makes untrue (search for "since v144"). Figures below are the gate's replay.
   person paths on the 31 rows, 27 typed cases, and 22 mutants, and failed the
   patch on one finding — in oven-fried-chicken the salt mixed into the eggs
   does not follow typed egg grams, because that egg mixture counts whole and
-  is no dip (below: stated, not built). THE ORCHESTRATOR'S OWN SWEEP typed
+  is no dip (below: stated, not built; since v145, 2026-12-16, it is one, and
+  its salt follows — "Matcher v145"). THE ORCHESTRATOR'S OWN SWEEP typed
   grams, at half and at twice what counts, on each of the 147 library lines
   that read a coat or dip note (36 recipes) and compared every other row: it
   found that grams typed on a spice, a liquid or a cheese rescaled its whole
@@ -5878,7 +6094,9 @@ makes untrue (search for "since v144"). Figures below are the gate's replay.
   of four recipes count whole, because no step lets their excess drip off and
   the egg dip of "matcher v61" (matcherVersion 60) asks for that word:
   oven-fried-chicken, crunchy-oven-fried-fish, orange-flavored-chicken and
-  chicken-francese-2; grams typed on their eggs move nothing else.
+  chicken-francese-2; grams typed on their eggs move nothing else. (Since
+  v145, 2026-12-16: built — each mixture counts at its dip's share and follows
+  grams typed on its eggs: "Matcher v145".)
   parmesan-crusted-chicken-cutlets|3 "¼ cup grated Parmesan cheese plus 6
   ounces, shredded" keeps counting its ¼ cup whole, with its pressed crust
   (184.27 g; the share would give 176.01, the orchestrator's arithmetic): one
@@ -25950,7 +26168,8 @@ cauliflower (no record for onions; read as Fried cauliflower); the
 dredge's excess not counted)`. The engine's own split (the margins
 disclosed): B = 50.53 × 300 g / 100 = 151.59 g; the parts |0 (the flour's ¼
 cup in the dish — the ¼ cup S1 whisks into the buttermilk is its eaten part,
-counted whole on top, never a dip line), |6 saltines and |7 chips carry
+counted whole on top, never a dip line; since v145, 2026-12-16, at the dip's
+share, 1 here, and still no dip line), |6 saltines and |7 chips carry
 143.72 g → f = 1 (margin 5.5 %); the dips |1–|5 weigh 176.04 g whole against
 W = 1.173 × B = 177.82 g → share 1 (margin 1.0 % — fragile: read as a dip,
 the flour's eaten 30.16 g would make it 0.862). Reach:

@@ -102,7 +102,7 @@ final _reach = [
     789951,
     '70.87',
     '253.71',
-    'discarded in cooking — only the part the recipe keeps and the coat on the food counted · $_ringFlag',
+    'discarded in cooking — only the coat on the food counted · $_ringFlag',
   ),
   // held `coating`, no grams, 0 kcal (|1–|7).
   (

@@ -359,7 +359,10 @@ void main() {
         // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
         // share"): the oil drizzled into the Melba crumbs counts at their share
         // .3026 (this test's compute): was 527.93.
-        expect(kcal, 440.07);
+        // RE-PIN (since v145, 2026-12-16, the owner's go to count only the
+        // part of the egg mixture that sticks): the egg dip |9–|16 at
+        // its share (this test's compute): was 440.07.
+        expect(kcal, 411.06);
         expect(
           (carried.fdcId, carried.grams, carried.gramSource),
           (
@@ -1011,7 +1014,9 @@ void main() {
         // the tip with 120 put back gives 78f1ead9).
         // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 alone (was 6c2b9ceb…;
         // the tip with 121 put back gives 6c2b9ceb).
-        '65f124e13b28e87b74c3fcbe2d225aad66e80045695848a5bf41c45acaca95ad',
+        // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 alone (was 65f124e1…;
+        // the tip with 122 put back gives 65f124e1).
+        '69b544c7bccff677681a713dd9bfbd2701a1afc213a775f49cd6a5070e19002c',
       );
     });
   });

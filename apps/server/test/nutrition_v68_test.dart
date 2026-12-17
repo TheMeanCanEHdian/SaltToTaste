@@ -436,7 +436,7 @@ const List<_Row> _negatives = [
     'auto',
     null,
     '253.71',
-    "discarded in cooking — only the part the recipe keeps and the coat on the food counted · approximation (coat: 50.53 g carbohydrate per 100 g of the raw onions — USDA FNDDS 2710042 recipe: 50 g breading per 39.58 g raw cauliflower (no record for onions; read as Fried cauliflower); the dredge's excess not counted)",
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 50.53 g carbohydrate per 100 g of the raw onions — USDA FNDDS 2710042 recipe: 50 g breading per 39.58 g raw cauliflower (no record for onions; read as Fried cauliflower); the dredge's excess not counted)",
   ),
   // RE-PIN (M80 batch, v80, M80-1: an E-w dip at share 1) (was no g, 0.00 kcal, held `coating`).
   (
@@ -1353,7 +1353,10 @@ void main() {
         // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 376.78.
         // RE-PIN (M82 batch, v84): was 378.55 (the replay 346.62 → 347.83).
         // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 378.82.
-        expect(of(_francese2), ('complete', '386.76')); // replay 376.82
+        // RE-PIN (since v145, 2026-12-16, the owner's go to count only the
+        // part of the egg mixture that sticks): the eggs |6 at the dip's
+        // share (the v145 replay 387.03 → 363.19): was 386.76.
+        expect(of(_francese2), ('complete', '362.92')); // replay 376.82
         // RE-PIN (M86 batch, v90, 958: 2346407 cabbage, 2685573 cauliflower):
         // was 609.06.
         expect(of(_tacos), ('complete', '602.30')); // replay 609.07

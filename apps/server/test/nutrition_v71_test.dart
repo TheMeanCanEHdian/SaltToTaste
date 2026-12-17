@@ -2351,12 +2351,18 @@ const List<_Row> _unmoved = [
     789951,
     'Flour, wheat, all-purpose, enriched, unbleached',
     '0.983333',
-    '57.17',
+    // RE-PIN (since v145, 2026-12-16, the owner's go to count only the part
+    // of the egg mixture that sticks): the flour whisked into the egg mixture
+    // counts at the dip's share, under the coat's own note: was 57.17 g, 204.67 kcal.
+    '27.15',
     'auto',
     null,
-    '204.67',
-    'discarded in cooking — only "plus 5 tablespoons unbleached all-purpose flour" and the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge\'s excess not counted)',
+    '97.20',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge's excess not counted)",
   ),
+  // RE-PIN (since v145, 2026-12-16, the owner's go to count only the
+  // part of the egg mixture that sticks): the egg dip with no "excess" is
+  // the coat's dip, at its share: was 100.00 g, 148.00 kcal, '2 × 50 g each'.
   (
     '0254-crunchy-oven-fried-fish.yaml',
     null,
@@ -2365,12 +2371,15 @@ const List<_Row> _unmoved = [
     748967,
     'Eggs, Grade A, Large, egg whole',
     '0.920000',
-    '100.00',
+    '32.21',
     'auto',
     null,
-    '148.00',
-    '2 × 50 g each',
+    '47.67',
+    "discarded in cooking — only the dip on the food counted · approximation (dip: 1.17 g per g of the coat's carbohydrate — USDA FNDDS 2710785 \"Breading or batter as ingredient in food\": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip's excess not counted)",
   ),
+  // RE-PIN (since v145, 2026-12-16, the owner's go to count only the
+  // part of the egg mixture that sticks): the egg dip with no "excess" is
+  // the coat's dip, at its share: was 41.40 g, 281.52 kcal, '3 tablespoon · USDA portion'.
   (
     '0254-crunchy-oven-fried-fish.yaml',
     null,
@@ -2379,12 +2388,15 @@ const List<_Row> _unmoved = [
     2710204,
     'Mayonnaise, regular',
     '0.910000',
-    '41.40',
+    '13.33',
     'auto',
     null,
-    '281.52',
-    '3 tablespoon · USDA portion',
+    '90.64',
+    "discarded in cooking — only the dip on the food counted · approximation (dip: 1.17 g per g of the coat's carbohydrate — USDA FNDDS 2710785 \"Breading or batter as ingredient in food\": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip's excess not counted)",
   ),
+  // RE-PIN (since v145, 2026-12-16, the owner's go to count only the
+  // part of the egg mixture that sticks): the egg dip with no "excess" is
+  // the coat's dip, at its share: was 10.00 g, 4.80 kcal, '2 teaspoon · USDA portion'.
   (
     '0254-crunchy-oven-fried-fish.yaml',
     null,
@@ -2393,12 +2405,15 @@ const List<_Row> _unmoved = [
     173472,
     'Horseradish, prepared',
     '1.000000',
-    '10.00',
+    '3.22',
     'auto',
     null,
-    '4.80',
-    '2 teaspoon · USDA portion',
+    '1.55',
+    "discarded in cooking — only the dip on the food counted · approximation (dip: 1.17 g per g of the coat's carbohydrate — USDA FNDDS 2710785 \"Breading or batter as ingredient in food\": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip's excess not counted)",
   ),
+  // RE-PIN (since v145, 2026-12-16, the owner's go to count only the
+  // part of the egg mixture that sticks): the egg dip with no "excess" is
+  // the coat's dip, at its share: was 1.16 g, 3.27 kcal, '1/2 teaspoon ≈ 2 mL'.
   (
     '0254-crunchy-oven-fried-fish.yaml',
     null,
@@ -2407,12 +2422,15 @@ const List<_Row> _unmoved = [
     171329,
     'Spices, paprika',
     '0.900000',
-    '1.16',
+    '0.37',
     'auto',
     null,
-    '3.27',
-    '1/2 teaspoon ≈ 2 mL',
+    '1.04',
+    "discarded in cooking — only the dip on the food counted · approximation (dip: 1.17 g per g of the coat's carbohydrate — USDA FNDDS 2710785 \"Breading or batter as ingredient in food\": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip's excess not counted)",
   ),
+  // RE-PIN (since v145, 2026-12-16, the owner's go to count only the
+  // part of the egg mixture that sticks): the egg dip with no "excess" is
+  // the coat's dip, at its share: was 0.45 g, 1.43 kcal, '1/4 teaspoon · USDA portion'.
   (
     '0254-crunchy-oven-fried-fish.yaml',
     null,
@@ -2421,11 +2439,11 @@ const List<_Row> _unmoved = [
     170932,
     'Spices, pepper, red or cayenne',
     '1.000000',
-    '0.45',
+    '0.14',
     'auto',
     null,
-    '1.43',
-    '1/4 teaspoon · USDA portion',
+    '0.45',
+    "discarded in cooking — only the dip on the food counted · approximation (dip: 1.17 g per g of the coat's carbohydrate — USDA FNDDS 2710785 \"Breading or batter as ingredient in food\": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip's excess not counted)",
   ),
   (
     '0254-crunchy-oven-fried-fish.yaml',

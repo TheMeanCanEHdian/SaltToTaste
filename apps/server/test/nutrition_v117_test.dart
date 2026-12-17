@@ -337,7 +337,8 @@ void main() {
     // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
     // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
     // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
-    expect(matcherVersion, 122);
+    // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
+    expect(matcherVersion, 123);
   });
   group(
     'v117 (M104: the strain and discard step readers)',

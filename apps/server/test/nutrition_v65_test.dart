@@ -1245,11 +1245,14 @@ const List<_Row> _negatives = [
     '0.983333',
     // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the v115
     // replay): was 69.04.
-    '69.24',
+    // RE-PIN (since v145, 2026-12-16, the owner's go to count only the part
+    // of the egg mixture that sticks): the flour whisked into the egg mixture
+    // counts at the dip's share, under the coat's own note: was 69.24.
+    '38.56',
     null,
     'auto',
     null,
-    'discarded in cooking — only "plus 6 tablespoons unbleached all-purpose flour" and the coat on the food counted · approximation (coat: 6.61 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705871 recipe: 10 g breading per 108.38 g raw pork chop; the dredge\'s excess not counted)',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 6.61 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705871 recipe: 10 g breading per 108.38 g raw pork chop; the dredge's excess not counted)",
   ),
   (
     '0206-crunchy-baked-pork-chops.yaml',
@@ -1302,11 +1305,14 @@ const List<_Row> _negatives = [
     '¼ cup plus 5 tablespoons unbleached all-purpose flour',
     789951,
     '0.983333',
-    '57.17',
+    // RE-PIN (since v145, 2026-12-16, the owner's go to count only the part
+    // of the egg mixture that sticks): the flour whisked into the egg mixture
+    // counts at the dip's share, under the coat's own note: was 57.17.
+    '27.15',
     null,
     'auto',
     null,
-    'discarded in cooking — only "plus 5 tablespoons unbleached all-purpose flour" and the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge\'s excess not counted)',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 7.41 g carbohydrate per 100 g of the raw cod — USDA FNDDS 2706243 recipe: 15 g breading per 81 g raw cod; the dredge's excess not counted)",
   ),
   // RE-PIN (M82 batch, v84, C5a): was 40.36 g, 147.72 kcal (the v84 replay's row).
   // RE-PIN (M90 batch, v89, cornstarch: the budget re-solves on it): was 41.53 g, 152.00 kcal (the v89 replay's row).
@@ -1539,7 +1545,7 @@ const List<_Row> _negatives = [
     '253.71',
     'auto',
     null,
-    "discarded in cooking — only the part the recipe keeps and the coat on the food counted · approximation (coat: 50.53 g carbohydrate per 100 g of the raw onions — USDA FNDDS 2710042 recipe: 50 g breading per 39.58 g raw cauliflower (no record for onions; read as Fried cauliflower); the dredge's excess not counted)",
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 50.53 g carbohydrate per 100 g of the raw onions — USDA FNDDS 2710042 recipe: 50 g breading per 39.58 g raw cauliflower (no record for onions; read as Fried cauliflower); the dredge's excess not counted)",
   ),
   // RE-PIN (M80 batch, v80, M80-1: an E-w dip at share 1) (was no g, 0.00 kcal, held `coating`).
   (
@@ -2414,11 +2420,14 @@ void main() {
       );
     });
 
-    test("R3''s ceiling (closer 2, D2): a line with an own word is named "
-        'only where that word is written — a STATED synthesized onion-rings '
-        'copy whose S1 calls the black pepper by its bare head ("the salt, '
-        'pepper, and cayenne") leaves |4 out of the dip, counted whole; '
-        '|1–|3 and |5 stay the dip (held until v80, E-w dips since)', () async {
+    // RE-PIN (since v145, 2026-12-16): the ceiling is lifted within the egg's
+    // ingredient group — the bare "pepper" is the one pepper line whose own
+    // word the sentence does not write (was |4 whole, 0.58 g `density`, '1/4
+    // teaspoon ≈ 1 mL').
+    test("R3''s ceiling (closer 2, D2), lifted: a STATED synthesized "
+        'onion-rings copy whose S1 calls the black pepper by its bare head '
+        '("the salt, pepper, and cayenne") keeps |4 in the dip with |1–|3 '
+        'and |5 (held until v80, E-w dips since)', () async {
       final corpus = loadCorpusRecipe(_onionRings);
       const real = 'the salt, black pepper, and cayenne';
       final s1 = corpus.steps.first;
@@ -2435,13 +2444,10 @@ void main() {
         'bare-pepper',
       );
       expect(nutritionLines(bare)[4].raw, '¼ teaspoon ground black pepper');
-      final pepper = rowIn(bare, 4);
-      expect((pepper.hold, pepper.gramSource), (null, 'density'));
-      expect(g2(pepper.grams!), '0.58');
-      expect(basisIn(bare, 4), '1/4 teaspoon ≈ 1 mL');
+      expect(g2(rowIn(bare, 4).grams!), '0.58');
       // RE-PIN (M80 batch, v80, M80-1): the coat is budgeted on the onion —
-      // the four dip lines are E-w dips at share 1 (was held `coating`).
-      for (final p in [1, 2, 3, 5]) {
+      // the dip lines are E-w dips at share 1 (was held `coating`).
+      for (final p in [1, 2, 3, 4, 5]) {
         expect(
           (rowIn(bare, p).hold, rowIn(bare, p).gramSource),
           (null, 'discarded'),

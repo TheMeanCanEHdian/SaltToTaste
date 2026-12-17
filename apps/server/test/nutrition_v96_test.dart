@@ -588,7 +588,8 @@ void main() {
       // RE-PIN (v142 gate, 2026-12-12): matcherVersion 120 (was 119).
       // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
       // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
-      expect(matcherVersion, 122);
+      // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
+      expect(matcherVersion, 123);
     },
   );
 
@@ -1394,6 +1395,9 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:baconKept': 1,
     'memo:pourOffFat': 1,
     'memo:dips': 1,
+    // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
+    // (measured).
+    'memo:dipSentences': 1,
     'memo:leftInBowl': 1,
     'memo:keptSolids': 1,
     'memo:browningFat': 1,
@@ -1441,6 +1445,9 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:discards': 1,
     'memo:leftInBowl': 1,
     'memo:dips': 1,
+    // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
+    // (measured).
+    'memo:dipSentences': 1,
     'memo:cutShare': 1,
     'memo:keptSolids': 1,
     'memo:panFatLines': 1,
@@ -1474,6 +1481,9 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:seasoningMixes': 1,
     'indexes': 1,
     'memo:dips': 1,
+    // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
+    // (measured).
+    'memo:dipSentences': 1,
     'lower': 1,
     'sentences': 40080,
     'memo:starter': 1,
@@ -1539,6 +1549,9 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:baconKept': 1,
     'memo:pourOffFat': 1,
     'memo:dips': 1,
+    // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
+    // (measured).
+    'memo:dipSentences': 1,
     'memo:leftInBowl': 1,
     'memo:keptSolids': 1,
     'memo:browningFat': 1,
@@ -1580,6 +1593,9 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:discards': 1,
     'memo:leftInBowl': 1,
     'memo:dips': 1,
+    // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
+    // (measured).
+    'memo:dipSentences': 1,
     'memo:cutShare': 1,
     'memo:keptSolids': 1,
     'memo:panFatLines': 1,
@@ -1597,6 +1613,9 @@ const Map<String, Map<String, int>> _capCounts = {
   'QUIET recompute': {
     'indexes': 1,
     'memo:dips': 1,
+    // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
+    // (measured).
+    'memo:dipSentences': 1,
     'lower': 1,
     'sentences': 40080,
     'memo:leftInBowl': 1,

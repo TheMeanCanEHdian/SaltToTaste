@@ -117,6 +117,8 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
       // v61 (M62): an egg or buttermilk dip's lines, read once per base
       // word, never per dip sentence.
       'memo:dips',
+      // v145: which sentences are a dip (`_dipSentencesOf`).
+      'memo:dipSentences',
       // v61 (M62's baked H shape reaches it first): whether the directions
       // leave an excess of a coat — the shipped v33 reader, once per recipe.
       'memo:leavesExcess',

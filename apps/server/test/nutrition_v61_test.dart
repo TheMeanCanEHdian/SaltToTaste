@@ -1029,11 +1029,14 @@ const List<_Row> _parts = [
     '0.983333',
     // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the v115
     // replay): was 69.04.
-    '69.24',
-    '247.88',
+    // RE-PIN (since v145, 2026-12-16, the owner's go to count only the part
+    // of the egg mixture that sticks): the flour whisked into the egg mixture
+    // counts at the dip's share, under the coat's own note: was 69.24 g, 247.88 kcal.
+    '38.56',
+    '138.04',
     'auto',
     null,
-    'discarded in cooking — only "plus 6 tablespoons unbleached all-purpose flour" and the coat on the food counted · approximation (coat: 6.61 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705871 recipe: 10 g breading per 108.38 g raw pork chop; the dredge\'s excess not counted)',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 6.61 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705871 recipe: 10 g breading per 108.38 g raw pork chop; the dredge's excess not counted)",
   ),
   // RE-PIN (M82 batch, v84, C5a): was 39.27 g, 104.46 kcal (the v84 replay's row).
   (
@@ -1154,7 +1157,7 @@ const List<_Row> _parts = [
     '253.71',
     'auto',
     null,
-    "discarded in cooking — only the part the recipe keeps and the coat on the food counted · approximation (coat: 50.53 g carbohydrate per 100 g of the raw onions — USDA FNDDS 2710042 recipe: 50 g breading per 39.58 g raw cauliflower (no record for onions; read as Fried cauliflower); the dredge's excess not counted)",
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 50.53 g carbohydrate per 100 g of the raw onions — USDA FNDDS 2710042 recipe: 50 g breading per 39.58 g raw cauliflower (no record for onions; read as Fried cauliflower); the dredge's excess not counted)",
   ),
   // RE-PIN (M80 batch, v80, M80-1: a coat part at f = 1, no longer held) (was no g, 0.00 kcal, held `coating`).
   (
@@ -1186,62 +1189,73 @@ const List<_Row> _parts = [
 
 /// Rows M62 must not move (plan_figures §4, each equal to v60): the egg
 /// dips with no "excess" (crunchy-oven-fried-fish|6, orange-flavored|12,
-/// oven-fried-chicken|9, chicken-francese-2|6), the frying oils' kept parts
+/// oven-fried-chicken|9, chicken-francese-2|6 — RE-PIN since v145,
+/// 2026-12-16, the owner's go to count only the part of the egg mixture
+/// that sticks: each is a dip of its coat now, at the dip's share, re-pinned
+/// below to the measured row), the frying oils' kept parts
 /// beaten into the dip (breaded|5, stuffed|12, pork-schnitzel|3 — a medium
 /// line is no dip line), pork-schnitzel|9's garnish egg (A13: the second
-/// 'egg' line), crispy-fried|3's brine, spicy|5's garlic powder (named by no
-/// sentence), the rule rows with no record (almond|1, katsu|2, lighter|7,
+/// 'egg' line), crispy-fried|3's brine, spicy|5's garlic powder (grams only:
+/// since v145 it carries the mixture's note), the rule rows with no record (almond|1, katsu|2, lighter|7,
 /// francese|8 — since v143, 2026-12-15: francese|8 counts its flour
 /// station's salt, re-pinned below), the stated A13 ceiling (nut-crusted|12 black pepper and
 /// onion-rings|5 cayenne counted whole), and the coats already held.
 const List<_Row> _negatives = [
+  // RE-PIN (v145, 2026-12-16): was 100.00 g, 148.00 kcal, `2 × 50 g each` — a dip
+  // with no "excess" in a recipe with a coat line is its coat's dip now.
   (
     _fish,
     6,
     '2 large eggs',
     748967,
     '0.920000',
-    '100.00',
-    '148.00',
+    '32.21',
+    '47.67',
     'auto',
     null,
-    '2 × 50 g each',
+    _dipBasis,
   ),
+  // RE-PIN (v145, 2026-12-16): was 99.00 g, 54.45 kcal, `3 × 33 g each` — a dip
+  // with no "excess" in a recipe with a coat line is its coat's dip now.
   (
     _orange,
     12,
     '3 large egg whites',
     747997,
     '0.950000',
-    '99.00',
-    '54.45',
+    '48.68',
+    '26.77',
     'auto',
     null,
-    '3 × 33 g each',
+    _dipBasis,
   ),
+  // RE-PIN (v145, 2026-12-16): was 100.00 g, 148.00 kcal, `2 × 50 g each` — a dip
+  // with no "excess" in a recipe with a coat line is its coat's dip now.
   (
     _ovenFried,
     9,
     '2 large eggs',
     748967,
     '0.920000',
-    '100.00',
-    '148.00',
+    '31.11',
+    '46.04',
     'auto',
     null,
-    '2 × 50 g each',
+    _dipBasis,
   ),
+  // RE-PIN (v145, 2026-12-16): was 150.00 g, 222.00 kcal, `3 × 50 g each` — a dip
+  // with no "excess" in a recipe with a coat line is its coat's dip now.
   (
     _francese2,
     6,
     '3 large eggs',
     748967,
     '0.920000',
-    '150.00',
-    '222.00',
+    '53.35',
+    '78.96',
     'auto',
     null,
-    '3 × 50 g each',
+    _dipBasis,
   ),
   (
     _breaded,
@@ -1313,7 +1327,10 @@ const List<_Row> _negatives = [
     '5.14',
     'auto',
     null,
-    '1/2 teaspoon ≈ 2 mL',
+    // RE-PIN (since v145, 2026-12-16): the mixing sentence's "garlic powder"
+    // is this line's within the egg's ingredient group — the mixture's note,
+    // the grams unchanged: was '1/2 teaspoon ≈ 2 mL'.
+    '1/2 teaspoon ≈ 2 mL · approximate (the steps leave an excess of it in the bowl — how much is eaten is not written)',
   ),
   // RE-PIN (Matcher v142, lane B4, 2026-12-11, the owner's ruling 4 "The
   // same share as the eggs"): the salt whisked into the dip counts at the
@@ -1839,7 +1856,11 @@ void main() {
       // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
       // share"): the oil, shallot, garlic, Parmesan, parsley and thyme mixed
       // into the bread at its share .4539 (measured): was 488.78.
-      expect(of(_crunchy), ('complete', '447.53', 14)); // 468.90; 480.86
+      expect(of(_crunchy), (
+        'complete',
+        '420.07',
+        14,
+      )); // 447.53; 468.90; 480.86
       // RE-PIN (M82 batch, v84): was 367.75 (the replay 367.75 → 367.54).
       expect(of(_porkSchnitzel), (
         'complete',
@@ -1983,7 +2004,10 @@ void main() {
       }
       // RE-PIN (Matcher v142, lane B4, 2026-12-11): + almond|1 and katsu|2,
       // the dips' salt lines (pinned in _negatives) (was _dips.length).
-      expect(dips, _dips.length + 2);
+      // RE-PIN (v145, 2026-12-16): + 15, the dips with no "excess" — fish
+      // |6–|10, oven-fried-chicken |9–|16, francese-2 |6, orange |12 (was
+      // _dips.length + 2).
+      expect(dips, _dips.length + 2 + 15);
     });
 
     /// [corpus] with [id] appended to its id and slug, computed whole.

@@ -1366,13 +1366,18 @@ void persons() {
       // budget), confirmed with the rest; the un-skip re-derives its 0.55 g
       // (was [0, 5, 6, 7, 8, 9, 10], |2 the rule row).
       [0, 2, 5, 6, 7, 8, 9, 10],
+      // RE-PIN (since v145, 2026-12-16, the owner's go to count only the
+      // part of the egg mixture that sticks): the egg mixture |6–|10 is the
+      // coat's dip — the un-skip re-derives each at the dip's share (were
+      // 100.00 `piece`, 41.40 `portion`, 10.00 `portion`, 1.16 `density`,
+      // 0.45 `portion`, the whole lines).
       [
         '2 confirmed|173468|0.55|discarded|null',
-        '6 confirmed|748967|100.00|piece|null',
-        '7 confirmed|2710204|41.40|portion|null',
-        '8 confirmed|173472|10.00|portion|null',
-        '9 confirmed|171329|1.16|density|null',
-        '10 confirmed|170932|0.45|portion|null',
+        '6 confirmed|748967|32.21|discarded|null',
+        '7 confirmed|2710204|13.33|discarded|null',
+        '8 confirmed|173472|3.22|discarded|null',
+        '9 confirmed|171329|0.37|discarded|null',
+        '10 confirmed|170932|0.14|discarded|null',
       ],
       // RE-PIN (M82 batch, v84, C1 + C5a): the crumb coat's bread and flour
       // (crunchy-oven-fried-fish|0 65.12 g, |5 57.01 g at the replay): was
@@ -1384,7 +1389,10 @@ void persons() {
       // share"): the butter |1, parsley |3 and shallot |4 pulsed into the bread
       // re-derive at the crumbs' share on the un-skip (measured): was
       // 1432.0633.
-      '1296.3334',
+      // RE-PIN (since v145, 2026-12-16): the egg dip |6–|10 at its share on
+      // the un-skip, as the compute derives it, and the flour |5's 5
+      // tablespoons whisked into it (measured): was 1296.3334.
+      '891.1934',
     ),
     (
       '0149-easier-fried-chicken.yaml',
@@ -1496,7 +1504,11 @@ void persons() {
   // form for an ENGINE row too (the v70 F9 rule's own scope: budgeted or
   // held). STATED state: 0254's eggs |6, counted whole under the fish's
   // budget (no plan entry), stored at a plan's 0.00 g `discarded`; a plain
-  // recompute writes the compute's row.
+  // recompute writes the compute's row. RE-PIN (since v145, 2026-12-16, the
+  // owner's go to count only the part of the egg mixture that sticks):
+  // the eggs are the coat's dip now — the plan HAS an entry for |6 (32.21 g
+  // `discarded`, was 100.00 g `piece`); the stated 0.00 g is still
+  // rewritten to the compute's row.
   test(
     'F7, the arm on an engine part (closer 5, verify5 D1; STATED: '
     "0254's eggs |6 stored at a plan's 0.00 g `discarded` while the plan "
@@ -1510,7 +1522,7 @@ void persons() {
         loadCorpusRecipe('0254-crunchy-oven-fried-fish.yaml'),
       );
       final computed = _state(db, r.id);
-      expect(_sig(_row(db, r.id, 6)), 'auto|748967|100.00|piece|null');
+      expect(_sig(_row(db, r.id, 6)), 'auto|748967|32.21|discarded|null');
       db.upsertIngredientMatch(
         _row(db, r.id, 6).copyWith(grams: 0, gramSource: 'discarded'),
       );

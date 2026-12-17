@@ -118,8 +118,10 @@ const _oracle = [
   (
     '0150-oven-fried-chicken.yaml',
     8,
-    440.07,
-    830.85,
+    // RE-PIN (v145, 2026-12-16): the egg dip counts at its share (was
+    // 440.07 kcal, 830.85 mg).
+    411.06,
+    477.62,
     [
       (7, 2710180, '16.95', _coat),
     ],
@@ -129,8 +131,10 @@ const _oracle = [
   (
     '0206-crunchy-baked-pork-chops.yaml',
     2,
-    447.53,
-    327.21,
+    // RE-PIN (v145, 2026-12-16): the flour whisked into the egg dip counts at
+    // its share (was 447.53 kcal, 327.21 mg).
+    420.07,
+    326.9,
     [
       (3, 2710180, '12.71', _coat),
       (4, 170499, '4.54', _coat),
@@ -144,8 +148,10 @@ const _oracle = [
   (
     '0254-crunchy-oven-fried-fish.yaml',
     0,
-    324.08,
-    667.94,
+    // RE-PIN (v145, 2026-12-16): the egg dip and the flour whisked into it
+    // count at its share (was 324.08 kcal, 667.94 mg).
+    222.8,
+    593.94,
     [
       (1, 173430, '10.31', _coat),
       (3, 2709796, '2.73', _coat),
@@ -189,8 +195,10 @@ const _oracle = [
   (
     '0525-orange-flavored-chicken.yaml',
     13,
-    573.84,
-    1175.63,
+    // RE-PIN (v145, 2026-12-16): the egg-white dip counts at its share (was
+    // 573.84 kcal, 1175.63 mg).
+    566.92,
+    1154.75,
     [
       (14, 175040, '0.92', _coat),
       (15, 170932, '0.18', _coat),
@@ -410,41 +418,47 @@ void _neighbours() {
     }
   });
   test('(f) must not move: the egg dips, a filling, a pan fat', () async {
+    // RE-PIN (v145, 2026-12-16, the owner's go to count only the part of
+    // the egg mixture that sticks): the egg dips with no "excess" are their
+    // coat's dips now — each at the dip's share, `discarded` (was the whole
+    // line: 0150|9 100.00 piece, |10 15.53 density, |12 4.51 density, 0254|6
+    // 100.00 piece, |7 41.40 portion, 0525|12 99.00 piece, 1133|6 150.00
+    // piece); still no add-in.
     for (final (file, position, want) in [
       (
         '0150-oven-fried-chicken.yaml',
         9,
-        ('auto', 748967, '100.00', 'piece', null),
+        ('auto', 748967, '31.11', 'discarded', null),
       ),
       (
         '0150-oven-fried-chicken.yaml',
         10,
-        ('auto', 326698, '15.53', 'density', null),
+        ('auto', 326698, '4.83', 'discarded', null),
       ),
       (
         '0150-oven-fried-chicken.yaml',
         12,
-        ('auto', 173468, '4.51', 'density', null),
+        ('auto', 173468, '1.40', 'discarded', null),
       ),
       (
         '0254-crunchy-oven-fried-fish.yaml',
         6,
-        ('auto', 748967, '100.00', 'piece', null),
+        ('auto', 748967, '32.21', 'discarded', null),
       ),
       (
         '0254-crunchy-oven-fried-fish.yaml',
         7,
-        ('auto', 2710204, '41.40', 'portion', null),
+        ('auto', 2710204, '13.33', 'discarded', null),
       ),
       (
         '0525-orange-flavored-chicken.yaml',
         12,
-        ('auto', 747997, '99.00', 'piece', null),
+        ('auto', 747997, '48.68', 'discarded', null),
       ),
       (
         '1133-chicken-francese.yaml',
         6,
-        ('auto', 748967, '150.00', 'piece', null),
+        ('auto', 748967, '53.35', 'discarded', null),
       ),
       (
         '0122-chicken-kiev.yaml',
