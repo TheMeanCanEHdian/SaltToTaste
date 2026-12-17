@@ -383,9 +383,10 @@ void main() {
     // coat's seasonings stay counted (easier-fried-chicken|8: the 9 other
     // rows unchanged, not held — since v144, 2026-12-16: the add-ins mixed
     // into that flour count their station part at 0 g, see below), and a
-    // multi-part coat re-splits its budget
-    // over the parts left (breaded-chicken-cutlets|3: the bread |2 33.52 →
-    // 72.31 g, the egg |4 and oil |5 unchanged).
+    // multi-part coat keeps its budget and every other part (breaded-chicken-
+    // cutlets|3: the bread |2, the egg |4 and the oil |5 unchanged — since
+    // v146, 2026-12-16, the owner's ruling "Only remove that line"; before,
+    // the parts left took the flour's: the bread 33.52 → 72.31 g).
     test('U22 neighbours: 0149|8 and 0114|3 coat skips as before', () async {
       final db = await library([_easierFried, _cutlets]);
       final f = rec(db, _easierFried);
@@ -429,10 +430,12 @@ void main() {
       final c = rec(db, _cutlets);
       expect(at(db, c, 2), ('auto', 174924, '33.52', 'discarded', null));
       await put(db, c, 3, {'skipped': true});
-      expect(at(db, c, 2), ('auto', 174924, '72.31', 'discarded', null));
-      expect(at(db, c, 4), ('auto', 748967, '41.92', 'discarded', null));
-      expect(at(db, c, 5), ('auto', 2710180, '55.66', 'discarded', null));
-      expect(label(db, c), ('complete', '6/7', 363.46, 204.7));
+      // RE-PIN (v146, 2026-12-16): was 72.31, 41.92, 55.66 g and 363.46 kcal,
+      // 204.7 mg.
+      expect(at(db, c, 2), ('auto', 174924, '33.52', 'discarded', null));
+      expect(at(db, c, 4), ('auto', 748967, '36.77', 'discarded', null));
+      expect(at(db, c, 5), ('auto', 2710180, '46.81', 'discarded', null));
+      expect(label(db, c), ('complete', '6/7', 315.85, 155.52));
     });
 
     // ---- U23 (STATED, no rule changed) -----------------------------------

@@ -8979,18 +8979,19 @@ void main() {
         db.ingredientMatchesFor(id).singleWhere((m) => m.position == position);
 
     test('R-E2 through the real PUT: a confirm or a pick (since v138) reads '
-        'the share; a skip re-shares the kept tablespoon over the lines left (8.4 g of the '
-        'garlic alone; the rosemary whole when it is all that is left); the '
-        'PUT, a recompute and a full compute agree (0659)', () async {
+        'the share; a skip leaves the other line its share of the kept '
+        'tablespoon (since v146); the PUT, a recompute and a full compute '
+        'agree (0659)', () async {
       const file = '0659-grilled-potatoes-with-garlic-and-rosemary.yaml';
-      // The line left counts its share of the kept 8.4 g (garlic 8.4 / 27.00
-      // of its 27.00 g; rosemary min(1, 8.4 / 0.70) — whole); a skipped
-      // line keeps its stored grams and counts nothing; a picked one (no
-      // grams typed) reads the share as a Confirm does.
+      // A skipped line keeps its stored grams and counts nothing; a picked
+      // one (no grams typed) reads the share as a Confirm does. RE-PIN
+      // (Matcher v146, 2026-12-16, the owner's "Only remove that line"): the
+      // line left keeps its own share of the kept 8.4 g (was the whole of it:
+      // the garlic 8.40 g, the rosemary 0.70 g).
       for (final (tag, position, body, garlic, rosemary) in [
         ('confirm garlic', 1, {'confirmed': true}, '8.19', '0.21'),
-        ('skip rosemary', 2, {'skipped': true}, '8.40', '0.21'),
-        ('skip garlic', 1, {'skipped': true}, '8.19', '0.70'),
+        ('skip rosemary', 2, {'skipped': true}, '8.19', '0.21'),
+        ('skip garlic', 1, {'skipped': true}, '8.19', '0.21'),
         // RE-PIN (Matcher v138, lane P, 2026-12-09): the plan weighs a pick
         // with no grams typed. Step 1 keeps "1 tablespoon of solids" and
         // discards the rest whatever record names the garlic, so the kept

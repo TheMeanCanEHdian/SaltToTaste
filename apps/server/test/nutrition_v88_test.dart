@@ -157,7 +157,8 @@ final _reach = [
     '108.30',
     _crumb(),
   ),
-  (_stuffed, 11, '2 large eggs', 748967, '88.67', '131.23', _dip()),
+  // RE-PIN (v146, 2026-12-16): the oil beaten in shares the dip: was 88.67.
+  (_stuffed, 11, '2 large eggs', 748967, '77.78', '115.11', _dip()),
   // Pin (3). v87 79.81 g, 212.29. f_c at the crumbs' budget: 108.15 ×
   // 0.4942 / 0.7198 = 74.25 g dry = 11.905 × 623.69 / 100 (f_c 0.5961; by its
   // own fresh mass it would be 74.25 g).
@@ -372,7 +373,9 @@ const Map<String, (String, String, String)> _totals = {
   // compute): was 650.68.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the v115
   // replay): was 1274.70.
-  _stuffed: ('complete', '651.55', '1276.30'), // replay 641.38; v87 639.11
+  // RE-PIN (v146, 2026-12-16): the oil beaten into the eggs: was 651.55,
+  // 1276.30.
+  _stuffed: ('complete', '640.52', '1262.30'), // replay 641.38; v87 639.11
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 515.98.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 527.89.
@@ -429,7 +432,8 @@ void main() {
     // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
     // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
-    expect(matcherVersion, 123);
+    // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
+    expect(matcherVersion, 124);
   });
 
   test("pin (7) — the figures: FNDDS 2706442's two inputs by sequenceNumber "

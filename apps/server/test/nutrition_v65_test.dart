@@ -658,13 +658,15 @@ const List<_Row> _negatives = [
     null,
     "discarded in cooking — only the coat on the food counted · approximation (coat: 5.73 g carbohydrate per 100 g of the raw chicken breast — USDA FNDDS 2705975 recipe: 15 g breading per 104.76 g raw chicken breast; the dredge's excess not counted)",
   ),
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the oil
+  // beaten in shares the dip (was 41.92 g).
   (
     '0114-breaded-chicken-cutlets.yaml',
     4,
     '2 large eggs',
     748967,
     '0.920000',
-    '41.92',
+    '36.77',
     null,
     'auto',
     null,
@@ -1727,13 +1729,15 @@ const List<_Row> _negatives = [
     null,
     "discarded in cooking — only the coat on the food counted · approximation (coat: 5.73 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705975 recipe: 15 g breading per 104.76 g raw chicken breast (no record for pork; read as Chicken breast, fried, coated, prepared skinless, coating eaten, from raw); the dredge's excess not counted)",
   ),
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the oil
+  // beaten in shares the dip (was 38.11 g).
   (
     '0233-pork-schnitzel-breaded-pork-cutlets.yaml',
     2,
     '2 large eggs',
     748967,
     '0.920000',
-    '38.11',
+    '33.43',
     null,
     'auto',
     null,
@@ -1850,14 +1854,16 @@ const List<_Row> _negatives = [
     "discarded in cooking — only the coat on the food counted · approximation (coat: 31.25 g flour and 81 g dry crumbs per 680.4 g raw chicken breast — USDA FNDDS 2706442 recipe: flour (Foundation 789890) and dry crumbs (SR 174928) as separate inputs, 3.55 g flour carbohydrate and 11.905 g dry crumbs per 100 g raw (the dredge sized by the flour, the crumbs by their dry mass; a fresh bread brought to dry crumbs by carbohydrate); the record's 18.75 g grated Parmesan follows its mozzarella and sauce — a topping, not read; the dredge's excess not counted)",
   ),
   // RE-PIN (M80 batch, v80, M80-2: the dip follows B at 12.12) (was 23.26 g, 34.42 kcal).
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the oil
+  // beaten in shares the dip (was 88.67 g, 131.23 kcal).
   (
     '0118-stuffed-chicken-cutlets-with-ham-and-cheddar.yaml',
     11,
     '2 large eggs',
     748967,
     '0.920000',
-    '88.67',
-    '131.23',
+    '77.78',
+    '115.11',
     'auto',
     null,
     'discarded in cooking — only the dip on the food counted · approximation (dip: 1.17 g per g of the coat\'s carbohydrate — USDA FNDDS 2710785 "Breading or batter as ingredient in food": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip\'s excess not counted)',
@@ -2100,7 +2106,8 @@ void main() {
       expect(_negatives, hasLength(92));
       expectRows(_negatives);
       String g(String file, int p) => g2(rowOf(file, p).grams!);
-      expect(g('0114-breaded-chicken-cutlets.yaml', 4), '41.92');
+      // RE-PIN (v146, 2026-12-16): the oil beaten in shares the dip: was 41.92.
+      expect(g('0114-breaded-chicken-cutlets.yaml', 4), '36.77');
       expect(
         g('0115-chicken-katsu-crispy-pan-fried-chicken-cutlets.yaml', 1),
         '53.35',

@@ -206,19 +206,23 @@ void main() {
       (
         '0114-breaded-chicken-cutlets.yaml',
         4,
-        '4 auto|748967|41.92|discarded|null',
+        // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the
+        // oil beaten in shares the dip: was 41.92 (and 360.59 picked).
+        '4 auto|748967|36.77|discarded|null',
         171287,
-        '4 overridden|171287|41.92|discarded|null',
-        '360.59 complete',
+        '4 overridden|171287|36.77|discarded|null',
+        '338.83 complete',
       ),
       // The frying oil: base 13.60 g, 265.94 kcal.
       (
         '0114-breaded-chicken-cutlets.yaml',
         5,
-        '5 auto|2710180|55.66|discarded|null',
+        // RE-PIN (v146, 2026-12-16): its tablespoon at the dip's share: was
+        // 55.66 (picked: 55.27, 358.02).
+        '5 auto|2710180|46.81|discarded|null',
         172336,
-        '5 overridden|172336|55.27|discarded|null',
-        '358.02 complete',
+        '5 overridden|172336|46.68|discarded|null',
+        '337.18 complete',
       ),
     ]) {
       test('P1: $file |$p picked to $pick, no grams typed, keeps the '
@@ -272,7 +276,8 @@ void main() {
               (await _settled(db, refuse, id)).split('\n').last,
               plans,
             ),
-            ('4 overridden|171287|41.92|discarded|null', '360.59 complete', 1),
+            // RE-PIN (v146, 2026-12-16): was 41.92, 360.59.
+            ('4 overridden|171287|36.77|discarded|null', '338.83 complete', 1),
             reason: 'skipFirst: $skipFirst',
           );
         }

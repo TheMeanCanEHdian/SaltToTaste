@@ -677,7 +677,8 @@ void main() {
     // RE-PIN (v143 gate, 2026-12-16): matcherVersion 121 (was 120).
     // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
-    expect(matcherVersion, 123);
+    // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
+    expect(matcherVersion, 124);
   });
 
   test("the six keys' figures are the corpus's printed cups, oz × 28.3495 ÷ "

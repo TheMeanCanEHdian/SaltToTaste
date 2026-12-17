@@ -399,16 +399,19 @@ _rows = [
     "discarded in cooking — only the coat on the food counted · approximation (coat: 31.25 g flour and 81 g dry crumbs per 680.4 g raw chicken breast — USDA FNDDS 2706442 recipe: flour (Foundation 789890) and dry crumbs (SR 174928) as separate inputs, 3.55 g flour carbohydrate and 11.905 g dry crumbs per 100 g raw (the dredge sized by the flour, the crumbs by their dry mass; a fresh bread brought to dry crumbs by carbohydrate); the record's 18.75 g grated Parmesan follows its mozzarella and sauce — a topping, not read; the dredge's excess not counted)",
   ),
   // Q24 b: its eaten tablespoon kept + O1a 6.68 % × 623.69 g
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the
+  // tablespoon beaten into the eggs at the dip's share, under the new note (was
+  // 55.66 g).
   (
     '0118-stuffed-chicken-cutlets-with-ham-and-cheddar.yaml',
     null,
     12,
     '1 tablespoon plus ¾ cup vegetable oil',
     2710180,
-    '55.66',
+    '52.55',
     'discarded',
     null,
-    'discarded in cooking — only "1 tablespoon" and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast\'s weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)',
+    'discarded in cooking — only the dip on the food and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast\'s weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)',
   ),
   // F13: 23.07 kept + O4c 10.9 % × 137.78 g of grated potato
   (

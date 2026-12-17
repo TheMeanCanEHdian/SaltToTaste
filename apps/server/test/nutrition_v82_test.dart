@@ -1177,7 +1177,8 @@ void persons() {
       // Confirm does (the engine's own row: 41.92 g `discarded`) — the
       // cutlets are dipped and the excess drips off, whatever record names
       // the egg (was 100.00 `piece`: two whole eggs eaten).
-      '4 overridden|748967|41.92|discarded|null',
+      // RE-PIN (v146, 2026-12-16): the oil beaten in shares it: was 41.92.
+      '4 overridden|748967|36.77|discarded|null',
       '4 overridden|748967|null|null|coating',
       '126.0000',
     ),
@@ -1225,7 +1226,7 @@ void persons() {
       'cutlets |0 skipped, then un-skipped — and the cutlets skipped BEFORE '
       'the pick (the pick held at its own PUT), then un-skipped: the egg '
       "back at the dip's share (since v138; its own weight, 100.00 g, "
-      'before), 41.92 g, on every path (base: the second '
+      'before), 36.77 g, on every path (base: the second '
       'kept `coating` through the PUT and a recompute)', () async {
     for (final skipFirst in [false, true]) {
       final db = _db();
@@ -1254,7 +1255,8 @@ void persons() {
         // RE-PIN (Matcher v138, lane P, 2026-12-09): the egg back at the
         // dip's share, 41.92 g `discarded`, as a Confirm (the plan weighs a
         // pick with no grams typed; was 100.00 `piece`, the whole line).
-        '4 overridden|748967|41.92|discarded|null',
+        // RE-PIN (v146, 2026-12-16): the oil beaten in shares it: was 41.92.
+        '4 overridden|748967|36.77|discarded|null',
         reason: 'skipFirst: $skipFirst',
       );
     }
@@ -1319,7 +1321,9 @@ void persons() {
       // (the flour 789890 and the egg 748967: 2 → 4 plan reads), and the
       // totals read the flour, now counted at its coat share instead of
       // held (4 → 5) — measured by a read log, base 6 → 9.
-      'knownFoodReads': 9,
+      // RE-PIN (v146, 2026-12-16): the dip weighs the oil beaten into it, one
+      // more read of the oil's record: was 9.
+      'knownFoodReads': 10,
       // RE-PIN (Matcher v138, lane P, 2026-12-09): the picked flour is a
       // coat row the plan WEIGHS, so U22's arm for a decided coat the plan
       // does not weigh ([_m52Plan]'s `heldCoats`, `_coatingAt`) never asks

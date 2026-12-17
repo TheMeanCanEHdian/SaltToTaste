@@ -127,14 +127,16 @@ const _d5 =
 /// ceiling above closed), R3 + R1 + R2 move almond's three, R4 adds
 /// best-chicken-parmesan's two (from _flagged).
 const List<_Row> _dips = [
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the oil
+  // beaten in shares the dip (was 41.92 g, 62.04 kcal).
   (
     _breaded,
     4,
     '2 large eggs',
     748967,
     '0.920000',
-    '41.92',
-    '62.04',
+    '36.77',
+    '54.42',
     'auto',
     null,
     'discarded in cooking — only the dip on the food counted · approximation (dip: 1.17 g per g of the coat\'s carbohydrate — USDA FNDDS 2710785 "Breading or batter as ingredient in food": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip\'s excess not counted)',
@@ -219,14 +221,16 @@ const List<_Row> _dips = [
     'discarded in cooking — only the dip on the food counted · approximate (FDC holds no Dijon mustard — counted as prepared yellow mustard) · approximation (dip: 1.17 g per g of the coat\'s carbohydrate — USDA FNDDS 2710785 "Breading or batter as ingredient in food": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip\'s excess not counted)',
   ),
   // RE-PIN (M80 batch, v80, M80-2: the dip follows B at 12.12) (was 23.26 g, 34.42 kcal).
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the oil
+  // beaten in shares the dip (was 88.67 g, 131.23 kcal).
   (
     _stuffed,
     11,
     '2 large eggs',
     748967,
     '0.920000',
-    '88.67',
-    '131.23',
+    '77.78',
+    '115.11',
     'auto',
     null,
     'discarded in cooking — only the dip on the food counted · approximation (dip: 1.17 g per g of the coat\'s carbohydrate — USDA FNDDS 2710785 "Breading or batter as ingredient in food": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip\'s excess not counted)',
@@ -370,14 +374,16 @@ const List<_Row> _dips = [
     null,
     'discarded in cooking — only the dip on the food counted · approximate (FDC holds no Dijon mustard — counted as prepared yellow mustard) · approximation (dip: 1.17 g per g of the coat\'s carbohydrate — USDA FNDDS 2710785 "Breading or batter as ingredient in food": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip\'s excess not counted)',
   ),
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the oil
+  // beaten in shares the dip (was 38.11 g, 56.40 kcal).
   (
     _porkSchnitzel,
     2,
     '2 large eggs',
     748967,
     '0.920000',
-    '38.11',
-    '56.40',
+    '33.43',
+    '49.48',
     'auto',
     null,
     'discarded in cooking — only the dip on the food counted · approximation (dip: 1.17 g per g of the coat\'s carbohydrate — USDA FNDDS 2710785 "Breading or batter as ingredient in food": 15 g egg and 120 g water in 287 g at 40.1 g carbohydrate per 100 g; the dip\'s excess not counted)',
@@ -1257,41 +1263,50 @@ const List<_Row> _negatives = [
     null,
     _dipBasis,
   ),
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the
+  // tablespoon beaten into the eggs at the dip's share, under the new note (was
+  // 55.66 g, 500.94 kcal).
   (
     _breaded,
     5,
     '1 tablespoon plus ¾ cup vegetable oil',
     2710180,
     '0.923333',
-    '55.66',
-    '500.94',
+    '46.81',
+    '421.29',
     'auto',
     null,
-    'discarded in cooking — only "1 tablespoon" and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast\'s weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)',
+    'discarded in cooking — only the dip on the food and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast\'s weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)',
   ),
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the
+  // tablespoon beaten into the eggs at the dip's share, under the new note (was
+  // 55.66 g, 500.94 kcal).
   (
     _stuffed,
     12,
     '1 tablespoon plus ¾ cup vegetable oil',
     2710180,
     '0.923333',
-    '55.66',
-    '500.94',
+    '52.55',
+    '472.95',
     'auto',
     null,
-    'discarded in cooking — only "1 tablespoon" and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast\'s weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)',
+    'discarded in cooking — only the dip on the food and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast\'s weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)',
   ),
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the
+  // tablespoon beaten into the eggs at the dip's share, under the new note (was
+  // 51.87 g, 466.83 kcal).
   (
     _porkSchnitzel,
     3,
     '2 cups plus 1 tablespoon vegetable oil',
     2710180,
     '0.923333',
-    '51.87',
-    '466.83',
+    '42.56',
+    '383.04',
     'auto',
     null,
-    'discarded in cooking — only "plus 1 tablespoon vegetable oil" and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw pork\'s weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast (no record for pork; read as Chicken breast, fried, coated, prepared skinless, coating eaten, from raw))',
+    'discarded in cooking — only the dip on the food and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw pork\'s weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast (no record for pork; read as Chicken breast, fried, coated, prepared skinless, coating eaten, from raw))',
   ),
   (
     _porkSchnitzel,
@@ -1693,7 +1708,6 @@ void main() {
       expect(w.toStringAsFixed(6), '1.173026');
       // One dip line each, C = B on the fried breast's 5.73.
       for (final (file, coated, dip, whole, grams) in [
-        (_breaded, 0, 4, 100.0, '41.92'),
         (_katsu, 3, 1, 100.0, '53.35'),
       ]) {
         final b = 5.73 * rowIn(recipes[file]!, coated).grams! / 100;
@@ -1710,6 +1724,17 @@ void main() {
       final w2 = w * 5.73 * rowIn(schnitzel, 4).grams! / 100;
       expect(g2(w2 / 114 * 100), '46.80');
       expect(g2(w2 / 114 * 14), '6.55');
+      // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the
+      // breaded cutlets' tablespoon of oil, part of their frying oil's line,
+      // shares W the same way (the egg was 41.92, alone); the oil fried with
+      // counts on top, 6.68 % of the raw chicken.
+      final breaded = recipes[_breaded]!;
+      final chicken = rowIn(breaded, 0).grams!;
+      final w3 = w * 5.73 * chicken / 100;
+      expect(g2(w3 / 114 * 100), '36.77');
+      expect(g2(rowIn(breaded, 4).grams!), '36.77');
+      expect(g2(w3 / 114 * 14 + 6.68 / 100 * chicken), '46.81');
+      expect(g2(rowIn(breaded, 5).grams!), '46.81');
       // Almond: its one counted part (panko |3, whole at f = 1) carries C =
       // 21.29 g of carbohydrate (its line's whole grams, as the plan reads
       // them), less than B = 35.74.
@@ -1802,7 +1827,8 @@ void main() {
         // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 350.93.
         // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
         // test's compute): was 360.29.
-        '361.11',
+        // RE-PIN (v146, 2026-12-16): the oil beaten into the eggs: was 361.11.
+        '339.29',
         7,
       )); // replay 350.53; v60 372.02
       // RE-PIN (M86 batch, v90, 958: 2646170 chicken breast): was 411.79.
@@ -1832,7 +1858,8 @@ void main() {
       // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 641.32.
       // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
       // test's compute): was 650.68.
-      expect(of(_stuffed), ('complete', '651.55', 14)); // 638.71; 572.91
+      // RE-PIN (v146, 2026-12-16): the oil beaten into the eggs: was 651.55.
+      expect(of(_stuffed), ('complete', '640.52', 14)); // 638.71; 572.91
       // RE-PIN (M82 batch, v84): was 667.05 (the replay 667.12 → 668.42).
       // RE-PIN (M88 batch, v88): was 668.35 (the replay 668.42 → 672.70).
       // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 672.63.
@@ -1866,7 +1893,8 @@ void main() {
         'complete',
         // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the
         // v115 replay): was 367.54.
-        '368.16',
+        // RE-PIN (v146, 2026-12-16): the oil beaten into the eggs: was 368.16.
+        '345.48',
         10,
       )); // = replay; 390.64
       // RE-PIN (M82 batch, v84): was 534.48 (the replay 534.48 → 536.79).

@@ -232,7 +232,7 @@ void _paths() {
   );
   test("E2 0254's flour |5: 50 g typed on the eggs of 100 sets its whisked-in "
       'part too (.3634 × 35.44 + .5 × 44.30 = 35.03 g); with every line of the '
-      'mixture skipped that part counts whole (57.17 g); 20 g typed on the '
+      "mixture skipped that part stays at the dip's share; 20 g typed on the "
       'flour stand, the eggs unmoved', () async {
     const file = '0254-crunchy-oven-fried-fish.yaml';
     Future<void> put(SaltDatabase db, Recipe r, int p, Map<String, Object> b) =>
@@ -253,10 +253,12 @@ void _paths() {
     for (var p = 6; p <= 10; p++) {
       await put(db2, r2, p, {'skipped': true});
     }
+    // RE-PIN (v146, 2026-12-16): a skip removes only its own line, so the
+    // flour part whisked into the eggs stays at the dip's share (was 57.17).
     expect(_row(d.rowOf(db2, r2, 5)), (
       'auto',
       789951,
-      '57.17',
+      '27.15',
       'discarded',
       null,
     ));

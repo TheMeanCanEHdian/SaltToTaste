@@ -206,17 +206,20 @@ const List<_Row> _negatives = [
     null,
     "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 12.51 % of the raw eggplant's weight — USDA FNDDS 2709458 recipe: 15 g oil per 119.89 g raw potatoes (its baked potato brought to raw by carbohydrate on SR 170030 / 170027 (russet, a stand-in for the generic baked potato) and SR 170033 / Foundation 2346401) (no record for eggplant; read as Potato, french fries, from fresh, fried))",
   ),
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the
+  // tablespoon beaten into the eggs at the dip's share, under the new note (was
+  // 55.66 g, 500.94 kcal).
   (
     '0114-breaded-chicken-cutlets.yaml',
     5,
     '1 tablespoon plus ¾ cup vegetable oil',
     2710180,
     '0.923333',
-    '55.66',
-    '500.94',
+    '46.81',
+    '421.29',
     'auto',
     null,
-    "discarded in cooking — only \"1 tablespoon\" and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast's weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)",
+    "discarded in cooking — only the dip on the food and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast's weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)",
   ),
   (
     '0115-chicken-katsu-crispy-pan-fried-chicken-cutlets.yaml',
@@ -242,17 +245,20 @@ const List<_Row> _negatives = [
     null,
     "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast's weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)",
   ),
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the
+  // tablespoon beaten into the eggs at the dip's share, under the new note (was
+  // 55.66 g, 500.94 kcal).
   (
     '0118-stuffed-chicken-cutlets-with-ham-and-cheddar.yaml',
     12,
     '1 tablespoon plus ¾ cup vegetable oil',
     2710180,
     '0.923333',
-    '55.66',
-    '500.94',
+    '52.55',
+    '472.95',
     'auto',
     null,
-    "discarded in cooking — only \"1 tablespoon\" and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast's weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)",
+    "discarded in cooking — only the dip on the food and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw chicken breast's weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast)",
   ),
   (
     '0151-buffalo-wings.yaml',
@@ -290,17 +296,20 @@ const List<_Row> _negatives = [
     null,
     "discarded in cooking — only \"plus 2 teaspoons vegetable oil\", the 1 tablespoon the steps keep and the oil the fried food absorbs counted · approximation (frying oil absorbed: 10.9 % of the raw potatoes' weight — derived from USDA SR Legacy 19411 \"Snacks, potato chips, plain, salted\")",
   ),
+  // RE-PIN (v146, 2026-12-16, the owner's ruling "Same as the eggs"): the
+  // tablespoon beaten into the eggs at the dip's share, under the new note (was
+  // 51.87 g, 466.83 kcal).
   (
     '0233-pork-schnitzel-breaded-pork-cutlets.yaml',
     3,
     '2 cups plus 1 tablespoon vegetable oil',
     2710180,
     '0.923333',
-    '51.87',
-    '466.83',
+    '42.56',
+    '383.04',
     'auto',
     null,
-    "discarded in cooking — only \"plus 1 tablespoon vegetable oil\" and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw pork's weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast (no record for pork; read as Chicken breast, fried, coated, prepared skinless, coating eaten, from raw))",
+    "discarded in cooking — only the dip on the food and the oil the fried food absorbs counted · approximation (frying oil absorbed: 6.68 % of the raw pork's weight — USDA FNDDS 2705975 recipe: 7 g oil per 104.76 g raw chicken breast (no record for pork; read as Chicken breast, fried, coated, prepared skinless, coating eaten, from raw))",
   ),
   // RE-PIN (M95 batch, v97): was 170.78 g, 1537.02 kcal on SR 170698's derived 6.0 % (the v97 replay's row: 2709458's read 12.51 %).
   (

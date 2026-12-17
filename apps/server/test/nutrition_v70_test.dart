@@ -699,10 +699,9 @@ void writes() {
     expect(nutritionIsFresh(db, stored, db.nutritionFor(r.id)), isTrue);
   });
 
-  test('F9: the oil |7 skipped or typed through the real PUT — the '
-      "cut dough's rows go back to their whole lines in that write (picked, "
-      'since v138: they keep the plan) — and a full compute changes nothing '
-      '(1105)', () async {
+  test('F9: the oil |7 skipped, typed or picked through the real PUT — the '
+      "cut dough's rows keep the plan's shares (since v146; picked, since "
+      'v138) — and a full compute changes nothing (1105)', () async {
     final fdc = _fdc();
     for (final (tag, body) in [
       ('skip', {'skipped': true}),
@@ -728,37 +727,26 @@ void writes() {
         // with no grams typed, so a pick of the oil keeps the cut dough on
         // its plan — step 3 cuts the rounds from the rolled dough whatever
         // record names the oil — and the rows stay at the shares the compute
-        // wrote (the flour 416.20 g; was the whole lines, 637.86 g, as a
-        // skip or typed grams still give).
-        tag == 'pick'
-            ? [
-                ('auto', '416.20', 'discarded', null),
-                ('auto', '64.74', 'discarded', null),
-                ('auto', '2.06', 'discarded', null),
-                ('auto', '238.81', 'discarded', null),
-                ('auto', '32.62', 'discarded', null),
-                ('auto', '5.89', 'discarded', null),
-                ('auto', '74.02', 'discarded', null),
-              ]
-            : [
-                ('auto', '637.86', 'weight', null),
-                ('auto', '99.22', 'weight', null),
-                ('auto', '3.15', 'density', null),
-                ('auto', '366.00', 'portion', null),
-                ('auto', '50.00', 'piece', null),
-                ('auto', '9.02', 'density', null),
-                ('auto', '113.44', 'density', null),
-              ],
+        // wrote. RE-PIN (Matcher v146, 2026-12-16): so do a skip of the oil
+        // and grams typed on it — each is the oil line's own (the owner's
+        // "Only remove that line"); was the whole lines, the flour 637.86 g.
+        [
+          ('auto', '416.20', 'discarded', null),
+          ('auto', '64.74', 'discarded', null),
+          ('auto', '2.06', 'discarded', null),
+          ('auto', '238.81', 'discarded', null),
+          ('auto', '32.62', 'discarded', null),
+          ('auto', '5.89', 'discarded', null),
+          ('auto', '74.02', 'discarded', null),
+        ],
         reason: tag,
       );
       expect(
         gramBasisFor(db, nutritionLines(r)[0], _row(db, r.id, 0), recipe: r),
-        tag == 'pick'
-            ? 'discarded in cooking — only the cut dough counted · '
-                  'approximation (the cut share 65.25 %: 12 × 3-inch rounds '
-                  "from the steps' 10 by 13-inch sheet; the remaining dough, "
-                  'cut only "if desired", not counted)'
-            : 'from 22 1/2 ounce',
+        'discarded in cooking — only the cut dough counted · '
+        'approximation (the cut share 65.25 %: 12 × 3-inch rounds '
+        "from the steps' 10 by 13-inch sheet; the remaining dough, "
+        'cut only "if desired", not counted)',
         reason: tag,
       );
       expect(recomputeTotals(db, r), isTrue);
@@ -766,7 +754,7 @@ void writes() {
       expect(await matchAndCompute(db, fdc, r), isNull);
       expect(state(db, r.id), put, reason: '$tag: a full compute');
       if (tag == 'skip') {
-        expect((put.$1, put.$2, put.$3), ('complete', '439.26', '5271.13'));
+        expect((put.$1, put.$2, put.$3), ('complete', '328.13', '3937.55'));
       }
     }
   });

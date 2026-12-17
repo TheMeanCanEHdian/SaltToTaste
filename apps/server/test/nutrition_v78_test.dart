@@ -252,7 +252,8 @@ const _negatives = [
   ),
   // A frying oil in a pour-off window keeps the frying-oil rule (closer 1,
   // verify1 D4): breaded-chicken-cutlets' uptake.
-  (_breaded, 5, '1 tablespoon plus ¾ cup vegetable oil', '55.66', 'discarded'),
+  // RE-PIN (v146, 2026-12-16): the tablespoon at the dip's share: was 55.66.
+  (_breaded, 5, '1 tablespoon plus ¾ cup vegetable oil', '46.81', 'discarded'),
 ];
 
 /// (file, status, per serving) after the compute — the replay's in each

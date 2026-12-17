@@ -252,7 +252,8 @@ final _reach = [
     _crumb(),
   ),
   // 23.26 g, 34.42 kcal.
-  (_stuffed, 11, '2 large eggs', 748967, '88.67', '131.23', _dip()),
+  // RE-PIN (v146, 2026-12-16): the oil beaten in shares the dip: was 88.67.
+  (_stuffed, 11, '2 large eggs', 748967, '77.78', '115.11', _dip()),
   // 17.73 g, 47.16 kcal.
   // RE-PIN (M82 batch, v84, C1+C5a): was 67.57 g, 179.74 kcal (the v84 replay's row).
   (
@@ -684,7 +685,8 @@ const _totals = [
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 641.32.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 650.68.
-  (_stuffed, 'complete', '651.55'),
+  // RE-PIN (v146, 2026-12-16): the oil beaten into the eggs: was 651.55.
+  (_stuffed, 'complete', '640.52'),
   // 385.84 → 575.56.
   // RE-PIN (M82 batch, v84): was 575.50 (the replay 575.56 → 566.38).
   // RE-PIN (M88 batch, v88): was 566.32 (the replay 566.38 → 516.05).

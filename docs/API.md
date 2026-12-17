@@ -2204,7 +2204,10 @@ in the rub — stores that part's grams and counts them (the FIRST part,
 when the second is not named and a step names the smaller first: 0114's
 "1 tablespoon plus ¾ cup vegetable oil" beats "1 tablespoon of the oil"
 into the eggs, `gram_basis` `"discarded in cooking — only \"1
-tablespoon\" counted"`, since matcher v23); a HELD medium's eaten
+tablespoon\" counted"`, since matcher v23 — since v146, 2026-12-16, 0114's
+tablespoon counts at the egg dip's share and its row reads `only the dip on
+the food and the oil the fried food absorbs counted`: "Matcher v146", Q1 and
+Q3); a HELD medium's eaten
 "plus" part is its grams too, held with it — "1 tablespoon plus 1 teaspoon
 table salt" with 1 tablespoon in the drained pasta water and the "remaining 1
 teaspoon salt" in the roux stores 6 g, `hold: discarded_medium`, and a
@@ -3888,7 +3891,9 @@ stand-in adding
 ` (no record for {food}; read as {record})`, several fried foods joined by
 "; "; the basis `discarded in cooking — only the oil the fried food absorbs
 counted` (with a kept part `only "{part}" and the oil the fried food
-absorbs counted`, or `only "{part}", the {kept} the steps keep and the oil
+absorbs counted` — since v146, 2026-12-16, `only the dip on the food and the
+oil the fried food absorbs counted` for a part beaten into the egg dip:
+"Matcher v146", Q3 —, or `only "{part}", the {kept} the steps keep and the oil
 the fried food absorbs counted`). O1c's basis, 0 g: `frying oil: 0 g — USDA
 FNDDS 2705996 recipe adds 7 g oil per 100 g, but the fried skin-on parts
 carry less fat (17.2 g) than the raw parts counted here: no net uptake`
@@ -4589,7 +4594,8 @@ onion-rings 249.84 → 217.86, parmesan-crusted 167.60 → 153.54, francese
 (crunchy-oven-fried-fish|6, orange-flavored-chicken|12, oven-fried-chicken|9,
 the other chicken-francese|6 — since v145, 2026-12-16, each a dip of its coat:
 "Matcher v145"), the frying oils' kept parts beaten into the
-dip (breaded|5, stuffed|12, pork-schnitzel|3), pork-schnitzel|9's
+dip (breaded|5, stuffed|12, pork-schnitzel|3 — since v146, 2026-12-16, each a
+line of its dip: "Matcher v146", Q1), pork-schnitzel|9's
 hard-cooked egg garnish, crispy-fried-chicken|3's brine, the rows with no
 record, the ceiling rows, every coat part of the 13 recipes, the 36 uptake
 rows and M58's batter rows.
@@ -5659,7 +5665,9 @@ invariant the dual-fleet review found broken on a non-corpus input:
   the current plan no longer covers goes back, in the same totals write, to
   the form the compute writes it (`engineOutcome` on the line's own grams):
   1105's dough rows after its frying oil is skipped, picked or typed
-  (439.26 kcal per serving, not 328.13 on the cut share), 0418's flour after
+  (439.26 kcal per serving, not 328.13 on the cut share — a pick
+  keeps the cut share since v138; since v146, 2026-12-16, so do a skip and
+  typed grams, 328.13 after a skip: "Matcher v146"), 0418's flour after
   its chicken is skipped (held `coating`). A row that reverts is one the
   plan may read (a batter counted whole is the fried mix), so the plan runs
   again on the reverted rows, as the compute plans on the engine's: 1081's
@@ -5676,6 +5684,137 @@ invariant the dual-fleet review found broken on a non-corpus input:
   2 MB body bounded them before. Every corpus recipe validates.
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
+
+**Matcher v146 (2026-12-16; oil beaten into the eggs counts as the eggs do,
+and a skip removes only its own line — the owner's four rulings of 2026-12-16,
+by dialog, after the v145 deploy. matcherVersion 123 → 124: 6 stored rows of 3
+recipes move, all in grams, and 3 labels; every label reads stale at the
+deploy; one new note; no app file, no migration, no USDA request, no
+salt_shared lib file, no contract golden, no new package; NOT deployed).** THE
+RULINGS. (Q1) "Should the oil count the same way as the eggs?", of the
+tablespoon of oil three cutlet recipes beat into the eggs: "Same as the eggs
+(Recommended)". (Q2) "What should a skip of the eggs do?": "Only remove the
+eggs (Recommended)" — "Everything else in the mixture keeps the amount it
+counted before the skip." (Q3) the oil line's note: "Name the dip
+(Recommended)". (Q4) "Should a skip of the flour or crumbs also only remove
+that line?": "Only remove that line (Recommended)" — "Anything mixed into the
+skipped flour or crumbs still drops to 0, as you decided earlier." Everything
+else below is the orchestrator's, under the standing authorization of
+2026-10-07. WHERE EACH RULE IS WRITTEN: here, once; notes dated "since v146,
+2026-12-16" stand beside the older sentences of this file the batch makes
+untrue. Figures below are the gate's replay.
+
+- **Q1 — a frying oil's part beaten into the egg dip is one of the dip's
+  lines** (engine.dart `_m52Plan`, `oilInDip`; `_whiskedIntoDip` asked of a
+  frying oil). Where a frying oil's line prints two amounts ("1 tablespoon
+  plus ¾ cup vegetable oil") and a sentence that mixes the dip ("Matcher
+  v145", E2) writes one of them with the word oil — "Beat the eggs with 1
+  tablespoon of the oil" — that part's grams join the whole grams of the dip's
+  lines, which share the film on the food (W, "matcher v61"), and it counts at
+  the dip's share, on top of the oil the fried food absorbs. So the eggs' own
+  share falls a little, as it already did where the oil is a line of its own
+  (chicken-schnitzel|2). Grams typed on the eggs set its share with the rest
+  of the dip's. A whisked flour part (E2) still takes none of the film.
+- **Q3 — its note.** "discarded in cooking — only the dip on the food and the
+  oil the fried food absorbs counted", then the frying oil's flag as before;
+  it named the whole tablespoon ("only "1 tablespoon" and the oil …"). The
+  flag gives the absorbed oil's figure alone.
+- **Q2, Q4 — a skipped line keeps its place** (`_m52Plan`, `unskipped`). A
+  coat line, a dip line or a line of a batter left in the bowl that a person
+  skipped is read by the coat plan as the row it was before the skip: the
+  coat's record and budget, the dip's film and every share stay what they
+  were, grams typed on it before the skip included. Its own row is out of the
+  totals, as any skip. What the steps mix into a coat line still drops to 0 g
+  where no coat line of that flour or crumb station is left unskipped
+  ("Matcher v144", lane A), and so does a salt's print there ("Matcher v143").
+  The owner was asked of the eggs (Q2) and of the flour or crumbs (Q4); the
+  dip's other lines (mustard, spices, buttermilk) and the batter's
+  (shrimp-tempura) follow the same rule by the orchestrator's decision, and so
+  does the batter that sizes the frying oil of buffalo-cauliflower-bites: its
+  cornstarch skipped took the oil from 65.74 to 19.17 g. NOT CHANGED: the
+  coated food skipped leaves no coat to size, as before.
+- **The same for the fats, skipped or typed** (by the orchestrator's decision;
+  `_fatPlace`, `_fryer`). A frying oil, a sauté's pan fat ("matcher v78") and
+  a strained solid the steps keep a part of are read the same way: skipped, as
+  the row it was; with grams typed on it, as its engine's row, the typed grams
+  being that line's own. So two lines that share one figure each keep their
+  part, a frying oil skipped or typed still opens the budget of a
+  shallow-fried crust's egg wash, and the doughnuts' dough stays cut. Before,
+  the other line took the whole figure, and the rest counted whole: on this
+  batch's tree without the rule, typing on a line the very grams it shows
+  moved another line by more than rounding on 14 lines of 8 recipes (energy,
+  kcal a serving, the three largest: yeasted-doughnuts|7 432.75 → 543.89;
+  classic-french-fries|1 444.41 → 552.70; easier-french-fries|1 522.08 →
+  626.02), and a skip raised the energy of 7 labels (yeasted-doughnuts|7
+  432.75 → 439.26 kcal a serving; the others by less than 1) and the sodium of
+  7 (the most on yeasted-doughnuts|7, 216.35 → 324.15 mg).
+- **THE ROWS.** breaded-chicken-cutlets |4 41.92 → 36.77, |5 55.66 → 46.81;
+  stuffed-chicken-cutlets-with-ham-and-cheddar |11 88.67 → 77.78, |12 55.66 →
+  52.55; pork-schnitzel-breaded-pork-cutlets |2 38.11 → 33.43, |3 51.87 →
+  42.56 (grams; |5, |12 and |3 are the oil lines, and they alone take the new
+  note).
+- **SKIPS, MEASURED.** On a copy of the gate's replay, through the shipped
+  PUT, each counted line of the 112 recipes with a line the app counts in part
+  was skipped and un-skipped (1,190 skips, 0 requests). No label rises, in
+  energy or in sodium. On the 48 of them with an egg or buttermilk line, the
+  version before raised the energy on 28 of 580 skips and the sodium on 39.
+  Every un-skip gives every line back. On each of the same lines the grams it
+  shows were typed: no other line moves by more than 0.02 g, the rounding of a
+  typed share. With the eggs skipped: crunchy-oven-fried-fish|6 222.77 →
+  210.85 kcal a serving (v145: 279.16), oven-fried-chicken|9 411.06 → 399.55
+  (v145: 403.07; its sodium 477.62 → 467.59 mg, v145: 798.61),
+  crunchy-baked-pork-chops|11 419.31 → 413.56 (v145: 445.12). With the crumbs
+  skipped: crunchy-baked-pork-chops|2 419.31 → 330.26 (v145: 347.58).
+- **WHAT MOVES** (the gate's cache-only replay of the whole library, both
+  orders, against the v145 reference set): 6 stored rows of 3 recipes move,
+  all in grams, and 3 labels. Energy falls on each (the most on
+  pork-schnitzel-breaded-pork-cutlets, 22.68 kcal a serving less) and sodium a
+  little (the most on stuffed-chicken-cutlets-with-ham-and-cheddar, 3.51 mg);
+  no label status moves. Every other stored row and label is equal in every
+  figure and note (only the version-keyed hashes and the timestamps differ).
+  Digest (energy a serving | total grams | labels) 767678.90 | 1881459.2 |
+  1342 → 767623.39 | 1881417.2 | 1342. Energy, kcal a serving, then sodium,
+  mg:   breaded-chicken-cutlets 361.42 → 339.61 kcal, 157.36 → 155.70 mg of
+  sodium; stuffed-chicken-cutlets-with-ham-and-cheddar 651.86 → 640.84 kcal,
+  741.10 → 737.59 mg of sodium; pork-schnitzel-breaded-pork-cutlets 368.16 →
+  345.48 kcal, 250.02 → 248.51 mg of sodium.
+- **THE CHECKS.** THE ORCHESTRATOR'S GATE, on the tree as committed: the
+  cache-only replay of the whole library in both orders (no USDA request; the
+  reversed order equal to the forward one) moves the grams of exactly these 6
+  rows and three labels against the v145 reference set, each row within 0.02 g
+  of the orchestrator's arithmetic, and no section row, bucket or review note;
+  the orchestrator's 12 own mutants — three on the oil (it takes none of the
+  film; it counts whole; the old note), one on a skipped dip line, two on a
+  skipped coat line (it leaves the budget; what is mixed only into it keeps
+  its share), one on a skipped batter line (the frying oil forgets it) and
+  five on the fats (a decided frying oil closes the budget, or takes no share;
+  a pan fat, a strained solid; typed grams) — are each killed by a value; a
+  pick of the row's own record, a Confirm, a compute, then after a skip a pick
+  back and a compute, on each of the 6 rows, store and show the engine's row
+  (0 divergent, 0 requests); grams typed, at half and at twice what counts, on
+  each of the 162 library lines that read a coat or dip note (36 recipes):
+  every other row that moves is of the typed line's own mixture and reads a
+  typed share's bare wording, but the flour rows with a part whisked into it
+  (crunchy-oven-fried-fish|5, crunchy-baked-pork-chops|10,
+  oven-fried-onion-rings|0), whose dredge still counts at the record's figure,
+  and the three oil rows of Q1 (breaded-chicken-cutlets|5,
+  stuffed-chicken-cutlets-with-ham-and-cheddar|12,
+  pork-schnitzel-breaded-pork-cutlets|3), whose absorbed part still does, so
+  they keep the record's flag; every row of another mixture keeps the engine's
+  grams and note, and picking the same food back gives every row the engine's
+  figures (0 requests); THE SUITES, with the corpus, run whole after the last
+  change of code or test: server 4,734 passed and 4 skipped, salt_shared 317
+  passed, app 778 passed (the local Flutter 3.50.1; CI pins 3.44.3). The
+  corpus-free load of the 49 changed or new server test files passes (164
+  passed, 1,060 skipped); dart format changes none of the 51 changed Dart
+  files and dart analyze reports no error and no warning. THE TEXT CHECK: two
+  rounds of readers told to refute, each given the records and one slice. The
+  first read the code no verifier had read (the fats and the batter) and found
+  nothing in 51 recipes and 1,312 checks. The second, three readers of the
+  rules, the records and the known gaps, found twelve sentences false or too
+  wide (in three code comments, the skip rule, the skip counts, the dated
+  notes and the gap lines) and no figure and no line of code wrong; each is
+  corrected in the reader's words.
 
 **Matcher v145 (2026-12-16; the egg mixture of a breaded food counts at the
 part of it that sticks, also where no step says "excess" — the owner's go of
@@ -5793,8 +5932,11 @@ replay.
   the mixture's other lines share all of it, up to their full grams, and a
   figure can rise: crunchy-oven-fried-fish's energy, the mayonnaise taking the
   eggs' part and the whisked flour rising with the share, and
-  oven-fried-chicken's sodium, its salt counting whole again. A line of
-  docs/KNOWN-GAPS.md.
+  oven-fried-chicken's sodium, its salt counting whole again. (Since v146,
+  2026-12-16, a skip removes only its own line: no other line moves, except
+  that what is mixed into a skipped flour or crumb line still drops to 0 g. Of
+  the figures above, those after a skip are v145's: "Matcher v146", Q2 and
+  Q4.)
 - **WHAT MOVES** (the gate's cache-only replay of the whole library, both
   orders, against the v144 reference set): 17 stored rows of 5 recipes move,
   all in grams, and 5 labels. Two more rows (oven-fried-onion-rings|0,
@@ -5871,7 +6013,8 @@ replay.
   stuffed-chicken-cutlets-with-ham-and-cheddar|12 and
   pork-schnitzel-breaded-pork-cutlets|3 counts whole while those eggs count at
   their share: the line is the frying oil's, and its part outside the pan was
-  kept whole by "matcher v61". The egg mixtures of
+  kept whole by "matcher v61" (since v146, 2026-12-16: built, "Matcher v146",
+  Q1). The egg mixtures of
   spicy-fried-chicken-sandwiches and
   salad-with-herbed-baked-goat-cheese-and-vinaigrette count whole: neither
   recipe has a coat budget to size its dip by.
@@ -5956,7 +6099,8 @@ makes untrue (search for "since v144"). Figures below are the gate's replay.
   rhode-islandstyle-fried-calamari |3 13.60 → 1.48, |4 1.15 → 0.13 (grams).
 - **B — a mixture's share follows the grams a person types on its flour,
   crumbs or eggs.** Grams typed on a coat, batter or dip line (an `override`
-  row on a record, above 0 g, not skipped) no longer take it out of the coat
+  row on a record, above 0 g, not skipped — since v146, 2026-12-16, or skipped
+  afterwards: "Matcher v146", Q2 and Q4) no longer take it out of the coat
   plan (`_m52Plan`, `typed`): the coat's record, its budget, the dip's and
   every other share stay what they are with the engine's row there. Its own
   row stays as typed. A MIXTURE (`stationOf`) is the egg or buttermilk dip; a
@@ -6104,7 +6248,8 @@ makes untrue (search for "since v144"). Figures below are the gate's replay.
   breading's only flour or crumb line takes the salt printed in it to 0 g
   ("counted as 0 g"), as since v143, and since v144 the station part of
   everything else mixed into it too, which counted whole before; and a skipped
-  egg line leaves the dip's salt at 0 g under the dip's note. Between a save
+  egg line leaves the dip's salt at 0 g under the dip's note (since v146,
+  2026-12-16, that salt stays at the dip's share: "Matcher v146", Q2). Between a save
   and the next compute an add-in's note falls back as every coat row's does
   ("Matcher v143").
 
@@ -8331,7 +8476,8 @@ briefs fix/f3/briefs/. This section cites symbols, never a line number.)**
   still the coat for whether the plan has a budget and for the mixture parts
   held with it; it weighs nothing in the budget (since v144, 2026-12-16:
   typed grams keep it a part of the budget, worked out as on the engine's
-  row; what they set is "Matcher v144", lane B).
+  row; what they set is "Matcher v144", lane B; since v146, 2026-12-16, so
+  does a skip: "Matcher v146", Q4).
   maple-glazed-pork-tenderloin|6 "¼ cup cornstarch": a skip, typed 10 g, a
   pick of its own record, or a Confirm then typed 10 g keeps |7–|9 held
   `coating` (partial, sodium 146.52 or 146.67 mg a serving on the recorded
@@ -25217,7 +25363,8 @@ pattern D calls this mixture eaten — the hold follows its coat). Since Run
 coat line a person skipped, picked or typed grams on is still the coat for
 whether M52's plan has a budget and for the parts held with it
 (`heldCoats`; it weighs nothing in the budget — since v144, 2026-12-16,
-typed grams keep it a part of the budget, "Matcher v144", lane B) — before, only a Confirm
+typed grams keep it a part of the budget, "Matcher v144", lane B; since v146,
+2026-12-16, so does a skip, "Matcher v146", Q4) — before, only a Confirm
 kept the parts held, and a skip of 0235's cornstarch let |7–|9 count whole
 (the v70 F9 revert: sodium 146.52 → 1,312.03 mg a serving on the deployed
 library); now they stay held (partial 9/13, 146.52), and a Confirm of each

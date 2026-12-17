@@ -1016,7 +1016,9 @@ void main() {
         // the tip with 121 put back gives 6c2b9ceb).
         // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 alone (was 65f124e1…;
         // the tip with 122 put back gives 65f124e1).
-        '69b544c7bccff677681a713dd9bfbd2701a1afc213a775f49cd6a5070e19002c',
+        // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 alone (was 69b544c7…;
+        // the tip with 123 put back gives 69b544c7).
+        '9c37ebb6b08c612c285e7815db7cb246ef773c770c463ee6e92f96c4410278e3',
       );
     });
   });

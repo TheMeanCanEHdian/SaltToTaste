@@ -6789,13 +6789,18 @@ List<String> _dipMixturesOf(Recipe recipe) {
   ];
 }
 
-/// v145 (2026-12-16), for [_m52Plan]: whether coat line [k]'s part used
-/// outside the dredge ([_eatenPlusPart], else [_eatenOutsideMedium]) is
-/// whisked into the dip — its amount and head written in a sentence of
-/// [mixtures] ([_dipMixturesOf]): "whisk in the remaining 5 tablespoons flour
-/// until smooth" (0254), "whisk the egg whites and mustard together; add the
-/// remaining 6 tablespoons flour" (0206).
-bool _whiskedIntoDip(Recipe recipe, int k, List<String> mixtures) {
+/// v145 (2026-12-16), for [_m52Plan]: whether line [k]'s part used outside
+/// its [medium] ([_eatenPlusPart], else [_eatenOutsideMedium]) — a coat's, or
+/// since v146 a frying oil's — is whisked into the dip: its amount and head
+/// written in a sentence of [mixtures] ([_dipMixturesOf]): "whisk in the
+/// remaining 5 tablespoons flour until smooth" (0254), "whisk the egg whites
+/// and mustard together; add the remaining 6 tablespoons flour" (0206).
+bool _whiskedIntoDip(
+  Recipe recipe,
+  int k,
+  List<String> mixtures, {
+  DiscardedMedium medium = DiscardedMedium.coating,
+}) {
   if (mixtures.isEmpty) {
     return false;
   }
@@ -6803,7 +6808,7 @@ bool _whiskedIntoDip(Recipe recipe, int k, List<String> mixtures) {
   final head = headNounOf(normalizeItem(lineItemOf(line)));
   final part =
       _eatenPlusPart(recipe, line, head)?.text ??
-      _eatenOutsideMedium(recipe, line, head, DiscardedMedium.coating)?.text;
+      _eatenOutsideMedium(recipe, line, head, medium)?.text;
   final lead = part == null ? null : _plusLead(part);
   return head != null &&
       lead != null &&
@@ -21609,12 +21614,11 @@ bool recomputeTotals(
   final planned = recipe == now ? recipe : now;
   final storedRows = List.of(matches);
   // v70 (Run 064 O1 and its critic, F9): an engine row an earlier plan
-  // wrote that this plan no longer covers — a cut dough's rows once its
-  // frying oil is skipped, picked or typed; a coat once its meat is
-  // skipped — goes back to the form the compute writes it ([_unplannedOf])
-  // in this same write, so a person's PUT and a full compute total the
-  // same rows (yeasted-doughnuts, the oil skipped: 328.13 kcal per serving
-  // stored on the cut share, 439.26 by a full compute). verify1 D3: a row
+  // wrote that this plan no longer covers — a coat once its meat is
+  // skipped (and, before v146, a cut dough's rows once its frying oil was
+  // skipped or typed) — goes back to the form the compute writes it
+  // ([_unplannedOf]) in this same write, so a person's PUT and a full
+  // compute total the same rows. verify1 D3: a row
   // that reverts is one the plan reads (a batter counted whole is the
   // fried mix), so the plan runs again on the reverted rows — the compute
   // plans on the engine's rows (1081, the haddock skipped: the oil 0.25 g
@@ -28773,7 +28777,9 @@ final RegExp _gratedOrShredded = RegExp(r'\b(?:grated|shredded)\b');
 ///   Σ) — the coat's parts unchanged; a part of a dip line a later step
 ///   writes counts whole on top (R2); a coat line's part whisked into the
 ///   dip counts at f_w, sharing none of W (since v145: [_whiskedIntoDip]; at
-///   1 where no line sizes the dip); a dip with no coat or batter line
+///   1 where no line sizes the dip); a frying oil's part beaten into the dip
+///   is one of the dip's lines, sharing W (since v146, 2026-12-16, the
+///   owner's ruling "Same as the eggs"); a dip with no coat or batter line
 ///   beside it opens the budget where the recipe shallow-fries the coated
 ///   food ([_shallowFries], its frying oil a medium) and it has a shape
 ///   (R4); a coat held with no budget holds its dips with it (H, the
@@ -28793,6 +28799,15 @@ final RegExp _gratedOrShredded = RegExp(r'\b(?:grated|shredded)\b');
 ///   that set it its flour, starch, crumbs, nuts, eggs or buttermilk alone
 ///   (`base`), unflagged (an empty flag: the coat's or dip's wording with
 ///   no record figure).
+/// - THE SKIPPED LINE (since v146, 2026-12-16): a coat, batter or dip
+///   line, a frying oil, a sauté's pan fat or a strained solid a person
+///   skipped is read here as the row it was — every budget and share as
+///   before the skip — its own row as skipped; what is mixed only into a
+///   skipped flour or crumb line counts 0 there. The owner ruled it for the
+///   eggs ("Only remove the eggs") and for the flour or crumbs ("Only
+///   remove that line"); the other lines follow by the orchestrator's
+///   decision. Grams typed on a frying oil, a pan fat or a strained solid
+///   move no other line either ([_fatPlace]).
 /// - THE FRYING OIL (Q3 a, P3-B): a line the engine zeroes as frying oil
 ///   counts u × the fried food's grams / 100 ([_friedClassOf]) on top of
 ///   its kept part — the M49-marked pour-off too (F13) — capped at the line
@@ -28860,6 +28875,12 @@ Map<int, _M52Row> _m52Plan(
       // v85 (M83 B4): a fat joined to the frying oil ([_joinsFryingOil])
       // is a fryer too — its mass share of the uptake.
       if (value == DiscardedMedium.fryingOil) key,
+    // v146: and one a person skipped or typed grams on.
+    for (final r in at.values)
+      if (!_m52Weighs(r) &&
+          _fryer(_fatPlace(r)) &&
+          _mediumAt(recipe, r.position) == DiscardedMedium.fryingOil)
+        r.position,
   ]..sort();
   // v56 (M58 W, Q8): a batter left in the bowl ([_batterInBowl], a
   // text-only memo — RULE C intact) joins the coat: each line a part, its
@@ -28902,6 +28923,9 @@ Map<int, _M52Row> _m52Plan(
       r.fdcId != null &&
       r.description != null &&
       r.childRecipeId == null;
+  // v146: line [i]'s row, a skipped one as the row it was before the skip.
+  bool skipped(int i) => at[i]?.status == 'skipped';
+  IngredientMatchRow? unskipped(int i) => _unskipped(at[i]);
   double round2(double v) => double.parse(v.toStringAsFixed(2));
   IngredientMatchRow? coated;
   if (heldCoats.isNotEmpty || batter.isNotEmpty || _shallowFries(recipe)) {
@@ -29002,19 +29026,30 @@ Map<int, _M52Row> _m52Plan(
 
   int? flourStation;
   int? crumbStation;
+  // v146 (2026-12-16, the owner's ruling of that day, "Same as the eggs"):
+  // what the dip counts of each frying oil's part beaten into it.
+  final oilInDip = <int, double>{};
   if (budgeted) {
-    // v145: read only where a coat line has a part used outside the dredge.
+    // v145: read only where a coat line has a part used outside its medium —
+    // since v146 also where a recipe with a dip has a "plus" line.
     late final mixtures = _dipMixturesOf(recipe);
     // v145: [whisked], the part of the line the steps whisk into the dip.
     final parts =
         <({int at, double dredge, double whisked, double eaten, double cho})>[];
+    // v146 (2026-12-16, the owner's ruling of that day, "Only remove that
+    // line", for the flour or crumbs; a batter line by the orchestrator's
+    // decision): a coat or batter line a person skipped keeps its place in the
+    // budget as the row it was, so every other line counts what it counted
+    // before the skip; its own row stands as skipped (no reader of the plan
+    // reads a skipped row's entry: [_m52Weighs]), and what is mixed into it
+    // alone still drops to 0 ([shared], [flourShare], [crumbShare]).
     for (final i in {
       ...coats,
       for (final c in heldCoats)
-        if (typed(at[c])) c,
+        if (typed(at[c]) || skipped(c)) c,
       ...batter,
     }.toList()..sort()) {
-      final r = at[i];
+      final r = unskipped(i);
       if (!(engine(r) || typed(r)) ||
           (r!.hold != null && r.hold != 'coating')) {
         continue;
@@ -29137,7 +29172,12 @@ Map<int, _M52Row> _m52Plan(
     // line's other counted prints in full ([_dipSaltGrams]).
     final salts = <({int at, double dredge, double eaten})>[];
     for (final i in dips) {
-      final r = at[i];
+      // v146 (2026-12-16, the owner's ruling of that day, "Only remove the
+      // eggs"; the dip's other lines by the orchestrator's decision): a dip
+      // line a person skipped sizes the dip as the row it was,
+      // so every other line counts what it counted before the skip; its own
+      // row stands as skipped.
+      final r = unskipped(i);
       // v144 (B1 a): a typed dip line keeps its place (a typed salt stands
       // as typed, its prints no part of the dip's share).
       if (!(engine(r) || (typed(r) && !_seasoningSaltAt(recipe)[i])) ||
@@ -29208,7 +29248,39 @@ Map<int, _M52Row> _m52Plan(
         ));
       }
     }
-    final whole = dipped.fold<double>(0, (n, d) => n + d.dredge);
+    // v146: a frying oil's part beaten into the dip ("Beat the eggs with 1
+    // tablespoon of the oil", 0114) is a line of the dip, sharing W.
+    for (final i in dips.isEmpty ? const <int>[] : at.keys) {
+      final r = unskipped(i);
+      if (plusPartOf(lines[i].raw) == null ||
+          !(engine(r) || typed(r)) ||
+          !_whiskedIntoDip(
+            recipe,
+            i,
+            mixtures,
+            medium: DiscardedMedium.fryingOil,
+          ) ||
+          _mediumAt(recipe, i) != DiscardedMedium.fryingOil ||
+          _yieldKept(recipe, lines[i]) != null) {
+        continue;
+      }
+      final record = food(r!.fdcId!, lines[i]);
+      if (record != null) {
+        final full = lineGrams(db, lines[i], record, recipe: recipe);
+        oilInDip[i] =
+            engineOutcome(
+              recipe,
+              lines[i],
+              record,
+              full,
+              decided: true,
+            ).grams ??
+            0;
+      }
+    }
+    final whole =
+        dipped.fold<double>(0, (n, d) => n + d.dredge) +
+        oilInDip.values.fold<double>(0, (n, g) => n + g);
     // v144 (B1 b): a typed dip line sets the dip's share, unflagged.
     final dipTyped = typedShare(3);
     final dipShare = dipTyped ?? (whole > 0 ? min(1, wet / whole) : 0);
@@ -29217,6 +29289,7 @@ Map<int, _M52Row> _m52Plan(
     // ([_whiskedIntoDip]) counts at the dip's share, never sharing W itself
     // (as the salts) — whole where no line sizes the dip.
     final whiskedShare = dipTyped ?? (whole > 0 ? dipShare : 1);
+    oilInDip.updateAll((_, g) => dipShare * g);
     final carbs = parts.fold<double>(0, (n, p) => n + p.dredge * p.cho);
     if (carbs > 0) {
       final f = min(1, max(budget, 0) / carbs);
@@ -29259,14 +29332,14 @@ Map<int, _M52Row> _m52Plan(
                   ),
             );
       coatFlag = flag;
-      shared.addAll(parts.map((p) => p.at));
-      if (parts.any((p) => isFlour(p.at))) {
+      shared.addAll(parts.map((p) => p.at).where((i) => !skipped(i)));
+      if (shared.where(isFlour).firstOrNull case final i?) {
         flourShare = (split ? fd : f).toDouble();
-        flourStation = stationOf(parts.firstWhere((p) => isFlour(p.at)).at);
+        flourStation = stationOf(i);
       }
-      if (parts.any((p) => !isFlour(p.at))) {
+      if (shared.where((i) => !isFlour(i)).firstOrNull case final i?) {
         crumbShare = (split ? fc : f).toDouble();
-        crumbStation = stationOf(parts.firstWhere((p) => !isFlour(p.at)).at);
+        crumbStation = stationOf(i);
       }
       for (final p in parts) {
         // v144 (B1 a, f): a typed line's own row stands as typed; a part
@@ -29324,7 +29397,7 @@ Map<int, _M52Row> _m52Plan(
     if (shape == _CoatShape.c4) {
       final fats = <({int at, double whole, double fat, bool butter})>[];
       for (final k in _panFatLines(recipe)) {
-        final r = at[k];
+        final r = _fatPlace(at[k]);
         // The hold a dip's reads ([_m52RowKey]: none or `coating`).
         if (!engine(r) || (r!.hold != null && r.hold != 'coating')) {
           continue;
@@ -29560,10 +29633,7 @@ Map<int, _M52Row> _m52Plan(
   }
   final fryers = [
     for (final i in oils)
-      if (engine(at[i]) &&
-          at[i]!.hold == null &&
-          at[i]!.gramSource == GramSource.discarded.name)
-        i,
+      if (_fryer(_fatPlace(at[i]))) i,
   ];
   if (fryers.isEmpty) {
     return plan;
@@ -29574,7 +29644,8 @@ Map<int, _M52Row> _m52Plan(
   final friedTitle = _friedWord.hasMatch(title);
   // v144: a coat line whose grams a person typed is still a coat on the
   // fried food.
-  final coatHeld = coats.isNotEmpty || heldCoats.any((c) => typed(at[c]));
+  final coatHeld =
+      coats.isNotEmpty || heldCoats.any((c) => typed(at[c]) || skipped(c));
   final fried = <({_FriedClass kind, double grams, int at})>[];
   _FriedClass? kindOf(IngredientMatchRow r) {
     final line = lines[r.position];
@@ -29731,10 +29802,13 @@ Map<int, _M52Row> _m52Plan(
     }
     final (start, end) = _groupOf(recipe, f.at);
     var c = 0.0;
-    for (final r in at.values) {
-      if (r.position < start || r.position >= end || r.position == f.at) {
+    for (final i in at.keys) {
+      if (i < start || i >= end || i == f.at) {
         continue;
       }
+      // v146: a skipped batter line as the row it was before the skip, so
+      // the oil counts what it counted.
+      final r = unskipped(i)!;
       // A batter left in the bowl (M58 W) counted whole on every path: its
       // stored row is the plan's `discarded` part after the first compute
       // (closer 2, V2-D1).
@@ -29797,8 +29871,9 @@ Map<int, _M52Row> _m52Plan(
     final absorbed = oil <= 0 || p.yielded
         ? 0.0
         : min(uptake * p.full / oil, max(p.full - p.kept, 0));
+    final eaten = oilInDip[p.at] ?? p.kept;
     plan[p.at] = (
-      grams: absorbed > 0 ? round2(p.kept + absorbed) : p.kept,
+      grams: eaten < p.kept || absorbed > 0 ? round2(eaten + absorbed) : p.kept,
       flag: absorbed > 0 ? flag : null,
       kept: p.kept,
       coat: false,
@@ -29806,7 +29881,12 @@ Map<int, _M52Row> _m52Plan(
       dip: false,
       held: false,
       cut: false,
-      basis: null,
+      // v146: the owner's wording of 2026-12-16, "Name the dip".
+      basis: oilInDip.containsKey(p.at)
+          ? 'discarded in cooking — only the dip on the food'
+                '${absorbed > 0 ? ' and the oil the fried food absorbs' : ''} '
+                'counted'
+          : null,
     );
   }
   return plan;
@@ -29926,7 +30006,7 @@ Map<int, _M52Row> _keptSolidsPlan(
   final lines = nutritionLines(recipe);
   final whole = <int, double>{};
   for (final i in kept.lines) {
-    final r = at[i];
+    final r = _fatPlace(at[i]);
     if (!_m52Engine(r) ||
         r!.hold != null ||
         (r.status == 'auto' && belowConfidenceGate(r.confidence)) ||
@@ -30061,6 +30141,28 @@ bool _m52Counted(IngredientMatchRow r) =>
     (r.grams ?? 0) > 0 &&
     r.gramSource != GramSource.discarded.name &&
     !(r.status == 'auto' && belowConfidenceGate(r.confidence));
+
+/// v146 (2026-12-16): [r], a row a person skipped as the row it was before
+/// the skip ([_m52Plan] THE SKIPPED LINE).
+IngredientMatchRow? _unskipped(IngredientMatchRow? r) =>
+    r?.status == 'skipped' ? r!.copyWith(status: 'auto') : r;
+
+/// v146: the row of a frying oil, a sauté's pan fat or a strained solid as
+/// [_m52Plan] reads it — [_unskipped], and one whose grams a person typed as
+/// its engine's row: the typed grams are that line's own, so the lines it
+/// shares a figure with keep theirs.
+IngredientMatchRow? _fatPlace(IngredientMatchRow? r) {
+  final u = _unskipped(r);
+  return u?.gramSource == GramSource.override.name
+      ? u!.copyWith(gramSource: GramSource.discarded.name)
+      : u;
+}
+
+/// Whether [r] is a frying oil the plan splits the uptake over.
+bool _fryer(IngredientMatchRow? r) =>
+    _m52Engine(r) &&
+    r!.hold == null &&
+    r.gramSource == GramSource.discarded.name;
 
 /// A row [_m52Plan] weighs on its own record ([_m52Weighs], no grams typed).
 bool _m52Engine(IngredientMatchRow? r) =>
@@ -30304,12 +30406,15 @@ String _m52RowKey(
       !dip &&
       (r.hold == 'coating' ||
           (r.hold == null && r.gramSource == GramSource.discarded.name));
-  final typed =
-      r.gramSource == GramSource.override.name && r.status != 'skipped';
+  final typed = r.gramSource == GramSource.override.name;
+  final gated =
+      (r.status == 'auto' || r.status == 'skipped') &&
+      belowConfidenceGate(r.confidence);
   return '\n${r.position} ${_m52Weighs(r)} ${_m52Engine(r)} '
+      "${r.status == 'skipped' ? 'skipped ${r.grams} ' : ''}"
       "${r.hold == null || r.hold == 'coating'} $medium ${r.fdcId} "
       '${r.childRecipeId != null} '
-      "${r.status == 'auto' && belowConfidenceGate(r.confidence)} "
+      '$gated '
       '${offB ? r.grams : ''}${typed ? ' typed ${r.grams}' : ''} '
       '${r.description}';
 }
