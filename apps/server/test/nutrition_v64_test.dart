@@ -1031,8 +1031,8 @@ void main() {
       }
     });
 
-    test('four recipes complete; nikujaga stays partial, the rainbow cake '
-        'complete', () {
+    test('four recipes complete; nikujaga (since v148) and the rainbow '
+        'cake complete', () {
       (String, String) of(String file) {
         final n = db.nutritionFor(recipes[file]!.id)!;
         return (n.status, n.caloriesPerServing!.toStringAsFixed(2));
@@ -1062,7 +1062,9 @@ void main() {
       // RE-PIN (M86 batch, v90, 958: 2710835 corn flour, 2646171 chicken): was
       // 719.20.
       expect(of(_tamales), ('complete', '722.04')); // partial 719.39 → 719.39
-      expect(of(_nikujaga).$1, 'partial'); // its unmatched katsuobushi
+      // RE-PIN (Matcher v148, 2026-12-17): the katsuobushi has its food and is
+      // strained out, 0 g — nothing is left uncounted: was 'partial'.
+      expect(of(_nikujaga).$1, 'complete');
       expect(of(_rainbow).$1, 'complete');
     });
 

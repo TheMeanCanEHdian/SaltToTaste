@@ -208,13 +208,17 @@ void main() {
             'raw chicken breast (the browned piece keeps a film; the steps '
             'skim / pour off the rest))',
           );
+          // RE-PIN (v148 lane R1): the Sauce Base's |8 "4 cups beef broth"
+          // on the regular SR 171538 (7 kcal a 100 g, was 172889's 6):
+          // 946.35 g × 0.01 = +9.46 — the section 350.99 → 360.45, the host
+          // (½ recipe a serving of 4) 95.59 → 96.77 (measured).
           expect(
             db.nutritionFor(key)!.caloriesPerServing?.toStringAsFixed(2),
-            '350.99',
+            '360.45',
           );
           expect(
             db.nutritionFor(host.id)!.caloriesPerServing?.toStringAsFixed(2),
-            '95.59',
+            '96.77',
           );
         },
       );

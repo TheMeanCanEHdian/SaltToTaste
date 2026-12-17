@@ -287,7 +287,8 @@ const Map<String, (String, String, String)> _totals = {
   // RE-PIN (v141 batch, 2026-12-11, lane M, M1): skillet-chicken-broccoli-and-ziti|1 its step salt (3.01 g on SR 173468: step 2's "remaining 1 tablespoon oil" is the oil's) — was '1752.40' total grams.
   _ziti: ('complete', '599.90', '1755.40'), // replay 595.35; v86 597.41
   // RE-PIN (M108 batch, v121): streamlined-french-onion-soup|2 its step salt (3.01 g) — was '3620.50' total grams.
-  _onion: ('complete', '362.29', '3623.50'), // = replay; v86 364.34
+  // RE-PIN (v148 lane R1): its "1¾ cups beef broth" on the regular SR 171538 (7 kcal a 100 g, was 172889's 6): 414.03 g × 0.01 ÷ 6 = +0.69 — was '362.29'.
+  _onion: ('complete', '362.98', '3623.50'), // = replay; v86 364.34
   _frico: ('complete', '222.26', '453.60'), // = replay; v86 238.70
   // Unmoved: its Parmesan rows count 0 g.
   // RE-PIN (M86 batch, v90, 958: 2644281 beans, 2346405 celery, 2258586
@@ -308,7 +309,10 @@ const Map<String, (String, String, String)> _totals = {
   // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
   // the olive oil and garlic powder count at the crumbs' and the flour's shares
   // (this test's compute): was 295.00, 1778.40.
-  _lighter: ('complete', '286.17', '1770.80'), // replay 288.50; v86 297.64
+  // RE-PIN (Matcher v148, 2026-12-17): its low-fat mozzarella |10 on the
+  // part-skim SR 170847 (254 kcal a 100 g; the low-sodium 167735 has 280): was
+  // 286.17.
+  _lighter: ('complete', '282.49', '1770.80'), // replay 288.50; v86 297.64
   // RE-PIN (M86 batch, v90, 958: 2685577 eggplant): was 451.60.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 446.01.
@@ -366,7 +370,8 @@ void main() {
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
-    expect(matcherVersion, 125);
+    // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
+    expect(matcherVersion, 126);
   });
 
   test("the four rank-as reads: the cached 'parmesan cheese' answer under "

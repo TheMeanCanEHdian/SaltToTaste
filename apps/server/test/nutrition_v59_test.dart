@@ -717,7 +717,8 @@ void main() {
         // RE-PIN (M90 batch, v89, sugar): its sugar at the print (the replay
         // 525.79 → 525.51): was 525.79.
         // RE-PIN (M86 batch, v90, 958: 2346394 nuts): was 525.51.
-        (_pearCake, '517.23'), // v58 545.74
+        // RE-PIN (v148 lane R5): pear-walnut-upside-down-cake|5 "1 cup walnuts, toasted" on SR 170187's cup (median 100 g), 130.12 → 100.00 g: × 6.7866 kcal/g ÷ 8 = −25.55 (measured) — was 517.23.
+        (_pearCake, '491.68'), // v58 545.74
         // RE-PIN (M86 batch, v90, 958: 1750342 apples, 2346395 nuts, 2346396
         // oats): was 363.28.
         (_apples, '350.98'), // v58 388.98

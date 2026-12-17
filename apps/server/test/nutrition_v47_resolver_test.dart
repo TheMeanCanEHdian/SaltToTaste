@@ -481,7 +481,9 @@ void main() {
           // the tip with 123 put back gives fd9251c6).
           // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 alone (was edf82641…;
           // the tip with 124 put back gives edf82641).
-          '09bbcd4cb8372d0bb794b802b44b1dc145e9d218a5529c8807c72287014bba2d',
+          // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 alone (was 09bbcd4c…;
+          // the tip with 125 put back gives 09bbcd4c).
+          '874cfb14c2cff90214a99212f12b0a719af2bb44806877230865d441a65c9183',
         );
         // lemon's moved off its v46 stamp (the fold) — once, on deploy.
         expect(

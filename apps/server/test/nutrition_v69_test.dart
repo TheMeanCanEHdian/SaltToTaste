@@ -6143,7 +6143,10 @@ void main() {
           // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
           // share"): the olive oil and garlic powder count at the crumbs' and
           // the flour's shares (this test's compute): was 295.00.
-          '286.17',
+          // RE-PIN (Matcher v148, 2026-12-17): its low-fat mozzarella |10 on the
+          // part-skim SR 170847 (254 kcal a 100 g; the low-sodium 167735 has 280): was
+          // 286.17.
+          '282.49',
         ), // replay complete 235.29 → complete 235.26
         (
           // RE-PIN (M82 batch, v84): was 246.13 (the replay 246.13 → 252.03).
@@ -6223,7 +6226,10 @@ void main() {
           // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 634.92.
           // RE-PIN (M86 batch, v90, 958: 2646175 beef, 2685580 tomato, 2685581
           // tomatoes): was 639.40.
-          '640.49',
+          // RE-PIN (v148 lane R1): |17 "2 cups beef broth" on the regular SR
+          // 171538 (7 kcal a 100 g, was 172889's 6): 473.18 g × 0.01 ÷ 6 =
+          // +0.79 — was 640.49.
+          '641.28',
         ), // replay complete 634.51 → complete 634.72
         (
           '1098-fried-yuca.yaml',

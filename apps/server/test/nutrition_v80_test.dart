@@ -668,7 +668,10 @@ const _totals = [
   // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
   // the olive oil and garlic powder count at the crumbs' and the flour's shares
   // (this test's compute): was 295.00.
-  (_lighter, 'complete', '286.17'),
+  // RE-PIN (Matcher v148, 2026-12-17): its low-fat mozzarella |10 on the
+  // part-skim SR 170847 (254 kcal a 100 g; the low-sodium 167735 has 280): was
+  // 286.17.
+  (_lighter, 'complete', '282.49'),
   // 540.19 → 667.12.
   // RE-PIN (M82 batch, v84): was 667.05 (the replay 667.12 → 668.42).
   // RE-PIN (M88 batch, v88): was 668.35 (the replay 668.42 → 672.70).

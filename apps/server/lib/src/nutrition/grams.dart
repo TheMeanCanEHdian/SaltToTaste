@@ -1104,6 +1104,10 @@ const Map<int, int> volumeSiblings = {
   // is fetched once, by the first volume line that needs it (the approved
   // requests).
   2346395: 170182, // Nuts, pecans, halves, raw → Nuts, pecans
+  // v148 (lane R5): Nuts, walnuts, English, halves, raw (Foundation, racc
+  // only) → SR 170187 "Nuts, walnuts, english": 'cup, chopped' 117 g,
+  // 'cup shelled (50 halves)' 100 g.
+  2346394: 170187,
   1104647: 169230, // Garlic, raw → Garlic, raw (SR)
   2346407: 169975, // Cabbage, green, raw → Cabbage, raw
   2258586: 170393, // Carrots, mature, raw → Carrots, raw
@@ -4985,13 +4989,20 @@ GramResolution? _resolveGrams({
           );
     // 'nuts' is any nut: a record of the nut the item names weighs it by its
     // own cup ("½ cup unsalted roasted peanuts" on 173806 'cup' 146 g, not
-    // 0.55's 65 g; Run 050).
+    // 0.55's 65 g; Run 050). v148 (lane R5): a record with no cup of its
+    // own whose [volumeSiblings] record has one reads that sibling's cup
+    // (engine `lineGrams`) — "1½ cups pecans or walnuts" (1200|5) on 2346395
+    // weighed 0.55's 195.19 g, its sibling 170182's chopped cup 163.5 g.
+    // Reach: 13 library lines (the 11 walnut cups on 2346394, 0817|10,
+    // 1200|5).
     final density = kosher
         ? _flakeSaltDensity
         : printed != null
         ? printed.$1
         : entry != null &&
-              ownVolume != null &&
+              (ownVolume != null ||
+                  (entry.$1 == 'nuts' &&
+                      volumeSiblings.containsKey(volumeFood?.fdcId))) &&
               ((_approximateDensities[entry.$1]?.$2 ?? false) ||
                   (entry.$1 == 'nuts'
                       ? _namesTheRecord(normalizedItem, volumeFood!)

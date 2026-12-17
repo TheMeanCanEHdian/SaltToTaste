@@ -147,7 +147,7 @@ void u2() {
       ('WB', const <Amount>[], 'Sauce Base $written; recipe follows)'),
     ]) {
       test(
-        'U2: "$edit" ($arm) reads 0.5 / 726.10 g / 175.49 (v142; was 731.40 g / 222.97)',
+        'U2: "$edit" ($arm) reads 0.5 / 726.10 g / 180.23 (v148; v142 175.49; was 731.40 g / 222.97)',
         () async {
           final (row, child) = await run(edit, amounts);
           // Base: child_share 1.0, 1,456.7 g, 425.67 (the whole batch).
@@ -155,7 +155,8 @@ void u2() {
           // RE-PIN (M105 batch, v118): restaurant-style-herb-sauce-for-pan-seared-steaks's Sauce Base section |12 "5 teaspoons unflavored gelatin" on 169599 at the corpus packet (0.7190 g/mL), 11.67 → 17.72 g (39.08 → 59.36 kcal): the whole section 1,456.70 → 1,462.80 g — was 728.35 g / 212.83.
           // RE-PIN (v142 batch, 2026-12-11, lane C2): the Sauce Base's |4 "1 tablespoon vegetable oil" is the browning-fat plan's film on the strained 8 ounces of beef, 14.00 → 3.45 g: the whole section 1,462.80 → 1,452.20 g, 445.94 → 350.99 kcal (measured) — was 731.40 g / 222.97.
           expect(row.grams, closeTo(726.10, 0.005));
-          expect(child['kcal'], 175.49);
+          // RE-PIN (v148 lane R1): the Sauce Base's |8 "4 cups beef broth" on the regular SR 171538 (7 kcal a 100 g, was 172889's 6): the section 350.99 → 360.45 kcal (946.35 g × 0.01 = +9.46; measured) — was 175.49.
+          expect(child['kcal'], 180.23);
         },
       );
     }
@@ -184,7 +185,8 @@ void u2() {
     // RE-PIN (M105 batch, v118): restaurant-style-herb-sauce-for-pan-seared-steaks's Sauce Base section |12 "5 teaspoons unflavored gelatin" on 169599 at the corpus packet (0.7190 g/mL), 11.67 → 17.72 g (39.08 → 59.36 kcal): the whole section 1,456.70 → 1,462.80 g — was 2,913.4 g / 851.33.
     // RE-PIN (v142 batch, 2026-12-11, lane C2): the Sauce Base's |4 "1 tablespoon vegetable oil" is the browning-fat plan's film on the strained 8 ounces of beef, 14.00 → 3.45 g: the whole section 1,462.80 → 1,452.20 g, 445.94 → 350.99 kcal (measured) — was 2,925.6 g / 891.88.
     expect(row.grams, closeTo(2904.4, 0.005));
-    expect((child['state'], child['kcal']), ('routed', 701.98));
+    // RE-PIN (v148 lane R1): the Sauce Base's |8 "4 cups beef broth" on the regular SR 171538 (7 kcal a 100 g, was 172889's 6): the section 350.99 → 360.45 kcal (946.35 g × 0.01 = +9.46; measured) — was 701.98.
+    expect((child['state'], child['kcal']), ('routed', 720.91));
   });
 }
 

@@ -142,14 +142,12 @@ void main() {
 
   // Lines v19 must NOT move (their snapshot-13 grams and source).
   const kept = <(String, String, int, double, String)>[
-    // 'nuts' on a record with no volume portion of its own.
-    (
-      '0040-arugula-salad-with-figs-prosciutto-walnuts-and-parmesan.yaml',
-      '½ cup walnuts, toasted and chopped',
-      2346394,
-      65.06,
-      'density',
-    ),
+    // RE-PIN (v148 lane R5): 0040's "½ cup walnuts, toasted and chopped"
+    // ('nuts' on a record with no volume portion of its own, 65.06 g
+    // `density` here) left this list: it reads its volume sibling SR
+    // 170187's 'cup, chopped' — 58.50 g `portion`, pinned through the
+    // compute in nutrition_v148_r_test.dart (R5); this helper's empty cache
+    // holds no sibling.
     // "unsalted" is "without salt", and 'butter' is still butter.
     (
       '0015-carrot-ginger-soup.yaml',

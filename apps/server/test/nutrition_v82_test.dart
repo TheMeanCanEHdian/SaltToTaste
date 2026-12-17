@@ -1053,12 +1053,17 @@ void persons() {
   // row after the PUT == recompute == compute) — the Opus fleet's six, and
   // (closer 1, verify1 D3) the eaten part of a confirmed held coat: 0315's
   // flour, ¼ cup of it to the dish.
+  // RE-PIN (v148): the skipped food is read as the row it was, so each
+  // confirmed row keeps what it counted before the skip (were, with no
+  // food: 0511|5 50.00 `piece`, |2 212.62 `weight`, |4 224.00 `portion`;
+  // 1194|17, 0288|9, 0114|3, |4 and 0255|2 0.00; 0415|12 50.00 `piece`;
+  // 0315|0 35.44).
   for (final (file, confirmed, food, rows) in const [
     (
       '0511-shrimp-tempura.yaml',
       [5],
       1,
-      ['5 confirmed|748967|50.00|piece|null'],
+      ['5 confirmed|748967|25.17|discarded|null'],
     ),
     (
       '0511-shrimp-tempura.yaml',
@@ -1067,27 +1072,27 @@ void persons() {
       [
         // RE-PIN (M102 batch, v115): the flour names `unbleached` — 789951
         // (was 789890; grams unchanged).
-        '2 confirmed|789951|212.62|weight|null',
-        '4 confirmed|2710704|224.00|portion|null',
+        '2 confirmed|789951|107.04|discarded|null',
+        '4 confirmed|2710704|112.76|discarded|null',
       ],
     ),
     (
       '1194-lumpiang-shanghai-with-seasoned-vinegar.yaml',
       [17],
       12,
-      ['17 confirmed|2710180|0.00|discarded|null'],
+      ['17 confirmed|2710180|99.27|discarded|null'],
     ),
     (
       '0288-maryland-crab-cakes.yaml',
       [9],
       0,
-      ['9 confirmed|2710180|0.00|discarded|null'],
+      ['9 confirmed|2710180|34.88|discarded|null'],
     ),
     (
       '0415-best-chicken-parmesan.yaml',
       [12],
       8,
-      ['12 confirmed|748967|50.00|piece|null'],
+      ['12 confirmed|748967|22.66|discarded|null'],
     ),
     (
       '0114-breaded-chicken-cutlets.yaml',
@@ -1096,8 +1101,8 @@ void persons() {
       [
         // RE-PIN (M102 batch, v115): the flour names `unbleached` — 789951
         // (was 789890).
-        '3 confirmed|789951|0.00|discarded|null',
-        '4 confirmed|748967|0.00|discarded|null',
+        '3 confirmed|789951|26.19|discarded|null',
+        '4 confirmed|748967|36.77|discarded|null',
       ],
     ),
     (
@@ -1106,7 +1111,7 @@ void persons() {
       9,
       // RE-PIN (M102 batch, v115): the flour names `unbleached` — 789951
       // (was 789890).
-      ['2 confirmed|789951|0.00|discarded|null'],
+      ['2 confirmed|789951|100.36|discarded|null'],
     ),
     (
       '0315-oven-fried-onion-rings.yaml',
@@ -1116,7 +1121,7 @@ void persons() {
       // 30.16.
       // RE-PIN (M102 batch, v115): the flour names `unbleached` — 789951
       // (was 789890; grams unchanged).
-      ['0 confirmed|789951|35.44|discarded|null'],
+      ['0 confirmed|789951|70.87|discarded|null'],
     ),
   ]) {
     test('F7: $file — $confirmed confirmed, then the food |$food skipped '
@@ -1179,8 +1184,10 @@ void persons() {
       // the egg (was 100.00 `piece`: two whole eggs eaten).
       // RE-PIN (v146, 2026-12-16): the oil beaten in shares it: was 41.92.
       '4 overridden|748967|36.77|discarded|null',
-      '4 overridden|748967|null|null|coating',
-      '126.0000',
+      // RE-PIN (v148): the skipped cutlets are read as the row they were, so
+      // the pick keeps the dip's share (was held `coating`, 126.0000 kcal).
+      '4 overridden|748967|36.77|discarded|null',
+      '658.6330',
     ),
     (
       '0255-fish-and-chips.yaml',
@@ -1194,18 +1201,23 @@ void persons() {
       // batter left in the bowl is not eaten whatever record names it (was
       // 56.70 `density`: the whole ½ cup).
       '3 overridden|169698|26.76|discarded|null',
-      '3 overridden|169698|null|null|coating',
+      // RE-PIN (v148): the skipped fish is read as the row it was, so the
+      // pick keeps the batter's share (was held `coating`, 2114.0654 kcal).
+      '3 overridden|169698|26.76|discarded|null',
       // RE-PIN (M86 batch, v90, 958: 2346401 russet potatoes, 2684444 cod):
       // was 1506.1605.
       // RE-PIN (M95 batch, v97): the fish skipped, the oil |1 is the chips'
       // uptake alone at FNDDS 2709458's 12.51 % (66.13 → 137.89 g on the
       // fixtures' 172336, +634.36): was 1479.7070.
-      '2114.0654',
+      // RE-PIN (v148): the oil keeps the uptake the fish sized (was
+      // 2114.0654, the chips' uptake alone).
+      '3564.8997',
     ),
   ]) {
     test('F7, a pick (closer 4, verify4 D1): $file |$picked picked on its own '
         'record, then the coated food |$food skipped through the real PUT — '
-        'held `coating` on the PUT, the GET, a recompute and a compute, '
+        'since v148 its share kept on the PUT, the GET, a recompute and a '
+        'compute (held `coating` before), '
         '$kcal kcal (base and v82 before: the PUT and a recompute kept the '
         "pick's grams — 0114 274.00, 0255 1,749.54 kcal)", () async {
       final db = _db();
@@ -1224,7 +1236,7 @@ void persons() {
 
   test("F7, a pick freed (closer 4, verify4 D1): 0114's egg |4 picked, the "
       'cutlets |0 skipped, then un-skipped — and the cutlets skipped BEFORE '
-      'the pick (the pick held at its own PUT), then un-skipped: the egg '
+      'the pick, then un-skipped: since v148 the egg keeps '
       "back at the dip's share (since v138; its own weight, 100.00 g, "
       'before), 36.77 g, on every path (base: the second '
       'kept `coating` through the PUT and a recompute)', () async {
@@ -1246,7 +1258,9 @@ void persons() {
       }
       expect(
         at(await settledWithGet(db, fdc, r.id), 4),
-        '4 overridden|748967|null|null|coating',
+        // RE-PIN (v148): the skipped cutlets are read as the row they were:
+        // the egg keeps the dip's share (was held `coating`).
+        '4 overridden|748967|36.77|discarded|null',
         reason: 'skipFirst: $skipFirst',
       );
       await _put(db, fdc, r.id, 0, {'skipped': false});
@@ -1285,8 +1299,8 @@ void persons() {
       'and egg |4 picked (since v138 both at their plan shares, 9 food reads '
       'and no mixing test in that state; before, the flour kept the coat '
       'hold a pick keeps and the egg counted whole, the figures below), then '
-      'the cutlets |0 skipped (the egg held with the '
-      'coat) — a plain recompute in each state plans M52 once and reads no '
+      'the cutlets |0 skipped (since v148 both keep their shares; before, '
+      'held with the coat) — a plain recompute in each state plans M52 once and reads no '
       'food a pick at rest does not need (the flour: base 6 food reads, the '
       "egg held: base 4 → 3); the arm's line test reads the picked flour's "
       'mixing sentences once each (`mixTests` 2, base 0; with the coat '
@@ -1336,20 +1350,24 @@ void persons() {
       'memo:mixes': null,
     });
     await _put(db, fdc, r.id, 0, {'skipped': true});
+    // RE-PIN (v148): the skipped cutlets are read as the row they were, so
+    // the picks keep their shares and the recompute costs what it cost
+    // before the skip (were 3 food reads, 4 mixing tests, the picks held
+    // `coating`).
     expect(counts(), {
       'plans': 1,
-      'knownFoodReads': 3,
-      'mixTests': 4,
+      'knownFoodReads': 9,
+      'mixTests': null,
       'memo:mayHoldCoat': 1,
-      'memo:mixes': 4,
+      'memo:mixes': null,
     });
     expect(
       [
         for (final p in [3, 4]) _sig(_row(db, r.id, p)),
       ],
       [
-        'overridden|789890|null|null|coating',
-        'overridden|748967|null|null|coating',
+        'overridden|789890|25.43|discarded|null',
+        'overridden|748967|36.77|discarded|null',
       ],
     );
   });
@@ -1369,7 +1387,10 @@ void persons() {
       // row (0 g `discarded` with the food skipped: the coat has no
       // budget), confirmed with the rest; the un-skip re-derives its 0.55 g
       // (was [0, 5, 6, 7, 8, 9, 10], |2 the rule row).
-      [0, 2, 5, 6, 7, 8, 9, 10],
+      // RE-PIN (v148): the skipped fish is read as the row it was, so the
+      // butter |1, parsley |3 and shallot |4 pulsed into the bread keep
+      // their crumbs' share too (was [0, 2, 5, 6, 7, 8, 9, 10]).
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       // RE-PIN (since v145, 2026-12-16, the owner's go to count only the
       // part of the egg mixture that sticks): the egg mixture |6–|10 is the
       // coat's dip — the un-skip re-derives each at the dip's share (were
@@ -1437,8 +1458,9 @@ void persons() {
     test(
       'F7, a Confirm freed (closer 5, verify5 D1): $file — the food '
       '|$food skipped, every M52 row ($confirmed) confirmed, the food '
-      'un-skipped through the real PUT: each part H resolved to 0 g counted '
-      'again, $kcal kcal on the PUT, the GET, a recompute and a compute',
+      'un-skipped through the real PUT: each part keeps its figure (since '
+      'v148; before, H resolved it to 0 g while the food was skipped), '
+      '$kcal kcal on the PUT, the GET, a recompute and a compute',
       () async {
         final db = _db();
         final fdc = _fdc();
@@ -1460,12 +1482,11 @@ void persons() {
           await _put(db, fdc, r.id, p, {'confirmed': true});
         }
         final held = await settledWithGet(db, fdc, r.id);
+        // RE-PIN (v148): the skipped food is read as the row it was, so each
+        // confirmed part keeps its figure while the food is skipped (was
+        // 0.00 g `discarded`, the coat with no budget).
         for (final row in parts) {
-          final p = int.parse(row.split(' ').first);
-          expect(
-            at(held, p),
-            '$p confirmed|${_row(db, r.id, p).fdcId}|0.00|discarded|null',
-          );
+          expect(at(held, int.parse(row.split(' ').first)), row);
         }
         await _put(db, fdc, r.id, food, {'skipped': false});
         final state = await settledWithGet(db, fdc, r.id);
@@ -3034,8 +3055,8 @@ void costShapes() {
   // (API.md).
   test(
     'CONFIRMED PARTS FREED: the same shape, the chicken |7 skipped, every '
-    'M52 row confirmed, then un-skipped through the real PUT — each part '
-    're-derived once, the next recompute quiet',
+    'M52 row confirmed, then un-skipped through the real PUT — since v148 '
+    'no part was held, so the PUT costs one plan; the next recompute quiet',
     () async {
       final base = loadCorpusRecipe('0149-easier-fried-chicken.yaml');
       final own = [for (final g in base.ingredients) ...g.items];
@@ -3081,7 +3102,10 @@ void costShapes() {
       // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The
       // flour's share"): 397 — |1 counts its flour station's teaspoon, an
       // M52 row resolved to 0 g `discarded` with the rest (was 396).
-      expect(resolved(), 397);
+      // RE-PIN (v148): the skipped chicken is read as the row it was, so no
+      // part resolves to 0 g — the frying oil's 0 g alone, as after the
+      // un-skip (was 397).
+      expect(resolved(), 1);
       final seen = <String, Map<String, int?>>{};
       for (final (step, run) in <(String, Future<Object?> Function())>[
         ('PUT', () => _put(db, provider, r.id, 7, {'skipped': false})),
@@ -3121,17 +3145,19 @@ void costShapes() {
       expect(seen, {
         'PUT': {
           'indexes': 1,
-          'plans': 2,
+          'plans': 1,
           // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
           // share"): + 6 record reads — the add-in arm weighs the flour
           // station's add-ins (|0 |3 |4 |5 |6 |9) on the PUT (measured; was
           // 800).
-          'knownFoodReads': 806,
-          // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
-          // share"): one mixing test fewer on the PUT (measured; was 30775).
-          'mixTests': 30774,
-          'memo:mixes': 30774,
-          'memo:coatMixes': 1,
+          // RE-PIN (v148): the un-skip re-derives no part (the skipped
+          // chicken was read as the row it was): one plan, no mixing test
+          // — was 2 plans, 806 food reads, 30774 mixing tests, 1 coat-mix
+          // memo (measured).
+          'knownFoodReads': 409,
+          'mixTests': null,
+          'memo:mixes': null,
+          'memo:coatMixes': null,
         },
         'recompute': {
           'indexes': 1,

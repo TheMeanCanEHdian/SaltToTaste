@@ -1823,7 +1823,8 @@ record's `tsp` 6.0 g, not 'cream' 1.01's 10.0 g, "¼ cup mustard seeds"
 the ground seed's 24.6 g, not prepared 'mustard' 1.05's 62.1 g; a nut the
 item names weighs on its record's own volume portion ahead of the
 generic 'nuts' 0.55 ("½ cup unsalted roasted peanuts" is 173806's `cup`
-146 g a cup, 73 g); since matcher v20 a key that only modifies the
+146 g a cup, 73 g) — and, since matcher v148 (2026-12-17), on its sibling's
+cup where its own record has none ("Matcher v148", R); since matcher v20 a key that only modifies the
 item's head noun, on a record that names the key's food and has its own
 volume portion, weighs by that portion ("¾ cup Dutch-processed cocoa
 powder" is 169594's `cup` 64.5 g — the corpus's "1 cup (3 ounces)" — not
@@ -3518,7 +3519,9 @@ stick, star anise, kombu, an herb or cilantro bundle, onion halves or
 rounds, a garlic head or crushed cloves, bell-pepper halves, a celery
 bundle or lemons from a cavity — and the aromatics and whole spices a
 sentence ties (tie, twine) into a bundle a later sentence removes or
-discards ("remove herb bundle", "discard spice bundle"; never a citrus
+discards ("remove herb bundle", "discard spice bundle"; since matcher v148,
+2026-12-17, "discard the pouch" too, and a bundle takes a cut line and the
+whole part of a "sprigs plus minced" one: "Matcher v148", D; never a citrus
 line, whose juice is eaten) — counts 0 g, `"removed and discarded (step N)
 — counted as 0 g"`; since matcher v63 (M64) "remove (the) bay leaf/leaves"
 with or without "and discard" counts the bay leaf the same (the bay leaf
@@ -5696,6 +5699,251 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v148 (2026-12-17; wrong records and wrong fates that a check of the
+labels found, and a skip that removes only its own line also when that line is
+the food itself — the orchestrator's choice under the owner's standing
+authorization of 2026-10-07; the skip is the owner's ruling of 2026-12-16.
+matcherVersion 125 → 126: 67 stored rows of 60 recipes move (and the shown
+note of 1 more) and 61 labels; every label reads stale at the deploy; every
+note is an existing wording with a new food or figure in it; no app file, no
+migration, no salt_shared lib file, no contract golden, no new package; NOT
+deployed).** Four readers checked the counted lines of labels against their
+recipes, and four more tried to refute what they found. These are the findings
+that a source or the recipe's own words settle.
+
+- **R — the wrong record** (matcher.dart `_rankAs`, `_queryRewrites`;
+  grams.dart `volumeSiblings`, `_resolveGrams`). Plain "beef broth" is the
+  regular SR 171538 (372 mg sodium a 100 g), as plain chicken broth is the
+  regular 174536; it sat on the reduced-sodium 172889 (225 mg), where a
+  printed "low-sodium beef broth" stays. "Whole or 2 percent low-fat milk" is
+  the first milk it names, whole 2705385, and "2 percent low-fat milk" is
+  2705386 (both sat on 1 %). "Skim milk" is FNDDS 2705388 (it sat on a
+  skim-milk yogurt). Boneless shell sirloin steaks are 2727574, top sirloin
+  steak, as the library's other shell sirloin (they sat on the top sirloin
+  cap). Smooth peanut butter reads as creamy, chunky as the extra-crunchy jar
+  (2707537), neither on a salt-free or a fortified record any more; low-fat
+  mozzarella, which FDC does not hold, reads the part-skim 170847 (it sat on a
+  low-sodium cheese). Katsuobushi, which had no food, is the skipjack tuna it
+  is shaved from (SR 175156), and the line counts 0 g: the dashi's flakes are
+  strained out. Walnuts by the cup weigh on the cups of SR 170187 "Nuts,
+  walnuts, english" (117 g chopped, 100 g in halves) and "pecans or walnuts"
+  by the cup on the pecans' 170182, where both took one density for every nut
+  (130 g a cup); lines that print a weight keep it.
+- **D — food that leaves the dish** (engine.dart `_partialUseOf` with
+  `_offTheCan`; `_discardedByName` with `_removesBundle` and `_tiesBundle`;
+  `_strainedHeads`). The beer in the can a chicken roasts on counts nothing
+  where the steps lift the bird off the can (glazed-roast-chicken|4), as it
+  already did where a step discards the beer that is left ("Discard remaining
+  beer and can"). A cheesecloth "pouch" is a bundle, and what goes into the
+  "cheesecloth-lined" bowl is what it ties: the vegetables, herbs and
+  mushrooms of beef-burgundy's pouch count nothing, the coarsely chopped
+  onions and carrots among them, for a bundle now takes a cut line too — by
+  that line's own first mention in the steps, so the minced parsley sprinkled
+  at the end still counts. A "plus" part with an amount of its own that the
+  bundle does not hold still counts, and the note says so ("removed and
+  discarded (step N): … — only the rest counted"); a part that says what it is
+  for was never counted and is not here, so the oxtail soup's bundled ginger
+  (multicooker-hawaiian-oxtail-soup|0, "…, plus 4 tablespoons peeled and
+  grated for serving") counts 0 g whole.
+- **K — a skip removes only its own line, also when that line is the food
+  itself** (engine.dart `_m52Plan`, `_m52Key`, `_unskipped`). "Matcher v146"
+  kept the place of a skipped coat, dip, batter or fat line; the coated,
+  battered, fried, browned or shallow-fried food that a person skipped still
+  left no coat to size, so the coat, the oil or the pan fat went back to its
+  whole line or lost its figure. Now the plan reads every skipped row as the
+  row it was, once, before any reader of it (the coat, dip, batter,
+  frying-oil, browning, shallow-fry and kept-solids readers alike), so every
+  other line counts what it counted. The one exception stays, the owner's
+  "Drop to 0 too" of 2026-12-16: what the steps mix only into a skipped flour,
+  crumb or cornstarch coat line counts 0 g. Grams typed on the food still size
+  its coat by the typed grams. No stored row and no label moves by this: the
+  library holds no skip. Examples, the food skipped, energy a serving before →
+  after: classic-french-fries|0 no label → 258.52 kcal; chicken-schnitzel|4
+  1.44 → 212.96; shrimp-tempura|1 186.38 → 211.54; crunchy-baked-pork-chops|1
+  75.54 → 132.33; classic-chicken-noodle-soup|1 128.31 → 114.57. The gate
+  skipped each counted line of each of the library's 1,342 recipes and
+  sections alone and un-skipped it (12,950 skips): 12 skips move another line,
+  each the skip of a flour, crumb or cornstarch coat line, under the
+  exception; no label rises; every un-skip gives every line back but for
+  acquacotta-tuscan-white-bean-and-escarole-soup|16 and
+  acquacotta-tuscan-white-bean-and-escarole-soup|17, whose foods were picked
+  and need a search the cache does not hold, as before.
+- **THE ROWS** (grams before → after; a dash is no grams).
+  avgolemono-greek-chicken-and-rice-soup-with-egg-and-lemon |3 0.77 → 0.37;
+  hearty-beef-and-vegetable-stew |11 473.18, the food alone;
+  quick-beef-and-vegetable-soup |8 946.35, the food alone; vietnamese-beef-pho
+  |2 2,839.06, the food alone; farmhouse-vegetable-and-barley-soup |1 19.25 →
+  11.25; arugula-salad-with-figs-prosciutto-walnuts-and-parmesan |8 65.06 →
+  58.50; confetti-cabbage-salad-with-spicy-peanut-dressing |3 32.24, the food
+  alone; skillet-beef-stroganoff |7 354.88, the food alone; simple-pot-roast
+  |9 236.59, the food alone; old-fashioned-pot-roast |7 236.59, the food
+  alone; pressure-cooker-pot-roast |7 236.59, the food alone;
+  carbonnade-a-la-flamande-belgian-beef-beer-and-onion-stew |8 177.44, the
+  food alone; hungarian-beef-stew |10 236.59, the food alone;
+  braised-beef-short-ribs |7 236.59, the food alone; cuban-style-picadillo |14
+  118.29, the food alone; shepherds-pie |16 295.74, the food alone;
+  glazed-roast-chicken |4 453.59 → 0.00;
+  restaurant-style-herb-sauce-for-pan-seared-steaks |3 726.10, the figures of
+  its own section; restaurant-style-herb-sauce-for-pan-seared-steaks § "Sauce
+  Base" |8 946.35, the food alone; pub-style-steak-and-ale-pie |7 354.88, the
+  food alone; beef-top-loin-roast-with-potatoes |5 1,182.94, the food alone;
+  pinto-beanbeet-burgers |3 97.59 → 75.00;
+  campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto |3 32.53 →
+  25.00; beef-short-rib-ragu |0 354.88, the food alone; ragu-alla-bolognese |1
+  236.59, the food alone; weeknight-tagliatelle-with-bolognese-sauce |4
+  946.35, the food alone; pepperoni-pan-pizza |1 213.23 → 213.46, and its
+  food; italian-wedding-soup |10 473.18, the food alone; mushroom-risotto |2
+  11.50 → 7.50; lighter-chicken-parmesan |10 85.05, the food alone;
+  classic-french-onion-soup |6 473.18, the food alone;
+  streamlined-french-onion-soup |4 414.03, the food alone;
+  potato-casserole-with-bacon-and-caramelized-onion |6 295.74, the food alone;
+  french-style-chicken-and-stuffing-in-a-pot |11 11.75 → 3.75; beef-burgundy
+  |1 220.00 → 0.00, |2 122.00 → 0.00, |3 50.00 → 0.00, |4 10.00 → 0.00, |5
+  0.00, the same food, its fate and note alone, |6 0.40 → 0.00, |7 1.45 →
+  0.00, |8 14.17 → 0.00; modern-beef-burgundy |8 946.35, the food alone;
+  steak-au-poivre-with-brandied-cream-sauce |2 236.59, the food alone;
+  ground-beef-and-cheese-enchiladas |1 473.18, the food alone;
+  best-vegetarian-chili |6 65.06 → 50.00; sesame-noodles-with-shredded-chicken
+  |2 64.47, the food alone; grilled-steak-with-new-mexican-chile-rub |5
+  1,474.17, the food alone;
+  grilled-beef-kebabs-with-lemon-and-rosemary-marinade |1 78.86, the food
+  alone; classic-banana-bread |9 162.65 → 146.25; ultimate-banana-bread |8
+  65.06 → 58.50; pumpkin-bread |19 130.12 → 117.00; zucchini-bread |12 97.59 →
+  87.75; classic-chocolate-chip-cookies |10 97.59 → 81.75;
+  pear-walnut-upside-down-cake |5 130.12 → 100.00; dark-chocolate-fudge-sauce
+  |1 162.67, the food alone; easy-apple-strudel |7 43.37 → 39.00;
+  chocolate-cream-pie-with-all-butter-crust |5 732.00, the food alone;
+  braciole |18 473.18, the food alone;
+  crescent-shaped-rugelach-with-raisin-walnut-filling |10 260.25 → 234.00;
+  popovers |2 366.00, the food alone;
+  savoy-cabbage-soup-with-ham-rye-bread-and-fontina |8 946.35, the food alone;
+  multicooker-hawaiian-oxtail-soup |0 226.80 → 0.00;
+  nikujaga-beef-and-potato-stew |2 – → 0.00, and its food;
+  pot-roast-with-root-vegetables |10 236.59, the food alone;
+  weeknight-pasta-bolognese |12 946.35, the food alone; gado-gado |5 64.47,
+  the food alone; chocolate-toffee-bark |5 195.19 → 163.50.
+- **THE LABELS.** Energy, kcal a serving, then sodium, mg, then what the label
+  is now: avgolemono-greek-chicken-and-rice-soup-with-egg-and-lemon 475.58 →
+  475.53 kcal, 2,923.88 → 2,923.82 mg, 10 of 10 lines;
+  hearty-beef-and-vegetable-stew 757.68 → 758.86 kcal, 990.68 → 1,164.57 mg,
+  19 of 19 lines; quick-beef-and-vegetable-soup 340.98 → 343.35 kcal, 1,152.20
+  → 1,499.99 mg, 17 of 17 lines; vietnamese-beef-pho 707.13 → 714.22 kcal,
+  4,400.98 → 5,444.34 mg, 20 of 20 lines; farmhouse-vegetable-and-barley-soup
+  264.74 → 264.26 kcal, 1,006.34 → 1,005.59 mg, 20 of 20 lines;
+  arugula-salad-with-figs-prosciutto-walnuts-and-parmesan 268.19 → 260.77
+  kcal, 488.32 → 488.32 mg, 10 of 10 lines;
+  confetti-cabbage-salad-with-spicy-peanut-dressing 114.72 → 114.26 kcal,
+  170.12 → 181.07 mg, 13 of 13 lines; skillet-beef-stroganoff 738.09 → 738.98
+  kcal, 637.62 → 768.03 mg, 12 of 12 lines; simple-pot-roast 559.74 → 560.13
+  kcal, 326.67 → 384.64 mg, 13 of 13 lines; old-fashioned-pot-roast 595.53 →
+  595.93 kcal, 933.01 → 990.97 mg, 13 of 13 lines; pressure-cooker-pot-roast
+  609.96 → 610.35 kcal, 489.01 → 546.98 mg, 12 of 12 lines;
+  carbonnade-a-la-flamande-belgian-beef-beer-and-onion-stew 559.88 → 560.18
+  kcal, 489.85 → 533.32 mg, 13 of 13 lines; hungarian-beef-stew 660.25 →
+  660.64 kcal, 1,132.89 → 1,190.85 mg, 13 of 13 lines; braised-beef-short-ribs
+  648.59 → 648.98 kcal, 1,110.99 → 1,168.96 mg, 13 of 13 lines;
+  cuban-style-picadillo 477.37 → 477.56 kcal, 829.20 → 858.18 mg, 20 of 20
+  lines; shepherds-pie 679.13 → 679.87 kcal, 1,402.80 → 1,511.48 mg, 22 of 22
+  lines; glazed-roast-chicken 1,277.38 → 1,228.62 kcal, 1,978.90 → 1,974.36
+  mg, 13 of 13 lines; restaurant-style-herb-sauce-for-pan-seared-steaks 95.59
+  → 96.77 kcal, 276.57 → 450.46 mg, 10 of 10 lines;
+  restaurant-style-herb-sauce-for-pan-seared-steaks § "Sauce Base" 350.99 →
+  360.45 kcal, 2,192.70 → 3,583.84 mg, 13 of 13 lines;
+  pub-style-steak-and-ale-pie 880.16 → 880.75 kcal, 890.04 → 976.99 mg, 18 of
+  18 lines; beef-top-loin-roast-with-potatoes 857.81 → 859.29 kcal, 1,640.28 →
+  1,857.64 mg, 10 of 10 lines; pinto-beanbeet-burgers 470.23 → 451.07 kcal,
+  905.18 → 905.18 mg, 12 of 12 lines;
+  campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto 825.49 →
+  812.71 kcal, 633.29 → 633.29 mg, 9 of 9 lines; beef-short-rib-ragu 466.40 →
+  467.11 kcal, 828.98 → 933.31 mg, 12 of 12 lines; ragu-alla-bolognese 956.47
+  → 956.87 kcal, 731.20 → 789.17 mg, 19 of 19 lines;
+  weeknight-tagliatelle-with-bolognese-sauce 909.56 → 911.92 kcal, 1,158.15 →
+  1,505.94 mg, 15 of 15 lines; pepperoni-pan-pizza 2,065.50 → 2,042.09 kcal,
+  2,934.87 → 2,896.53 mg, 9 of 9 lines; italian-wedding-soup 288.75 → 289.54
+  kcal, 1,168.78 → 1,284.71 mg, 22 of 24 lines; mushroom-risotto 734.76 →
+  734.40 kcal, 841.13 → 840.57 mg, 16 of 16 lines; lighter-chicken-parmesan
+  286.39 → 282.70 kcal, 879.71 → 965.18 mg, 12 of 12 lines;
+  classic-french-onion-soup 437.14 → 437.93 kcal, 1,235.37 → 1,351.30 mg, 12
+  of 12 lines; streamlined-french-onion-soup 362.29 → 362.98 kcal, 699.52 →
+  800.96 mg, 14 of 14 lines; potato-casserole-with-bacon-and-caramelized-onion
+  233.13 → 233.62 kcal, 717.66 → 790.11 mg, 9 of 9 lines;
+  french-style-chicken-and-stuffing-in-a-pot 817.20 → 816.48 kcal, 1,643.99 →
+  1,642.87 mg, 23 of 24 lines; beef-burgundy 1,034.96 → 991.55 kcal, 1,268.17
+  → 1,247.46 mg, 25 of 25 lines; modern-beef-burgundy 747.37 → 748.95 kcal,
+  1,243.70 → 1,475.56 mg, 21 of 21 lines;
+  steak-au-poivre-with-brandied-cream-sauce 741.42 → 742.01 kcal, 262.64 →
+  349.58 mg, 11 of 11 lines; ground-beef-and-cheese-enchiladas 855.90 → 857.08
+  kcal, 1,160.93 → 1,334.82 mg, 19 of 19 lines; best-vegetarian-chili 599.86 →
+  582.82 kcal, 1,110.69 → 1,110.69 mg, 18 of 18 lines;
+  sesame-noodles-with-shredded-chicken 776.14 → 776.94 kcal, 1,328.67 →
+  1,338.34 mg, 14 of 15 lines; grilled-steak-with-new-mexican-chile-rub 521.81
+  → 392.00 kcal, 649.49 → 558.21 mg, 15 of 15 lines;
+  grilled-beef-kebabs-with-lemon-and-rosemary-marinade 632.30 → 632.50 kcal,
+  1,334.60 → 1,363.58 mg, 14 of 14 lines; classic-banana-bread 3,852.43 →
+  3,741.10 kcal, 2,282.95 → 2,282.95 mg, 10 of 10 lines; ultimate-banana-bread
+  3,568.76 → 3,524.23 kcal, 2,613.00 → 2,613.00 mg, 10 of 10 lines;
+  pumpkin-bread 2,855.12 → 2,810.59 kcal, 2,280.83 → 2,280.83 mg, 20 of 20
+  lines; zucchini-bread 3,519.80 → 3,453.00 kcal, 5,314.52 → 5,314.52 mg, 14
+  of 14 lines; classic-chocolate-chip-cookies 319.84 → 312.91 kcal, 195.56 →
+  195.56 mg, 11 of 11 lines; pear-walnut-upside-down-cake 517.23 → 491.68
+  kcal, 243.11 → 243.11 mg, 14 of 14 lines; dark-chocolate-fudge-sauce
+  1,002.43 → 1,017.07 kcal, 340.75 → 339.93 mg, 7 of 7 lines;
+  easy-apple-strudel 446.85 → 441.91 kcal, 240.81 → 240.81 mg, 13 of 13 lines;
+  chocolate-cream-pie-with-all-butter-crust 562.90 → 579.37 kcal, 269.23 →
+  268.32 mg, 11 of 11 lines; braciole 639.76 → 640.55 kcal, 1,440.90 →
+  1,556.83 mg, 19 of 19 lines;
+  crescent-shaped-rugelach-with-raisin-walnut-filling 229.70 → 224.13 kcal,
+  46.82 → 46.82 mg, 13 of 13 lines; popovers 178.36 → 182.63 kcal, 348.01 →
+  348.01 mg, 5 of 5 lines; savoy-cabbage-soup-with-ham-rye-bread-and-fontina
+  398.39 → 399.96 kcal, 1,214.80 → 1,446.65 mg, 12 of 12 lines;
+  multicooker-hawaiian-oxtail-soup 692.62 → 647.26 kcal, 1,952.31 → 1,944.94
+  mg, 12 of 13 lines; nikujaga-beef-and-potato-stew 498.57 → 498.57 kcal,
+  1,347.61 → 1,347.61 mg, complete; pot-roast-with-root-vegetables 813.57 →
+  813.96 kcal, 942.20 → 1,000.17 mg, 16 of 16 lines; weeknight-pasta-bolognese
+  910.28 → 912.65 kcal, 1,130.90 → 1,478.68 mg, 15 of 15 lines; gado-gado
+  479.20 → 480.01 kcal, 893.27 → 902.94 mg, 17 of 18 lines;
+  chocolate-toffee-bark 4,351.03 → 4,129.36 kcal, 688.75 → 688.75 mg, 7 of 7
+  lines.
+- **WHAT MOVES** (the gate's cache-only replay of the whole library, both
+  orders, against the v147 reference set): 67 stored rows of 60 recipes move
+  (and the shown note of 1 more) and 61 labels: 40 rows change their food (2
+  of them their grams too), 26 their grams alone, 1 the fate and note alone.
+  Energy rises on 36 labels and falls on 24 (the most on
+  chocolate-cream-pie-with-all-butter-crust, +16.47 kcal a serving, and on
+  chocolate-toffee-bark, −221.67); sodium rises on 35 and falls on 11 (the
+  most on restaurant-style-herb-sauce-for-pan-seared-steaks § "Sauce Base",
+  2,192.70 → 3,583.84 mg). Every other stored row and label is equal in every
+  figure and note (only the version-keyed hashes and the timestamps differ).
+  Digest (energy a serving | total grams | labels) 769318.86 | 1884430.5 |
+  1342 → 768513.42 | 1883105.8 | 1342.
+- **AT THE DEPLOY: four more USDA details.** 171538, 170187, 2705388 and
+  175156 were fetched for this batch on 2026-12-16 (`live62`) and put in the
+  replay's copy of the cache. The live cache holds neither these four nor
+  v147's two (2708453, 170571): the first compute after the deploy asks USDA
+  for the six, or they are added to it first. Every other record is in it.
+- **THE CHECKS.** THE ORCHESTRATOR'S GATE, on the tree as committed: the
+  cache-only replay of the whole library in both orders (no USDA request; the
+  reversed order equal to the forward one) moves exactly these rows and labels
+  against the v147 reference set, and no review note; the orchestrator's 26
+  own mutants, at least one for each rule above, are each killed by a test; on
+  each of the 67 moved rows that hold a food, a pick of the row's own record,
+  a Confirm, a compute, then after a skip a pick back and a compute store and
+  count the engine's figures (0 requests), and show its note but on the 11
+  lines that count 0 g, which read "poured away — counted as 0 g" after a pick
+  or a Confirm, as older lines of that kind do. THE SUITES, with the corpus,
+  run whole after the last change of code or test: server 4,775 passed and 4
+  skipped, salt_shared 317 passed, app 778 passed (the local Flutter 3.50.1;
+  CI pins 3.44.3). The corpus-free load of the 69 changed or new server test
+  files passes (241 passed, 1,427 skipped); dart format changes none of the 73
+  changed Dart files and dart analyze reports no error. THE TEXT CHECK, before
+  the commit: four readers (the rules, the records, the known gaps, the code)
+  tried to refute these texts and found 14 errors, 12 in the texts and 2 in
+  code comments, none in a figure the app shows; all corrected, and two
+  readers of the corrections found none. The code reader also ran 9,123 acts
+  of a person on a copy of the library (two lines skipped together, grams
+  typed then skipped, Confirm then skip, a pick then a skip) with no
+  disagreement between the page and a full recompute.
+
 **Matcher v147 (2026-12-16; incomplete labels that had a source — the
 orchestrator's choice under the owner's standing authorization of 2026-10-07.
 matcherVersion 124 → 125: 33 stored rows of 30 recipes move and 24 labels; 19
@@ -5904,8 +6152,9 @@ untrue. Figures below are the gate's replay.
   dip's other lines (mustard, spices, buttermilk) and the batter's
   (shrimp-tempura) follow the same rule by the orchestrator's decision, and so
   does the batter that sizes the frying oil of buffalo-cauliflower-bites: its
-  cornstarch skipped took the oil from 65.74 to 19.17 g. NOT CHANGED: the
-  coated food skipped leaves no coat to size, as before.
+  cornstarch skipped took the oil from 65.74 to 19.17 g. The coated food
+  skipped left no coat to size until matcher v148 (2026-12-17), which keeps
+  its place too ("Matcher v148", K).
 - **The same for the fats, skipped or typed** (by the orchestrator's decision;
   `_fatPlace`, `_fryer`). A frying oil, a sauté's pan fat ("matcher v78") and
   a strained solid the steps keep a part of are read the same way: skipped, as
@@ -26258,9 +26507,10 @@ so a pan line's medium bit is read nowhere and M52's plan key reads it on
 its line, record and hold only. A person's Confirm of a pan line is the
 plan's grams, as a confirmed coat's is (saltimbocca|5 stays 9.92 g
 `discarded` on the row and the GET — 23.14 g since v95's 3.71 % share, v101
-U16); a pan row the plan stops covering —
-the only coated food skipped — returns to its whole line at the recompute
-(parmesan-crusted|6 18.14 g, meunière|3 / |4 28.00 / 28.36 g). Reach: 6
+U16); a pan row the plan stopped covering —
+the only coated food skipped — returned to its whole line at the recompute
+(parmesan-crusted|6 18.14 g, meunière|3 / |4 28.00 / 28.36 g) until matcher
+v148 (2026-12-17), which keeps it covered ("Matcher v148", K). Reach: 6
 rows in 4 recipes —
 chicken-saltimbocca|5 56.00 → 9.92 g, fish-meuniere|3 28.00 → 5.44 g and
 |4 (butter, 81.11 % fat) 28.36 → 5.51 g (an oil reading would give 4.99),

@@ -222,7 +222,10 @@ void picks() {
       '7761.42',
     ),
     // RE-PIN (M106 batch, v119): italian-wedding-soup|23 340.19 → 217.72 g (× 0.64, AH-102 item 1305) — was '1774.88'.
-    ('0402-italian-wedding-soup.yaml', 15, 170000, 0, '0.00', '1732.02'),
+    // RE-PIN (v148 lane R1): |10 "2 cups beef broth" on the regular SR
+    // 171538 (7 kcal a 100 g, was 172889's 6): 473.18 g × 0.01 = +4.73 (was
+    // '1732.02').
+    ('0402-italian-wedding-soup.yaml', 15, 170000, 0, '0.00', '1736.75'),
   ]) {
     test('P1: $file|$at pick $food → |$sib $food $grams g, confidence 1, '
         'E $energy in the PUT (mutants m1, m6)', () async {

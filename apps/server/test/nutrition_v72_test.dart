@@ -4296,13 +4296,17 @@ const List<_Row> _unmoved = [
     null,
     7,
     '1 cup beef broth',
-    172889,
-    'Soup, beef broth, less/reduced sodium, ready to serve',
-    '0.784444',
+    // RE-PIN (v148 lane R1): plain "beef broth" is the regular SR 171538
+    // (7 kcal a 100 g), the cached answer (confidence 1), not the
+    // reduced-sodium 172889 — the same grams by density (was 172889,
+    // 0.784444, '14.20').
+    171538,
+    'Soup, beef broth or bouillon canned, ready-to-serve',
+    '1.000000',
     '236.59',
     'auto',
     null,
-    '14.20',
+    '16.56',
     '1 cup ≈ 237 mL',
   ),
   (
@@ -4571,13 +4575,17 @@ const List<_Row> _unmoved = [
     null,
     0,
     '1½ cups beef broth, divided',
-    172889,
-    'Soup, beef broth, less/reduced sodium, ready to serve',
-    '0.784444',
+    // RE-PIN (v148 lane R1): plain "beef broth" is the regular SR 171538
+    // (7 kcal a 100 g), the cached answer (confidence 1), not the
+    // reduced-sodium 172889 — the same grams by density (was 172889,
+    // 0.784444, '21.29').
+    171538,
+    'Soup, beef broth or bouillon canned, ready-to-serve',
+    '1.000000',
     '354.88',
     'auto',
     null,
-    '21.29',
+    '24.84',
     '1 1/2 cup ≈ 355 mL',
   ),
   // RE-PIN (M73 batch, v73): the porcini flag (pD C4).
@@ -5639,13 +5647,17 @@ const List<_Row> _unmoved = [
     null,
     7,
     '1½ cups beef broth',
-    172889,
-    'Soup, beef broth, less/reduced sodium, ready to serve',
-    '0.784444',
+    // RE-PIN (v148 lane R1): plain "beef broth" is the regular SR 171538
+    // (7 kcal a 100 g), the cached answer (confidence 1), not the
+    // reduced-sodium 172889 — the same grams by density (was 172889,
+    // 0.784444, '21.29').
+    171538,
+    'Soup, beef broth or bouillon canned, ready-to-serve',
+    '1.000000',
     '354.88',
     'auto',
     null,
-    '21.29',
+    '24.84',
     '1 1/2 cup ≈ 355 mL',
   ),
   (
@@ -6202,14 +6214,16 @@ const List<_Row> _unmoved = [
     null,
     2,
     '1 cup katsuobushi (bonito flakes)',
-    null,
-    'No FoodData Central match',
-    '0.000000',
-    null,
-    'unmatched',
+    // RE-PIN (Matcher v148, 2026-12-17): the katsuobushi reads SR 175156,
+    // skipjack tuna, and is strained out (was no match, no grams).
+    175156,
+    'Fish, tuna, fresh, skipjack, raw',
+    '1.000000',
+    '0.00',
+    'auto',
     null,
     '0.00',
-    null,
+    'discarded in cooking — counted as 0 g · approximate (strained out and discarded — what it gives the liquid is not counted)',
   ),
   (
     '1172-nikujaga-beef-and-potato-stew.yaml',
@@ -7060,19 +7074,23 @@ const List<_Totals> _totals = [
     // vegetable oil's fat and its three classes; the replay 654.07 →
     // 648.25).
     // RE-PIN (M105 batch, v118): braised-beef-short-ribs|12 gelatin at the corpus packet (0.7190 g/mL), 1.17 → 1.77 g (+2.03 kcal ÷ 6) — was '648.25'.
-    '648.59',
+    // RE-PIN (v148 lane R1): |7 "1 cup beef broth" on the regular SR 171538
+    // over the reduced-sodium 172889, 236.59 g: kcal + 0.01/g, sodium
+    // + 1.47 mg/g and its fat columns (measured) — was '648.59', '3891.52',
+    // '284.3401', '118.0172', '143.1696', '20.0796', '6665.9669'.
+    '648.98',
     // RE-PIN (M105 batch, v118): the same |12 gelatin (its protein, sodium and
     // fat) — was '3889.49', '284.3395', '117.8568', '143.1692', '280.4856',
     // '2003.5248'.
-    '3891.52',
-    '284.3401',
-    '118.0172',
-    '143.1696',
-    '20.0796',
+    '3893.88',
+    '284.6950',
+    '118.1781',
+    '143.3210',
+    '20.0914',
     '281.0036',
     // RE-PIN (M108 batch, v121): sodium was 2004.7109 (its step salt now
     // counted on SR 173468; every other column unchanged).
-    '6665.9669',
+    '7013.7513',
     '1158.9276',
   ),
   // v71: 1080.67 /serving, batch 4322.67, fat 313.7070
@@ -7111,18 +7129,22 @@ const List<_Totals> _totals = [
     // 2397.6839, 672.4443 (unmoved).
     // RE-PIN (M86 batch, v90, 958: 2685580 tomato, 2685578 tomatoes): was
     // 469.67.
-    '466.36',
+    // RE-PIN (v148 lane R1): |0 "1½ cups beef broth, divided" on the regular
+    // SR 171538 over the reduced-sodium 172889, 354.88 g: kcal + 0.01/g,
+    // sodium + 1.47 mg/g and its fat columns (measured) — was 466.36, 2331.81,
+    // 164.3065, 67.9696, 86.3369, 7.9358, 4146.9431.
+    '467.07',
     // RE-PIN (M86 batch, v90, 958: 2685580 tomato, 2685578 tomatoes): was
     // 2348.35.
-    '2331.81',
-    '164.3065',
-    '67.9696',
-    '86.3369',
-    '7.9358',
+    '2335.36',
+    '164.8389',
+    '68.2109',
+    '86.5640',
+    '7.9535',
     '170.7866',
     // RE-PIN (M108 batch, v121): sodium was 2397.9521 (its step salt now
     // counted on SR 173468; every other column unchanged).
-    '4146.9431',
+    '4668.6196',
     '672.4443',
   ),
   // v71: 862.66 /serving, batch 5175.97, fat 306.3309
@@ -7206,15 +7228,19 @@ const List<_Totals> _totals = [
     null,
     'complete',
     // RE-PIN (M86 batch, v90, 958: 2346387 cream): was 881.01.
-    '880.16',
+    // RE-PIN (v148 lane R1): |7 "1½ cups beef broth" on the regular SR
+    // 171538 over the reduced-sodium 172889, 354.88 g: kcal + 0.01/g, sodium
+    // + 1.47 mg/g and its fat columns (measured) — was 880.16, 5280.97,
+    // 368.0565, 169.3131, 162.6704, 16.7532, 5340.2624.
+    '880.75',
     // RE-PIN (M86 batch, v90, 958: 2346387 cream): was 5286.07.
-    '5280.97',
-    '368.0565',
-    '169.3131',
-    '162.6704',
-    '16.7532',
+    '5284.52',
+    '368.5889',
+    '169.5544',
+    '162.8975',
+    '16.7710',
     '291.3171',
-    '5340.2624',
+    '5861.9389',
     '1448.9851',
   ),
   (
@@ -7280,7 +7306,9 @@ const List<_Totals> _totals = [
   (
     '1172-nikujaga-beef-and-potato-stew.yaml',
     null,
-    'partial',
+    // RE-PIN (Matcher v148, 2026-12-17): the katsuobushi counts 0 g, strained
+    // out: was 'partial'.
+    'complete',
     // RE-PIN (M86 batch, v90, 958: 2346403 potatoes): was 501.85.
     '498.61',
     // RE-PIN (M86 batch, v90, 958: 2346403 potatoes): was 2007.39.
@@ -8333,10 +8361,19 @@ void main() {
                     kcalPer100g(knownFood(db, r.fdcId!)!) /
                     100,
         ].fold<double>(0, (a, b) => a + b);
+        // RE-PIN (v148 lane R1): plain "beef broth" left the reduced-sodium
+        // 172889 (6 kcal a 100 g in the fixtures) for the regular SR 171538
+        // at the same grams — its v71 energy is its grams at 6 (was
+        // `v71 + evoo - m90 + m86 - m94 - m105 - now - by`).
+        final r1 = [
+          for (final r in db.ingredientMatchesFor(recipes[file]!.id))
+            if (r.fdcId == 171538)
+              r.grams! * (kcalPer100g(knownFood(db, 171538)!) - 6) / 100,
+        ].fold<double>(0, (a, b) => a + b);
         // The v71 batch is printed to 2 dp: the move equals the deduction
         // within its rounding.
         expect(
-          (v71 + evoo - m90 + m86 - m94 - m105 - now - by).abs(),
+          (v71 + evoo - m90 + m86 - m94 - m105 + r1 - now - by).abs(),
           lessThan(0.006),
           reason: file,
         );

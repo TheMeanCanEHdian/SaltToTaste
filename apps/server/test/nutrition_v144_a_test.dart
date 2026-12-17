@@ -185,7 +185,10 @@ const _oracle = [
     '0416-lighter-chicken-parmesan.yaml',
     3,
     null,
-    712.52,
+    // RE-PIN (Matcher v148, 2026-12-17): its low-fat mozzarella |10 on the
+    // part-skim SR 170847 (619 mg sodium a 100 g; the low-sodium 167735 has 16):
+    // was 712.52.
+    798.0,
     [
       (1, 2710186, '9.08', _coat),
       (4, 171325, '2.03', _coat),

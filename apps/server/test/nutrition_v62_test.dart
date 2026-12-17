@@ -383,10 +383,14 @@ const List<_Row> _negatives = [
     _newMexican,
     5,
     '2 (1½- to 1¾-pound) boneless shell sirloin steaks, 1 to 1¼ inches thick',
-    174707,
-    '0.600357',
+    // RE-PIN (v148 lane R4): shell sirloin is the top sirloin steak
+    // 2727574 (as the |0 steaks above), not 174707, at the cached answer's
+    // confidence 1 (was 0.600357); the same grams, at its 146 kcal a 100 g
+    // (was 199): 2,152.29 kcal (was 2933.61).
+    2727574,
+    '1.000000',
     '1474.17',
-    '2933.61',
+    '2152.29',
     null,
     '2 × 737 g (printed 1½–1¾ lb, the midpoint)',
   ),

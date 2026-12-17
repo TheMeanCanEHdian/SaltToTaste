@@ -433,10 +433,14 @@ const _totals = [
   // replay 211.12 → 208.83 (-2.29).
   (_pressure, 'partial', '208.83'),
   // replay 565.56 → 559.74 (-5.82).
-  (_simplePotRoast, 'complete', '559.74'),
+  // RE-PIN (v148 lane R1): simple-pot-roast's "1 cup beef broth" on the
+  // regular SR 171538 (7 kcal a 100 g, was 172889's 6): 236.59 g × 0.01 ÷ 6
+  // = +0.39 — was '559.74'.
+  (_simplePotRoast, 'complete', '560.13'),
   // replay 654.07 → 648.25 (-5.82).
   // RE-PIN (M105 batch, v118): braised-beef-short-ribs|12 gelatin at the corpus packet (0.7190 g/mL), 1.17 → 1.77 g — was '648.25'.
-  (_shortRibs, 'complete', '648.59'),
+  // RE-PIN (v148 lane R1): its "1 cup beef broth" (|7) on the regular SR 171538 (7 kcal a 100 g, was 172889's 6): 236.59 g × 0.01 ÷ 6 = +0.39 — was '648.59'.
+  (_shortRibs, 'complete', '648.98'),
   // replay 591.11 → 574.52 (-16.59); fixtures 591.12 → 574.53.
   (_oxtails, 'complete', '574.53'),
   // replay 444.28 → 430.70 (-13.58).
@@ -456,7 +460,10 @@ const _totals = [
   // RE-PIN (M100 batch, v113, W2b): |9's bulk pork sausage on 172934 (288
   // kcal; was the cooked blend 167694, 307) — replay 838.75 → 817.20;
   // fixtures 838.79 → 817.25.
-  (_frenchStyle, 'partial', '817.25'),
+  // RE-PIN (Matcher v148, 2026-12-17): the bundle takes the whole
+  // sprigs of its "sprigs plus minced" line, the minced part still counts:
+  // was 817.25 (replay 817.20 → 816.48).
+  (_frenchStyle, 'partial', '816.53'),
   // replay 1078.95 → 1007.22 (-71.73); fixtures 1078.93 → 1007.20.
   // RE-PIN (M102 batch, v115): its |10 unbleached flour on 789951 (the
   // v115 replay 1,007.22 → 1,006.28): was 1007.20.
@@ -466,7 +473,10 @@ const _totals = [
   // replay 748.67 → 748.20): was 748.68.
   (_irish, 'complete', '748.21'),
   // replay 837.79 → 813.57 (-24.22); fixtures 837.85 → 813.63.
-  (_rootPotRoast, 'complete', '813.63'),
+  // RE-PIN (v148 lane R1): its "1 cup beef broth" on the regular SR 171538
+  // (7 kcal a 100 g, was 172889's 6): 236.59 g × 0.01 ÷ 6 = +0.39 — was
+  // '813.63'.
+  (_rootPotRoast, 'complete', '814.02'),
   // replay 573.06 → 569.06 (-4.00).
   (_lamb, 'complete', '569.06'),
   // replay 390.58 → 373.81 (-16.77); fixtures 390.60 → 373.83.
@@ -494,7 +504,10 @@ const _totals = [
   // ounce) jar roasted red peppers, drained and rinsed (about 1 cup)" weighs
   // its printed 1 cup (192.00 g), not the jar's net 340.19 g: −39.99 kcal
   // ÷ 6 (was '666.92').
-  (_hungarian, 'complete', '660.25'),
+  // RE-PIN (v148 lane R1): its "1 cup beef broth" on the regular SR 171538
+  // (7 kcal a 100 g, was 172889's 6): 236.59 g × 0.01 ÷ 6 = +0.39 — was
+  // '660.25'.
+  (_hungarian, 'complete', '660.64'),
   // replay 989.04 → 988.27 (-0.77).
   (_beerRibs, 'complete', '988.27'),
 ];
@@ -591,7 +604,8 @@ void main() {
       // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
       // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
       // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
-      expect(matcherVersion, 125);
+      // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
+      expect(matcherVersion, 126);
     },
   );
 
@@ -1074,7 +1088,8 @@ void main() {
                 'discarded',
                 _browning('beef'),
                 // RE-PIN (M105 batch, v118): braised-beef-short-ribs|12 gelatin at the corpus packet (0.7190 g/mL), 1.17 → 1.77 g — was '648.25'.
-                '648.59',
+                // RE-PIN (v148 lane R1): its "1 cup beef broth" (|7) on the regular SR 171538 (7 kcal a 100 g, was 172889's 6): 236.59 g × 0.01 ÷ 6 = +0.39 — was '648.59'.
+                '648.98',
               ),
               (_bulalo, 0, '16.82', 'discarded', _browning('beef'), '373.83'),
               (_maple, 11, '18.95', 'discarded', _browning('pork'), '430.70'),
@@ -1194,18 +1209,23 @@ void main() {
       }
       expect(item['gram_basis'], isNot(contains(_basis)));
     });
-    test("a person's skip of the browned meat leaves no browning plan (closer "
+    // RE-PIN (v148): a person's skip of the browned meat reads it as the row
+    // it was, so the browning line keeps its film (was back to its engine
+    // row, short-ribs|2 28.00 g and irish|1 42.00 g `portion`, no browning
+    // basis, per serving 83.51 and 165.62).
+    test("a person's skip of the browned meat keeps the browning plan (closer "
         '2, verify2 D2: `_unplannedOf` reads `_browningFatAt`): '
         'short-ribs|0 / irish-stew|0 skipped through the PUT, the browning '
-        'line goes back to its engine row — short-ribs|2 24.12 → 28.00 g '
-        '`portion`, irish|1 20.39 → 42.00 g `portion`, no browning basis — '
-        'and a full compute after the PUT writes nothing', () async {
-      for (final (file, meat, fat, planned, whole, perServing) in [
+        'line keeps its film — short-ribs|2 24.12 g, irish|1 20.39 g '
+        '`discarded`, its browning basis — and a full compute after the PUT '
+        'writes nothing', () async {
+      for (final (file, meat, fat, planned, _, perServing) in [
         // RE-PIN (M105 batch, v118): braised-beef-short-ribs|12 gelatin at the corpus packet (0.7190 g/mL), 1.17 → 1.77 g — was '83.18'.
-        (_shortRibs, 0, 2, '24.12', '28.00', '83.51'),
+        // RE-PIN (v148 lane R1): its "1 cup beef broth" (|7) on the regular SR 171538 (7 kcal a 100 g, was 172889's 6): 236.59 g × 0.01 ÷ 6 = +0.39 (measured) — was '83.51', and 77.69 → 78.09 with the film kept (above).
+        (_shortRibs, 0, 2, '24.12', '28.00', '78.09'),
         // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this
         // test's compute): was 166.10.
-        (_irish, 0, 1, '20.39', '42.00', '165.62'),
+        (_irish, 0, 1, '20.39', '42.00', '133.21'),
       ]) {
         final corpus = loadCorpusRecipe(file);
         final recipe = await _compute(
@@ -1228,8 +1248,8 @@ void main() {
           'skipped': true,
         });
         expect(form(meat).$1, 'skipped', reason: reason);
-        expect(form(fat), ('auto', whole, 'portion'), reason: reason);
-        expect(basisOf(recipe, fat), isNot(contains(_basis)), reason: reason);
+        expect(form(fat), ('auto', planned, 'discarded'), reason: reason);
+        expect(basisOf(recipe, fat), contains(_basis), reason: reason);
         String? perServingOf() =>
             db.nutritionFor(recipe.id)!.caloriesPerServing?.toStringAsFixed(2);
         expect(perServingOf(), perServing, reason: reason);

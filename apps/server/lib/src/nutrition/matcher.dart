@@ -224,7 +224,7 @@ const Map<String, String> _synonyms = {
 /// stored rows move (the panzanella's second step-printed salt, the
 /// oil-packed tuna on the light-tuna record), so every computed recipe reads
 /// stale at the deploy.
-const int matcherVersion = 125;
+const int matcherVersion = 126;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).
@@ -992,6 +992,13 @@ const Map<String, String> _queryRewrites = {
   'cottage cheese': 'cheese cottage creamed curd',
   'whole-milk cottage cheese': 'cheese cottage creamed curd',
   'whole-milk or 1 percent cottage cheese': 'cheese cottage creamed curd',
+  // v148 (lane R2): milk lines that sat on FNDDS 2705387 "Milk, low fat
+  // (1%)", a milk neither names — the first milk named, whole 2705385
+  // (the cached 'whole milk' answer), and the 2 % 2705386 the library's
+  // "¾ cup 2 percent milk" reads (the cached '2 percent milk' answer).
+  // Reach: 3 library lines (0945|1, 0993|5, 1109|2).
+  'whole or 2 percent low-fat milk': 'whole milk',
+  '2 percent low-fat milk': '2 percent milk',
   'masa harina': 'corn flour masa harina',
   'lo mein noodles': 'pasta fresh-refrigerated plain as purchased',
   // Herbs FDC files under another word: 'dill' ranked "Pickles, cucumber,
@@ -1355,6 +1362,9 @@ const Map<String, String> _queryRewrites = {
   // ground sage's (flagged, [approximationRecords]).
   'rubbed sage': 'sage',
   'peanut butter': 'creamy peanut butter',
+  // v148: "smooth" read SR 172470 "… without salt" (17 mg sodium a 100 g).
+  // Reach: 1 library line (0058|3).
+  'smooth peanut butter': 'creamy peanut butter',
   // v44 (S6 a): the corpus left the unit "fluid ounce(s)" in the item
   // (1155 Champagne Cocktail's Mimosa and Bellini); the paren's measure
   // weighs the line.
@@ -2502,6 +2512,55 @@ const Map<String, (String, String)> _rankAs = {
   // library's dark chocolate lines read; still 0 g (no amount). Reach: 1
   // library line (0903|17). [re-point → `alternative`]
   'chocolate or cocoa powder': ('dark chocolate', 'dark chocolate'),
+  // v148 (lane R1): plain "beef broth" sat on SR 172889 "Soup, beef broth,
+  // less/reduced sodium, ready to serve" (225 mg sodium) — the regular SR
+  // 171538 "Soup, beef broth or bouillon canned, ready-to-serve" (372 mg),
+  // in the line's own cached answer, as plain chicken broth reads the
+  // regular 174536. A printed "low-sodium beef broth" is another item and
+  // stays. Reach: the 30 library rows of the key (16,403.4 g), each
+  // weighed as before (density). [re-point → `item`]
+  'beef broth': (
+    'beef broth',
+    'soup beef broth or bouillon canned ready-to-serve',
+  ),
+  // v148: "1 cup katsuobushi (bonito flakes)" (1172|2) had no food; its own
+  // answer is empty. SR 175156 "Fish, tuna, fresh, skipjack, raw" is the fish
+  // it is shaved from, in the cached 'tuna raw' answer; the line counts 0 g
+  // (strained out, [_strainedHeads]). Reach: 1 library line.
+  // [re-point → `item`]
+  'katsuobushi': ('tuna raw', 'fish tuna fresh skipjack raw'),
+  // v148: "¼ cup chunky peanut butter" (0519|2, 1192 gado-gado|5) sat on SR
+  // 172460 "… vitamin and mineral fortified" (17.5 mg iron a 100 g) — FNDDS
+  // 2707537 "Peanut butter" (1.74 mg), which the extra-crunchy jar (0823|7)
+  // reads, in its cached answer. [re-point → `item`]
+  'chunky peanut butter': ('extra-crunchy peanut butter', 'peanut butter'),
+  // v148: "3 ounces low-fat mozzarella cheese" (0416|10) sat on SR 167735
+  // "Cheese, mozzarella, low sodium" (16 mg sodium a 100 g); FDC holds no
+  // low-fat one, and SR 170847 "Cheese, mozzarella, part skim milk" (619 mg,
+  // 15.9 g fat against that record's 17.1) is the nearest, in the cached
+  // 'part-skim mozzarella cheese' answer. Reach: 1 library line.
+  // [re-point → `item`]
+  'low-fat mozzarella cheese': (
+    'part-skim mozzarella cheese',
+    'cheese mozzarella part skim milk',
+  ),
+  // v148 (lane R3): "¾ cup skim milk plus 2 additional tablespoons" (0394|1)
+  // sat on SR 170887 "Yogurt, plain, skim milk" — FNDDS 2705388 "Milk, fat
+  // free (skim)" in the line's own cached answer. Reach: 1 library line;
+  // its ¾ cup + 2 tablespoons now read the record's '1 cup' 244 g, 213.5 g.
+  // [re-point → `item`]
+  'skim milk': ('skim milk', 'milk fat free skim'),
+  // v148 (lane R4): "2 (1½- to 1¾-pound) boneless shell sirloin steaks"
+  // (0587 New Mexican chile rub |5) sat on SR 174707, the top sirloin CAP;
+  // shell sirloin is the top sirloin butt (the recipe's prep note) —
+  // Foundation 2727574 "Beef, top sirloin steak, raw" in the line's own
+  // cached answer, ranked as the other shell-sirloin line (0190|1) is.
+  // Reach: 1 library line (the same weight, 1,474.2 g).
+  // [re-point → `item`]
+  'boneless shell sirloin steaks': (
+    'boneless shell sirloin steaks',
+    'beef top sirloin steak raw',
+  ),
 };
 
 /// v49 (M47 Q23 (a)): items FDC holds no record of in the three datasets it

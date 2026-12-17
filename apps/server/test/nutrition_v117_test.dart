@@ -340,7 +340,8 @@ void main() {
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
-    expect(matcherVersion, 125);
+    // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
+    expect(matcherVersion, 126);
   });
   group(
     'v117 (M104: the strain and discard step readers)',
@@ -607,11 +608,25 @@ void properties() {
     }
     // RE-PIN (v147, lane S3/S4): a first part discarded by name — 0403's
     // rind, 1082's stems (was 118).
+    // RE-PIN (v148, lane R7): beef burgundy's pouch is a bundle — its
+    // garlic, parsley, thyme, peppercorns and porcini (0457|3 |4 |5 |7 |8;
+    // was 120).
+    // RE-PIN (Matcher v148, 2026-12-17): nikujaga's katsuobushi is strained
+    // out (was 145), and a bundle takes a cut line — 0457's onions, carrots
+    // and bay (|1 |2 |6) and the whole part of five "plus" lines (0005|3,
+    // 0030|1, 0410|2, 0454|11, 1172 oxtail soup|0; was 125).
     expect(counts, {
-      'strainedSolid': 145,
-      'removedAromatic': 120,
+      'strainedSolid': 146,
+      'removedAromatic': 133,
       'fatKept': 7,
     });
+    expect(
+      media,
+      containsAll([
+        for (final p in [3, 4, 5, 7, 8])
+          '0457-beef-burgundy.yaml|$p|removedAromatic',
+      ]),
+    );
     expect(
       media,
       containsAll([
@@ -620,9 +635,12 @@ void properties() {
       ]),
     );
     // RE-PIN (v147, lane S3/S4): the two members above (was 91378ff7…).
+    // RE-PIN (v148, lane R7): the five 0457 members above (was 05a6c359…).
+    // RE-PIN (Matcher v148, 2026-12-17): the nine members the counts above
+    // add (was eec3113f…).
     expect(
       _sha(media),
-      '05a6c3594fce4c7203c8014d783d03762032a6fa9d67c1603a3026e737848e5f',
+      '03ce4d8c27216ca159c5b2fc0ed1f7fc39f0b359c3bc5cda56801b5ddbb5d60a',
     );
     expect(
       media,

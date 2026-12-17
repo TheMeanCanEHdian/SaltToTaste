@@ -65,7 +65,8 @@ void main() {
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
-    expect(matcherVersion, 125);
+    // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
+    expect(matcherVersion, 126);
   });
   synthesized();
   group(
@@ -381,13 +382,19 @@ const _recs = [
   ('complete', 11, 11, 1197.9, 1200.2),
   ('complete', 12, 12, 696.5, 699.5),
   ('complete', 10, 10, 2227.7, 2233.7),
-  ('complete', 18, 18, 2581.4, 2588.9),
+  // RE-PIN (v148 lane R5): best-vegetarian-chili|6 "½ cup walnuts, toasted"
+  // on SR 170187's cup (median 100 g), 65.06 → 50.00 g: −15.06 on both
+  // totals; the salt's +7.5 stays (measured; was 2581.4, 2588.9).
+  ('complete', 18, 18, 2566.4, 2573.9),
   // RE-PIN (fix134 batch, v134, Run 095 U34): campanelle|0's drained sun-dried
   // tomatoes weigh their printed 1 cup, 110.00 g, not the jar's 240.97 g —
   // −130.97 g on both totals; the salt's +3.0 stays (was 1042.4, 1045.4).
   // RE-PIN (v140 batch, 2026-12-11, lane K): campanelle-with-arugula-goat-cheese-and-sun-dried-tomato-pesto|5's kept share
   // (measured; was 914.4).
-  ('complete', 9, 9, 911.4, 915.2),
+  // RE-PIN (v148 lane R5): campanelle|3 "¼ cup walnuts, toasted" on SR
+  // 170187's cup, 32.53 → 25.00 g: −7.53 on both totals; the salt's +3.8
+  // stays (measured; was 911.4, 915.2).
+  ('complete', 9, 9, 903.9, 907.7),
   // RE-PIN (v140 batch, 2026-12-11, lane K): campanelle-with-asparagus-basil-and-balsamic-glaze|0's kept share
   // (measured; was 1231.7).
   ('complete', 11, 11, 1228.7, 1232.3),
@@ -1283,10 +1290,14 @@ const _kcal = [
   674.01,
   362.09,
   800.48,
-  599.86,
+  // RE-PIN (v148 lane R5): the chili's walnuts 15.06 g less × 6.7866 kcal/g
+  // ÷ 6 (measured; was 599.86).
+  582.82,
   // RE-PIN (fix134 batch, v134, Run 095 U34): campanelle's sun-dried jar
   // at its 1 cup, 513.27 → 234.30 kcal ÷ 4 (was 895.23).
-  825.49,
+  // RE-PIN (v148 lane R5): its walnuts 7.53 g less × 6.7866 ÷ 4 (measured;
+  // was 825.49).
+  812.71,
   700.65,
   583.66,
   584.77,
@@ -1314,7 +1325,10 @@ const _kcal = [
   294.71,
   737.71,
   573.51,
-  679.25,
+  // RE-PIN (v148 lane R1): shepherds-pie|16 "1¼ cups beef broth" on SR
+  // 171538 (7 kcal a 100 g, was 6): 295.74 g × 0.01 ÷ 4 (measured; was
+  // 679.25).
+  679.99,
   626.27,
   830.85,
   661.98,

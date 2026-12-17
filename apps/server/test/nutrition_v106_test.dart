@@ -314,10 +314,11 @@ void u2() {
       // RE-PIN (M105 batch, v118): restaurant-style-herb-sauce-for-pan-seared-steaks's Sauce Base section |12 "5 teaspoons unflavored gelatin" on 169599 at the corpus packet (0.7190 g/mL), 11.67 → 17.72 g (39.08 → 59.36 kcal): the whole section 1,456.70 → 1,462.80 g — was 728.35 / 212.83, 2,185.05 /
       // 638.5 and 0.014567 g.
       // RE-PIN (v142 batch, 2026-12-11, lane C2): the Sauce Base's |4 "1 tablespoon vegetable oil" is the browning-fat plan's film on the strained 8 ounces of beef, 14.00 → 3.45 g: the whole section 1,462.80 → 1,452.20 g, 445.94 → 350.99 kcal (measured) — was 731.40 / 222.97, 2,194.20 / 668.91 and 0.014628 g.
-      ('(½ recipe', 0.5, 726.10, 175.49),
-      ('(1/2 recipe', 0.5, 726.10, 175.49),
-      ('(0.5 recipe', 0.5, 726.10, 175.49),
-      ('(1.5 recipes', 1.5, 2178.30, 526.48),
+      // RE-PIN (v148 lane R1): the Sauce Base's |8 "4 cups beef broth" on the regular SR 171538 (7 kcal a 100 g, was 172889's 6): the section 350.99 → 360.45 kcal (946.35 g × 0.01 = +9.46; measured) — was 175.49 and 526.48.
+      ('(½ recipe', 0.5, 726.10, 180.23),
+      ('(1/2 recipe', 0.5, 726.10, 180.23),
+      ('(0.5 recipe', 0.5, 726.10, 180.23),
+      ('(1.5 recipes', 1.5, 2178.30, 540.68),
       ('(0.00001 recipe', 0.00001, 0.014522, 0.0),
     ]) {
       final raw = arm == 'WB'

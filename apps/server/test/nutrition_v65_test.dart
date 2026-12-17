@@ -2558,7 +2558,10 @@ void main() {
       // share"): the panko's oil |1 and the flour's garlic powder |4 at their
       // stations' shares (14.00 → 9.08 g, 4.66 → 2.03 g; measured): was
       // 295.00.
-      expect(of(_lighter), ('complete', '286.17', 12)); // 298.97; 232.29
+      // RE-PIN (Matcher v148, 2026-12-17): its low-fat mozzarella |10 on the
+      // part-skim SR 170847 (254 kcal a 100 g; the low-sodium 167735 has 280): was
+      // 286.17.
+      expect(of(_lighter), ('complete', '282.49', 12)); // 298.97; 232.29
       // RE-PIN (M70 batch, v69, pE Q6): 486.48 (was 486.52) — its chopped
       // basil tablespoons on SR's 2.65 g (replay 486.50 → 486.46).
       // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 486.48.

@@ -146,7 +146,8 @@ void main() {
       // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
       // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
       // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
-      expect(matcherVersion, 125);
+      // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
+      expect(matcherVersion, 126);
     },
   );
 
@@ -1222,7 +1223,8 @@ void main() {
       expect(
         db.nutritionFor(recipe.id)!.caloriesPerServing?.toStringAsFixed(2),
         // RE-PIN (M105 batch, v118): braised-beef-short-ribs|12 gelatin at the corpus packet (0.7190 g/mL), 1.17 → 1.77 g — was '648.25'.
-        '648.59',
+        // RE-PIN (v148 lane R1): its "1 cup beef broth" (|7) on the regular SR 171538 (7 kcal a 100 g, was 172889's 6): 236.59 g × 0.01 ÷ 6 = +0.39 — was '648.59'.
+        '648.98',
       );
       db.upsertIngredientMatch(row.copyWith(hold: 'partial_pour_away'));
       recomputeTotals(db, recipe);
@@ -1231,7 +1233,10 @@ void main() {
         db.nutritionFor(recipe.id)!.caloriesPerServing?.toStringAsFixed(2),
         // RE-PIN (M105 batch, v118): braised-beef-short-ribs|12 gelatin at the
         // corpus packet, 1.17 → 1.77 g (+2.03 kcal ÷ 6): was '612.07'.
-        '612.41',
+        // RE-PIN (v148 lane R1): its "1 cup beef broth" (|7) on the regular
+        // SR 171538 (7 kcal a 100 g, was 172889's 6): 236.59 g × 0.01 ÷ 6 =
+        // +0.39 — was '612.41'.
+        '612.80',
       );
     });
     test(
@@ -1239,9 +1244,8 @@ void main() {
       'with a real-style "Skim the fat from the liquid." appended (|3 "1 cup '
       'plus 2 teaspoons vegetable oil", a frying oil, then a browning line '
       'beside the browned tenderloin |0) and its fried potato |10 skipped '
-      'through the PUT (the fryer then sizes nothing) — |3 keeps the frying '
-      "oil's kept part, 23.07 g `discarded`, 285.32 kcal / serving (mutant: "
-      'the medium guard dropped → the browning film 13.78 g, 271.38)',
+      'through the PUT — since v148 the skipped potato still sizes the '
+      "fryer, so |3 keeps the frying oil's uptake, 38.09 g `discarded`",
       () async {
         final fdc = FixtureProvider(pending: {...pendingSearches});
         final corpus = loadCorpusRecipe(
@@ -1268,14 +1272,18 @@ void main() {
           'skipped': true,
         });
         final row = _rowIn(db, recipe.id, 3);
+        // RE-PIN (v148): the skipped potato is read as the row it was, so the
+        // fryer still sizes the oil (was the frying oil's kept part, 23.07 g,
+        // 285.66 kcal / serving: the medium guard is no longer reached
+        // through a skip).
         expect(
           (row.grams?.toStringAsFixed(2), row.gramSource),
-          ('23.07', 'discarded'),
+          ('38.09', 'discarded'),
         );
         expect(
           db.nutritionFor(recipe.id)!.caloriesPerServing?.toStringAsFixed(2),
           // RE-PIN (M105 batch, v118): horseradish-crusted-beef-tenderloin|13 gelatin at the corpus packet (0.7190 g/mL), 1.17 → 1.77 g (+2.03 kcal ÷ 6) — was '285.32'.
-          '285.66',
+          '308.19',
         );
       },
     );

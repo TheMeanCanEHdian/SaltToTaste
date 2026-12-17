@@ -279,7 +279,8 @@ void u2() {
     // RE-PIN (M105 batch, v118): restaurant-style-herb-sauce-for-pan-seared-steaks's Sauce Base section |12 "5 teaspoons unflavored gelatin" on 169599 at the corpus packet (0.7190 g/mL), 11.67 → 17.72 g (39.08 → 59.36 kcal): the whole section 1,456.70 → 1,462.80 g — was 728.35 g / 212.83.
     // RE-PIN (v142 batch, 2026-12-11, lane C2): the Sauce Base's |4 "1 tablespoon vegetable oil" is the browning-fat plan's film on the strained 8 ounces of beef, 14.00 → 3.45 g: the whole section 1,462.80 → 1,452.20 g, 445.94 → 350.99 kcal (measured) — was 731.40 g / 222.97.
     expect(row.grams, closeTo(726.10, 0.005));
-    expect((await _child(db, _fx, stored.id, 3))['kcal'], 175.49);
+    // RE-PIN (v148 lane R1): the Sauce Base's |8 "4 cups beef broth" on the regular SR 171538 (7 kcal a 100 g, was 172889's 6): the section 350.99 → 360.45 kcal (946.35 g × 0.01 = +9.46; measured) — was 175.49.
+    expect((await _child(db, _fx, stored.id, 3))['kcal'], 180.23);
   });
 }
 

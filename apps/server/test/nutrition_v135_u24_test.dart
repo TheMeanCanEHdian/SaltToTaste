@@ -412,7 +412,11 @@ void main() {
       // RE-PIN (lane G, v147): was ('partial', '18/19', 670.63) — the four
       // parsnips now weigh 400 g on either record (grams.dart's 'parsnip'
       // piece row): + 400 × 75 kcal (170417) / 4 servings = 75.00.
-      expect(label(db, s), ('complete', '19/19', 745.63));
+      // RE-PIN (v148 lane R1): hearty-beef-and-vegetable-stew|11 "2 cups
+      // beef broth" on the regular SR 171538 (7 kcal and 372 mg sodium a
+      // 100 g, was 172889's 6 and 225): 473.18 g × 0.01 ÷ 4 = +1.18 (was
+      // 745.63).
+      expect(label(db, s), ('complete', '19/19', 746.81));
       await recomputeAll(db, [_roast, _stew]);
       expect(at(db, s, 15), ('auto', 170417, '400.00', 'piece', null));
     });

@@ -103,7 +103,10 @@ const _computedRows = [
     _french,
     17,
     4.5099618,
-    1643.98,
+    // RE-PIN (Matcher v148, 2026-12-17): the bundle takes the whole
+    // sprigs of its "sprigs plus minced" line, the minced part still counts: was
+    // 1643.98.
+    1642.86,
     'from steps 3, 4: ½ teaspoon + ¼ teaspoon (no amount on the line) · ½ teaspoon $stepSaltSkinFlag',
   ),
   (

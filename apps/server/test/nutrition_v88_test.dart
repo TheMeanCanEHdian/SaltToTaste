@@ -367,7 +367,10 @@ const Map<String, (String, String, String)> _totals = {
   // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
   // the panko's oil |1 and the flour's garlic powder |4 at their stations'
   // shares (14.00 → 9.08 g, 4.66 → 2.03 g; measured): was 295.00, 1778.40.
-  _lighter: ('complete', '286.17', '1770.80'), // replay 288.50; v87 298.43
+  // RE-PIN (Matcher v148, 2026-12-17): its low-fat mozzarella |10 on the
+  // part-skim SR 170847 (254 kcal a 100 g; the low-sodium 167735 has 280): was
+  // 286.17.
+  _lighter: ('complete', '282.49', '1770.80'), // replay 288.50; v87 298.43
   // RE-PIN (M86 batch, v90, 958: 2646170 chicken): was 641.32.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (this test's
   // compute): was 650.68.
@@ -434,7 +437,8 @@ void main() {
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
-    expect(matcherVersion, 125);
+    // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
+    expect(matcherVersion, 126);
   });
 
   test("pin (7) — the figures: FNDDS 2706442's two inputs by sequenceNumber "

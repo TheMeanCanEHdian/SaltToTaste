@@ -696,7 +696,10 @@ void main() {
       // shrimp) is a foods.json entry: (129, 47) → (130, 47), 177 keys.
       // RE-PIN (Matcher v147, 2026-12-16): the fixtures now record the detail
       // of 2685572 (Cabbage, bok choy, raw), a table key: (131, 47), 178 keys.
-      expect((entries, hits), (131, 47));
+      // RE-PIN (Matcher v148, 2026-12-17): the fixtures now record the detail
+      // of 170847 (mozzarella, part skim), a table key and a hit only until
+      // then: (131, 47) → (132, 46).
+      expect((entries, hits), (132, 46));
     });
 
     test('THE NARROWED BRAISE PIN: each of the 9 braisedKept / dryHeatKept '

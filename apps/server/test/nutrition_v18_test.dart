@@ -314,13 +314,12 @@ void main() {
 
   // Density lines the guard must NOT move (their snapshot-13 grams).
   const kept = <(String, String, int, double)>[
-    // 'nuts' is still the tail of a nut's name.
-    (
-      '0040-arugula-salad-with-figs-prosciutto-walnuts-and-parmesan.yaml',
-      '½ cup walnuts, toasted and chopped',
-      2346394,
-      65.06,
-    ),
+    // RE-PIN (v148 lane R5): 0040's "½ cup walnuts, toasted and chopped"
+    // (65.06 g by 'nuts' 0.55 here) left this list: on 2346394, which has
+    // no cup, it reads its volume sibling SR 170187's 'cup, chopped' —
+    // 58.50 g `portion`, pinned through the compute in
+    // nutrition_v148_r_test.dart (R5); this helper's empty cache holds no
+    // sibling.
     // "unsalted" is "without salt": 'butter' still sizes it.
     (
       '0015-carrot-ginger-soup.yaml',

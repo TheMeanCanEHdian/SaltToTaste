@@ -759,8 +759,9 @@ void writes() {
     }
   });
 
-  test("F9 (Run 064's critic): the chicken |1 skipped — the flour |3 goes "
-      'back to the held coat, as a full compute writes it (0418)', () async {
+  test("F9 (Run 064's critic): the chicken |1 skipped — since v148 the "
+      'flour |3 keeps its coat share (the skipped chicken still sizes the '
+      'coat), as a full compute writes it (0418)', () async {
     final fdc = _fdc();
     final db = _db();
     final r = await _compute(db, fdc, loadCorpusRecipe(_piccata));
@@ -779,9 +780,11 @@ void writes() {
     final held = _row(db, r.id, 3);
     expect(
       (held.status, held.grams, held.gramSource, held.hold),
-      ('auto', null, null, 'coating'),
+      // RE-PIN (v148): the coat keeps its budget on the skipped chicken
+      // (was held `coating`, no grams; the label 877.91).
+      ('auto', 29.56, 'discarded', null),
     );
-    expect(put.$3, '877.91');
+    expect(put.$3, '983.74');
     expect(await matchAndCompute(db, fdc, r), isNull);
     expect(state(db, r.id), put);
   });
@@ -822,10 +825,9 @@ void writes() {
     }
   });
 
-  test('verify1 D3: the haddock |12 skipped through the real PUT — the batter '
-      'goes back to its whole lines AND the oil |11 is planned on them, '
-      '26.09 g, 815.36 per serving, as a second recompute and a full '
-      'compute write it (1081)', () async {
+  test('verify1 D3: the haddock |12 skipped through the real PUT — since '
+      'v148 the batter and the oil |11 keep the figures the haddock sized, '
+      'as a second recompute and a full compute write them (1081)', () async {
     final fdc = _fdc();
     final db = _db();
     final r = await _compute(db, fdc, loadCorpusRecipe(_fish));
@@ -846,23 +848,29 @@ void writes() {
       // RE-PIN (M90 batch, v89, cornstarch): the batter's ½ cup cornstarch
       // whole at 4 oz a cup, and the oil's uptake on the lighter batter: was
       // 63.88, 26.98.
+      // RE-PIN (v148): the skipped haddock still sizes the batter and the
+      // oil — the figures before the skip (were the batter whole, 70.87,
+      // 56.70, 2.27, 180.00 g, and the oil on it, 26.37 g).
       [
-        (6, '70.87', 'density'),
-        (7, '56.70', 'density'),
-        (9, '2.27', 'density'),
-        (10, '180.00', 'portion'),
-        (11, '26.37', 'discarded'),
+        (6, '54.47', 'discarded'),
+        (7, '43.57', 'discarded'),
+        (9, '1.74', 'discarded'),
+        (10, '138.33', 'discarded'),
+        (11, '87.20', 'discarded'),
       ],
     );
     expect(
       gramBasisFor(db, nutritionLines(r)[11], _row(db, r.id, 11), recipe: r),
-      contains("frying oil absorbed: 8.43 % of the raw batter's weight"),
+      // RE-PIN (v148): on the skipped haddock (was 8.43 % of the batter).
+      contains("frying oil absorbed: 15.38 % of the raw haddock's weight"),
     );
     // RE-PIN (M82 batch, v84, C5a): the flour and its uptake, as above —
     // was 815.36, 3261.43.
     // RE-PIN (M90 batch, v89, cornstarch): the starch and its uptake, as
     // above — was 827.01, 3308.03.
-    expect((put.$1, put.$2, put.$3), ('complete', '818.80', '3275.18'));
+    // RE-PIN (v148): the haddock's energy alone leaves the label (was
+    // 818.80, 3275.18).
+    expect((put.$1, put.$2, put.$3), ('complete', '924.02', '3696.09'));
     expect(nutritionIsFresh(db, r, db.nutritionFor(r.id)), isTrue);
     expect(recomputeTotals(db, r), isTrue);
     expect(state(db, r.id), put, reason: 'a second recompute');

@@ -374,7 +374,8 @@ void main() {
       // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
       // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
       // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
-      expect(matcherVersion, 125);
+      // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
+      expect(matcherVersion, 126);
     },
   );
 
@@ -1107,9 +1108,9 @@ void main() {
     //   synthesized: a real line carried in; no step names it — its row is
     //   the engine's 28.36 g `density`): P stays the ten real rows, 736.23 g
     //   → |21 11.19 g (the butter in P: 764.59 g → 11.62).
-    test("P's edges (closer2): every piece skipped through the PUT → |20 the "
-        "engine's 112.00 g `portion` (mutant: the no-uptake return off → 0.00 "
-        "`discarded`); a fat line at the group's start is no piece → |21 "
+    test("P's edges (closer2): every piece skipped through the PUT → |20 "
+        'keeps the film, 11.24 g `discarded` (since v148 a skipped piece is '
+        "read as the row it was); a fat line at the group's start is no piece → |21 "
         '11.19 g (mutant: the fat-head exclusion off → 11.62)', () async {
       final real = loadCorpusRecipe(_gravy);
       var recipe = await _compute(
@@ -1132,7 +1133,8 @@ void main() {
           'skipped': true,
         });
       }
-      const engine = (2710186, 'auto', null, 'portion', '112.00', '1008.00');
+      // RE-PIN (v148): was the engine's 112.00 g `portion` (1008.00).
+      const engine = (2710186, 'auto', null, 'discarded', '11.24', '101.16');
       expect(formOf(rowIn(recipe.id, 20)), engine);
       List<Object?> rowsOf() => [
         for (final m in db.ingredientMatchesFor(recipe.id))
@@ -4634,14 +4636,16 @@ void main() {
         'move the oil — |17 meatloaf mix typed 226.80 g (STATED: half its '
         'pound), then a Confirm of |20 through the PUT: 0.015195 × 509.44 = '
         '7.74 g stored == derived == GET, a recompute writes nothing; a skip '
-        'of |17 leaves 0.015195 × 282.64 = 4.29 g and a full compute after '
-        'writes nothing (mutant: the reader off → 10.13)', () async {
+        'of |17 leaves the oil at 11.24 g (since v148 the skipped piece is '
+        'read as the row it was) and a full compute after writes nothing '
+        '(mutant: the reader off → 10.13)', () async {
       for (final (tag, decision, grams) in const [
         // RE-PIN (v141 batch, 2026-12-11, lane M, M6): the pieces gain |15
         // "Table salt" (3.76 g): 0.015195 × 513.20 and × 286.40 (was
         // '7.74' and '4.29').
         ('typed', 'typed', '7.80'),
-        ('skip', 'skipped', '4.35'),
+        // RE-PIN (v148): the skipped piece still sizes the oil (was 4.35).
+        ('skip', 'skipped', '11.24'),
       ]) {
         final corpus = loadCorpusRecipe(_gravy);
         final recipe = await _compute(

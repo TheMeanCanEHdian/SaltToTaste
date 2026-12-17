@@ -1372,8 +1372,22 @@ void main() {
     // raw), each a hit in its own recorded search: compared 567 -> 569,
     // differ 432 -> 434 (each detail differs from its hit in some digit;
     // measured).
-    expect(compared, 569);
-    expect(differ, 434);
+    // RE-PIN (lane R, v148): its pins recorded from the v148 library's
+    // cache the searches 'skim milk' and 'part-skim mozzarella cheese' and
+    // the details of 171538 (beef broth), 2705386 (2 % milk), 2705388 (skim
+    // milk), 170187 (walnuts, English), 2705723 (mozzarella) and 2706185
+    // (pepperoni), each a hit in a recorded search: compared 569 -> 575,
+    // differ 434 -> 436 (170187's and 2706185's details differ from their
+    // hits in some digit — carbohydrate 13.71 / 13.7, protein 19.2 / 19.25;
+    // measured).
+    // RE-PIN (Matcher v148, 2026-12-17): the details of 175156 (skipjack
+    // tuna), 2707537 (peanut butter) and 170847 (mozzarella, part skim),
+    // each a hit in a recorded search: compared 575 -> 578, differ 436 ->
+    // 438 (2707537's and 170847's details differ from their hits in some
+    // digit, protein 22.2 / 22.21 and 24.26 / 24.3; 175156's is equal;
+    // measured).
+    expect(compared, 578);
+    expect(differ, 438);
   });
 
   group('lazy food details on real corpus recipes', skip: skipIfNoCorpus, () {

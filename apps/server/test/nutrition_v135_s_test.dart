@@ -16,6 +16,11 @@
 // simple-farro's "1½ cups whole farro" counts since v147 (282 g, complete),
 // so its recorded 'whole farro' answer is answered as FDC's no hits — a
 // stated negative path — to keep U15's partial recipe (1 of 2, 0 kcal).
+// RE-PIN (v148 lane R5): pumpkin-bread|19 "1 cup walnuts, toasted and
+// chopped fine" on SR 170187's 'cup, chopped', 130.12 → 117.00 g: × 6.7866
+// kcal/g ÷ 2 loaves = −44.53, its figure 2,855.12 → 2,810.59 everywhere
+// (÷ 3 loaves: 1,903.41 → 1,873.72; measured), and after the flour edit
+// 2,871.33 → 2,826.80 (÷ 3: 1,914.22 → 1,884.53; measured).
 import 'dart:convert';
 import 'dart:io';
 
@@ -317,7 +322,7 @@ void main() {
           limit: 10,
         );
         expect(text.items.single.caloriesPerServing, isNull);
-        // No hit and total 0: pumpkin-bread's 2,855.12 is no hit either.
+        // No hit and total 0: pumpkin-bread's 2,810.59 is no hit either.
         expect(_search(db, 'calories:<400'), ('', 0));
         final body = await _get(db, config, farro.slug);
         expect(
@@ -328,19 +333,19 @@ void main() {
     );
 
     test(
-      'neighbour: complete pumpkin-bread keeps its 2,855.12 on the '
+      'neighbour: complete pumpkin-bread keeps its 2,810.59 on the '
       'listing, a text search and calories:<3000 (sorted, total = rows)',
       () async {
         final (db, _) = _open();
         final [farro, pumpkin] = await _computed(db, [_farro, _pumpkin]);
         expect(db.nutritionFor(pumpkin.id)!.status, 'complete');
-        expect(_card(db, pumpkin.id).caloriesPerServing, 2855.12);
+        expect(_card(db, pumpkin.id).caloriesPerServing, 2810.59);
         final text = db.searchCards(
           compileSearch(parseSearchQuery('pumpkin').root!),
           page: 1,
           limit: 10,
         );
-        expect(text.items.single.caloriesPerServing, 2855.12);
+        expect(text.items.single.caloriesPerServing, 2810.59);
         expect(_search(db, 'calories:<3000'), (pumpkin.id, 1));
         expect(_card(db, farro.id).title, farro.title);
       },
@@ -356,7 +361,7 @@ void main() {
           'figure back', () async {
         final (db, config) = _open();
         final [r] = await _computed(db, [_pumpkin]);
-        expect(_column(db, r.id), 2855.12);
+        expect(_column(db, r.id), 2810.59);
         await _edit(db, config, r.slug, {
           'ingredients': _edited(
             r.ingredients,
@@ -368,15 +373,15 @@ void main() {
         final body = await _get(db, config, r.slug);
         expect(
           (body['status'], body['stale_reason'], body['calories_per_serving']),
-          ('stale', 'inputs', 2855.12),
+          ('stale', 'inputs', 2810.59),
         );
         expect(_column(db, r.id), isNull);
         expect(_card(db, r.id).caloriesPerServing, isNull);
         expect(_search(db, 'calories:<3000'), ('', 0));
         await _sweep(db);
         expect(_fresh(db, r.id), isTrue);
-        expect(_column(db, r.id), 2871.33);
-        expect(_card(db, r.id).caloriesPerServing, 2871.33);
+        expect(_column(db, r.id), 2826.8);
+        expect(_card(db, r.id).caloriesPerServing, 2826.8);
         expect(_search(db, 'calories:<3000'), (r.id, 1));
       });
 
@@ -390,25 +395,25 @@ void main() {
           await _edit(db, config, r.slug, {
             'notes': 'Bake on the middle rack.',
           });
-          expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
+          expect((_fresh(db, r.id), _column(db, r.id)), (true, 2810.59));
           final hash = db.contentHashOf(r.id);
           await _edit(db, config, r.slug, {
             'notes': 'Bake on the middle rack.',
           });
           expect(db.contentHashOf(r.id), hash);
-          expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
+          expect((_fresh(db, r.id), _column(db, r.id)), (true, 2810.59));
           await _edit(db, config, r.slug, {'title': 'Spiced Pumpkin Bread'});
           expect((_fresh(db, r.id), _column(db, r.id)), (false, null));
           // The ABA trap: a revert makes the label fresh again, and the stale
           // sweep never visits a fresh label — the save itself restores it.
           await _edit(db, config, r.slug, {'title': r.title});
-          expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
-          expect(_card(db, r.id).caloriesPerServing, 2855.12);
+          expect((_fresh(db, r.id), _column(db, r.id)), (true, 2810.59));
+          expect(_card(db, r.id).caloriesPerServing, 2810.59);
         },
       );
 
       test('P3: a serving-basis PUT on the still-stale label keeps the card '
-          'empty (its GET divides the stored totals: 1,903.41); the next '
+          'empty (its GET divides the stored totals: 1,873.72); the next '
           'compute writes the figure back at the PUT 3', () async {
         final (db, config) = _open();
         final [r] = await _computed(db, [_pumpkin]);
@@ -423,13 +428,13 @@ void main() {
         final body = await _put(db, config, r.slug, 3);
         expect(
           (body['status'], body['serving_basis'], body['calories_per_serving']),
-          ('stale', 3, 1903.41),
+          ('stale', 3, 1873.72),
         );
         expect(_column(db, r.id), isNull);
         expect(_card(db, r.id).caloriesPerServing, isNull);
         await _sweep(db);
         expect(_stored(db, r.id), (3, true));
-        expect((_fresh(db, r.id), _column(db, r.id)), (true, 1914.22));
+        expect((_fresh(db, r.id), _column(db, r.id)), (true, 1884.53));
       });
 
       test(
@@ -551,9 +556,9 @@ void main() {
           ),
           isNull,
         );
-        expect(_column(db, id), 2855.12);
+        expect(_column(db, id), 2810.59);
         expect(scanLibrary(db: db, config: config).updatedFromDisk, isEmpty);
-        expect((_fresh(db, id), _column(db, id)), (true, 2855.12));
+        expect((_fresh(db, id), _column(db, id)), (true, 2810.59));
         final file = File(exportPathFor(config, manualSourceSlug, id));
         final text = file.readAsStringSync();
         expect(text, contains('raw: $_flour\n'));
@@ -747,7 +752,7 @@ void main() {
       test("a person's Confirm after an edit: pumpkin-bread's title edited "
           '(card none), then a Confirm of its first matched line — a plain '
           'recompute stamping the totals stale — keeps the card empty (it '
-          'wrote 2,855.12 back before S2); a sweep restores it', () async {
+          'wrote 2,810.59 back before S2); a sweep restores it', () async {
         final (db, config) = _open();
         final [r] = await _computed(db, [_pumpkin]);
         await _edit(db, config, r.slug, {'title': 'Spiced Pumpkin Bread'});
@@ -770,20 +775,20 @@ void main() {
         final body = await _get(db, config, r.slug);
         expect(
           (body['status'], body['calories_per_serving']),
-          ('stale', 2855.12),
+          ('stale', 2810.59),
         );
         expect((_fresh(db, r.id), _column(db, r.id)), (false, null));
         expect(_card(db, r.id).caloriesPerServing, isNull);
         expect(_property(db), isEmpty);
         await _sweep(db);
-        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
+        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2810.59));
         expect(_property(db), isEmpty);
       });
 
       test("a person's Confirm on a moved layout: pumpkin-bread's flour line "
           'edited and reverted (the hash as before, the layout moved: GET '
           'stale), then a Confirm of its first matched line keeps the card '
-          'empty; a sweep restores 2,855.12', () async {
+          'empty; a sweep restores 2,810.59', () async {
         final (db, config) = _open();
         final [r] = await _computed(db, [_pumpkin]);
         final seq = db.layoutSeqOf(r.id);
@@ -831,7 +836,7 @@ void main() {
         expect((_fresh(db, r.id), _column(db, r.id)), (false, null));
         expect(_property(db), isEmpty);
         await _sweep(db);
-        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
+        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2810.59));
         expect(_property(db), isEmpty);
       });
 
@@ -985,17 +990,17 @@ void main() {
       test("the boot's reset: pumpkin-bread marked computing (a writer the "
           'process died on — the one synthesized state), then '
           '`resetInterruptedComputes` — its label reads stale and its card '
-          'shows none; a sweep restores 2,855.12', () async {
+          'shows none; a sweep restores 2,810.59', () async {
         final (db, _) = _open();
         final [r] = await _computed(db, [_pumpkin]);
-        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
+        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2810.59));
         expect(db.markComputing(r.id), isTrue);
         expect(db.resetInterruptedComputes(), 1);
         expect((_fresh(db, r.id), _column(db, r.id)), (false, null));
         expect(_card(db, r.id).caloriesPerServing, isNull);
         expect(_property(db), isEmpty);
         await _sweep(db);
-        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2855.12));
+        expect((_fresh(db, r.id), _column(db, r.id)), (true, 2810.59));
         expect(_property(db), isEmpty);
       });
     },

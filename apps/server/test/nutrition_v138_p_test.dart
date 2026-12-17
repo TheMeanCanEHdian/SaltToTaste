@@ -240,9 +240,10 @@ void main() {
 
     test(
       "P2: 0114's egg |4 picked FIRST, then the cutlets |0 skipped, then "
-      'un-skipped — and the cutlets skipped first — the egg held with the '
-      "coat while it has no food, back at the dip's share after, every path "
-      'equal (the order that broke the narrower variant: GET != stored)',
+      'un-skipped — and the cutlets skipped first — the egg at the '
+      "dip's share throughout (since v148 the skipped cutlets size the coat "
+      'as the row they were), every path equal (the order that broke the '
+      'narrower variant: GET != stored)',
       () async {
         for (final skipFirst in [false, true]) {
           final db = _db();
@@ -261,7 +262,10 @@ void main() {
               _row(db, id, 4),
               (await _settled(db, refuse, id)).split('\n').last,
             ),
-            ('4 overridden|171287|null|null|coating', '31.50 partial'),
+            // RE-PIN (v148): the skipped cutlets read as the row they were,
+            // so the coat keeps its budget; only their energy leaves the
+            // label (was the egg held `coating`, 31.50 partial).
+            ('4 overridden|171287|36.77|discarded|null', '164.20 complete'),
             reason: 'skipFirst: $skipFirst',
           );
           m52PlanRuns = 0;
@@ -284,10 +288,10 @@ void main() {
       },
     );
 
-    test("P2 (d): 0316's oil |1 picked, then the potatoes |0 skipped — no "
-        'fried food, the picked oil is 0 g poured away on every path (the '
-        'PUT and a recompute kept 111.60 g under (a)-(c) alone) — then '
-        'un-skipped: back at its share', () async {
+    test("P2 (d): 0316's oil |1 picked, then the potatoes |0 skipped — "
+        'since v148 the skipped potatoes are still the fried food, so the '
+        'picked oil keeps its share, 111.60 g, on every path — then '
+        'un-skipped: the same', () async {
       final db = _db();
       final refuse = _Refuse();
       final id = await _computed(db, '0316-classic-french-fries.yaml');
@@ -296,7 +300,8 @@ void main() {
       await _put(db, refuse, id, 0, {'skipped': true});
       expect(
         (_row(db, id, 1), (await _settled(db, refuse, id)).split('\n').last),
-        ('1 overridden|172336|0.00|discarded|null', 'null complete'),
+        // RE-PIN (v148): was 0.00 g poured away, null.
+        ('1 overridden|172336|111.60|discarded|null', '254.06 complete'),
       );
       await _put(db, refuse, id, 0, {'skipped': false});
       expect(

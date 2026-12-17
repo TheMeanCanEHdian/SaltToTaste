@@ -121,7 +121,8 @@ void main() {
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
-    expect(matcherVersion, 125);
+    // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
+    expect(matcherVersion, 126);
   });
 
   test("U37: 'country-style bread' reads the 'crusty bread' rank-as pair; "
@@ -316,8 +317,11 @@ void wholeRecipes() {
     ));
     // The labels the sweep moves (hungarian 666.92 → 660.25, campanelle
     // 895.23 → 825.49); the fixtures' compute gives the sweep's figures.
-    expect(kcal(_hungarian), '660.25');
-    expect(kcal(_campanelle), '825.49');
+    // RE-PIN (v148 lanes R1, R5): hungarian|10 "1 cup beef broth" on the regular SR 171538 (7 kcal and 372 mg sodium a 100 g, was 172889's 6 and 225):
+    // 236.59 g × 0.01 ÷ 6 = +0.39 (was '660.25'); campanelle|3's walnuts on
+    // SR 170187's cup, 32.53 → 25.00 g × 6.7866 ÷ 4 = −12.78 (was '825.49').
+    expect(kcal(_hungarian), '660.64');
+    expect(kcal(_campanelle), '812.71');
   });
 
   test('U34 neighbours: the drained jars that print no volume stay at their '

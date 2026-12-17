@@ -4112,13 +4112,17 @@ const List<_Row> _unmoved = [
     null,
     10,
     '2 cups beef broth',
-    172889,
-    'Soup, beef broth, less/reduced sodium, ready to serve',
-    '0.784444',
+    // RE-PIN (v148 lane R1): plain "beef broth" is the regular SR 171538
+    // (7 kcal a 100 g), the cached answer (confidence 1), not the
+    // reduced-sodium 172889 — the same grams by density (was 172889,
+    // 0.784444, '28.39').
+    171538,
+    'Soup, beef broth or bouillon canned, ready-to-serve',
+    '1.000000',
     '473.18',
     'auto',
     null,
-    '28.39',
+    '33.12',
     '2 cup ≈ 473 mL',
   ),
   (
@@ -4444,6 +4448,8 @@ const List<_Row> _unmoved = [
     '1272.33',
     'from 6 ounce',
   ),
+  // RE-PIN (Matcher v148, 2026-12-17): the pouch holds the cut line too:
+  // removed and discarded, 0 g (was 220.00 g, '83.60', '2 × 110 g each').
   (
     '0457-beef-burgundy.yaml',
     null,
@@ -4452,12 +4458,14 @@ const List<_Row> _unmoved = [
     790646,
     'Onions, yellow, raw',
     '0.936667',
-    '220.00',
+    '0.00',
     'auto',
     null,
-    '83.60',
-    '2 × 110 g each',
+    '0.00',
+    'removed and discarded (step 6) — counted as 0 g',
   ),
+  // RE-PIN (Matcher v148, 2026-12-17): the pouch holds the cut line too:
+  // removed and discarded, 0 g (was 122.00 g, '54.87', '2 × 61 g each').
   (
     '0457-beef-burgundy.yaml',
     null,
@@ -4466,14 +4474,14 @@ const List<_Row> _unmoved = [
     2258586,
     'Carrots, mature, raw',
     '0.936667',
-    '122.00',
+    '0.00',
     'auto',
     null,
-    // RE-PIN (M86 batch, v90, 958: 2258586 carrots, 2685580 tomato, 1999629
-    // mushrooms): was 58.55.
-    '54.87',
-    '2 × 61 g each',
+    '0.00',
+    'removed and discarded (step 6) — counted as 0 g',
   ),
+  // RE-PIN (v148 lane R7): the pouch ("Discard the pouch") is a bundle:
+  // removed and discarded, 0 g (was 50.00 g, '71.50', '1 × 50 g each').
   (
     '0457-beef-burgundy.yaml',
     null,
@@ -4482,12 +4490,14 @@ const List<_Row> _unmoved = [
     1104647,
     'Garlic, raw',
     '0.970000',
-    '50.00',
+    '0.00',
     'auto',
     null,
-    '71.50',
-    '1 × 50 g each',
+    '0.00',
+    'removed and discarded (step 6) — counted as 0 g',
   ),
+  // RE-PIN (v148 lane R7): the pouch ("Discard the pouch") is a bundle:
+  // removed and discarded, 0 g (was 10.00 g, '3.60', '10 sprig · USDA portion').
   (
     '0457-beef-burgundy.yaml',
     null,
@@ -4496,12 +4506,14 @@ const List<_Row> _unmoved = [
     2709796,
     'Parsley, raw',
     '0.910000',
-    '10.00',
+    '0.00',
     'auto',
     null,
-    '3.60',
-    '10 sprig · USDA portion',
+    '0.00',
+    'removed and discarded (step 6) — counted as 0 g',
   ),
+  // RE-PIN (v148 lane R7): the pouch ("Discard the pouch") is a bundle:
+  // removed and discarded, 0 g (was '6 sprig — a sprig is not measured, counted as 0 g').
   (
     '0457-beef-burgundy.yaml',
     null,
@@ -4514,8 +4526,10 @@ const List<_Row> _unmoved = [
     'auto',
     null,
     '0.00',
-    '6 sprig — a sprig is not measured, counted as 0 g',
+    'removed and discarded (step 6) — counted as 0 g',
   ),
+  // RE-PIN (Matcher v148, 2026-12-17): the pouch holds the cut line too:
+  // removed and discarded, 0 g (was 0.40 g, '1.25', '2 × 0.2 g each').
   (
     '0457-beef-burgundy.yaml',
     null,
@@ -4524,12 +4538,14 @@ const List<_Row> _unmoved = [
     170917,
     'Spices, bay leaf',
     '0.866667',
-    '0.40',
+    '0.00',
     'auto',
     null,
-    '1.25',
-    '2 × 0.2 g each',
+    '0.00',
+    'removed and discarded (step 6) — counted as 0 g',
   ),
+  // RE-PIN (v148 lane R7): the pouch ("Discard the pouch") is a bundle:
+  // removed and discarded, 0 g (was 1.45 g, '3.65', '1/2 teaspoon ≈ 2 mL').
   (
     '0457-beef-burgundy.yaml',
     null,
@@ -4538,13 +4554,15 @@ const List<_Row> _unmoved = [
     170931,
     'Spices, pepper, black',
     '1.000000',
-    '1.45',
+    '0.00',
     'auto',
     null,
-    '3.65',
-    '1/2 teaspoon ≈ 2 mL',
+    '0.00',
+    'removed and discarded (step 6) — counted as 0 g',
   ),
   // RE-PIN (M73 batch, v73): the porcini flag (pD C4).
+  // RE-PIN (v148 lane R7): the pouch ("Discard the pouch") is a bundle:
+  // removed and discarded, 0 g (was 14.17 g, '41.96', 'from 1/2 ounce · approximate (…)').
   (
     '0457-beef-burgundy.yaml',
     null,
@@ -4553,11 +4571,11 @@ const List<_Row> _unmoved = [
     168436,
     'Mushrooms, shiitake, dried',
     '0.616667',
-    '14.17',
+    '0.00',
     'auto',
     null,
-    '41.96',
-    'from 1/2 ounce · approximate (FDC holds no porcini — counted as dried shiitake)',
+    '0.00',
+    'removed and discarded (step 6) — counted as 0 g · approximate (FDC holds no porcini — counted as dried shiitake)',
   ),
   (
     '0457-beef-burgundy.yaml',

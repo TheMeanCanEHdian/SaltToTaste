@@ -741,19 +741,22 @@ void main() {
       }
     });
 
-    test('a pan row the plan no longer covers (verify2 D2: `_panFatAt` in '
-        '`_unplannedOf`): a person skips the only coated food, no budget '
-        'is left, and the recompute returns each pan line to its whole '
-        'line — parmesan-crusted|6 18.14 g `density`, meunière|3 28.00 g '
-        '`portion` and |4 28.36 g `density` (per serving 40.81 and 217.11: '
-        'the pan lines whole, the coated food gone)', () async {
+    // RE-PIN (v148): a person's skip of the only coated food keeps its
+    // budget (the skipped row is read as the row it was), so the pan lines
+    // keep the fat the food keeps (were each whole: parmesan-crusted|6
+    // 18.14 g `density`, meunière|3 28.00 g `portion` and |4 28.36 g
+    // `density`, per serving 40.81 and 217.11).
+    test('a person skips the only coated food: since v148 the plan still '
+        'covers each pan row (verify2 D2) — parmesan-crusted|6 15.78 g, '
+        'meunière|3 12.70 g and |4 12.87 g, all `discarded`; only the '
+        "food's energy leaves the label", () async {
       for (final (file, food, pans, perServing) in [
-        (_parmesan, 0, [(6, '18.14', 'density')], '40.81'),
+        (_parmesan, 0, [(6, '15.78', 'discarded')], '234.75'),
         (
           _meuniere,
           1,
-          [(3, '28.00', 'portion'), (4, '28.36', 'density')],
-          '217.11',
+          [(3, '12.70', 'discarded'), (4, '12.87', 'discarded')],
+          '179.16',
         ),
       ]) {
         final recipe = await variant(loadCorpusRecipe(file), 'skip');

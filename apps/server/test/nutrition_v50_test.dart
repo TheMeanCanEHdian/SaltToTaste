@@ -802,7 +802,9 @@ _rows = [
     'Sauce Base',
     8,
     '4 cups beef broth',
-    172889,
+    // RE-PIN (v148 lane R1): plain "beef broth" is the regular SR 171538,
+    // not the reduced-sodium 172889; the same grams by density.
+    171538,
     '946.35',
     null,
     '4 cup ≈ 946 mL',

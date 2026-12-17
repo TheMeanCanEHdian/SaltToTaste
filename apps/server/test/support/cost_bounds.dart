@@ -70,6 +70,7 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
       'memo:dissolveItems',
       'memo:plusIndex',
       // v31: the poured-away poach, the first frying verb, the crumb coat.
+      'memo:offTheCan',
       'memo:pourAway',
       'memo:fryVerbAt',
       'memo:crumbsForTheCoat',

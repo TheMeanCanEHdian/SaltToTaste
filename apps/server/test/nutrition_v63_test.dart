@@ -980,7 +980,8 @@ void main() {
           // RE-PIN (M90 batch, v89, sugar): its sugar at the print (the
           // replay 525.79 → 525.51): was 525.79.
           // RE-PIN (M86 batch, v90, 958: 2346394 walnuts): was '525.51'.
-          ('complete', '517.23'), // 533.20; 533.20 → 525.79 (P10)
+          // RE-PIN (v148 lane R5): pear-walnut-upside-down-cake|5 "1 cup walnuts, toasted" on SR 170187's cup (median 100 g), 130.12 → 100.00 g: × 6.7866 kcal/g ÷ 8 = −25.55 (measured) — was '517.23'.
+          ('complete', '491.68'), // 533.20; 533.20 → 525.79 (P10)
           // RE-PIN (M86 batch, v90, 958: 2727569 chicken breasts): was
           // '404.88'.
           ('partial', '418.72'), // 489.26; 489.04 → 403.85 (F9)
@@ -1002,7 +1003,9 @@ void main() {
           // RE-PIN (M106 batch, v119): hearty-beef-and-vegetable-stew|16 226.80 → 145.15 g (× 0.64) — was '677.77'.
           // RE-PIN (lane G, v147): |15 "4 parsnips" 400 g on 2747659 (+400 ×
           // 87.0745 / 100 / 4 = 87.07) — was ('partial', '670.63').
-          ('complete', '757.70'), // 678.81; 678.78 → 678.46 (bay)
+          // RE-PIN (v148 lane R1): |11 "2 cups beef broth" on the regular SR 171538 (7 kcal a 100 g, was 172889's 6):
+          // 473.18 g × 0.01 ÷ 4 = +1.18 — was '757.70'.
+          ('complete', '758.88'), // 678.81; 678.78 → 678.46 (bay)
           ('complete', '715.06'), // 715.27; 715.27 → 715.06 (bay)
           // RE-PIN (M71 batch, v71): 404.60 (was 596.80) — the galangal
           // strained (pE R-E3, −12.80) and the jam's oil at its printed 2

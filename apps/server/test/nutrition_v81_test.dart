@@ -2205,9 +2205,10 @@ void readers() {
   test('F12: the cut-whole arm keeps its gates (closer 1, verify1 D4) — a '
       'line ground or a paste is never removed by name (v14; STATED '
       "synthesized: 0031's Garlic Croutons with its garlic \"minced to a "
-      "paste\"), and a cut line a bundle's tying sentence names is never a "
-      "bundle's (v15; STATED synthesized: 0030's farmhouse soup with its "
-      'thyme sprigs written minced; the real sprigs stay removed)', () {
+      "paste\"), and a cut line a bundle's tying sentence names goes with the "
+      "bundle (since v148; before, never — v15; STATED synthesized: 0030's "
+      'farmhouse soup with its thyme sprigs written minced; the real sprigs '
+      'stay removed)', () {
     DiscardedMedium? medium(Recipe r, int p) {
       final line = nutritionLines(r)[p];
       return discardedMediumOf(r, line, normalizeItem(lineItemOf(line)));
@@ -2246,8 +2247,10 @@ void readers() {
     expect(nutritionLines(soup)[2].raw, '4 sprigs fresh thyme');
     expect(medium(soup, 2), DiscardedMedium.removedAromatic);
     expect(
+      // RE-PIN (Matcher v148, 2026-12-17): beef burgundy's pouch holds
+      // "2 medium onions, chopped coarse": was isNull.
       medium(withLine(soup, 2, '1 tablespoon minced fresh thyme'), 2),
-      isNull,
+      DiscardedMedium.removedAromatic,
     );
   });
 

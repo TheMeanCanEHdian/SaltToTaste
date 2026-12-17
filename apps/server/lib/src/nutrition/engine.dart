@@ -4968,7 +4968,9 @@ const Set<String> _strainedHeads = {
   'bay', 'thyme', 'rosemary', 'sage', 'parsley', 'cilantro', 'dill',
   'tarragon', 'mint', 'basil', 'oregano', //
   'peppercorn', 'cinnamon', 'anise', 'pod', 'clove', 'coriander', 'cumin',
-  'allspice', 'juniper', 'cardamom', 'kombu', 'bonito', 'pi',
+  'allspice', 'juniper', 'cardamom', 'kombu', 'bonito', 'pi', //
+  // v148: bonito flakes by their Japanese name (nikujaga's dashi, 1172|2).
+  'katsuobushi',
 };
 
 /// v117 (M104 S1a): the head a strain reader tests against [_strainedHeads]
@@ -5588,10 +5590,11 @@ final RegExp _wholePart = RegExp(
 /// v147 (lane S3/S4): the text before "plus" of a line naming a second
 /// food ([namesSecondFood]), its trailing comma cut ("1 Parmesan cheese
 /// rind", "12 parsley stems"), else null.
-String? _firstPartOf(String raw) {
-  if (!_namesSecondFood(raw)) {
-    return null;
-  }
+String? _firstPartOf(String raw) =>
+    _namesSecondFood(raw) ? _beforePlus(raw) : null;
+
+/// [raw] up to its "plus", the trailing comma cut.
+String _beforePlus(String raw) {
   final at =
       RegExp(
         '\\bplus\\s+(?=[\\d$vulgarFractionChars])',
@@ -5637,8 +5640,8 @@ String? _firstPartOf(String raw) {
   final whole = !cut && !_passesStrainer.hasMatch(raw);
   // v81 (Run 065/066 F12): a line cut fine WHOLE — no whole part printed
   // ([_wholePart]), no plus part ([plusPartOf]) — and the only line of its
-  // head is removed when a discard clause names its food (below; never a
-  // bundle): the cut-word guard keeps a cut PART eaten ("2 medium onions, 1
+  // head is removed when a discard clause names its food (below): the
+  // cut-word guard keeps a cut PART eaten ("2 medium onions, 1
   // quartered and 1 chopped fine"; "5 garlic cloves, … 3 peeled and smashed
   // and 2 minced"), and a cut line beside another of its head stays (0481's
   // "1 onion, sliced thin" beside the discarded onion rounds) — never a
@@ -5651,20 +5654,27 @@ String? _firstPartOf(String raw) {
       !_wholePart.hasMatch(raw) &&
       plusPartOf(line.raw) == null &&
       _headsOf(recipe).where((h) => h == head).length == 1;
+  // v148: a cut line can be tied in too ("2 medium onions, chopped coarse").
+  final inBundle =
+      !cured &&
+      cut &&
+      _discardClauses(recipe).any((c) => _bundle.hasMatch(c.objects));
   // v147 (lane S4): a first part's stems are a whole piece too.
   final piece =
       _wholePieceHeads.contains(head) || (first != null && head == 'stem');
   if (!cured &&
-      (!(whole || cutWhole) ||
+      (!(whole || cutWhole || inBundle) ||
           !(piece || _strainedHeads.contains(_strainHeadOf(head, line))))) {
     return null;
   }
   // closer 2 (verify2 D3): a line not whole (cut, strained or cured)
-  // reaches the discard clauses alone (a bundle takes a whole line): its
+  // reaches the discard clauses alone (but for [inBundle]): its
   // mentions are read only where a clause names its head — the same
   // answer, never every cut line of a strained head through the by-name
   // scan (v26 long-lines +14 %).
-  if (!whole && !_discardClauses(recipe).any((c) => _names(c.objects, head))) {
+  if (!whole &&
+      !inBundle &&
+      !_discardClauses(recipe).any((c) => _names(c.objects, head))) {
     return null;
   }
   final mine = _ownMentions(recipe, line, head);
@@ -5689,14 +5699,14 @@ String? _firstPartOf(String raw) {
     // Never a citrus line: its juice is eaten ("12 (3-inch) strips lemon
     // zest plus 6 tablespoons juice", avgolemono's spice bundle).
     if (!cured &&
-        whole &&
         !_zestHeads.contains(head) &&
         _before(mine.first, at) &&
+        (whole || inBundle) &&
         _tiesBundle.hasMatch(index.sentence(mine.first))) {
       return (medium: DiscardedMedium.removedAromatic, step: at.$1);
     }
   }
-  if (!cured && !piece) {
+  if (!cured && !(piece && (whole || cutWhole))) {
     return null;
   }
   for (final c in _discardClauses(recipe)) {
@@ -5874,10 +5884,20 @@ final RegExp _remainingN = RegExp(
   r'((?:[a-z]+\s+){0,2}[a-z]+)',
 );
 
+// v148 (lane R7): a cheesecloth "pouch" is a bundle, and the food placed
+// in a "cheesecloth-lined" bowl is the food it ties — beef burgundy's
+// (0457) "Place the onions, … in the cheesecloth-lined bowl", "fasten them
+// … with kitchen twine", "discard the pouch" (never a later "Add
+// cheesecloth bundle, oxtails, … mushrooms"). A cut line it holds leaves
+// with it — by the line's own first mention, so never the minced parsley
+// sprinkled at the end (|18). Reach: 8 lines of 0457 (|1–|8).
 final RegExp _removesBundle = RegExp(
-  r'\b(?:remove|discard)\w*\s+(?:the\s+)?(?:\w+\s+)?bundles?\b',
+  r'\b(?:remove|discard)\w*\s+(?:the\s+)?(?:\w+\s+)?(?:bundles?|pouch)\b',
 );
-final RegExp _tiesBundle = RegExp(r'\bti(?:e|ed|es)\b|\btwine\b');
+final RegExp _bundle = RegExp(r'\b(?:bundles?|pouch)\b');
+final RegExp _tiesBundle = RegExp(
+  r'\bti(?:e|ed|es)\b|\btwine\b|\bcheesecloth-lined\b',
+);
 
 final RegExp _nOfThe = RegExp(r'\b(\d+|one|two|three|four) of the (\w+)');
 // "the remaining peppers and onion" (cuban black beans) names both.
@@ -6075,8 +6095,19 @@ _PartialUse? _partialUseOf(Recipe recipe, IngredientLine line, String head) {
       return use('rest', c.step);
     }
   }
-  return null;
+  // v148 (lane R6): the beer a chicken stands on and is lifted off — "Slide
+  // the chicken over the can", "lift the chicken off the can" (0138 glazed
+  // roast chicken |4) — is its rest discarded, as 0640's "Discard remaining
+  // beer and can". Reach: 1 library line.
+  final offTheCan = head == 'beer'
+      ? _sentencesMatching(recipe, #offTheCan, _offTheCan)
+      : const <({int step, String sentence, Match match})>[];
+  return offTheCan.isEmpty ? null : use('rest', offTheCan.first.step);
 }
+
+final RegExp _offTheCan = RegExp(
+  r'\blift\w*\s+(?:the\s+)?\w+\s+off\s+(?:the\s+)?can\b',
+);
 
 /// The one line a "set aside N <head> half" sentence ([_setsAsidePieces])
 /// takes from, and its share — the head's count line it fits: the largest
@@ -7733,7 +7764,7 @@ String? _m50DiscardedBasis(
         recipe.steps[_discardedByName(recipe, line, head)!.step].number; // U32
     final part =
         _discardedShareOf(recipe, line, head, medium!)?.part ??
-        _firstPartOf(line.raw);
+        (plusPartOf(line.raw) == null ? null : _beforePlus(line.raw));
     return part == null
         ? 'removed and discarded (step $step) — counted as 0 g'
         : 'removed and discarded (step $step): $part — only the rest '
@@ -8699,12 +8730,13 @@ String _ownSalt(String normalized) {
   // Only the first part of a "plus" line is the medium when a step eats
   // the second ([_eatenPlusPart]).
   // v147 (lane S3/S4): a first part discarded by name leaves its second
-  // food's part eaten ([_firstPartOf]).
+  // food's part eaten ([_firstPartOf]); v148: so does a first part tied into
+  // a removed bundle ("4 sprigs fresh parsley, plus 2 tablespoons minced
+  // parsley leaves", [_discardedByName]).
   final plus = medium == null
       ? null
       : _eatenPlusPart(recipe, line, headNounOf(normalized)) ??
-            (medium == DiscardedMedium.removedAromatic &&
-                    _firstPartOf(line.raw) != null
+            (medium == DiscardedMedium.removedAromatic
                 ? plusPartOf(line.raw)
                 : null);
   // A divided dredge's or braise's part used outside the medium, eaten.
@@ -27801,10 +27833,14 @@ Set<int> _panFatLines(Recipe recipe) =>
 @visibleForTesting
 Set<int> panFatLinesOf(Recipe recipe) => _panFatLines(recipe);
 
-/// [_m52Key] of [rows], for the v78 pins (closer 1, verify1 D4).
+/// [_m52Key] of [rows], for the v78 pins (closer 1, verify1 D4); v148: its
+/// [fryer] form too.
 @visibleForTesting
-String m52KeyOf(Recipe recipe, Iterable<IngredientMatchRow> rows) =>
-    _m52Key(recipe, rows);
+String m52KeyOf(
+  Recipe recipe,
+  Iterable<IngredientMatchRow> rows, {
+  bool fryer = false,
+}) => _m52Key(recipe, rows, fryer: fryer);
 
 /// Whether line [i] of [recipe] is one [_panFatLines] names.
 bool _panFatAt(Recipe recipe, int i) => _panFatLines(recipe).contains(i);
@@ -28076,7 +28112,6 @@ Map<int, _M52Row> _browningFatPlan(
         r.description == null ||
         r.hold != null ||
         r.childRecipeId != null ||
-        r.status == 'skipped' ||
         r.status == 'unmatched' ||
         (r.status == 'auto' && belowConfidenceGate(r.confidence)) ||
         !_m52Laid(lines, r) ||
@@ -28862,9 +28897,9 @@ final RegExp _gratedOrShredded = RegExp(r'\b(?:grated|shredded)\b');
 ///   that set it its flour, starch, crumbs, nuts, eggs or buttermilk alone
 ///   (`base`), unflagged (an empty flag: the coat's or dip's wording with
 ///   no record figure).
-/// - THE SKIPPED LINE (since v146, 2026-12-16): a coat, batter or dip
-///   line, a frying oil, a sauté's pan fat or a strained solid a person
-///   skipped is read here as the row it was — every budget and share as
+/// - THE SKIPPED LINE (since v146, 2026-12-16): any row a person skipped
+///   (since v148 the coated, browned, fried or shallow-fried food too) is
+///   read here as the row it was — every budget and share as
 ///   before the skip — its own row as skipped; what is mixed only into a
 ///   skipped flour or crumb line counts 0 there. The owner ruled it for the
 ///   eggs ("Only remove the eggs") and for the flour or crumbs ("Only
@@ -28888,10 +28923,17 @@ Map<int, _M52Row> _m52Plan(
 ) {
   m52PlanRuns++;
   final lines = nutritionLines(recipe);
-  final at = <int, IngredientMatchRow>{
+  final stored = <int, IngredientMatchRow>{
     for (final r in rows)
       if (_m52Laid(lines, r)) r.position: r,
   };
+  // v148 (THE SKIPPED LINE at the root): every reader below — this plan's
+  // and the browning, shallow-fry and kept-solids plans' — reads a skipped
+  // row as the row it was ([_unskipped]); a skip is still asked where a
+  // skipped COAT must be known as one, for the exception ([heldCoats], the
+  // coat loop, [shared], the add-in arm, [coatHeld]).
+  final at = stored.map((i, r) => MapEntry(i, _unskipped(r)!));
+  bool skipped(int i) => stored[i]?.status == 'skipped';
   // The candidates are read from the ROWS (RULE C: never every line's
   // detectors, so a recompute of a reached recipe reads only these lines):
   // an engine row held `coating`, or one it counted `discarded` — a frying
@@ -28921,10 +28963,12 @@ Map<int, _M52Row> _m52Plan(
   // Only a person's row is asked, by the coat arms alone ([_coatingAt]):
   // an engine row the plan does not weigh (`unmatched`) is no decision,
   // and asking it would build the naming inversion of every reached
-  // recipe (RULE C, closer of Run 095 P).
-  final heldCoats = [
+  // recipe (RULE C, closer of Run 095 P). A skip is asked on the row as
+  // stored: it clears the hold ([derivedFor]), so a coat held with no
+  // budget is no medium as the row it was (v148).
+  final heldCoats = {
     ...coats,
-    for (final r in at.values)
+    for (final r in stored.values)
       if (!_m52Weighs(r) &&
           (r.status == 'skipped' ||
               r.status == 'overridden' ||
@@ -28932,15 +28976,15 @@ Map<int, _M52Row> _m52Plan(
           _coatingAt(recipe, r.position) &&
           !_dipsOf(recipe).containsKey(r.position))
         r.position,
-  ]..sort();
+  }.toList()..sort();
   final oils = [
     for (final MapEntry(:key, :value) in media.entries)
       // v85 (M83 B4): a fat joined to the frying oil ([_joinsFryingOil])
       // is a fryer too — its mass share of the uptake.
       if (value == DiscardedMedium.fryingOil) key,
-    // v146: and one a person skipped or typed grams on.
+    // v146: and one a person typed grams on (skipped since too).
     for (final r in at.values)
-      if (!_m52Weighs(r) &&
+      if (r.gramSource == GramSource.override.name &&
           _fryer(_fatPlace(r)) &&
           _mediumAt(recipe, r.position) == DiscardedMedium.fryingOil)
         r.position,
@@ -28980,15 +29024,11 @@ Map<int, _M52Row> _m52Plan(
   // share becomes the typed grams over the line's full grams.
   bool typed(IngredientMatchRow? r) =>
       r != null &&
-      r.status != 'skipped' &&
       r.gramSource == GramSource.override.name &&
       (r.grams ?? 0) > 0 &&
       r.fdcId != null &&
       r.description != null &&
       r.childRecipeId == null;
-  // v146: line [i]'s row, a skipped one as the row it was before the skip.
-  bool skipped(int i) => at[i]?.status == 'skipped';
-  IngredientMatchRow? unskipped(int i) => _unskipped(at[i]);
   double round2(double v) => double.parse(v.toStringAsFixed(2));
   IngredientMatchRow? coated;
   if (heldCoats.isNotEmpty || batter.isNotEmpty || _shallowFries(recipe)) {
@@ -29112,7 +29152,7 @@ Map<int, _M52Row> _m52Plan(
         if (typed(at[c]) || skipped(c)) c,
       ...batter,
     }.toList()..sort()) {
-      final r = unskipped(i);
+      final r = at[i];
       if (!(engine(r) || typed(r)) ||
           (r!.hold != null && r.hold != 'coating')) {
         continue;
@@ -29235,12 +29275,7 @@ Map<int, _M52Row> _m52Plan(
     // line's other counted prints in full ([_dipSaltGrams]).
     final salts = <({int at, double dredge, double eaten})>[];
     for (final i in dips) {
-      // v146 (2026-12-16, the owner's ruling of that day, "Only remove the
-      // eggs"; the dip's other lines by the orchestrator's decision): a dip
-      // line a person skipped sizes the dip as the row it was,
-      // so every other line counts what it counted before the skip; its own
-      // row stands as skipped.
-      final r = unskipped(i);
+      final r = at[i];
       // v144 (B1 a): a typed dip line keeps its place (a typed salt stands
       // as typed, its prints no part of the dip's share).
       if (!(engine(r) || (typed(r) && !_seasoningSaltAt(recipe)[i])) ||
@@ -29314,7 +29349,7 @@ Map<int, _M52Row> _m52Plan(
     // v146: a frying oil's part beaten into the dip ("Beat the eggs with 1
     // tablespoon of the oil", 0114) is a line of the dip, sharing W.
     for (final i in dips.isEmpty ? const <int>[] : at.keys) {
-      final r = unskipped(i);
+      final r = at[i];
       if (plusPartOf(lines[i].raw) == null ||
           !(engine(r) || typed(r)) ||
           !_whiskedIntoDip(
@@ -29656,7 +29691,9 @@ Map<int, _M52Row> _m52Plan(
     final mine = station == null ? null : typedShare(stationOf(station));
     final share = station != null
         ? mine ?? (isFlour(station) ? flourShare! : crumbShare!)
-        : addIn.coats.any((c) => heldCoats.contains(c) && !coats.contains(c))
+        : addIn.coats.any(
+            (c) => heldCoats.contains(c) && (!coats.contains(c) || skipped(c)),
+          )
         ? 0.0
         : null;
     final record = food(r.fdcId!, lines[i]);
@@ -29869,9 +29906,7 @@ Map<int, _M52Row> _m52Plan(
       if (i < start || i >= end || i == f.at) {
         continue;
       }
-      // v146: a skipped batter line as the row it was before the skip, so
-      // the oil counts what it counted.
-      final r = unskipped(i)!;
+      final r = at[i]!;
       // A batter left in the bowl (M58 W) counted whole on every path: its
       // stored row is the plan's `discarded` part after the first compute
       // (closer 2, V2-D1).
@@ -30206,20 +30241,20 @@ bool _m52Counted(IngredientMatchRow r) =>
     !(r.status == 'auto' && belowConfidenceGate(r.confidence));
 
 /// v146 (2026-12-16): [r], a row a person skipped as the row it was before
-/// the skip ([_m52Plan] THE SKIPPED LINE).
+/// the skip ([_m52Plan] THE SKIPPED LINE; since v148 read at the plan's
+/// door). A skip clears the row's hold ([derivedFor]): the plan asks the
+/// stored row for a coat held with no budget ([skipped]).
 IngredientMatchRow? _unskipped(IngredientMatchRow? r) =>
     r?.status == 'skipped' ? r!.copyWith(status: 'auto') : r;
 
 /// v146: the row of a frying oil, a sauté's pan fat or a strained solid as
-/// [_m52Plan] reads it — [_unskipped], and one whose grams a person typed as
-/// its engine's row: the typed grams are that line's own, so the lines it
-/// shares a figure with keep theirs.
-IngredientMatchRow? _fatPlace(IngredientMatchRow? r) {
-  final u = _unskipped(r);
-  return u?.gramSource == GramSource.override.name
-      ? u!.copyWith(gramSource: GramSource.discarded.name)
-      : u;
-}
+/// [_m52Plan] reads it — one whose grams a person typed as its engine's
+/// row: the typed grams are that line's own, so the lines it shares a
+/// figure with keep theirs.
+IngredientMatchRow? _fatPlace(IngredientMatchRow? r) =>
+    r?.gramSource == GramSource.override.name
+    ? r!.copyWith(gramSource: GramSource.discarded.name)
+    : r;
 
 /// Whether [r] is a frying oil the plan splits the uptake over.
 bool _fryer(IngredientMatchRow? r) =>
@@ -30275,10 +30310,14 @@ String _m52Key(
   // a GET key alike in O(1) ([_m52KeysAlike]) where they can.
   _count('m52Keys');
   final lines = nutritionLines(recipe);
-  final at = <int, IngredientMatchRow>{
+  final stored = <int, IngredientMatchRow>{
     for (final r in rows)
       if (_m52Laid(lines, r)) r.position: r,
   };
+  // v148: read as [_m52Plan] reads them, a skipped row as the row it was;
+  // each row's own line ([_m52RowKey]) keys the stored row — its skip and
+  // grams — so a skip still keys apart.
+  final at = stored.map((i, r) => MapEntry(i, _unskipped(r)!));
   IngredientMatchRow? coated;
   for (final r in at.values) {
     if (_m52Counted(r) &&
@@ -30386,7 +30425,7 @@ String _m52Key(
     final r = at[i]!;
     key.write(
       _m52RowKey(
-        r,
+        stored[i]!,
         dip:
             dips.containsKey(i) ||
             _coatOfPart(recipe, i) != null ||

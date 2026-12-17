@@ -15,7 +15,8 @@
 // replay's row on the library (K/lib.db copy, rp43 cache-only, calls 0):
 // table salt 1.22 g/mL = 6.0133 g a teaspoon, kosher 3.00 g a teaspoon.
 // Sodium a serving through the compute is the FIXTURES' (their records are
-// not the library's: pho 4401.0 here, 4400.98 on the library). Corpus-backed:
+// not the library's: pho 4401.0 here, 4400.98 on the library; since v148
+// lane R1, 5444.35 here, 5444.34 on the library). Corpus-backed:
 // every corpus read sits inside a test body; the group skips without
 // SALT_CORPUS_DIR.
 // ignore_for_file: lines_longer_than_80_chars
@@ -295,9 +296,13 @@ const _neighbours = [
 /// Through the compute on the fixtures: file, position, the row's grams,
 /// sodium a serving (the fixtures' records).
 const _computedRows = [
-  ('0010-vietnamese-beef-pho.yaml', 9, 12.0265648, 4401.0),
+  // RE-PIN (v148 lane R1): pho|2 "12 cups beef broth" on the regular SR 171538 (7 kcal and 372 mg sodium a 100 g, was 172889's 6 and 225): 2,839.06 g
+  // × 1.47 mg ÷ 4 = +1,043.35 (measured; was 4401.0).
+  ('0010-vietnamese-beef-pho.yaml', 9, 12.0265648, 5444.35),
   ('0017-mushroom-bisque.yaml', 3, 8.999985820000001, 1109.42),
-  ('0094-shepherds-pie.yaml', 2, 9.019923599999998, 1402.79),
+  // RE-PIN (v148 lane R1): shepherds-pie|16 "1¼ cups beef broth" on SR
+  // 171538: 295.74 g × 1.47 mg ÷ 4 = +108.69 (measured; was 1402.79).
+  ('0094-shepherds-pie.yaml', 2, 9.019923599999998, 1511.48),
   // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): each
   // pasta pot's print at its kept share (measured; were 3.7499839474999996
   // g, 431.35 mg and 3.0066412 g, 630.6 mg).

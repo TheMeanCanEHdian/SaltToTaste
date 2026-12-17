@@ -84,7 +84,10 @@ const _oracle = [
   // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
   // the label's sodium moves with the station's other add-ins, now at the
   // station's share (this test's compute): was 712.8.
-  ('0416-lighter-chicken-parmesan.yaml', 5, 3, '7.87', _coat, 712.52),
+  // RE-PIN (Matcher v148, 2026-12-17): its low-fat mozzarella |10 on the
+  // part-skim SR 170847 (619 mg sodium a 100 g; the low-sodium 167735 has 16):
+  // was 712.52.
+  ('0416-lighter-chicken-parmesan.yaml', 5, 3, '7.87', _coat, 798.0),
   // "Mix the flour, 5 teaspoons salt" (30.07 g) at the flour's f .2402.
   // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
   // as above: was 922.24.
