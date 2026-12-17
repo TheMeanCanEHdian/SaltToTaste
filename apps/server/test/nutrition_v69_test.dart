@@ -4793,13 +4793,15 @@ const List<(String, String?, int, String, int, String)> _sugarDensity = [
     '12.40',
   ),
   // RE-PIN (M90 batch, v89, sugar): was 25.14.
+  // RE-PIN (v149 lane P1): the 3 tablespoons step 9 sprinkles on the crust
+  // count, 5 × 12.40 = 62.01 (was 24.81).
   (
     '0986-strawberry-rhubarb-pie.yaml',
     null,
     1,
     '2 tablespoons sugar, plus 3 tablespoons for sprinkling',
     746784,
-    '24.81',
+    '62.01',
   ),
   // RE-PIN (M90 batch, v89, sugar): was 37.71.
   (

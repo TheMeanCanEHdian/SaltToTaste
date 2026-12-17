@@ -1165,6 +1165,10 @@ const Map<int, int> volumeSiblings = {
   // names neither, so the median, 153 g a cup ([_foodGramsPerMl]). Also its
   // nutrient sibling (engine.dart nutrientSiblings), the napa precedent.
   2747675: 167765,
+  // v149 (lane P2): Nuts, almonds, blanched (SR, 'cup whole kernels' 145 g
+  // its only cup) → SR "Nuts, almonds": 'cup, sliced' 92 g, 'cup, slivered'
+  // 108 g — for a sliced or slivered cup only (engine `_cutOnSibling`).
+  170568: 170567,
 };
 
 /// v68 (batch M70, pE Q6; prep49 design_v2 §2 M70): records whose volume
@@ -3188,8 +3192,8 @@ const Set<String> _plusFiller = {
 
 /// The [PlusPart] of [raw], or null: only a NUMBER right after "plus" is a
 /// second amount ("plus extra for serving" is not), and a part that says
-/// what it is for ("plus 2 Thai chiles, sliced thin, for serving") is an
-/// optional extra, never part of the line. Memoised by text (Run 055 V1:
+/// what it is for is one only when it names the same food (v149: "plus 2
+/// tablespoons for cooking"). Memoised by text (Run 055 V1:
 /// ~1 ms on a 1,000-character line, read several times per line by every
 /// key, reach and rule — a matches GET of 160 such lines spent 1.5 s here).
 PlusPart? plusPartOf(String raw) {
@@ -3236,19 +3240,35 @@ PlusPart? _plusPartOf(String raw) {
   if (next >= 0) {
     rest = rest.substring(0, next);
   }
-  if (RegExp(r'\bfor\b', caseSensitive: false).hasMatch(rest)) {
-    return null;
-  }
+  // v149 (lane P1): a part that says what it is for counts as the same words
+  // on a line of their own would ("1 tablespoon unsalted butter, melted, for
+  // the pan", 0766|0, counts whole): "plus 2 tablespoons for cooking" (0751|5)
+  // is 2 more tablespoons — a part of the SAME food only (below); a second
+  // food named for serving keeps no part. Reach: the 31 library lines
+  // printing "plus <amount> … for <use>".
+  final use = RegExp(r'\bfor\b', caseSensitive: false).firstMatch(rest);
   // The amount and its food end at the first comma ("plus 4 tablespoons,
-  // softened"); "2 additional tablespoons" is 2 tablespoons.
+  // softened") or its "for"; "2 additional tablespoons" is 2 tablespoons.
   final comma = rest.indexOf(',');
-  final span = comma < 0 ? rest.length : comma;
+  final span = [
+    if (comma >= 0) comma,
+    if (use != null) use.start,
+  ].fold(rest.length, (a, b) => a < b ? a : b);
   final part = rest
       .substring(0, span)
       .replaceAll(RegExp(r'\badditional\s+', caseSensitive: false), '')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
-  final second = parseIngredientLine(part);
+  // v149 (lane P1): a ranged part reads its midpoint as a line's range
+  // does: "plus 1 to 2 cups for the sauce" (0083|7) is "1-2 cups".
+  final second = parseIngredientLine(
+    part.replaceFirstMapped(
+      RegExp(
+        '^([\\d$vulgarFractionChars/ ]+?) to (?=[\\d$vulgarFractionChars])',
+      ),
+      (m) => '${m[1]}-',
+    ),
+  );
   if (second.amounts.isEmpty) {
     return null;
   }
@@ -3268,31 +3288,35 @@ PlusPart? _plusPartOf(String raw) {
   ).item;
   final firstWords = foodWords(firstItem);
   final secondWords = foodWords(second.item);
+  // The same food both ways, not one part's words inside the other's:
+  // "chipotle chile in adobo sauce plus 2 teaspoons adobo sauce" names the
+  // sauce apart (the subset test summed it as the chile). A part that
+  // names no food ("¼ cup plus 2 teaspoons olive oil", "plus ½
+  // tablespoon, melted") is the other part's. The first part may qualify
+  // the second's food: "European-style unsalted butter, very cold, plus 3
+  // tablespoons unsalted butter" (0758) is butter both ways.
+  final sameFood =
+      firstWords.isEmpty ||
+      secondWords.isEmpty ||
+      (firstWords.length == secondWords.length &&
+          firstWords.containsAll(secondWords)) ||
+      _qualifiesSame(firstItem, second.item) ||
+      // v147 (lane S2): the can's own sauce is the can's food. v7 split
+      // the sum because the sauce was read on the chile's record; since
+      // S11 (v37) the chile and its sauce sit on the one stand-in 171186,
+      // so the parts add there (0272's butter, 0482, 0582) — and on whatever
+      // record a person picks, the sauce weighed as that food. This can
+      // alone.
+      (firstWords.contains('chipotle') &&
+          secondWords.length == 2 &&
+          secondWords.containsAll(const ['adobo', 'sauce']));
+  if (use != null && !sameFood) {
+    return null;
+  }
   return PlusPart(
     amount: second.amounts.first,
     text: part,
-    // The same food both ways, not one part's words inside the other's:
-    // "chipotle chile in adobo sauce plus 2 teaspoons adobo sauce" names the
-    // sauce apart (the subset test summed it as the chile). A part that
-    // names no food ("¼ cup plus 2 teaspoons olive oil", "plus ½
-    // tablespoon, melted") is the other part's. The first part may qualify
-    // the second's food: "European-style unsalted butter, very cold, plus 3
-    // tablespoons unsalted butter" (0758) is butter both ways.
-    sameFood:
-        firstWords.isEmpty ||
-        secondWords.isEmpty ||
-        (firstWords.length == secondWords.length &&
-            firstWords.containsAll(secondWords)) ||
-        _qualifiesSame(firstItem, second.item) ||
-        // v147 (lane S2): the can's own sauce is the can's food. v7 split
-        // the sum because the sauce was read on the chile's record; since
-        // S11 (v37) the chile and its sauce sit on the one stand-in 171186,
-        // so the parts add there (0272's butter, 0482, 0582) — and on whatever
-        // record a person picks, the sauce weighed as that food. This can
-        // alone.
-        (firstWords.contains('chipotle') &&
-            secondWords.length == 2 &&
-            secondWords.containsAll(const ['adobo', 'sauce'])),
+    sameFood: sameFood,
     form: rest.replaceAll(RegExp(r'\s+'), ' ').trim(),
     // "½ cup (3½ ounces) plus 2 tablespoons sugar" weighs only the first.
     weighsTotal:
@@ -3746,10 +3770,14 @@ GramResolution? _resolveLine({
   if (trim != null) first = _edible(first!, trim.share, trim.flag);
   final plus = raw == null || first == null ? null : plusPartOf(raw);
   // A counted extra of the same food ("plus 1 lemon, cut into wedges") is
-  // for serving, not in the dish; only a measured second amount is added.
+  // for serving, not in the dish; a measured second amount is added, and a
+  // counted one that says what it is for (v149: "plus 12 fillets … for
+  // garnish (optional)", 0439 pissaladière |12, laid on the tarts and baked;
+  // 0011|4's 2 chiles) as a line of its own would count.
   if (plus == null ||
       !plus.sameFood ||
-      plus.amount.measure == Measure.count ||
+      (plus.amount.measure == Measure.count &&
+          !RegExp(r'\bfor\b').hasMatch(plus.form)) ||
       (plus.weighsTotal && first!.source == GramSource.weight)) {
     return first;
   }
@@ -3761,7 +3789,22 @@ GramResolution? _resolveLine({
   // them 57 g under) — after its comma too: "plus 2 cups, shredded" (Run
   // 056 O11/S12: the part's words stopped at the comma, 127.6 g for 184.3).
   final second = _resolveGrams(
-    amounts: [plus.amount],
+    amounts: [
+      // v149: a counted part counts the line's own pieces — "8 anchovy
+      // fillets …, plus 12 fillets" is 12 anchovies more.
+      if (plus.amount.measure == Measure.count)
+        Amount(
+          measure: Measure.count,
+          quantity: plus.amount.quantity,
+          unit: amounts
+              .where((a) => a.measure == Measure.count)
+              .firstOrNull
+              ?.unit,
+          primary: true,
+        )
+      else
+        plus.amount,
+    ],
     food: measured,
     normalizedItem: normalizedItem,
     kosher: kosher,
@@ -4633,10 +4676,12 @@ const _pear = [
   }
   for (final figure in figures) {
     final m = RegExp('\\b(?:${figure.words})\\b').firstMatch(tail);
+    // v149 (lane P3): a leek's other part named too is no use of it —
+    // spring vegetable pasta's dark greens (0339|0) only flavour the broth
+    // its step 2 strains ("Discard the solids"); the leek's part reads its
+    // share as farmhouse soup's (0030|5) does.
     if (m != null) {
-      return m[0]!.contains('part') && _otherPartUsed(tail, m.end)
-          ? null
-          : (share: figure.share, flag: figure.flag);
+      return (share: figure.share, flag: figure.flag);
     }
   }
   // v70 (M72 pA R3): a root bought in its skin is pared whatever the line
@@ -4657,11 +4702,10 @@ const _pear = [
       : (share: peeled.share, flag: '${peeled.flag}; the steps peel it');
 }
 
-/// Whether [tail], after a part clause ending at [end], names a leek's or
-/// scallion's other part as used too — "1½ pounds leeks, white and light
-/// green parts halved …; 3 cups coarsely chopped dark green parts" eats the
-/// whole leek, so no part yield applies (v43 closer 2). Read after a part
-/// clause only, never after a prep word ("peeled").
+/// Whether [tail], after a part clause ending at [end], names a scallion's
+/// other part as used too, so no part share applies (v43 closer 2; no
+/// library line since v149, when a leek's part stopped reading it:
+/// [produceYieldOf]).
 bool _otherPartUsed(String tail, int end) => RegExp(
   r'\b(?:green|white) parts?\b|\bgreens\b',
 ).hasMatch(tail.substring(end));
@@ -4965,11 +5009,13 @@ GramResolution? _resolveGrams({
     // PG1 (O3): a kosher, flake or coarse sea salt weighs its own packing
     // whatever the record — before a record's unit portion, which is table
     // salt's (746775's 'teaspoon' 6.1 g read "1½ teaspoons kosher salt" at
-    // 9.15 g, ×2.03).
+    // 9.15 g, ×2.03). v149: chocolate chips too — the corpus prints "½ cup
+    // (3 ounces)", 170 g a cup, FNDDS 2710333's '1 cup' 225 g. Reach:
+    // 0923|1 and 0820|8's "plus 1 cup".
     if (volumeFood != null &&
         printed == null &&
         !kosher &&
-        entry?.$1 != 'kosher salt') {
+        !const {'kosher salt', 'chocolate chips'}.contains(entry?.$1)) {
       final perUnit = _portionGramsPerUnit(volumeFood, unit);
       if (perUnit != null) {
         return GramResolution(

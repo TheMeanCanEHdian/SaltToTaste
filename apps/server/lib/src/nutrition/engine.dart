@@ -418,6 +418,10 @@ final RegExp _brineStep = RegExp(
 /// A step that rubs, soaks, or drains whey ([discardedMediumOf]).
 final RegExp _rubStep = RegExp(r'\brub', caseSensitive: false);
 final RegExp _soakStep = RegExp(r'\bsoak', caseSensitive: false);
+final RegExp _pressesOut = RegExp(
+  r'\bpressing \w+ to remove\b',
+  caseSensitive: false,
+);
 final RegExp _wheyStep = RegExp(r'\b(whey|curds?)\b', caseSensitive: false);
 
 final RegExp _kept = RegExp(
@@ -4148,9 +4152,19 @@ DiscardedMedium? _discardedMediumBody(
     return _oilBySentence(recipe, line) ??
         (_joinsFryingOil(recipe, line, head!)
             ? DiscardedMedium.fryingOil
-            : _reservedUseOf(recipe, line, head) == null
-            ? null
-            : DiscardedMedium.partialUse);
+            : _reservedUseOf(recipe, line, head) != null
+            ? DiscardedMedium.partialUse
+            // v149 (lane F3): the oil a food cooked in, discarded.
+            : _oilDiscardedAt(recipe, line, head) != null &&
+                  _remainingPartOf(
+                        recipe,
+                        line,
+                        head,
+                        DiscardedMedium.removedAromatic,
+                      ) !=
+                      null
+            ? DiscardedMedium.removedAromatic
+            : null);
   }
   if (head == 'salt' || head == 'sugar') {
     // A cure rinsed off goes with the rinse, whatever the recipe calls it
@@ -4222,6 +4236,10 @@ DiscardedMedium? _discardedMediumBody(
         : null;
   }
   if (raw.contains('for soaking') ||
+      // v149 (lane F6): the milk a food soaks in and is pressed out of — a
+      // step "pressing firmly to remove milk" (0289 best crab cakes |1; the
+      // corpus's one such step naming milk).
+      (head == 'milk' && stepSays(_pressesOut, 'milk')) ||
       (head == 'buttermilk' &&
           ml >= _fourCupsMl &&
           (stepSays(_brineStep, 'buttermilk') ||
@@ -5848,6 +5866,8 @@ String _beforePlus(String raw) {
               _otherVessel.hasMatch(s) &&
               !_potWord.hasMatch(s) =>
         true,
+      DiscardedMedium.removedAromatic when _discardsCookingOil.hasMatch(s) =>
+        true,
       DiscardedMedium.removedAromatic when _tiesBundle.hasMatch(s) => false,
       _ => null,
     };
@@ -5878,6 +5898,33 @@ String _beforePlus(String raw) {
   }
   return null;
 }
+
+/// v149 (lane F3): the sentence of [line]'s own mentions that discards the
+/// oil a food cooked in and uses the line's remaining part — "Discard
+/// cooking oil and mix peppercorns with remaining 3 tablespoons oil" (0219
+/// pepper-crusted beef tenderloin |3; the library's one, replay
+/// 2026-12-17): its kept part is the remaining one ([_remainingPartOf]).
+(int, int)? _oilDiscardedAt(Recipe recipe, IngredientLine line, String head) {
+  // The sentences first, once per recipe: no other line names its mentions.
+  if (_sentencesMatching(
+    recipe,
+    #discardsCookingOil,
+    _discardsCookingOil,
+  ).isEmpty) {
+    return null;
+  }
+  final index = _stepIndexOf(recipe);
+  for (final at in _ownMentions(recipe, line, head)) {
+    if (_discardsCookingOil.hasMatch(index.sentence(at))) {
+      return at;
+    }
+  }
+  return null;
+}
+
+final RegExp _discardsCookingOil = RegExp(
+  r'\bdiscard (?:the )?cooking oil\b[^.]*\bremaining\b',
+);
 
 final RegExp _remainingN = RegExp(
   '\\bremaining\\s+($_amountRun)\\s*(tablespoons?|teaspoons?|cups?)?\\s*'
@@ -6191,10 +6238,14 @@ final RegExp _offTheCan = RegExp(
     final spoonful = RegExp(
       '(?<![\\w$vulgarFractionChars])($_amountRun)\\s+(teaspoons?|'
       r'tablespoons?)\s+(?:of the\s+|more\s+)?reserved\s+'
-      '${RegExp.escape(head)}\\b',
+      '${RegExp.escape(head)}\\b'
+      // v149 (lane F1): or "reserved <amount> <unit> (two words) <head>" —
+      // "with reserved ½ cup fish cooking oil" (0265 poached fish |4).
+      '|\\breserved\\s+($_amountRun)\\s+(teaspoons?|tablespoons?|cups?)\\s+'
+      '(?:\\w+\\s+){0,2}?${RegExp.escape(head)}\\b',
     );
     final mlOf = <String, double>{};
-    final out = <int, List<({String amount, double ml})>>{};
+    final out = <int, List<({String amount, double ml, bool any})>>{};
     // v71 closer 4: the whole step, not each sentence — no part of the
     // pattern matches a period, so no print spans a sentence break and the
     // prints are the per-sentence ones, in order. A step without
@@ -6203,13 +6254,17 @@ final RegExp _offTheCan = RegExp(
       if (!step.contains('reserved')) {
         continue;
       }
-      final at = <({String amount, double ml})>[];
+      final at = <({String amount, double ml, bool any})>[];
       for (final m in spoonful.allMatches(step)) {
-        final amount = '${m[1]!.trim()} ${m[2]}';
+        final amount = '${(m[1] ?? m[3])!.trim()} ${m[2] ?? m[4]}';
         at.add((
           amount: amount,
           ml: mlOf[amount] ??=
               volumeMlOf(parseIngredientLine('$amount x').amounts) ?? 0,
+          // v149 (F1): the second form names a part an earlier step
+          // reserved, read in every step — 0265's is in step 5 (FOR THE
+          // VINAIGRETTE), its oil line in the FISH group.
+          any: m[3] != null,
         ));
       }
       if (at.isNotEmpty) {
@@ -6255,7 +6310,8 @@ final RegExp _offTheCan = RegExp(
     // v101 (Run 074 O1, U13): every printing step, in R-H1's form.
     final steps = <int>[];
     for (var i = 0; i < index.sentences.length; i++) {
-      if (hits[i] case final at? when inScope(i)) {
+      final at = [...?hits[i]?.where((h) => h.any || inScope(i))];
+      if (at.isNotEmpty) {
         first ??= i;
         steps.add(recipe.steps[i].number); // U32
         _count('reservedHitsRead', at.length);
@@ -7760,8 +7816,10 @@ String? _m50DiscardedBasis(
         'out and discarded — what it gives the liquid is not counted)';
   }
   if (medium == DiscardedMedium.removedAromatic) {
-    final step =
-        recipe.steps[_discardedByName(recipe, line, head)!.step].number; // U32
+    final step = recipe
+        .steps[_discardedByName(recipe, line, head)?.step ??
+            _oilDiscardedAt(recipe, line, head)!.$1]
+        .number; // U32
     final part =
         _discardedShareOf(recipe, line, head, medium!)?.part ??
         (plusPartOf(line.raw) == null ? null : _beforePlus(line.raw));
@@ -8364,6 +8422,16 @@ bool _drainedWater(Recipe recipe, IngredientLine line) =>
         when discardedMediumOf(recipe, line, normalized) == null) {
       return mix;
     }
+    // v149 (lane F2): a line of the group that makes a product the steps
+    // use only part of ([_madeNeededOf]).
+    if (_scopeNameOf(recipe, _positionOf(recipe, line) ?? -1)
+        case final group?) {
+      if (_madeNeededOf(recipe) case final made?
+          when made.group == group &&
+              discardedMediumOf(recipe, line, normalized) == null) {
+        return (share: made.share, flag: made.flag);
+      }
+    }
   }
   final amount = _amountText(line);
   if (headNounOf(normalized) != 'salt' ||
@@ -8384,6 +8452,46 @@ bool _drainedWater(Recipe recipe, IngredientLine line) =>
     _ => null,
   };
 }
+
+/// v149 (lane F2): the prep note's made and needed counts of the product a
+/// group makes — "This recipe yields 10 crepes, but only four are needed"
+/// — with the step that reserves the rest, "(Reserve remaining crepes for
+/// another use.)" (0436 galettes complètes, its CREPES group; the corpus's
+/// only such pair, scanned 2026-12-17): the share used (4 of 10) and the
+/// Q20 remainder note. Once per recipe.
+({String group, double share, String flag})? _madeNeededOf(Recipe recipe) =>
+    _stepIndexOf(recipe).memo(#madeNeeded, () {
+      final m = _madeNeeded.firstMatch((recipe.prepNotes ?? '').toLowerCase());
+      final made = int.tryParse(m?[1] ?? '');
+      final needed = _numberWords[m?[3]] ?? double.tryParse(m?[3] ?? '');
+      if (made == null || needed == null || needed >= made) {
+        return null;
+      }
+      for (final (:step, sentence: _, :match) in _sentencesMatching(
+        recipe,
+        #reservesRest,
+        _reservesRest,
+      )) {
+        if (match[1] == m![2]) {
+          return (
+            group: m[2]!,
+            share: needed / made,
+            flag:
+                'the remaining ${_fmtCount(made - needed)} ${m[2]} saved for '
+                'another use (step ${recipe.steps[step].number}) — only the '
+                'rest counted',
+          );
+        }
+      }
+      return null;
+    });
+
+final RegExp _madeNeeded = RegExp(
+  r'\byields (\d+) (\w+), but only (\w+) are needed\b',
+);
+final RegExp _reservesRest = RegExp(
+  r'\breserve remaining (\w+) for another use\b',
+);
 
 final RegExp _water = RegExp(r'\bwater\b');
 final RegExp _word = RegExp(r'\w+');
@@ -13890,7 +13998,10 @@ const double _baconGreaseGramsPerMl = 0.8724;
 final RegExp _baconOut = RegExp(
   'slotted spoon|transfer (the )?(remaining )?(bacon|pancetta)|'
   'paper towel.lined plate|transfer (the )?(bacon|pancetta) to (a )?bowl|'
-  'leaving (the )?(bacon|pancetta) in',
+  'leaving (the )?(bacon|pancetta) in|'
+  // v149 (lane F4): "Strain bacon mixture through fine-mesh strainer"
+  // (0362 carbonara).
+  'strain (the )?(bacon|pancetta)',
 );
 
 /// A number B1's fat terms read: digits, a vulgar fraction, a word.
@@ -13909,7 +14020,10 @@ final RegExp _baconKeep = RegExp(
 /// ... or measured out and the rest discarded ...
 final RegExp _baconReserve = RegExp(
   'measure out and reserve\\s+($_baconN)\\s+(cups?|tablespoons?)\\s+fat;'
-  r'\s*discard',
+  r'\s*discard|'
+  // v149 (lane F4): "Measure out 1 tablespoon fat and place in medium
+  // bowl" (0362 carbonara: no later step uses the rest).
+  'measure out\\s+($_baconN)\\s+(tablespoons?)\\s+fat and place',
 );
 
 /// ... or a range kept and the extra discarded (its upper bound).
@@ -13986,14 +14100,54 @@ double? _baconKeptMl(Recipe recipe) => _baconKept(recipe)?.ml;
       return at(i, text, keep, keep[1]!, keep[2]!);
     }
     if (_baconReserve.firstMatch(text) case final reserve?) {
-      return at(i, text, reserve, reserve[1]!, reserve[2]!);
+      return at(
+        i,
+        text,
+        reserve,
+        (reserve[1] ?? reserve[3])!,
+        (reserve[2] ?? reserve[4])!,
+      );
     }
     if (_baconExtra.firstMatch(text) case final extra?) {
       return at(i, text, extra, extra[2]!, extra[3]!);
     }
+    // v149 (lane F5): the fat left in the pot and cut by a LATER step's
+    // pour-off, no text between pouring, wiping or adding a fat — 0451 coq
+    // au vin: step 1 "leaving the fat in the pot", step 3 "Pour off all but
+    // 1 tablespoon of the fat" (the chicken browned between counts gross on
+    // its own line).
+    if (_fatLeftInPot.hasMatch(text)) {
+      for (var j = i + 1; j < recipe.steps.length; j++) {
+        final later = recipe.steps[j].text.toLowerCase();
+        final keep = _baconKeep.firstMatch(later);
+        final before = keep == null ? later : later.substring(0, keep.start);
+        if (_fatChanged.hasMatch(before)) {
+          break;
+        }
+        if (keep != null) {
+          final after = later.substring(
+            keep.start,
+            min(later.length, keep.end + 60),
+          );
+          if (_baconVeto.hasMatch(after)) {
+            break;
+          }
+          return at(j, later, keep, keep[1]!, keep[2]!);
+        }
+      }
+    }
   }
   return null;
 });
+
+/// v149 (lane F5): a lift-out that leaves the fat in the pot ...
+final RegExp _fatLeftInPot = RegExp('leaving (the )?fat in (the )?pot');
+
+/// ... and what ends the pairing with a later pour-off: a pour, wipe,
+/// drain or discard, or another fat named.
+final RegExp _fatChanged = RegExp(
+  r'\b(?:pour|wipe|drain|discard)|\b(?:oil|butter|shortening|lard)\b',
+);
 
 /// v59 (M60 P7b, the owner's Q15 (a); pre-Q18): bacon B1 leaves unrendered
 /// ([_baconKept] null) that cooks ON a food — a step sentence arranges,
@@ -21290,7 +21444,22 @@ bool _weightReadsPortions(
         // bananas (1105314, 1105073) among the cached details.
         (food.dataType == 'Foundation' &&
             countOf(amounts) != null &&
-            peeledAfterItem(raw)));
+            peeledAfterItem(raw)) ||
+        // v149 (lane P1): a same-food "plus" part by volume the weight
+        // does not include ("1½ cups (10½ ounces) sugar, plus ⅓ cup for
+        // rolling", 0814|4; 1172|0's grated ginger) — the print decides the
+        // fetch, never a cache's luck.
+        _volumePlusPart(raw));
+
+/// Whether [raw]'s "plus" part is the same food by volume and not in the
+/// printed weight ([_weightReadsPortions], v149).
+bool _volumePlusPart(String raw) {
+  final plus = plusPartOf(raw);
+  return plus != null &&
+      plus.sameFood &&
+      plus.amount.measure == Measure.volume &&
+      !plus.weighsTotal;
+}
 
 /// [line]'s grams on [food], and the food they were read from. A search hit
 /// (no fdc_food_cache row) is enough unless the grams may need FDC's
@@ -21351,7 +21520,9 @@ Future<(FdcFood, GramResolution?)> gramsFor(
   // v84 (M82 C3a): a counted piece's printed volume reads it too (v120,
   // M107: any piece, not a clove alone).
   if (sibling != null &&
-      (withDetail == null || _pieceVolumeOnSibling(line, withDetail)) &&
+      (withDetail == null ||
+          _pieceVolumeOnSibling(line, withDetail) ||
+          _cutOnSibling(line, detail) != null) &&
       _foodFromCache(db, sibling) == null &&
       volumeMlOf(line.amounts) != null) {
     await _cachedFood(db, provider, sibling);
@@ -21497,20 +21668,59 @@ GramResolution? lineGrams(
     );
   }
   final siblingId = food == null ? null : volumeSiblings[food.fdcId];
+  final cut = food == null ? null : _cutOnSibling(line, food);
   if (siblingId == null ||
       volumeMlOf(line.amounts) == null ||
-      (own != null && !_pieceVolumeOnSibling(line, own))) {
+      (own != null && !_pieceVolumeOnSibling(line, own) && cut == null)) {
     return own;
   }
   final sibling = _foodFromCache(db, siblingId);
-  final grams = sibling == null ? null : on(sibling);
-  return grams == null
+  final grams = sibling == null
+      ? null
+      : on(
+          cut == null
+              ? sibling
+              : FdcFood(
+                  fdcId: sibling.fdcId,
+                  description: sibling.description,
+                  dataType: sibling.dataType,
+                  nutrientsPer100g: sibling.nutrientsPer100g,
+                  portions: [
+                    for (final p in sibling.portions)
+                      if ((p.description ?? '').contains(cut)) p,
+                  ],
+                ),
+        );
+  // A cut cup the sibling weighs the same (a printed weight) keeps its own.
+  return grams == null || (cut != null && grams.grams == own?.grams)
       ? own
       : GramResolution(
           grams: grams.grams,
           source: grams.source,
           basis: '${grams.basis} of "${sibling!.description}"',
         );
+}
+
+/// v149 (lane P2): whether [line] says sliced or slivered and its record
+/// [food] prints cups that name no such cut (SR 170568 "Nuts, almonds,
+/// blanched": 'cup whole kernels' 145 g only) — its volume weighed on the
+/// [volumeSiblings] record's cut cup (SR 170567 'cup, sliced' 92 g, 'cup,
+/// slivered' 108 g); the food stays the line's. Reach: 0870|0, 0906|0 and
+/// |19, 0032|2's ⅓ cup, 0126|11.
+/// The cut word, or null. Both parts of "1½ cups plus ⅓ cup blanched sliced
+/// almonds" weigh on the sibling's cut cup alone ([lineGrams]).
+String? _cutOnSibling(IngredientLine line, FdcFood food) {
+  final cut = RegExp(
+    r'\b(sliced|slivered)\b',
+  ).firstMatch(line.raw.toLowerCase())?[1];
+  final cups = [
+    for (final p in food.portions)
+      if ((p.description ?? '').toLowerCase().contains('cup'))
+        p.description!.toLowerCase(),
+  ];
+  return cut != null && cups.isNotEmpty && !cups.any((c) => c.contains(cut))
+      ? cut
+      : null;
 }
 
 /// "crusts removed" in a line's parsed prep (v84, M82 C1b).

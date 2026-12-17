@@ -178,7 +178,8 @@ const _unmoved = [
     4,
     '2 Thai chiles, stemmed',
     2709798,
-    '4.00',
+    // RE-PIN (Matcher v149, 2026-12-17): + its 2 chiles "for serving": was '4.00'.
+    '8.00',
     null,
   ),
   (
@@ -341,7 +342,8 @@ void main() {
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
-    expect(matcherVersion, 126);
+    // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
+    expect(matcherVersion, 127);
   });
   group(
     'v117 (M104: the strain and discard step readers)',
@@ -615,9 +617,11 @@ void properties() {
     // out (was 145), and a bundle takes a cut line — 0457's onions, carrots
     // and bay (|1 |2 |6) and the whole part of five "plus" lines (0005|3,
     // 0030|1, 0410|2, 0454|11, 1172 oxtail soup|0; was 125).
+    // RE-PIN (Matcher v149, 2026-12-17): the oil the peppercorns of 0219 cook
+    // in, discarded but for its remaining part (|3; was 133).
     expect(counts, {
       'strainedSolid': 146,
-      'removedAromatic': 133,
+      'removedAromatic': 134,
       'fatKept': 7,
     });
     expect(
@@ -630,6 +634,7 @@ void properties() {
     expect(
       media,
       containsAll([
+        '0219-pepper-crusted-beef-tenderloin-roast.yaml|3|removedAromatic',
         '0403-italian-chicken-soup-with-parmesan-dumplings.yaml|8|removedAromatic',
         '1082-pesce-allacqua-pazza-southern-italianstyle-poached-fish.yaml|10|removedAromatic',
       ]),
@@ -638,9 +643,10 @@ void properties() {
     // RE-PIN (v148, lane R7): the five 0457 members above (was 05a6c359…).
     // RE-PIN (Matcher v148, 2026-12-17): the nine members the counts above
     // add (was eec3113f…).
+    // RE-PIN (Matcher v149, 2026-12-17): 0219's oil above (was 03ce4d8c…).
     expect(
       _sha(media),
-      '03ce4d8c27216ca159c5b2fc0ed1f7fc39f0b359c3bc5cda56801b5ddbb5d60a',
+      'e537542ba0aa41836005e0c449310e37dd339770a73fe01d3938dacac721bdd3',
     );
     expect(
       media,

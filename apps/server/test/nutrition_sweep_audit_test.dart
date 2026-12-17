@@ -1386,8 +1386,10 @@ void main() {
     // 438 (2707537's and 170847's details differ from their hits in some
     // digit, protein 22.2 / 22.21 and 24.26 / 24.3; 175156's is equal;
     // measured).
-    expect(compared, 578);
-    expect(differ, 438);
+    // RE-PIN (Matcher v149, 2026-12-17): SR 170567 (almonds, blanched) is
+    // recorded and one hit carries it: was 578, 438.
+    expect(compared, 579);
+    expect(differ, 439);
   });
 
   group('lazy food details on real corpus recipes', skip: skipIfNoCorpus, () {

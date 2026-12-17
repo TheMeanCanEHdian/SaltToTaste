@@ -375,7 +375,8 @@ void main() {
       // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
       // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
       // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
-      expect(matcherVersion, 126);
+      // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
+      expect(matcherVersion, 127);
     },
   );
 
@@ -4881,6 +4882,9 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:baconKept': 1,
     'memo:pourOffFat': 1,
     'memo:dips': 1,
+    // RE-PIN (Matcher v149, 2026-12-17, `_oilDiscardedAt`): + the scan for a
+    // sentence that discards the cooking oil, once per recipe.
+    'memo:discardsCookingOil': 1,
     // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
     // (measured).
     'memo:dipSentences': 1,
@@ -4934,6 +4938,7 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:discards': 1,
     'memo:leftInBowl': 1,
     'memo:dips': 1,
+    'memo:discardsCookingOil': 1,
     // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
     // (measured).
     'memo:dipSentences': 1,
@@ -4972,6 +4977,7 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:seasoningMixes': 1,
     'indexes': 1,
     'memo:dips': 1,
+    'memo:discardsCookingOil': 1,
     // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
     // (measured).
     'memo:dipSentences': 1,
@@ -5046,6 +5052,7 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:baconKept': 1,
     'memo:pourOffFat': 1,
     'memo:dips': 1,
+    'memo:discardsCookingOil': 1,
     // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
     // (measured).
     'memo:dipSentences': 1,
@@ -5095,6 +5102,7 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:discards': 1,
     'memo:leftInBowl': 1,
     'memo:dips': 1,
+    'memo:discardsCookingOil': 1,
     // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
     // (measured).
     'memo:dipSentences': 1,
@@ -5129,6 +5137,7 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:seasoningMixes': 1,
     'indexes': 1,
     'memo:dips': 1,
+    'memo:discardsCookingOil': 1,
     // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
     // (measured).
     'memo:dipSentences': 1,
@@ -5199,6 +5208,7 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:baconKept': 1,
     'memo:pourOffFat': 1,
     'memo:dips': 1,
+    'memo:discardsCookingOil': 1,
     // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
     // (measured).
     'memo:dipSentences': 1,
@@ -5252,6 +5262,7 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:discards': 1,
     'memo:leftInBowl': 1,
     'memo:dips': 1,
+    'memo:discardsCookingOil': 1,
     // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
     // (measured).
     'memo:dipSentences': 1,
@@ -5290,6 +5301,7 @@ const Map<String, Map<String, int>> _capCounts = {
     'memo:seasoningMixes': 1,
     'indexes': 1,
     'memo:dips': 1,
+    'memo:discardsCookingOil': 1,
     // RE-PIN (v145, 2026-12-16): + memo:dipSentences, once per index
     // (measured).
     'memo:dipSentences': 1,

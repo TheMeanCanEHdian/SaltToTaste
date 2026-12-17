@@ -84,6 +84,22 @@ const _six = [
 const _sodium = [1194.18, 1141.58, 1385.02, 82.83, 500.74, 1057.6];
 
 Future<(SaltDatabase, Recipe)> _computed(String file) async {
+  // v149 (lane F4): carbonara's bacon is rule B1's, whose cooked part 168322
+  // only a cached search answer holds — the deli ham computed first caches
+  // it (as nutrition_v59_test).
+  if (file == '0362-foolproof-spaghetti-carbonara.yaml') {
+    final db = wp.tempDb();
+    final provider = FixtureProvider(pending: pendingSearches);
+    for (final f in [
+      '0118-stuffed-chicken-cutlets-with-ham-and-cheddar.yaml',
+      file,
+    ]) {
+      final r = loadCorpusRecipe(f);
+      wp.saveRecipe(db, r);
+      await matchAndCompute(db, provider, r);
+    }
+    return (db, loadCorpusRecipe(file));
+  }
   final (db, _, r) = await d.computed(file);
   return (db, r);
 }
@@ -108,7 +124,8 @@ void main() {
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
-    expect(matcherVersion, 126);
+    // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
+    expect(matcherVersion, 127);
   });
   group(
     'v130 (M112: a divided salt counts its written share)',

@@ -987,11 +987,13 @@ const List<_Row> _unmoved = [
     2709798,
     'Peppers, hot, raw',
     '0.518333',
-    '4.00',
+    // RE-PIN (Matcher v149, 2026-12-17): its "plus 2 Thai chiles … for serving"
+    // counts, 2 × 2 g more — was '4.00', '1.36', '2 × 2 g each'.
+    '8.00',
     'auto',
     null,
-    '1.36',
-    '2 × 2 g each',
+    '2.72',
+    '2 × 2 g each + 2 Thai chiles',
   ),
   (
     '0011-guay-tiew-tom-yum-goong-thai-hot-and-sour-noodle-soup-with-shrimp.yaml',
@@ -3654,9 +3656,11 @@ const List<(String, String?, String, String, String, String)> _totals = [
     'complete',
     'partial',
     // RE-PIN (M86 batch, v90, 958: 1999627 mushroom): was 401.87.
-    '396.94',
+    // RE-PIN (Matcher v149, 2026-12-17): the chiles "for serving" — was
+    // 396.94, 1587.77.
+    '397.28',
     // RE-PIN (M86 batch, v90, 958: 1999627 mushroom): was 1607.50.
-    '1587.77',
+    '1589.13',
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 455.70, 455.70.
   (

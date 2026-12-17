@@ -381,9 +381,11 @@ const List<_Row> _negatives = [
     '2 Thai chiles, stemmed (1 left whole, 1 sliced thin), divided, plus 2 Thai chiles, stemmed and sliced thin, for serving (optional)',
     2709798,
     '0.518333',
-    '4.00',
-    '1.36',
-    '2 × 2 g each',
+    // RE-PIN (Matcher v149, 2026-12-17): its "plus 2 Thai chiles … for serving"
+    // counts, 2 × 2 g more — was '4.00', '1.36', '2 × 2 g each'.
+    '8.00',
+    '2.72',
+    '2 × 2 g each + 2 Thai chiles',
   ),
   (
     _guayTiew,
@@ -1018,7 +1020,7 @@ void main() {
           // 404.62 → 401.90): was 404.60.
           // RE-PIN (M86 batch, v90, 958: 1999627 mushrooms): was '401.87'.
           // RE-PIN (M106 batch, v119): guay-tiew-tom-yum-goong-thai-hot-and-sour-noodle-soup-with-shrimp|8 226.80 → 219.99 g (× 0.97) — was '397.51'.
-          ('complete', '396.94'), // 601.75; 601.77 → 596.82 (H1)
+          ('complete', '397.28'), // 601.75; 601.77 → 596.82 (H1)
         ],
       );
     });

@@ -964,7 +964,8 @@ void main() {
     );
 
     test(
-      'rule B1: the 13 trips and the non-trips, on their v40 rows [7.7]',
+      'rule B1: the 15 trips (v149: 13 + coq au vin and carbonara) and the '
+      'non-trips, on their v40 rows [7.7]',
       () {
         IngredientMatchRow v40(
           String slug,
@@ -1095,6 +1096,29 @@ void main() {
             47.52,
             25.80,
           ),
+          // RE-PIN (Matcher v149, lane F5): step 1 leaves the fat in the
+          // pot, step 3 pours off all but 1 tablespoon — a pour-off of a
+          // later step, nothing poured, wiped or added between (was a
+          // non-trip). 170.10 × 0.33 = 56.13; 1 tablespoon × 0.8724.
+          (
+            'coq-au-vin',
+            0,
+            170.10,
+            'weight',
+            56.13,
+            12.90,
+          ),
+          // RE-PIN (Matcher v149, lane F4): "Strain bacon mixture …
+          // Measure out 1 tablespoon fat and place in medium bowl" (was a
+          // non-trip). 192.00 × 0.33 = 63.36.
+          (
+            'foolproof-spaghetti-carbonara',
+            0,
+            192.00,
+            'piece',
+            63.36,
+            12.90,
+          ),
         ]) {
           final row = rendered(v40(slug, position, raw, source));
           expect(partsOf(row.parts), [
@@ -1112,10 +1136,8 @@ void main() {
           ('smothered-pork-chops', 0, 85.05, 'weight'), // fat kept in the pan
           ('chili-con-carne', 7, 226.80, 'weight'), // "into a small bowl"
           ('erbazzone-swiss-chard-pie', 5, 85.05, 'weight'), // "divided"
-          ('coq-au-vin', 0, 170.10, 'weight'), // pour-off in another step
           ('quiche-lorraine', 1, 226.80, 'weight'), // moved out, fat kept
           ('oven-fried-bacon', 0, 288.00, 'piece'), // no steps
-          ('foolproof-spaghetti-carbonara', 0, 192.00, 'piece'),
         ]) {
           final row = rendered(v40(slug, position, raw, source));
           expect(row.parts, isNull, reason: slug);

@@ -233,9 +233,12 @@ _gate = [
     8,
     '½ cup dry red wine, plus ¼ cup for the sauce',
     2710688,
-    '5.00',
-    '5009',
-    "approximate (USDA retention: alcohol cooked 210 min keeps 5 %, the table's 2½-hour figure)",
+    // RE-PIN (v149 lane P1): the ¼ cup "for the sauce" is now counted, and
+    // step 6 stirs it into the sauce off the heat: (117.11 g × 5 + 58.56 g
+    // × 85) ÷ 175.67 g = 31.67 (was '5.00', '5009', the ½ cup's flag alone).
+    '31.67',
+    '5009+5002',
+    'approximate (USDA retention: ½ cup cooked 210 min keeps 5 %; ¼ cup stirred in off the heat keeps 85 %)',
   ),
   (
     '0083-pressure-cooker-pot-roast.yaml',
@@ -2767,11 +2770,14 @@ _whole = [
   // 4968.00, 646.53, 51.02).
   // RE-PIN (M86 batch, v90, 958: 2346409 strawberries) — the energy before and
   // after the ethanol moves alike, after = this compute: was 5050.82, 4966.73.
+  // RE-PIN (v149 lane P1): |1's "plus 3 tablespoons for sprinkling" counts,
+  // +37.21 g sugar × 3.85 = +143.25 kcal and × 0.996 = +37.06 g carbs, before
+  // and after alike (was 5035.04, 4950.95, 646.20).
   (
     '0986-strawberry-rhubarb-pie.yaml',
-    5035.04,
-    4950.95,
-    646.20,
+    5178.29,
+    5094.20,
+    683.26,
     51.02,
     [(5, 2710704, 56.00, 35)],
   ),

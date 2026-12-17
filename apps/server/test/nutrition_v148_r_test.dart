@@ -289,9 +289,15 @@ void main() {
           '1172-multicooker-hawaiian-oxtail-soup.yaml',
         );
         final ginger = await _row(db, soup, 0);
+        // v149 (lane P1): its "plus 4 tablespoons … for serving" is now a
+        // part, counted beside the discarded bundle: 12 tsp × 2 g.
         expect(
           (ginger.$3, ginger.$6),
-          ('0.00', 'removed and discarded (step 3) — counted as 0 g'),
+          (
+            '24.00',
+            'removed and discarded (step 3): 8 ounces fresh ginger, sliced '
+                'thin — only the rest counted',
+          ),
         );
         final (db2, _, avgo) = await d.computed(
           '0005-avgolemono-greek-chicken-and-rice-soup-with-egg-and-lemon.yaml',

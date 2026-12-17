@@ -459,7 +459,8 @@ void main() {
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
-    expect(matcherVersion, 126);
+    // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
+    expect(matcherVersion, 127);
   });
 
   test('the two consts: the 13 label lines and the four bases (the page)', () {
@@ -596,7 +597,7 @@ void main() {
         'boiled-potatoes-with-black-olive-tapenade fiber filled 0.8955; '
         'every key, also one the child lacks — '
         'nasi-goreng trans 0.7897; the routed sums at all — guay-tiew trans '
-        '0.7808', () {
+        '0.7805', () {
       final routed = db
           .ingredientMatchesFor(id(_peruvian))
           .singleWhere((r) => r.position == 12);
@@ -609,7 +610,9 @@ void main() {
       );
       expect(filled(_tapenade, 'fiber'), 0.8955);
       expect(unread(_nasi, 'trans'), 0.7897);
-      expect(unread(_guay, 'trans'), 0.7808);
+      // RE-PIN (Matcher v149, 2026-12-17): the 4 g more of Thai chiles "for
+      // serving" carry read fat (this test's compute): was 0.7808.
+      expect(unread(_guay, 'trans'), 0.7805);
     });
 
     test('P9 the braise base: grilled-rack-of-lamb trans 0.9994 on the fat '

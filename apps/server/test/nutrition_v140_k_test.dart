@@ -235,7 +235,9 @@ final _neighbours = [
 /// 1,373.10 here and 1,374.23 on the library).
 const _computedRows = [
   (_tostadas, 4, 1.0022137333333332, 759.43),
-  (_pecorino, 2, 1.6912338878913045, 577.83),
+  // RE-PIN (v149 lane P1): |0's "plus 2 ounces … for serving" counts, 56.70
+  // g × 14.30 mg (the search hit's 171249) ÷ 4 = +202.70 — was 577.83.
+  (_pecorino, 2, 1.6912338878913045, 780.53),
   (_cuban, 0, 9.019923599999998, 1373.1),
   (_austrian, 4, 6.0132824, 687.2),
   (_carbonara, 8, 0.5637461542954901, 713.75),

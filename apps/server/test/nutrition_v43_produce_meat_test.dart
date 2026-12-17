@@ -282,17 +282,18 @@ const _pins = [
     '907.18',
     'from 2 pound',
   ),
-  // The line's own second clause eats the dark green parts: the whole leek
-  // counts, no part yield (closer 2's veto).
+  // RE-PIN (v149 lane P3): the line's second clause names the dark green
+  // parts, which only simmer in the broth step 2 strains and discards — the
+  // white and light green part reads AH-102's 44 % as farmhouse soup's
+  // (0030|5) same words do: 680.39 × 0.44 = 299.37 (was 680.39, closer 2's
+  // veto).
   (
     '0339-spring-vegetable-pasta.yaml',
     0,
     '1½ pounds leeks, white and light green parts halved lengthwise, sliced ½ inch thick, and washed; 3 cups coarsely chopped dark green parts, washed',
     2709935,
-    '680.39',
-    // RE-PIN (M47 batch, v49 Q13): the nutrient sibling SR 169246 names
-    // itself (was the basis alone).
-    'from 1 1/2 pound · nutrients of "Leeks, (bulb and lower leaf-portion), raw"',
+    '299.37',
+    'from 1 1/2 pound × 0.44 edible · approximate (USDA AH-102 item 1412: leeks, raw → bulb and lower leaf 44 % (35–58)) · nutrients of "Leeks, (bulb and lower leaf-portion), raw"',
   ),
   (
     '0051-chopped-carrot-salad-with-fennel-orange-and-hazelnuts.yaml',

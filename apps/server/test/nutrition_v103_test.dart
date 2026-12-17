@@ -379,8 +379,11 @@ void u4() {
     // RE-PIN (M102 batch, v115): 462.45 (was 464.1) — line 6's unbleached
     // flour on 789951, 248.06 g × (3.58 − 3.66) = −19.84 kcal ÷ 12 servings.
     // RE-PIN (M105 batch, v118): rich-chocolate-bundt-cake|3 instant espresso at the labels' 2.0 g a teaspoon, 2.12 → 2.00 g (−0.42 kcal ÷ 12 servings) — was 462.45.
-    expect(m.caloriesPerServing, closeTo(462.41, 0.01));
-    expect(d.rowOf(db, r, 0).grams, closeTo(170.166, 0.001));
+    // RE-PIN (v149 lane P1): the pan's paste counts, |0 + 14.18 g butter ×
+    // 7.17 + |1 5.40 g cocoa × 2.28 = 113.98 kcal ÷ 12 = 9.50 — was 462.41.
+    expect(m.caloriesPerServing, closeTo(471.91, 0.01));
+    // RE-PIN (v149 lane P1): 12 + 1 tablespoons, 170.166 × 13 / 12.
+    expect(d.rowOf(db, r, 0).grams, closeTo(184.347, 0.001));
   });
 }
 

@@ -89,7 +89,10 @@ final _six = [
     '1 teaspoon salt',
     0.7516595057294688,
     '1 teaspoon ≈ 5 mL · ${keptShareFlag('1 teaspoon', '1 cup', '2 quarts')}',
-    804.48,
+    // RE-PIN (Matcher v149, lane F4): the bacon |0 is rule B1's — 224 g raw
+    // (1,682.24 mg) → 73.92 g cooked (1,241.86) + 12.90 g grease (19.35):
+    // −421.03 mg ÷ 4 = −105.26 (was 804.48).
+    699.22,
     'complete',
   ),
   (
@@ -132,6 +135,26 @@ const _held = [
   ),
 ];
 
+/// [d.computed]'s database, the deli ham computed first for carbonara —
+/// v149 (lane F4): its bacon is rule B1's, whose cooked part 168322 only a
+/// cached search answer holds (as nutrition_v59_test).
+Future<(SaltDatabase, FixtureProvider, Recipe)> _computed(String file) async {
+  if (file != _carbonara) {
+    return d.computed(file);
+  }
+  final db = wp.tempDb();
+  final provider = FixtureProvider(pending: pendingSearches);
+  for (final f in [
+    '0118-stuffed-chicken-cutlets-with-ham-and-cheddar.yaml',
+    file,
+  ]) {
+    final r = loadCorpusRecipe(f);
+    wp.saveRecipe(db, r);
+    await matchAndCompute(db, provider, r);
+  }
+  return (db, provider, loadCorpusRecipe(file));
+}
+
 /// The matches GET's item of [r]'s line at [position].
 Future<Map<String, Object?>> _item(
   SaltDatabase db,
@@ -159,7 +182,7 @@ void main() {
       for (final (file, position, raw, grams, basis, sodium, status) in _six) {
         test('B1: $file|$position counts kept ÷ pot of the line, unheld, '
             'flagged', () async {
-          final (db, _, r) = await d.computed(file);
+          final (db, _, r) = await _computed(file);
           expect(nutritionLines(r)[position].raw, raw);
           final row = d.rowOf(db, r, position);
           expect(
@@ -175,7 +198,7 @@ void main() {
       test('B4: the neighbours stay held — a pot kept with no stated volume, '
           'a braise the owner held by name', () async {
         for (final (file, position, raw, hold) in _held) {
-          final (db, _, r) = await d.computed(file);
+          final (db, _, r) = await _computed(file);
           final line = nutritionLines(r)[position];
           expect(line.raw, raw);
           final row = d.rowOf(db, r, position);
@@ -216,7 +239,7 @@ void main() {
       test('B3: no longer a held medium, but the matches GET fills no portion '
           'from the line amount (the poured-away whole)', () async {
         for (final (file, position, _, _, _, _, _) in _six) {
-          final (db, _, r) = await d.computed(file);
+          final (db, _, r) = await _computed(file);
           expect(heldMediumLine(r, nutritionLines(r)[position]), isFalse);
           final portions = (await _item(db, r, position))['portions']! as List;
           expect(portions, isNotEmpty, reason: file);

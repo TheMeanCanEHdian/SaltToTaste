@@ -218,7 +218,8 @@ void main() {
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
-    expect(matcherVersion, 126);
+    // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
+    expect(matcherVersion, 127);
   });
 
   group('matcher v86 (batch M84) — whole recipes', skip: skipIfNoCorpus, () {

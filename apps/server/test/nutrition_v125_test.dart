@@ -699,7 +699,9 @@ void main() {
       // RE-PIN (Matcher v148, 2026-12-17): the fixtures now record the detail
       // of 170847 (mozzarella, part skim), a table key and a hit only until
       // then: (131, 47) → (132, 46).
-      expect((entries, hits), (132, 46));
+      // RE-PIN (Matcher v149, 2026-12-17): the almond lines' recorded searches
+      // add one table key as a hit only: (132, 46) → (132, 47), 179 keys.
+      expect((entries, hits), (132, 47));
     });
 
     test('THE NARROWED BRAISE PIN: each of the 9 braisedKept / dryHeatKept '

@@ -867,13 +867,16 @@ void main() {
         ),
         isNull,
       );
+      // v149 (lane P1): a part that says what it is for is a part of the
+      // same food; a counted one is still never added ([resolveGrams]: the
+      // library's 0011|4 keeps its 4.0 g).
       expect(
         plusPartOf(
           '2 Thai chiles, stemmed (1 left whole, 1 sliced '
           'thin), divided, plus 2 Thai chiles, stemmed and sliced thin, for '
           'serving (optional)',
-        ),
-        isNull,
+        )?.amount.measure,
+        Measure.count,
       );
       expect(
         plusPartOf(

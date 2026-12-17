@@ -42,7 +42,9 @@ void main() {
           // RE-PIN (M102 batch, v115): 462.45 (was 464.1) — line 6's
           // unbleached flour on 789951, 248.06 g × (3.58 − 3.66) = −19.84
           // kcal ÷ 12 servings.
-          expect(before.caloriesPerServing, closeTo(462.45, 0.05));
+          // RE-PIN (v149 lane P1): the pan's paste counts, |0 + 14.18 g
+          // butter × 7.17 + |1 5.40 g cocoa × 2.28 = 113.98 kcal ÷ 12 = 9.50.
+          expect(before.caloriesPerServing, closeTo(471.91, 0.05));
           final rows = db.ingredientMatchesFor(r.id);
           final row0 = rows.firstWhere((x) => x.position == 0);
           expect((row0.status, row0.fdcId), ('auto', 173430));
@@ -157,7 +159,9 @@ void main() {
           // RE-PIN (M102 batch, v115): 462.45 (was 464.1) — line 6's
           // unbleached flour on 789951, 248.06 g × (3.58 − 3.66) = −19.84
           // kcal ÷ 12 servings.
-          expect(before.caloriesPerServing, closeTo(462.45, 0.05));
+          // RE-PIN (v149 lane P1): the pan's paste counts, |0 + 14.18 g
+          // butter × 7.17 + |1 5.40 g cocoa × 2.28 = 113.98 kcal ÷ 12 = 9.50.
+          expect(before.caloriesPerServing, closeTo(471.91, 0.05));
           final grams = d.rowOf(db, r, 0).grams!;
           v28.dropFood(path, 173430);
           final fault = v28.FoodFault(

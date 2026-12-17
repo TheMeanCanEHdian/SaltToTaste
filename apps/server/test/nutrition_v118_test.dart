@@ -313,7 +313,8 @@ void main() {
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
-    expect(matcherVersion, 126);
+    // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
+    expect(matcherVersion, 127);
   });
   group(
     'v118 (M105: portion and density figures)',
@@ -690,9 +691,12 @@ void properties() {
         19,
         'fe5cd3b978b66185aa39cfa297bb06f2cdbd365b9a2264e7e6da1efdfda4bf89',
       ),
+      // RE-PIN (v149 lane P1): 1172|0's "plus 4 tablespoons … for serving"
+      // is now a part — "250.80 g from 8 ounce + 4 tablespoons peeled and
+      // grated" (226.80 + 12 tsp × 2 g; the engine counts the part alone).
       's8a.other': (
         1,
-        '9d5a2990459e77d0492e69c413e402b511082409d8ec0d4ca1303be5a2222b7b',
+        'e35825ec02ec89afcc6e903550bfeda77b4300db762dabcccb0cb329a1558d14',
       ),
       's8c.packet': (
         32,

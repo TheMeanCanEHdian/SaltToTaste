@@ -2827,7 +2827,8 @@ can's own sauce adds to its chile, "Matcher v147", S; changed 2026-11-17, matche
 whites plus 1 large egg" is gone — a line led by an egg part now counts,
 below); a counted fruit cut
 into wedges, "plus 1 lemon, cut into wedges", is for serving and holds
-nothing; such a line is also keyed apart from the first food's lines, e.g.
+nothing (since matcher v149, 2026-12-17, a second count of the line's own food
+that says what it is "for" is added: "Matcher v149", P); such a line is also keyed apart from the first food's lines, e.g.
 `egg plus white` for "5 large egg whites plus 1 large egg", so a decision on
 `egg white` never reaches it. (Since matcher v147, 2026-12-16, a can's own
 adobo sauce after its chipotle adds to the chile, and a line whose first part
@@ -5698,6 +5699,186 @@ invariant the dual-fleet review found broken on a non-corpus input:
   2 MB body bounded them before. Every corpus recipe validates.
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
+
+**Matcher v149 (2026-12-17; printed second amounts, and food the steps throw
+away or keep for another meal — the orchestrator's choice under the owner's
+standing authorization of 2026-10-07. matcherVersion 126 → 127: 49 stored rows
+of 38 recipes move and 38 labels; every label reads stale at the deploy; every
+note is an existing wording with a new food or figure in it; no app file, no
+migration, no salt_shared lib file, the two shared contract fixtures take
+rich-chocolate-bundt-cake's new figures, no new package, no USDA request; NOT
+deployed).** A second check of the labels read 1,153 lines of 587 recipes
+against their recipes (counted lines, lines that count 0 g, and 78 held
+lines); these are the findings that the recipe's own words settle.
+
+- **P — amounts the line prints** (grams.dart `_plusPartOf`, `resolveGrams`,
+  `volumeSiblings`, `produceYieldOf`, `_resolveGrams`; engine.dart
+  `_volumePlusPart`, `_cutOnSibling`). A "plus" part of the line's own food
+  counts also when it says what it is for: "2 tablespoons unsalted butter,
+  melted, plus 2 tablespoons for cooking" is 4 tablespoons. Before, "for"
+  dropped it. A range reads its midpoint ("plus 1 to 2 cups for the sauce"),
+  and a count is more of the line's own pieces ("8 anchovy fillets …, plus 12
+  fillets … for garnish" is 20). A part that names a second food still adds
+  nothing, and so does a count that says no use ("plus 1 lemon, cut into
+  wedges"). Sugar that cookies are rolled in counts whole, as on a line of its
+  own. Blanched almonds that a line calls sliced or slivered weigh, by the
+  cup, on the cut cups of SR 170567 (92 g sliced, 108 g slivered), where they
+  took whole kernels' 145 g; the food stays 170568. A leek line that names its
+  dark green parts too takes the white and light green part's 44 %, as any
+  other leek line with those words: in spring-vegetable-pasta the greens only
+  flavour a broth that is strained. Chocolate chips by the cup weigh what the
+  book prints, ½ cup = 3 ounces (170 g a cup), never FNDDS's 225 g.
+- **F — food that leaves the dish** (engine.dart `_reservedUseOf`,
+  `_madeNeededOf` with `lineKeptShareOf`, `_oilDiscardedAt`, `_baconOut`,
+  `_baconReserve`, `_baconKept`, `discardedMediumOf`). Of poached-fish's ¾ cup
+  of oil only the reserved ½ cup that the steps blend into the vinaigrette
+  counts. Where the prep note prints "yields 10 crepes, but only four are
+  needed" and a step reserves the remaining crepes "for another use", each
+  line with an amount in the headed ingredient group of that name (with two or
+  more headed groups) counts the needed share, unless a discard or a seasoning
+  mix's share already takes it: 4 of 10 in galettes-completes. Oil that
+  peppercorns cooked in and that a step discards leaves only its "remaining"
+  part (pepper-crusted-beef-tenderloin, 3 of 9 tablespoons). Bacon lifted out
+  of its fat counts as cooked bacon and the fat the steps keep also where the
+  step strains the bacon and measures out a printed number of tablespoons of
+  fat and places it (carbonara; its note says "kept in the pan", the one
+  wording there is, though the step measures the fat into a bowl), and where
+  the lift-out leaves the fat in the pot and a later step keeps a printed
+  amount and pours off or discards the rest, and does not, within 60
+  characters, put it in a bowl, set it aside or reserve it, as long as no step
+  between the two, nor the keeping step before its keep, pours, wipes, drains,
+  discards or names oil, butter, shortening or lard (coq-au-vin: its lift-out
+  step itself adds oil only "if necessary", and is not read for this; the
+  chicken browned between keeps its own fat on its own line). Milk that crab
+  soaks in and is pressed out of counts nothing (best-crab-cakes).
+- **THE ROWS** (grams before → after; a dash is no grams).
+  guay-tiew-tom-yum-goong-thai-hot-and-sour-noodle-soup-with-shrimp |4 4.00 →
+  8.00; spanish-chilled-almond-and-garlic-soup |2 296.39 → 278.72;
+  old-fashioned-pot-roast |7 236.59 → 591.47, |8 117.11 → 175.67;
+  pollo-en-pepitoria-spanish-braised-chicken-with-sherry-and-saffron |11 72.50
+  → 54.00; pepper-crusted-beef-tenderloin-roast |3 126.00 → 42.00;
+  poached-fish-fillets-with-crispy-artichokes-and-sherry-tomato-vinaigrette |4
+  168.00 → 112.00; best-crab-cakes |1 244.00 → 0.00;
+  spaghetti-with-pecorino-romano-and-black-pepper |0 113.40 → 170.10;
+  spring-vegetable-pasta |0 680.39 → 299.37; foolproof-spaghetti-carbonara |0
+  224.00 → 86.82; galettes-completes-buckwheat-crepes-with-ham-egg-and-cheese
+  |0 2.27 → 0.91, |1 95.68 → 38.27, |2 35.44 → 14.17, |3 3.01 → 1.20, |4
+  488.00 → 195.20, |5 150.00 → 60.00, |6 56.72 → 22.69; pissaladiere |12 32.00
+  → 80.00; coq-au-vin |0 170.10 → 69.03; chinese-pork-dumplings |7 14.00 →
+  42.00; sauteed-garlic-lemon-spinach |0 26.82 → 31.29;
+  sauteed-baby-spinach-with-almonds-and-golden-raisins |2 26.82 → 35.76;
+  french-toast |5 28.36 → 56.72; blueberry-scones |5 99.22 → 111.63;
+  oatmeal-scones |5 66.15 → 78.55;
+  sour-cream-coffee-cake-with-brown-sugarpecan-streusel |6 170.17 → 198.53;
+  best-drop-biscuits |6 113.44 → 141.81; irish-soda-bread |6 28.36 → 42.54;
+  chewy-sugar-cookies |4 297.67 → 360.34; snickerdoodles |6 297.67 → 344.67;
+  molasses-spice-cookies |0 66.15 → 160.15;
+  chocolate-chip-cookie-ice-cream-sandwiches |8 85.05 → 255.39;
+  chocolate-cookies |0 66.15 → 160.15; rich-chocolate-bundt-cake |0 170.17 →
+  184.35, |1 64.50 → 69.90; lemon-bundt-cake |0 255.25 → 269.43, |1 425.24 →
+  434.10; lemon-pound-cake |0 226.89 → 241.07, |1 170.10 → 176.90;
+  best-almond-cake |0 265.83 → 168.67; bittersweet-chocolate-roulade |4 21.50
+  → 26.90; chocolate-espresso-dacquoise |0 108.75 → 69.00, |19 145.00 → 92.00;
+  chocolate-hazelnut-slow-cooker-bread-pudding |1 112.50 → 85.17;
+  crepes-with-sugar-and-lemon |2 4.00 → 36.00; strawberry-rhubarb-pie |1 24.81
+  → 62.01; oatmeal-dinner-rolls |0 63.79 → 71.87;
+  multicooker-hawaiian-oxtail-soup |0 0.00 → 24.00.
+- **THE LABELS.** Energy, kcal a serving, then sodium, mg, then what the label
+  is now: guay-tiew-tom-yum-goong-thai-hot-and-sour-noodle-soup-with-shrimp
+  396.95 → 397.29 kcal, 3,525.93 → 3,525.99 mg, 16 of 16 lines;
+  spanish-chilled-almond-and-garlic-soup 530.71 → 513.34 kcal, 383.92 → 383.36
+  mg, 11 of 11 lines; old-fashioned-pot-roast 595.93 → 607.28 kcal, 990.97 →
+  1,211.39 mg, 13 of 13 lines;
+  pollo-en-pepitoria-spanish-braised-chicken-with-sherry-and-saffron 527.32 →
+  500.03 kcal, 591.84 → 590.96 mg, 15 of 15 lines;
+  pepper-crusted-beef-tenderloin-roast 539.91 → 464.31 kcal, 678.34 → 678.17
+  mg, 8 of 8 lines;
+  poached-fish-fillets-with-crispy-artichokes-and-sherry-tomato-vinaigrette
+  530.36 → 404.36 kcal, 1,035.00 → 1,034.72 mg, 13 of 13 lines;
+  best-crab-cakes 461.62 → 424.41 kcal, 1,087.89 → 1,064.71 mg, 14 of 15
+  lines; spaghetti-with-pecorino-romano-and-black-pepper 577.44 → 632.30 kcal,
+  578.68 → 781.81 mg, 6 of 6 lines; spring-vegetable-pasta 857.14 → 799.03
+  kcal, 903.05 → 884.00 mg, 15 of 15 lines; foolproof-spaghetti-carbonara
+  783.71 → 679.05 kcal, 805.01 → 699.76 mg, 8 of 8 lines;
+  galettes-completes-buckwheat-crepes-with-ham-egg-and-cheese 627.30 → 416.66
+  kcal, 979.85 → 698.50 mg, 12 of 12 lines; pissaladiere 338.80 → 355.60 kcal,
+  864.94 → 1,158.54 mg, 16 of 16 lines; coq-au-vin 1,059.16 → 986.64 kcal,
+  608.00 → 529.22 mg, 15 of 15 lines; chinese-pork-dumplings 63.86 → 70.16
+  kcal, 103.55 → 103.55 mg, 15 of 15 lines; sauteed-garlic-lemon-spinach
+  109.86 → 119.74 kcal, 373.81 → 373.84 mg, 6 of 6 lines;
+  sauteed-baby-spinach-with-almonds-and-golden-raisins 197.27 → 217.03 kcal,
+  292.99 → 293.03 mg, 9 of 9 lines; french-toast 410.21 → 461.05 kcal, 587.16
+  → 587.94 mg, 8 of 8 lines; blueberry-scones 354.60 → 360.57 kcal, 290.81 →
+  290.83 mg, 10 of 10 lines; oatmeal-scones 354.05 → 360.02 kcal, 250.84 →
+  250.86 mg, 9 of 9 lines;
+  sour-cream-coffee-cake-with-brown-sugarpecan-streusel 556.78 → 573.73 kcal,
+  355.52 → 355.78 mg, 15 of 15 lines; best-drop-biscuits 162.77 → 179.72 kcal,
+  278.27 → 278.53 mg, 7 of 7 lines; irish-soda-bread 2,426.94 → 2,528.62 kcal,
+  5,795.00 → 5,796.56 mg, 8 of 8 lines; chewy-sugar-cookies 161.59 → 171.64
+  kcal, 101.02 → 101.05 mg, 11 of 11 lines; snickerdoodles 181.02 → 188.56
+  kcal, 107.46 → 107.48 mg, 9 of 9 lines; molasses-spice-cookies 156.59 →
+  173.04 kcal, 89.19 → 89.24 mg, 14 of 14 lines;
+  chocolate-chip-cookie-ice-cream-sandwiches 365.64 → 433.77 kcal, 233.22 →
+  234.78 mg, 10 of 10 lines; chocolate-cookies 234.09 → 256.71 kcal, 118.45 →
+  118.50 mg, 11 of 11 lines; rich-chocolate-bundt-cake 462.41 → 471.91 kcal,
+  351.51 → 351.74 mg, 13 of 13 lines; lemon-bundt-cake 514.01 → 525.12 kcal,
+  312.96 → 313.12 mg, 13 of 13 lines; lemon-pound-cake 489.66 → 505.45 kcal,
+  226.88 → 227.09 mg, 10 of 10 lines; best-almond-cake 562.17 → 490.51 kcal,
+  289.51 → 287.20 mg, 11 of 11 lines; bittersweet-chocolate-roulade 742.05 →
+  743.54 kcal, 116.67 → 116.80 mg, 12 of 12 lines;
+  chocolate-espresso-dacquoise 681.68 → 626.96 kcal, 136.23 → 134.46 mg, 20 of
+  20 lines; chocolate-hazelnut-slow-cooker-bread-pudding 822.37 → 805.97 kcal,
+  470.90 → 470.52 mg, 10 of 10 lines; crepes-with-sugar-and-lemon 297.97 →
+  328.77 kcal, 231.02 → 231.10 mg, 8 of 8 lines; strawberry-rhubarb-pie 618.85
+  → 636.76 kcal, 300.05 → 300.10 mg, 11 of 11 lines; oatmeal-dinner-rolls
+  171.10 → 173.66 kcal, 203.34 → 203.35 mg, 9 of 9 lines;
+  multicooker-hawaiian-oxtail-soup 647.26 → 652.06 kcal, 1,944.94 → 1,945.72
+  mg, 12 of 13 lines.
+- **WHAT MOVES** (the gate's cache-only replay of the whole library, both
+  orders, against the v148 reference set): 49 stored rows of 38 recipes move
+  and 38 labels: no row changes its food; all 49 change their grams, 4 of them
+  their gram source too, and 2 gain the split of a bacon line. Energy rises on
+  26 labels and falls on 12 (the most on irish-soda-bread, +101.68 kcal a
+  serving, and on galettes-completes-buckwheat-crepes-with-ham-egg-and-cheese,
+  −210.64); sodium rises on 25 and falls on 12 (the most on pissaladiere,
+  864.94 → 1,158.54 mg). Every other stored row and label is equal in every
+  figure and note (only the version-keyed hashes and the timestamps differ).
+  Digest (energy a serving | total grams | labels) 768513.42 | 1883105.8 |
+  1342 → 768177.64 | 1882676.4 | 1342.
+- **THE CHECKS.** THE ORCHESTRATOR'S GATE, on the tree as committed: the
+  cache-only replay of the whole library in both orders (no USDA request; the
+  reversed order equal to the forward one) moves exactly these rows and labels
+  against the v148 reference set, and no review note; the orchestrator's 22
+  own mutants, at least one for each rule above, are each killed by a test; on
+  each of the 49 moved rows that hold a food, a pick of the row's own record,
+  a Confirm, a compute, then after a skip a pick back and a compute store and
+  count the engine's figures (0 requests), and show its note but on the lines
+  that count 0 g (1 of them), which read "poured away — counted as 0 g" after
+  a pick or a Confirm, as older lines of that kind do; but on the 2 bacon
+  lines whose fat is poured off a pick counts the raw bacon (coq-au-vin|0
+  986.64 → 1,059.16 kcal a serving; foolproof-spaghetti-carbonara|0 679.05 →
+  783.71 kcal a serving), as it does on the older lines of that kind (six of
+  them measured), and a Confirm keeps the split. THE SUITES, with the corpus,
+  run whole after the last change of code or test: server 4,792 passed and 4
+  skipped, salt_shared 317 passed, app 778 passed (the local Flutter 3.50.1;
+  CI pins 3.44.3). The corpus-free load of the 52 changed or new server test
+  files passes (266 passed, 1,030 skipped); dart format changes none of the 56
+  changed Dart files and dart analyze reports no error. The gate skipped each
+  counted line of each of the library's 1,342 recipes and sections alone and
+  un-skipped it (12,950 skips): 12 skips move another line, each the skip of a
+  flour, crumb or cornstarch coat line, under the exception; no label rises;
+  every un-skip gives every line back but for
+  acquacotta-tuscan-white-bean-and-escarole-soup|16 and
+  acquacotta-tuscan-white-bean-and-escarole-soup|17, whose foods were picked
+  and need a search the cache does not hold, as before. THE TEXT CHECK: four
+  readers of these texts and the code (wf_a37a8cf5-de9) found ten false or too
+  wide sentences, none in a figure of a row or a label, and one wrong weight
+  on a person's pick (best-almond-cake's or
+  spanish-chilled-almond-and-garlic-soup's almonds picked on 170567 weigh the
+  "plus ⅓ cup" on whole kernels, 185.67 for 168.67 g and 295.72 for 278.72 g;
+  an older reading of a record's own cup, left for the next batch); two more
+  readers of the corrected sentences (wf_e3295b23-e60) found six still too
+  wide or too narrow, corrected in their own words.
 
 **Matcher v148 (2026-12-17; wrong records and wrong fates that a check of the
 labels found, and a skip that removes only its own line also when that line is
@@ -27121,11 +27302,12 @@ all cultivars, raw whole → flesh, pared and cored 78 % (60–87))"`. Never a
 count read ("1 Granny Smith apple, peeled, cored, and shredded" is 1 ×
 182 g, already edible), never a trailing prepared weight ("2 carrots,
 peeled … (⅔ cup or 3 ounces)"), never "unpeeled", never a line that keeps
-peels ("¼ of peels reserved"), and never a part clause whose line names
-the other part as used too (a later "green parts", "white parts" or
-"greens"; the scallion rule shares the check): "1½ pounds leeks, white and
-light green parts halved lengthwise, …; 3 cups coarsely chopped dark green
-parts, washed" eats the whole leek and stays `"from 1 1/2 pound"`:
+peels ("¼ of peels reserved"). Until matcher v149 (2026-12-17) a leek line
+naming its other part as used too kept the whole leek (the scallion rule still
+has that check): "1½ pounds leeks, white and light green parts halved
+lengthwise, …; 3 cups coarsely chopped dark green parts, washed" read `"from
+1 1/2 pound"`; its greens only flavour a broth the steps strain, so it now
+reads the 44 % of the part it names ("Matcher v149", P):
 
 | food (records) | prep word in the tail | item | stage | share |
 |---|---|---|---|---|

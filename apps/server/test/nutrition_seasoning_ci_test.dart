@@ -127,7 +127,8 @@ void main() {
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
-    expect(matcherVersion, 126); // RE-PIN (M58 batch, v57): was 55.
+    // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
+    expect(matcherVersion, 127); // RE-PIN (M58 batch, v57): was 55.
     expect(
       ingredientsHashOf(recipe, ResolverMemo(db)),
       // RE-PIN (M59 batch, v58): the hash at matcherVersion 57 (was
@@ -332,7 +333,9 @@ void main() {
       // the tip with 124 put back gives 95799bb5).
       // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 alone (was 8ec6382f…;
       // the tip with 125 put back gives 8ec6382f).
-      '2fd109cb1a2fcabb83d2a1573012e4fee809f2d62b6c8630cf43d1b2866c8d12',
+      // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 alone (was 2fd109cb…;
+      // the tip with 126 put back gives 2fd109cb).
+      '6fba66f59654e7c14c8a4db6424ede0f7557e42754d7db3fd9a3f31efc21ab5d',
     );
   });
 

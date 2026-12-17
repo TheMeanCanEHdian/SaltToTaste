@@ -86,6 +86,12 @@ Map<String, int> boundsOf(Recipe r, Map<String, int> c) {
       'memo:bundles',
       'memo:keptCooked',
       'memo:savesRemainder',
+      // v149 (lane F2): the prep note's made and needed counts and the
+      // step reserving the rest, once per recipe.
+      'memo:madeNeeded',
+      'memo:reservesRest',
+      // v149 (lane F3): the sentences discarding a cooking oil.
+      'memo:discardsCookingOil',
       'memo:reservedWhole',
       'memo:measuresOut',
       'memo:leftInBowl',

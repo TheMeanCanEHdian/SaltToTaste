@@ -561,11 +561,13 @@ const List<_Row> _unmoved = [
     2709798,
     'Peppers, hot, raw',
     '0.518333',
-    '4.00',
+    // RE-PIN (Matcher v149, 2026-12-17): its "plus 2 Thai chiles … for serving"
+    // counts, 2 × 2 g more — was '4.00', '1.36', '2 × 2 g each'.
+    '8.00',
     'auto',
     null,
-    '1.36',
-    '2 × 2 g each',
+    '2.72',
+    '2 × 2 g each + 2 Thai chiles',
   ),
   (
     '0011-guay-tiew-tom-yum-goong-thai-hot-and-sour-noodle-soup-with-shrimp.yaml',
@@ -8708,7 +8710,8 @@ void main() {
           // RE-PIN (M90 batch, v89): the replay 404.62 → 401.90: was 404.60.
           // RE-PIN (M86 batch, v90, 958: 1999627 mushroom): was 401.87.
           // RE-PIN (M106 batch, v119): guay-tiew-tom-yum-goong-thai-hot-and-sour-noodle-soup-with-shrimp|8 226.80 → 219.99 g (× 0.97) — was '397.51'.
-          '396.94',
+          // RE-PIN (Matcher v149, 2026-12-17): the chiles "for serving": was '396.94'.
+          '397.28',
         ), // 596.82 → 404.62
         (
           '0011-guay-tiew-tom-yum-goong-thai-hot-and-sour-noodle-soup-with-shrimp.yaml',
@@ -9549,6 +9552,9 @@ void main() {
       ];
       expect(found, [
         '0011-guay-tiew-tom-yum-goong-thai-hot-and-sour-noodle-soup-with-shrimp.yaml|Nam Prik Pao (Thai Chili Jam)|0|partialUse',
+        // RE-PIN (Matcher v149, lane F1): "reserved ½ cup fish cooking oil"
+        // (step 5) is a print of the reserved oil outside the FISH steps.
+        '0265-poached-fish-fillets-with-crispy-artichokes-and-sherry-tomato-vinaigrette.yaml|4|partialUse',
         '0316-classic-french-fries.yaml|2|fryingOil',
         '0317-easier-french-fries.yaml|2|fryingOil',
         '0523-nasi-goreng-indonesian-style-fried-rice.yaml|9|partialUse',

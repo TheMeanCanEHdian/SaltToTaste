@@ -203,7 +203,8 @@ void main() {
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
     // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
     // RE-PIN (v148 gate, 2026-12-17): matcherVersion 126 (was 125).
-    expect(matcherVersion, 126);
+    // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
+    expect(matcherVersion, 127);
   });
   group(
     'v120 (M107: a counted piece beside a printed volume)',
@@ -454,7 +455,12 @@ const _offSibling = {
     2706232,
     '8.00 g 2 · USDA per-item weight',
   ),
-  '0439-pissaladiere.yaml|12': (2706232, '32.00 g 8 · USDA per-item weight'),
+  // RE-PIN (Matcher v149, 2026-12-17): its "plus 12 fillets … for garnish"
+  // counts, 12 × 4 g more (was '32.00 g 8 · USDA per-item weight').
+  '0439-pissaladiere.yaml|12': (
+    2706232,
+    '80.00 g 8 · USDA per-item weight + 12 fillets',
+  ),
   '0450-chicken-bouillabaisse.yaml|4': (2747655, '200.00 g 1 × 200 g each'),
   '0455-chicken-provencal.yaml|5': (2706232, '4.00 g 1 · USDA per-item weight'),
   '0456-daube-provencal.yaml|16': (2706232, '8.00 g 2 · USDA per-item weight'),
