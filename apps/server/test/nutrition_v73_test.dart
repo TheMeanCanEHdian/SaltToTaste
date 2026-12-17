@@ -2906,10 +2906,12 @@ const List<_Row> _unmoved = [
     169698,
     'Cornstarch',
     '1.000000',
-    '49.83',
+    // RE-PIN (lane M, v147): the cornflakes share the coat budget (f .3236):
+    // was 49.83 g, 189.85 kcal.
+    '24.46',
     'auto',
     null,
-    '189.85',
+    '93.19',
     "discarded in cooking — only the coat on the food counted · approximation (coat: 5.73 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705975 recipe: 15 g breading per 104.76 g raw chicken breast (no record for pork; read as Chicken breast, fried, coated, prepared skinless, coating eaten, from raw); the dredge's excess not counted)",
   ),
   // RE-PIN (M82 batch, v84, C3a): was 46.82 g, 20.13 kcal (the v84 replay's row).
@@ -2947,19 +2949,22 @@ const List<_Row> _unmoved = [
     null,
     4,
     '3 cups cornflakes',
+    // RE-PIN (lane M, v147): on FNDDS 2708453 (matcher `_rankAs`), a part of
+    // the coat budget: was the no-match row (null, 0.00 kcal).
+    2708453,
+    'Cereal, corn flakes, plain',
+    '0.990000',
+    '29.13',
+    'auto',
     null,
-    'No FoodData Central match',
-    '0.000000',
-    null,
-    'unmatched',
-    null,
-    '0.00',
-    null,
+    '106.32',
+    "discarded in cooking — only the coat on the food counted · approximation (coat: 5.73 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705975 recipe: 15 g breading per 104.76 g raw chicken breast (no record for pork; read as Chicken breast, fried, coated, prepared skinless, coating eaten, from raw); the dredge's excess not counted)",
   ),
   // RE-PIN (since v143, 2026-12-15, lane S, the owner's ruling "The flour's
   // share"): step 1's ½ teaspoon is the cornflake crumbs' station — no
   // longer lost, it counts at the crumbs' share under the coat's note
-  // (1.98 g) (was the 0 g `confirmed` rule row).
+  // (1.98 g) (was the 0 g `confirmed` rule row). RE-PIN (lane M, v147): the
+  // crumbs' share is f .3236 with the cornflakes counted: was 1.98.
   (
     '0198-crispy-pan-fried-pork-chops.yaml',
     null,
@@ -2968,7 +2973,7 @@ const List<_Row> _unmoved = [
     173468,
     'Salt, table',
     '1.000000',
-    '1.98',
+    '0.97',
     'auto',
     null,
     '0.00',
@@ -3790,13 +3795,15 @@ const List<(String, String?, String, String, String, String)> _totals = [
     '5290.64',
   ),
   // RE-PIN (M82 batch, v84): was 480.50, 1922.00 (the replay 480.50 → 480.49).
+  // RE-PIN (lane M, v147): the cornflakes counted — complete: was partial,
+  // 480.49, 1921.95 (the v147 replay: 482.90).
   (
     '0198-crispy-pan-fried-pork-chops.yaml',
     null,
+    'complete',
     'partial',
-    'partial',
-    '480.49',
-    '1921.95',
+    '482.90',
+    '1931.62',
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 304.42, 1826.51.
   (
@@ -4089,9 +4096,16 @@ void main() {
           (status, perServing, energy),
           reason: reason,
         );
+        // RE-PIN (lane M, v147): the pork chops' status moved since (the
+        // cornflakes counted).
         expect(
           status != v72Status,
-          section == null && {_guayTiew, _spareribs}.contains(file),
+          section == null &&
+              {
+                _guayTiew,
+                _spareribs,
+                '0198-crispy-pan-fried-pork-chops.yaml',
+              }.contains(file),
           reason: reason,
         );
       }

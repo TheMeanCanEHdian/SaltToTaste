@@ -245,7 +245,9 @@ const _negatives = [
     '12.00',
     '11.64',
   ),
-  (_struffoli, 12, '8 candied cherries (optional)', 167563, null, null),
+  // RE-PIN (lane M, v147): a no-record veto (matcher `noFdcRecordItems`):
+  // was on 167563.
+  (_struffoli, 12, '8 candied cherries (optional)', null, null, null),
   (_pumpkin, 6, '1 cup candied yams, drained', 170071, '150.00', '177.00'),
   // RE-PIN (M82 batch, v84, C6a): was 54.42 g, 481.03 kcal (the v84 replay's row).
   (_roast, 6, '¼ cup extra-virgin olive oil', 748608, '53.65', '474.23'),

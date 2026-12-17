@@ -457,7 +457,8 @@ void main() {
     // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
-    expect(matcherVersion, 124);
+    // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
+    expect(matcherVersion, 125);
   });
 
   test('the two consts: the 13 label lines and the four bases (the page)', () {
@@ -559,11 +560,14 @@ void main() {
     });
 
     test("P3 the can't-matter cases: classic-cranberry-sauce trans 0 (0.5895 "
-        'without R1); kimchi-bokkeumbap-kimchi-fried-rice trans 0.9024 (a '
+        'without R1); kimchi-bokkeumbap-kimchi-fried-rice trans 0.9026 (a '
         'record at exactly 0.5 g fat is NOT exempt: 0.8863 under <=); '
         'chicken-fried-steaks fiber 0 (0.0514 without R2)', () {
       expect(share(id(_cranberry), 'trans'), isEmpty);
-      expect(unread(_kimchi, 'trans'), 0.9024);
+      // RE-PIN (lane G, v147): was 0.9024 — the gim sheet (2.5 g of
+      // 2709988, 4.01 g fat a 100 g, no trans number) adds 0.10025 g of
+      // unread fat: (52.3441 + 0.1003) / (58.0036 + 0.1003) = 0.9026.
+      expect(unread(_kimchi, 'trans'), 0.9026);
       expect(unread(_steaks, 'fiber'), 0);
       // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
       // share"): the flour's cayenne counts at the flour's share .2402 (0.23 ->

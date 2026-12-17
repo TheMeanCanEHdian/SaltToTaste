@@ -12,7 +12,10 @@
 // hand edit of the exported YAML — the library scan); its notes and title
 // edited; 0972's Basic Single-Crust Pie Dough and 0973's "1 tablespoon
 // sugar" edited to "2 tablespoons"; pumpkin-bread's servings edited to
-// "MAKES 3 LOAVES" and back (v128 P3 (e)'s edit).
+// "MAKES 3 LOAVES" and back (v128 P3 (e)'s edit). RE-PIN (lane G, v147):
+// simple-farro's "1½ cups whole farro" counts since v147 (282 g, complete),
+// so its recorded 'whole farro' answer is answered as FDC's no hits — a
+// stated negative path — to keep U15's partial recipe (1 of 2, 0 kcal).
 import 'dart:convert';
 import 'dart:io';
 
@@ -69,7 +72,8 @@ const String _sugar = '1 tablespoon sugar';
   return (db, config);
 }
 
-NutritionProvider _provider() => FixtureProvider(pending: pendingSearches);
+NutritionProvider _provider() =>
+    FixtureProvider(pending: pendingSearches)..noHits = {'whole farro'};
 
 /// [files] stored, then every label computed in the sweep's own order.
 Future<List<Recipe>> _computed(SaltDatabase db, List<String> files) async {

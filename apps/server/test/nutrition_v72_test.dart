@@ -595,19 +595,23 @@ const List<_Row> _unmoved = [
     '24.00',
     '5 × 15 g each',
   ),
+  // RE-PIN (lane G, v147): was unmatched, no grams — the gim sheet now
+  // ranks as 2709988 at the nori labels' 2.5 g (2.5 × 298 / 100 = 7.45).
   (
     '1094-kimchi-bokkeumbap-kimchi-fried-rice.yaml',
     null,
     0,
     '1 (8-inch square) sheet gim',
+    2709988,
+    'Seaweed, dried',
+    '0.990000',
+    '2.50',
+    'auto',
     null,
-    'No FoodData Central match',
-    '0.000000',
-    null,
-    'unmatched',
-    null,
-    '0.00',
-    null,
+    '7.45',
+    '1 sheet × 2.5 g each · approximate (nori labels: 1 sheet = 2.5 g (FDC '
+        'Branded 2488997 and four more; all nine whole-sheet labels print '
+        '2.1–2.8 g))',
   ),
   (
     '1094-kimchi-bokkeumbap-kimchi-fried-rice.yaml',
@@ -6451,18 +6455,22 @@ const List<_Totals> _totals = [
   ),
   // RE-PIN (PB2b batch, v125): the panel fill — saturated 8.8173 → 8.8488;
   // cholesterol 0.0000 → 46.4932 (energy, fat, protein unmoved).
+  // RE-PIN (lane G, v147): + 2.5 g of 2709988 (298 kcal, fat 4.01, sat
+  // 1.36, mono 0.351, poly 1.09, protein 31.8 g, sodium 575 mg a 100 g):
+  // was partial, 380.11, 1520.43, 58.0036, 8.8488, 23.1241, 21.8644,
+  // 42.2448, 3940.7926.
   (
     '1094-kimchi-bokkeumbap-kimchi-fried-rice.yaml',
     null,
-    'partial',
-    '380.11',
-    '1520.43',
-    '58.0036',
-    '8.8488',
-    '23.1241',
-    '21.8644',
-    '42.2448',
-    '3940.7926',
+    'complete',
+    '381.97',
+    '1527.88',
+    '58.1039',
+    '8.8828',
+    '23.1329',
+    '21.8916',
+    '43.0398',
+    '3955.1676',
     '46.4932',
   ),
   // RE-PIN (M90 batch, v89): the six keys' prints in its rows — was 803.21 /serving, batch
@@ -7959,6 +7967,8 @@ void main() {
                         '0223-onion-braised-beef-brisket.yaml',
                         '0084-catalan-style-beef-stew-with-mushrooms.yaml',
                         '0194-pub-style-steak-and-ale-pie.yaml',
+                        // RE-PIN (lane G, v147): its gim sheet, 2.5 g.
+                        '1094-kimchi-bokkeumbap-kimchi-fried-rice.yaml',
                       }.contains(file))) ||
               _m90Moved.contains((file, section)) ||
               // RE-PIN (M86 batch, v90): M86's movers — the 22 entries whose

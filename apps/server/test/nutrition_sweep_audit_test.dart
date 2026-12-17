@@ -1362,8 +1362,18 @@ void main() {
     // 'long-grain rice' and three more searches): compared 565 -> 566,
     // differ 430 -> 431 (its detail differs from its hit in some digit;
     // measured).
-    expect(compared, 566);
-    expect(differ, 431);
+    // RE-PIN (lane M, v147): its pins recorded from the v146 library's
+    // cache the 'flake sea salt' search and the detail of 2708453 (Cereal,
+    // corn flakes, plain — a hit in that answer): compared 566 -> 567,
+    // differ 431 -> 432 (its detail differs from its hit in some digit,
+    // carbohydrate 79.52 / 79.5; measured).
+    // RE-PIN (lane G, v147 gate): its pins recorded from the same cache the
+    // details of 168147 (Vital wheat gluten) and 2685572 (Cabbage, bok choy,
+    // raw), each a hit in its own recorded search: compared 567 -> 569,
+    // differ 432 -> 434 (each detail differs from its hit in some digit;
+    // measured).
+    expect(compared, 569);
+    expect(differ, 434);
   });
 
   group('lazy food details on real corpus recipes', skip: skipIfNoCorpus, () {

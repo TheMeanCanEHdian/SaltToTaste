@@ -120,7 +120,8 @@ void main() {
     // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
-    expect(matcherVersion, 124);
+    // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
+    expect(matcherVersion, 125);
   });
 
   test("U37: 'country-style bread' reads the 'crusty bread' rank-as pair; "
@@ -388,8 +389,11 @@ void wholeRecipes() {
       'auto',
       'from the printed weight',
     ));
-    expect(row(_pakoras, 14).$4, '37.60');
-    expect(kcal(_pakoras), '211.39');
+    // RE-PIN (lane M, v147): the ajwain |6 now counts 1 g on dried thyme
+    // (pakoras' printed substitute), a line of the batter — the oil 8.43 %
+    // of 1 g more batter: was 37.60; the label: was 211.39.
+    expect(row(_pakoras, 14).$4, '37.69');
+    expect(kcal(_pakoras), '212.27');
   });
 
   test("U37: roast-chicken-with-warm-bread-salad|2's country-style bread on "

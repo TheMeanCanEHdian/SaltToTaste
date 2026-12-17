@@ -677,7 +677,7 @@ void main() {
       }
     });
 
-    test('NO OWN IS FNDDS: on the 177 table keys the fixtures hold (130 '
+    test('NO OWN IS FNDDS: on the 178 table keys the fixtures hold (131 '
         'foods.json entries, 47 search hits only) the data type is not '
         'Survey (FNDDS); the 4th TSV column is the record’s description', () {
       var entries = 0;
@@ -694,7 +694,9 @@ void main() {
       // then): (128, 48) → (129, 47).
       // RE-PIN (Matcher v140, 2026-12-11): the new table key 175179 (raw
       // shrimp) is a foods.json entry: (129, 47) → (130, 47), 177 keys.
-      expect((entries, hits), (130, 47));
+      // RE-PIN (Matcher v147, 2026-12-16): the fixtures now record the detail
+      // of 2685572 (Cabbage, bok choy, raw), a table key: (131, 47), 178 keys.
+      expect((entries, hits), (131, 47));
     });
 
     test('THE NARROWED BRAISE PIN: each of the 9 braisedKept / dryHeatKept '

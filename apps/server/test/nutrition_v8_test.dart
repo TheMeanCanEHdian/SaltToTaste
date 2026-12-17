@@ -102,10 +102,10 @@ void main() {
       ((await matchOf(db, recipe, position))['match'] as Map)['gram_basis']
           as String?;
 
-  // Tinga de Pollo (0482): a second food no rule counts.
-  const chipotle =
-      '2 tablespoons minced canned chipotle chile in adobo sauce plus 2 '
-      'teaspoons adobo sauce';
+  // Beef Tenderloin with Smoky Potatoes (0218): a second food no rule
+  // counts (RE-PIN v147: was Tinga de Pollo's chipotle line, which lane S2
+  // counts unheld).
+  const pickle = '6 tablespoons minced cornichons plus 1 teaspoon brine';
   // Italian-Style Grilled Chicken (0423).
   const lemon = '1 teaspoon grated lemon zest plus 2 tablespoons juice';
   // Duchess Potato Casserole (0447).
@@ -128,8 +128,8 @@ void main() {
       'sibling and leaves it held; an inherited decision keeps the hold',
       () async {
         final db = tempDb();
-        final a = recipeOf(db, 'ra', [chipotle]);
-        final b = recipeOf(db, 'rb', [chipotle]);
+        final a = recipeOf(db, 'ra', [pickle]);
+        final b = recipeOf(db, 'rb', [pickle]);
         for (final r in [a, b]) {
           await matchAndCompute(db, provider, r);
         }
@@ -148,8 +148,8 @@ void main() {
           ('second_food', before.confidence, MatchBucket.check),
         );
         // A recipe computed later inherits the decision (confidence 1) and
-        // keeps the line hold: the decision names the chile, not the sauce.
-        final c = recipeOf(db, 'rc', [chipotle]);
+        // keeps the line hold: the decision names the pickle, not the brine.
+        final c = recipeOf(db, 'rc', [pickle]);
         await matchAndCompute(db, provider, c);
         final inherited = db.ingredientMatchesFor('rc').single;
         expect((inherited.confidence, inherited.hold), (1, 'second_food'));

@@ -384,7 +384,10 @@ void main() {
     // RULE 4: hearty-beef-and-vegetable-stew|15 "4 parsnips" has no weight
     // today (2747659 holds no piece portion): nothing is lost, so a pick of
     // 170417 on best-roast-chicken|5 (12 ounces) still reaches it.
-    test('U24 neighbour: a reached line with no weight today (0006|15 '
+    // RE-PIN (lane G, v147): the line now weighs 400 g on 2747659 and on
+    // 170417 alike (grams.dart's 'parsnip' piece row), so it is reached by
+    // rule 1 (170417 weighs it), no longer by rule 4.
+    test('U24 neighbour: a reached line that had no weight until v147 (0006|15 '
         'parsnips) is still offered and written', () async {
       final db = await library([_roast, _stew]);
       final r = rec(db, _roast);
@@ -397,7 +400,7 @@ void main() {
         ),
         5,
       );
-      expect(at(db, s, 15), ('auto', 2747659, null, null, null));
+      expect(at(db, s, 15), ('auto', 2747659, '400.00', 'piece', null));
       await put(db, r, 5, {'fdc_id': 170417});
       expect(await offer(db, r, 5), (1, 1));
       final applied = (await put(db, r, 5, {
@@ -405,10 +408,13 @@ void main() {
         'apply_to_all': true,
       }))!;
       expect((applied.recipes, applied.lines), (1, 1));
-      expect(at(db, s, 15), ('auto', 170417, null, null, null));
-      expect(label(db, s), ('partial', '18/19', 670.63));
+      expect(at(db, s, 15), ('auto', 170417, '400.00', 'piece', null));
+      // RE-PIN (lane G, v147): was ('partial', '18/19', 670.63) — the four
+      // parsnips now weigh 400 g on either record (grams.dart's 'parsnip'
+      // piece row): + 400 × 75 kcal (170417) / 4 servings = 75.00.
+      expect(label(db, s), ('complete', '19/19', 745.63));
       await recomputeAll(db, [_roast, _stew]);
-      expect(at(db, s, 15), ('auto', 170417, null, null, null));
+      expect(at(db, s, 15), ('auto', 170417, '400.00', 'piece', null));
     });
 
     // RULE 4 with the decided record's detail already cached (owner gate:
@@ -418,13 +424,14 @@ void main() {
     // 170417's portions holds it, cached here as [matchAndCompute] caches a
     // fetched record: 170417 weighs nothing of "4 parsnips" either, the line
     // has no weight to lose, so it is still offered and written.
-    test('U24 neighbour: a line with no weight today is still reached '
+    // RE-PIN (lane G, v147): both records now weigh it 400 g (rule 1).
+    test('U24 neighbour: a line that had no weight until v147 is still reached '
         "when the decided record's detail is cached", () async {
       final db = await library([_roast, _stew]);
       final r = rec(db, _roast);
       final s = rec(db, _stew);
       db.fdcFoodCachePut(170417, jsonEncode((await fx.food(170417))!.toJson()));
-      expect(at(db, s, 15), ('auto', 2747659, null, null, null));
+      expect(at(db, s, 15), ('auto', 2747659, '400.00', 'piece', null));
       await put(db, r, 5, {'fdc_id': 170417});
       expect(await offer(db, r, 5), (1, 1));
       final applied = (await put(db, r, 5, {
@@ -432,7 +439,7 @@ void main() {
         'apply_to_all': true,
       }))!;
       expect((applied.recipes, applied.lines), (1, 1));
-      expect(at(db, s, 15), ('auto', 170417, null, null, null));
+      expect(at(db, s, 15), ('auto', 170417, '400.00', 'piece', null));
     });
 
     // RULE 1 on a PLAN row (owner gate; the lane left a coat's share —

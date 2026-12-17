@@ -93,8 +93,10 @@ const _oracle = [
   // 4's ¼ teaspoon in the flour (f_d .2910).
   ('0122-chicken-kiev.yaml', 8, 7, '3.49', _coat, 930.42),
   // "Process the cornflakes, ½ teaspoon salt, … cornstarch" at the plan's
-  // one f .6591 (the cornstarch's alone: the cornflakes are unmatched).
-  ('0198-crispy-pan-fried-pork-chops.yaml', 5, 0, '1.98', _coat, 315.42),
+  // one f. RE-PIN (lane M, v147): the cornflakes count on 2708453 and
+  // share the budget with the cornstarch — f .3236 (3 g × .3236 = 0.97): was
+  // 1.98 g at .6591 (the cornstarch's alone) and 315.42 mg.
+  ('0198-crispy-pan-fried-pork-chops.yaml', 5, 0, '0.97', _coat, 268.18),
   // Step 2's teaspoon in the flour (f .1699); step 1's tablespoon is the
   // buttermilk brine's: none (c).
   // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):

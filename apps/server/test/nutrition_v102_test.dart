@@ -316,7 +316,10 @@ void lineHeld() {
       10,
       'discarded_medium',
       '-',
-      '2610.61',
+      // RE-PIN (lane G, v147): goi-cuon|16 "12 leaves red or green leaf
+      // lettuce" weighs 204 g on 2346390 (+204 × 14.6848 / 100 = 29.96
+      // kcal) — was '2610.61'.
+      '2640.57',
     ),
     // RE-PIN (v141 lane B, 2026-12-11, the owner's ruling 2 "count the
     // share"): |26 "2 tablespoons table salt" is no longer LINE-held — it

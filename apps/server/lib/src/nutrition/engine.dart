@@ -2729,7 +2729,8 @@ bool _crumbLineOfTheCoat(
 /// strudel), chips on the side (0820), a crust no step leaves
 /// an excess of (0415, 0041, 0258) stay counted. A row with no food gets no
 /// hold — only [engineOutcome] writes one, on a row with a food: 0198's
-/// cornflakes, which this reading reaches, stay no match.
+/// cornflakes, which this reading reaches, count since v147 (matcher
+/// `_rankAs` 'cornflakes').
 bool _coatLayer(
   Recipe recipe,
   IngredientLine line,
@@ -5540,7 +5541,8 @@ final RegExp _objectEnd = RegExp(
 /// garlic head or crushed cloves, bell-pepper halves, a celery bundle,
 /// citrus in a cavity — and v68 (M70, pF F3) a cheese rind simmered and
 /// discarded ("Discard the bay leaf and Parmesan rind"; a line that also
-/// shreds the cheese is cut fine, never zeroed: [_cutFine]).
+/// shreds the cheese is cut fine, never zeroed: [_cutFine] — since v147 its
+/// rind part is discarded and its shredded part counted, [_firstPartOf]).
 const Set<String> _wholePieceHeads = {
   'rind',
   'bay',
@@ -5583,6 +5585,23 @@ final RegExp _wholePart = RegExp(
   r'reserved|stems?)\b',
 );
 
+/// v147 (lane S3/S4): the text before "plus" of a line naming a second
+/// food ([namesSecondFood]), its trailing comma cut ("1 Parmesan cheese
+/// rind", "12 parsley stems"), else null.
+String? _firstPartOf(String raw) {
+  if (!_namesSecondFood(raw)) {
+    return null;
+  }
+  final at =
+      RegExp(
+        '\\bplus\\s+(?=[\\d$vulgarFractionChars])',
+        caseSensitive: false,
+      ).firstMatch(
+        raw.replaceAllMapped(RegExp(r'\([^)]*\)'), (p) => ' ' * p[0]!.length),
+      )!;
+  return raw.substring(0, at.start).replaceFirst(RegExp(r'[\s,]+$'), '');
+}
+
 /// Q18 (D2) and Q17: [line] (head [head]) removed and discarded by name —
 /// the clause's step, and the medium: [DiscardedMedium.removedAromatic]
 /// (0 g, the policy) for a whole-piece aromatic ([_wholePieceHeads], never
@@ -5604,7 +5623,11 @@ final RegExp _wholePart = RegExp(
   if (line.amounts.isEmpty) {
     return null;
   }
-  final raw = line.raw.toLowerCase();
+  // v147 (lane S3/S4): a line naming a second food is read by its FIRST
+  // part ([_firstPartOf]) — the part a step may discard while it eats the
+  // second (0403's rind, 1082's stems: the library replay's two rows).
+  final first = _firstPartOf(line.raw);
+  final raw = (first ?? line.raw).toLowerCase();
   // v117 (M104 W1-D): a bone-in poultry part discarded by name (best
   // chicken stew's "1 pound chicken wings" … "Discard wings") reads as
   // cured pork does (Q17): 0 g from a skimmed pot, else held — its
@@ -5628,10 +5651,12 @@ final RegExp _wholePart = RegExp(
       !_wholePart.hasMatch(raw) &&
       plusPartOf(line.raw) == null &&
       _headsOf(recipe).where((h) => h == head).length == 1;
+  // v147 (lane S4): a first part's stems are a whole piece too.
+  final piece =
+      _wholePieceHeads.contains(head) || (first != null && head == 'stem');
   if (!cured &&
       (!(whole || cutWhole) ||
-          !(_wholePieceHeads.contains(head) ||
-              _strainedHeads.contains(_strainHeadOf(head, line))))) {
+          !(piece || _strainedHeads.contains(_strainHeadOf(head, line))))) {
     return null;
   }
   // closer 2 (verify2 D3): a line not whole (cut, strained or cured)
@@ -5671,7 +5696,7 @@ final RegExp _wholePart = RegExp(
       return (medium: DiscardedMedium.removedAromatic, step: at.$1);
     }
   }
-  if (!cured && !_wholePieceHeads.contains(head)) {
+  if (!cured && !piece) {
     return null;
   }
   for (final c in _discardClauses(recipe)) {
@@ -5679,9 +5704,11 @@ final RegExp _wholePart = RegExp(
     // v62 (M64 R4): a "remove" clause zeroes the bay leaf only — every
     // other whole piece a step removes may be removed to be used (the
     // stuffed peppers lifted from the pot, a garlic head squeezed into the
-    // butter, the poached salmon's lemons).
+    // butter, the poached salmon's lemons). v147 (lane S4): and a first
+    // part, whose line's second part is what the dish uses (1082: "Remove
+    // bay leaf and parsley stems from skillet; stir in remaining parsley").
     if (c.remaining ||
-        (c.removes && head != 'bay') ||
+        (c.removes && head != 'bay' && first == null) ||
         _before(at, mine.first) ||
         !_names(c.objects, head) ||
         (_zestHeads.contains(head) && !index.sentence(at).contains('cavity'))) {
@@ -7704,7 +7731,9 @@ String? _m50DiscardedBasis(
   if (medium == DiscardedMedium.removedAromatic) {
     final step =
         recipe.steps[_discardedByName(recipe, line, head)!.step].number; // U32
-    final part = _discardedShareOf(recipe, line, head, medium!)?.part;
+    final part =
+        _discardedShareOf(recipe, line, head, medium!)?.part ??
+        _firstPartOf(line.raw);
     return part == null
         ? 'removed and discarded (step $step) — counted as 0 g'
         : 'removed and discarded (step $step): $part — only the rest '
@@ -8669,9 +8698,15 @@ String _ownSalt(String normalized) {
   );
   // Only the first part of a "plus" line is the medium when a step eats
   // the second ([_eatenPlusPart]).
+  // v147 (lane S3/S4): a first part discarded by name leaves its second
+  // food's part eaten ([_firstPartOf]).
   final plus = medium == null
       ? null
-      : _eatenPlusPart(recipe, line, headNounOf(normalized));
+      : _eatenPlusPart(recipe, line, headNounOf(normalized)) ??
+            (medium == DiscardedMedium.removedAromatic &&
+                    _firstPartOf(line.raw) != null
+                ? plusPartOf(line.raw)
+                : null);
   // A divided dredge's or braise's part used outside the medium, eaten.
   final divided = plus != null
       ? null
@@ -14315,6 +14350,12 @@ List<({int fdcId, double grams})> partsOf(String? parts) => parts == null
 /// stored rows with no recipe loaded.
 bool namesSecondFood(String raw) {
   secondFoodReads++;
+  return _namesSecondFood(raw);
+}
+
+/// [namesSecondFood] uncounted — v147's [_firstPartOf], read per discard
+/// check, never moves the reach's pinned reads.
+bool _namesSecondFood(String raw) {
   final plus = plusPartOf(raw);
   return plus != null &&
       !plus.sameFood &&
@@ -17959,7 +18000,9 @@ final Map<(String, String?), String> _lineKeys = {};
 /// amounts ([_singleFoodYield], the ruling Q1) — here, so every path that
 /// weighs the line (a compute, a confirm, a pick, the basis) reads the same
 /// amounts. Memoized per recipe (a [Recipe] never changes), so a line stays
-/// [identical] to itself.
+/// [identical] to itself. v147 (lane M4): a line printing the corpus typo
+/// "ounds" for "pounds" ([_oundsTypo]) is read as pounds here — its amounts,
+/// item and prep — its raw text as the book prints it.
 List<IngredientLine> nutritionLines(Recipe recipe) =>
     _lines[recipe] ??= List.unmodifiable([
       for (final group in recipe.ingredients)
@@ -17971,9 +18014,29 @@ List<IngredientLine> nutritionLines(Recipe recipe) =>
               prep: line.prep,
               amounts: amounts,
             ),
+            null when _oundsTypo.hasMatch(line.raw) => _asPounds(line),
             null => line,
           },
     ]);
+
+/// v147 (lane M4): the book's misprint "ounds" after the amount —
+/// braised-chicken-with-mustard-and-herbs|1, "1½–2 ounds bone-in split
+/// chicken breasts" beside "1½–2 pounds chicken leg quarters"; `grep -w
+/// ounds` over the corpus hits that line alone (v121's "table alt" mend).
+final RegExp _oundsTypo = RegExp(r'^([^A-Za-z]+ )ounds\b');
+
+/// [line] parsed as "pounds" ([_oundsTypo]), its raw text kept.
+IngredientLine _asPounds(IngredientLine line) {
+  final read = parseIngredientLine(
+    line.raw.replaceFirstMapped(_oundsTypo, (m) => '${m[1]}pounds'),
+  );
+  return IngredientLine(
+    raw: line.raw,
+    item: read.item,
+    prep: read.prep,
+    amounts: read.amounts,
+  );
+}
 
 /// [nutritionLines], per recipe.
 final Expando<List<IngredientLine>> _lines = Expando();

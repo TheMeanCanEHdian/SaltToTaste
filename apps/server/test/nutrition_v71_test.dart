@@ -6932,11 +6932,13 @@ const List<_Row> _unmoved = [
     null,
     1,
     '1½ tablespoons finely ground espresso beans',
-    170292,
-    'Fast foods, nachos, with cheese, beans, ground beef, and tomatoes',
-    '0.227778',
+    // RE-PIN (lane M, v147): a no-record veto (matcher `noFdcRecordItems`):
+    // was 170292 "Fast foods, nachos, …" at 0.227778, auto.
     null,
-    'auto',
+    'No FoodData Central match',
+    '0.000000',
+    null,
+    'unmatched',
     null,
     '0.00',
     null,

@@ -300,7 +300,7 @@ finds a recipe stored at 14.01; the sort still reads the stored figure) —
 forces calorie-ascending order,
 and may only be combined with `and`; recipes without computed nutrition
 never match (since Run 095 U15/U17, 2026-12-04: nor a recipe whose label is
-`partial` — simple-farro, 1 of 2 lines counted, no longer leads
+`partial` — simple-farro, 1 of 2 lines counted until v147, no longer led
 `calories:<400` at 0 kcal — nor one whose label a save left stale, until
 its next compute; since Run 095 S2, 2026-12-04, nor one ANY write of totals
 left stale — a library child or a section its totals read recomputed, a
@@ -1897,8 +1897,8 @@ the corpus never prints, on it and flagged `"· approximate (shredded
 Parmesan density)"`: "¼ cup shredded Pecorino Romano cheese" is 21.26 g;
 a "plus" part that prints its own weight weighs it, the parenthesis after
 it a restatement — "1 Parmesan cheese rind, plus 3 ounces Parmesan,
-shredded (1 cup)" is 85.05 g `"from 3 ounce"`, never its "(1 cup)" by a
-density; since matcher v24 a part of ANOTHER food stands in for the line
+shredded (1 cup)" is 85.05 g, never its "(1 cup)" by a density (its note
+names the discarded rind since v147, 2026-12-16: "Matcher v147", S); since matcher v24 a part of ANOTHER food stands in for the line
 only when the line's own primary, read on its text before the "plus",
 weighs nothing (the rind) — "¼ cup grated Parmesan cheese plus 1 ounce
 Pecorino, grated (½ cup)" is the quarter cup's 14.18 g, never the
@@ -2275,8 +2275,9 @@ raw" (168564, `cup, shredded` 40 g), Foundation "Cauliflower" (2685573)
 SR "Cauliflower, raw" (169986, `cup chopped (1/2" pieces)` 107 g:
 "2 cups (1-inch) cauliflower florets" is 214 g) and the sodium-added
 canned chickpeas (2644288) SR "Chickpeas …, canned, drained, rinsed in
-tap water" (173801, `cup drained, rinsed` 152 g); raw cashews stay dry —
-SR 170162 publishes an ounce only; since matcher v45, option A's seed
+tap water" (173801, `cup drained, rinsed` 152 g); raw cashews stayed dry —
+SR 170162 publishes an ounce only — until v147 (2026-12-16: SR 170571's cup,
+137 g; "Matcher v147", G); since matcher v45, option A's seed
 details read, Foundation "Seeds, pumpkin seeds (pepitas), raw" (2515380)
 reads SR "Seeds, pumpkin and squash seed kernels, roasted, with salt
 added" (169415, `cup` 118 g: "¼ cup pepitas, toasted" is 29.50 g),
@@ -2756,9 +2757,8 @@ cheese stirred into the coat's crumbs ("when cool, stir in the Parmesan",
 0416) in a recipe whose flour is shaken of its excess — so both hold: the
 crumbs they are stirred into already hold since v33 (0407's bread, 0416's
 panko), and a layer mixed evenly through a held coat is left in the dish
-in the same share. The hold is written only on a row with a food: 0198's cornflakes, a layer of a held coat with no FDC match,
-stay `no_match` (a person's pick then reads the line held `coating`, like
-any line hold). A divided
+in the same share. The hold is written only on a row with a food (0198's cornflakes, a layer of
+its coat, had no FDC match until v147, 2026-12-16: "Matcher v147", M). A divided
 line's part set out in the coat's dish is the dredge's: 0206's "¼ cup plus
 6 tablespoons" flour holds with its 6 tablespoons whisked into the egg
 whites as the eaten part (since v145, 2026-12-16, a part whisked into a dip
@@ -2819,14 +2819,19 @@ is RULE A's (above: a confirm counts the eaten part or pours the line
 away, a pick on a divided line counts its eaten part, any other keeps the
 hold with no grams — at the PUT, every compute and every GET),
 `second_food` (the line names a second ingredient —
-"chipotle chile in adobo sauce plus 2 teaspoons adobo sauce" — that the
-match does not cover (Changed 2026-11-17, matcher v114: the example "egg
+"6 tablespoons minced cornichons plus 1 teaspoon brine" — that the
+match does not cover (Changed 2026-12-16, matcher v147: the example
+"chipotle chile in adobo sauce plus 2 teaspoons adobo sauce" is gone — the
+can's own sauce adds to its chile, "Matcher v147", S; changed 2026-11-17, matcher v114: the example "egg
 whites plus 1 large egg" is gone — a line led by an egg part now counts,
 below); a counted fruit cut
 into wedges, "plus 1 lemon, cut into wedges", is for serving and holds
 nothing; such a line is also keyed apart from the first food's lines, e.g.
 `egg plus white` for "5 large egg whites plus 1 large egg", so a decision on
-`egg white` never reaches it. Two
+`egg white` never reaches it. (Since matcher v147, 2026-12-16, a can's own
+adobo sauce after its chipotle adds to the chile, and a line whose first part
+a step discards by name — the Parmesan rind, the parsley stems — counts its
+second part; both unheld: "Matcher v147", S.) Two
 shapes are counted by rule instead, unheld, under server switches on by
 default: a zest or peel of at most a tablespoon plus the same fruit's juice,
 either part first ("1 teaspoon grated lemon zest plus 2 tablespoons juice",
@@ -3215,7 +3220,7 @@ powder`; `sichuan peppercorns`, `pink peppercorns` → `spices pepper
 black`; `canned chipotle chile in adobo sauce`, `chipotle chile in adobo
 sauce` → `sauce hot chile sriracha` (the held `second_food` lines whose
 first food is this item — Tacos al Carbon, Tinga de Pollo — move with it
-and stay held); `skinless white fish fillets` (reads `cod`) → `fish cod
+and stayed held until v147, 2026-12-16, which counts their sauce too); `skinless white fish fillets` (reads `cod`) → `fish cod
 atlantic wild caught raw`; `herb`, `herbs` (read `parsley`) → `parsley
 fresh`; `creme fraiche` (reads `heavy cream`) → `cream heavy`. Built DRY
 (commented LIVE STEP entries, each naming its request and the check to
@@ -3224,7 +3229,10 @@ details they name, the ya cai detail, and three speculative searches with
 their details): bulgur 170688, powdered pectin 168821, barley malt flour
 169740, fennel fronds on FNDDS 2709779 (flagged), sour cherries 167769
 (flagged; the jar-weight reader first), seed gums 169045 (flagged),
-salted pepitas 169415, Oreos 172718, parsnips 170417, turnip FNDDS
+salted pepitas 169415, Oreos 172718, parsnips 170417 (since v147 the
+seed gums, the malted milk powder, nori, gim and the whole farro below are
+live, and the parsnips and the raw cashews count on other records, FNDDS
+2709955's whole parsnip and SR 170571's cup: "Matcher v147", G), turnip FNDDS
 2709809, romaine 169247, red leaf lettuce 168431 (not reachable by a
 rank-as: it needs a count-line sibling reader), kiwi 2709239, the
 radicchio, cauliflower, canned chickpea and raw cashew volume siblings
@@ -3277,7 +3285,8 @@ matcher v64, M65 F5, below), seed gums
 kiwis (FNDDS 2709239: `1 fruit` 75 g, no `large` — counted since matcher
 v49 at that 75 g, below), malted milk powder
 (173220: `serving (3 heaping tsp or 1 envelope)` 21 g, no level
-tablespoon — the line stays on the prepared drink 174867), seaweed (FNDDS
+tablespoon — the line stayed on the prepared drink 174867 until v147),
+seaweed (FNDDS
 2709988: `1 cup` 15 g, `1 strip` 0.5 g, no sheet; since matcher v64, M65
 F7, the strained kombu line shows it at 0 g), raw cashews (170162:
 `oz` only), and red leaf lettuce (168431, not fetched: no rank-as reaches
@@ -3289,7 +3298,7 @@ cracked freekeh counts on SR 170688 "Bulgur, dry", a flagged stand-in by
 class at the record's own 140 g cup — "Matcher v113", W3); `farro` answers only 2710828
 "Farro, pearled, dry, raw" (a 45 g racc, no cup), not whole farro, so
 `whole farro` keeps its v21 words (the owner's label figure is the way
-on).
+on — since v147, 2026-12-16, 47 g a ¼ cup on that record, flagged).
 
 **Since matcher v48 (batch M48, matcherVersion 47; the owner's 2026-10-07
 re-ruling of checkpoint 9 Q5, prep47 design_v2 §1 Q1 = (c); zero
@@ -5510,7 +5519,9 @@ italian-chicken-soup-with-parmesan-dumplings|8 "1 Parmesan cheese rind,
 plus 3 ounces Parmesan, shredded (1 cup)" (0403: "Discard Parmesan rind.")
 moves its record only — its
 shredded cheese is cut fine (`_cutFine`), so it is never zeroed, and the
-`second_food` hold stays (85.05 g; pF Q-F4 (a)). No `namesSecondFood` guard
+`second_food` hold stays (85.05 g; pF Q-F4 (a)) — until v147 (2026-12-16),
+which reads the line by its first part: the rind discarded, the 85.05 g
+counted ("Matcher v147", S). No `namesSecondFood` guard
 is needed (it would change no row).
 
 (5, pE Q6) **A chopped or minced basil volume reads SR's chopped
@@ -5684,6 +5695,168 @@ invariant the dual-fleet review found broken on a non-corpus input:
   2 MB body bounded them before. Every corpus recipe validates.
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
+
+**Matcher v147 (2026-12-16; incomplete labels that had a source — the
+orchestrator's choice under the owner's standing authorization of 2026-10-07.
+matcherVersion 124 → 125: 33 stored rows of 30 recipes move and 24 labels; 19
+labels turn complete (133 of 1,342 read partial before, 114 after); every
+label reads stale at the deploy; every note is an existing wording with a new
+food or figure in it; no app file, no migration, no salt_shared lib file, no
+contract golden, no new package; NOT deployed).** A label reads partial when
+one of its lines counts nothing. These are the lines with a USDA record, a
+USDA portion, a maker's label or a print of the book to count them by. A
+maker's label, read through its FDC Branded record, gives grams for a size, a
+count or a volume the line prints, never nutrients (the owner's standing rule,
+Q11 of 2026-10-09).
+
+- **G — the right food with no weight** (grams.dart `_densities`,
+  `_notTheKeysFood` for the malted milk powder, `_pieceWeights`,
+  `volumeSiblings`, `_pieceLookup`, `_resolveGrams` for the grated chocolate;
+  matcher.dart `_rankAs`, `approximationRecords`). Vital wheat gluten: 1
+  tablespoon = 9 g, by its labels. Malted milk powder: SR 173220, the dry mix
+  (it sat on the prepared chocolate drink), 3 tablespoons = 21 g by its
+  labels. Whole farro: 47 g a ¼ cup by two whole grain emmer labels, on the
+  pearled record 2710828, flagged. Xanthan gum: SR 169045 "Gums, seed gums
+  (includes locust bean, guar)", flagged (it sat on chewing gum), 1 tablespoon
+  = 9 g by its labels. Nori and gim: FNDDS 2709988 "Seaweed, dried", a sheet
+  2.5 g by the nori labels. Raw cashews: SR 170571's cup of dry roasted ones,
+  137 g. Parsnips: 100 g each, the "1 whole" of FNDDS 2709955. A leaf of leaf
+  lettuce: 17 g, SR 168431's outer leaf. A head of bok choy: 840 g, SR
+  170390's one head; the line says "small" and no record publishes a small
+  one, which its note says. Grated chocolate: the book's own print for grated
+  Parmesan and chocolate, 1 ounce = ½ cup. A line counted in sticks or in
+  leaves now finds the piece weight of its food: the stick of canela is the
+  cinnamon stick's 3 g.
+- **M — no food, or a wrong one** (matcher.dart `_rankAs`, `noFdcRecordItems`;
+  engine.dart `nutritionLines`). Cornflakes: FNDDS 2708453 "Cereal, corn
+  flakes, plain". In crispy-pan-fried-pork-chops they are part of the coat, so
+  the coat's one budget is now shared by the cornstarch and the cornflakes,
+  and the salt of that mix falls with their share. Ajwain: dried thyme (SR
+  170938), flagged; the pakoras' own substitute (its gram joins the batter
+  that sizes their frying oil, 37.60 → 37.69 g). A line that prints "ounds"
+  after its amount is read as pounds, its raw text kept
+  (braised-chicken-with-mustard-and-herbs|1, the one such line of the corpus);
+  its item is now "bone-in split chicken breast", so a decision on that item
+  reaches it too. "Shaved chocolate or cocoa powder", with no amount, names
+  its chocolate, still 0 g (it named a coffee). Five items whose cached USDA
+  answers hold no right food read "No FoodData Central match" where they sat
+  on a wrong one: ground sumac (on flaxseed), mild biber salçası (on sausage),
+  candied cherries (on a candy), ground espresso beans (on nachos), shrimp
+  paste (on shrimp). None of the five counted anything before, so no figure of
+  those labels moves.
+- **S — a second food on the line** (grams.dart `_pieceWeights`,
+  `_plusPartOf`; engine.dart `_firstPartOf`, `_discardedByName`,
+  `engineOutcome`; matcher.dart `_queryRewrites`). A canned chipotle in adobo
+  weighs 15 g by the makers' labels, and a "plus" followed by an amount of
+  adobo sauce adds to it on the same stand-in, so those three lines (the
+  halibut's chipotle butter, tacos-al-carbon and tinga-de-pollo) no longer
+  wait for a person, and they share their item, and so a decision on it, with
+  the lines that print the chile alone. Where no amount follows the "plus"
+  (tortilla-soup|11, "plus up to 1 tablespoon adobo sauce") the chile alone
+  counts. A line whose first part a step discards by name — the Parmesan rind
+  of "1 Parmesan cheese rind, plus 3 ounces Parmesan, shredded (1 cup)", the
+  stems of "12 parsley stems, plus 3 tablespoons chopped fresh parsley leaves"
+  — counts its second part and says so: "removed and discarded (step 2): 1
+  Parmesan cheese rind — only the rest counted". The pickle brines and
+  "epazote … plus oregano" still wait for a person.
+- **THE ROWS** (grams before → after; a dash is no grams).
+  hearty-beef-and-vegetable-stew |15 – → 400.00;
+  chilled-soba-noodles-with-cucumber-snow-peas-and-radishes |1 – → 2.50;
+  braised-chicken-with-mustard-and-herbs |1 – → 587.40;
+  crispy-pan-fried-pork-chops |0 49.83 → 24.46, |4 – → 29.13, |5 1.98 → 0.97;
+  roast-beef-tenderloin § "Chipotle and Garlic Butter with Lime and Cilantro"
+  |1 – → 15.00; pan-roasted-halibut-steaks § "Chipotle-Garlic Butter with Lime
+  and Cilantro" |1 – → 21.50; italian-chicken-soup-with-parmesan-dumplings |8
+  85.05, unheld; parmesan-farrotto |0 – → 282.00; tortilla-soup |11 – → 15.00;
+  tinga-de-pollo-shredded-chicken-tacos |7 39.00 → 52.00;
+  sous-vide-cochinita-pibil |4 – → 3.00; goi-cuo-n-vietnamese-summer-rolls |16
+  – → 204.00; stir-fried-chicken-with-bok-choy-and-crispy-noodle-cake |20 – →
+  840.00; tacos-al-carbon-grilled-steak-tacos |1 13.00 → 19.50; simple-farro
+  |0 – → 282.00; new-york-bagels |3 – → 12.00;
+  gluten-free-chocolate-chip-cookies |2 – → 2.25; triple-chocolate-mousse-cake
+  |17 0.00, the food alone; chocolate-volcano-cakes-with-espresso-ice-cream |1
+  no match; tiramisu |10 – → 14.18; vospov-kofte-red-lentil-kofte |17 no
+  match; pesce-allacqua-pazza-southern-italianstyle-poached-fish |10 12.00 →
+  11.25; kimchi-bokkeumbap-kimchi-fried-rice |0 – → 2.50;
+  lahmajun-armenian-flatbread |9 no match;
+  pakoras-south-asian-spiced-vegetable-fritters |6 – → 1.00, |14 37.60 →
+  37.69; alu-parathas-punjabi-potato-stuffed-griddle-breads |8 – → 0.25;
+  deluxe-blueberry-pancakes |2 – → 21.00; struffoli-neapolitan-honey-balls |12
+  no match; ultimate-veggie-burgers |9 – → 137.00;
+  crispy-tempeh-with-sambal-sauce |3 no match.
+- **THE LABELS.** Energy, kcal a serving, then sodium, mg, then what the label
+  is now: hearty-beef-and-vegetable-stew 670.60 → 757.68 kcal, 990.19 → 990.68
+  mg, complete; chilled-soba-noodles-with-cucumber-snow-peas-and-radishes
+  328.27 → 330.13 kcal, 931.64 → 935.23 mg, complete;
+  braised-chicken-with-mustard-and-herbs 351.33 → 546.40 kcal, 178.67 → 249.26
+  mg, complete; crispy-pan-fried-pork-chops 480.49 → 482.90 kcal, 315.42 →
+  268.18 mg, complete; roast-beef-tenderloin § "Chipotle and Garlic Butter
+  with Lime and Cilantro" 534.82 → 548.77 kcal, 1,174.45 → 1,493.05 mg,
+  complete; pan-roasted-halibut-steaks § "Chipotle-Garlic Butter with Lime and
+  Cilantro" 433.07 → 453.07 kcal, 1,172.74 → 1,629.40 mg, complete;
+  italian-chicken-soup-with-parmesan-dumplings 306.04 → 389.39 kcal, 2,296.75
+  → 2,546.58 mg, complete; parmesan-farrotto 117.21 → 278.90 kcal, 940.30 →
+  940.70 mg, complete; tortilla-soup 285.47 → 287.80 kcal, 403.17 → 456.27 mg,
+  complete; tinga-de-pollo-shredded-chicken-tacos 497.46 → 505.52 kcal, 433.63
+  → 617.71 mg, complete; sous-vide-cochinita-pibil 483.72 → 484.65 kcal,
+  1,015.50 → 1,015.54 mg, 14 of 15 lines; goi-cuo-n-vietnamese-summer-rolls
+  652.65 → 660.14 kcal, 874.68 → 887.38 mg, 17 of 18 lines;
+  stir-fried-chicken-with-bok-choy-and-crispy-noodle-cake 636.74 → 672.44
+  kcal, 866.10 → 896.06 mg, 21 of 22 lines;
+  tacos-al-carbon-grilled-steak-tacos 600.02 → 604.56 kcal, 723.98 → 827.53
+  mg, complete; simple-farro 0.00 → 970.09 kcal, 6,991.90 → 6,994.29 mg,
+  complete; new-york-bagels 222.92 → 228.47 kcal, 587.49 → 587.92 mg, 7 of 9
+  lines; gluten-free-chocolate-chip-cookies 150.48 → 150.79 kcal, 108.69 →
+  108.81 mg, complete; tiramisu 555.80 → 563.54 kcal, 141.41 → 141.75 mg,
+  complete; pesce-allacqua-pazza-southern-italianstyle-poached-fish 221.12 →
+  222.14 kcal, 657.85 → 659.42 mg, complete;
+  kimchi-bokkeumbap-kimchi-fried-rice 380.11 → 381.97 kcal, 985.20 → 988.79
+  mg, complete; pakoras-south-asian-spiced-vegetable-fritters 211.39 → 212.27
+  kcal, 403.32 → 403.46 mg, complete;
+  alu-parathas-punjabi-potato-stuffed-griddle-breads 481.35 → 481.53 kcal,
+  733.37 → 733.41 mg, 13 of 15 lines; deluxe-blueberry-pancakes 518.09 →
+  540.56 kcal, 758.85 → 780.11 mg, complete; ultimate-veggie-burgers 314.48 →
+  375.39 kcal, 485.28 → 485.82 mg, complete.
+- **WHAT MOVES** (the gate's cache-only replay of the whole library, both
+  orders, against the v146 reference set): 33 stored rows of 30 recipes move
+  and 24 labels; 5 of the rows only lose a wrong food (no figure of theirs
+  moves). Energy rises on each of these labels (the most on simple-farro,
+  970.09 kcal a serving); sodium rises on each but the pork chops' (315.42 →
+  268.18 mg: the salt of the cornflake mix counts at the share of a coat the
+  cornflakes now join). Every other stored row and label is equal in every
+  figure and note (only the version-keyed hashes and the timestamps differ).
+  Digest (energy a serving | total grams | labels) 767623.39 | 1881417.2 |
+  1342 → 769318.86 | 1884430.5 | 1342.
+- **AT THE DEPLOY: two USDA requests.** The details of 2708453 (cornflakes)
+  and 170571 (the cashews' cup) were fetched for this batch on 2026-12-16
+  (`live61`) and put in the replay's copy of the cache; the live cache does
+  not hold them, so the first compute after the deploy asks USDA for those
+  two, or they are added to it first. Every other record is in it.
+- **THE CHECKS.** THE ORCHESTRATOR'S GATE, on the tree as committed: the
+  cache-only replay of the whole library in both orders (no USDA request; the
+  reversed order equal to the forward one) moves exactly these rows and labels
+  against the v146 reference set, and no review note; the orchestrator's 34
+  own mutants, at least one for each rule and each food above (not for each
+  table entry: xanthan gum's density and flag, gim's sheet, nori's food and
+  the lettuce leaf's 17 g have none of their own), are each killed by a test;
+  on each of the 28 moved rows that have a food, a pick of the row's own
+  record, a Confirm, a compute, then after a skip a pick back and a compute
+  store and show the engine's row (0 requests) — but for the pick on
+  triple-chocolate-mousse-cake|17, which prints no amount: a pick stores no
+  grams on such a line, as before; each counted line of 138 recipes, these
+  among them, was skipped and un-skipped (1,491 skips): no label rises and
+  every un-skip gives every line back. THE SUITES, with the corpus, run whole
+  after the last change of code or test: server 4,750 passed and 4 skipped,
+  salt_shared 317 passed, app 778 passed (the local Flutter 3.50.1; CI pins
+  3.44.3). The corpus-free load of the 68 changed or new server test files
+  passes (365 passed, 1,113 skipped); dart format changes none of the 71
+  changed Dart files and dart analyze reports no error. THE TEXT CHECK AND THE
+  VERIFIERS: three verifiers told to refute (the sources and figures; the
+  person paths; the code) found no wrong figure and no line of code to change,
+  and six findings on comments and test titles; three readers then checked
+  these texts against the code and the records and found fourteen sentences
+  false, too wide or too narrow, none of them a figure of a row or a label;
+  each is corrected in the reader's words.
 
 **Matcher v146 (2026-12-16; oil beaten into the eggs counts as the eggs do,
 and a skip removes only its own line — the owner's four rulings of 2026-12-16,
@@ -6414,7 +6587,8 @@ after (the label's sodium, mg a serving, before → after)`.
   row carries the flag its own coat rows carry. crispy-pan-fried-pork-chops'
   315.42 is an upper bound on a label that already reads partial: its
   cornflakes have no USDA record, so the coat's share is the cornstarch's
-  alone.
+  alone (since v147, 2026-12-16, they have one and share the coat: 268.18 mg,
+  "Matcher v147", M).
 - **THE GATE (2026-12-16).** THE LANES' VERIFIERS (wf_1b081061-7ec; two
   readers told to refute the whole patch, given the orchestrator's figures as
   their oracle): the figures reader reproduced all ten rows on its own replay,
@@ -26925,8 +27099,8 @@ culantro as cilantro leaves (169997), alcaparrado as green olives
 sugar's own portions), five-spice powder as pumpkin pie spice (171332),
 garam masala as curry powder (170924), Sichuan and pink peppercorns as
 black pepper (170931), canned chipotle chile in adobo as sriracha
-(171186; the count line "1 chipotle chile in adobo sauce" gets the food
-only, no grams), skinless white fish fillets as Atlantic cod (2684444)
+(171186; the count line "1 chipotle chile in adobo sauce" got the food
+only until v147, 15 g a chile since), skinless white fish fillets as Atlantic cod (2684444)
 and mixed fresh herbs as fresh parsley (170416), and crème fraîche as
 heavy cream (2346386), since matcher v38 ya cai as salted mustard cabbage
 (169891, "Cabbage, mustard, salted": "⅓ cup ya cai" is `"1/3 cup · USDA
@@ -26934,7 +27108,9 @@ portion · approximation (counted as Cabbage, mustard, salted)"`, 42.67 g),
 since matcher v45 dairy-free sour cream as imitation sour cream (2705617),
 since matcher v46 mascarpone as heavy cream (2346386), potato starch as
 cornstarch (169698), brown rice flour as white rice flour (790214) and
-nutritional yeast as FNDDS "Yeast" (2710005)
+nutritional yeast as FNDDS "Yeast" (2710005), since matcher v147 ajwain as
+dried thyme (170938), xanthan gum as seed gums (169045) and whole farro as
+pearled farro (2710828)
 — and a FRESH oregano, sage,
 tarragon, marjoram or chervil line on its dried spice record (the dried leaf
 is several times as dense per gram, so — the user's ruling of 2026-09-28 —

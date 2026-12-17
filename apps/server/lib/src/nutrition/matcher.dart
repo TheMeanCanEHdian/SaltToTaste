@@ -224,7 +224,7 @@ const Map<String, String> _synonyms = {
 /// stored rows move (the panzanella's second step-printed salt, the
 /// oil-packed tuna on the light-tuna record), so every computed recipe reads
 /// stale at the deploy.
-const int matcherVersion = 124;
+const int matcherVersion = 125;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).
@@ -1368,6 +1368,12 @@ const Map<String, String> _queryRewrites = {
   // "Pineapple, raw" at 0.97.
   'frozen cranberries': 'cranberries',
   'frozen pineapple chunks': 'pineapple',
+  // v147 (lane S4): 1082's "12 parsley stems, plus 3 tablespoons chopped
+  // fresh parsley leaves" counts its leaves (the stems are removed, engine
+  // `_discardedByName`) — on the plant's answer, as 'cilantro stems' above:
+  // 2709796 "Parsley, raw" ranked 0.185 under its own words, 0.91 here
+  // (the library replay: this line alone).
+  'parsley stems': 'parsley',
 };
 
 /// The FDC search query for a normalized item: the item itself, unless a
@@ -2019,6 +2025,9 @@ const Map<String, (String, String)> _rankAs = {
   // held `second_food` lines whose first food is this item (0582 Tacos al
   // Carbon, 0482 Tinga de Pollo) take the stand-in for the dish they sat on
   // and stay held — no line-level exception keeps a wrong record on them.
+  // v147 (lane S): the count line weighs 15 g a chile by the makers' labels
+  // and the "plus … adobo sauce" lines add the sauce, unheld (grams.dart
+  // `_pieceWeights`, `_plusPartOf`).
   'canned chipotle chile in adobo sauce': (
     'canned chipotle chile in adobo sauce',
     'sauce hot chile sriracha',
@@ -2081,9 +2090,11 @@ const Map<String, (String, String)> _rankAs = {
     'dried sour cherries',
     'cherries sour canned water pack drained',
   ),
-  // R06 xanthan gum STAYS DRY: 169045 "Gums, seed gums" publishes 'oz'
-  // 28.35 g only — no tsp/tbsp:
-  // 'xanthan gum': ('xanthan gum', 'gums seed gums includes locust bean guar'),
+  // R06 xanthan gum (v147, lane G): its own cached answer's SR 169045
+  // "Gums, seed gums (includes locust bean, guar)", a flagged stand-in by
+  // class ([approximationRecords]), weighed at the labels' tablespoon
+  // (grams.dart) — was FNDDS "Chewing gum" (0819|2):
+  'xanthan gum': ('xanthan gum', 'gums seed gums includes locust bean guar'),
   // R07 (169415 SR, ranked 0.70; check passed: 'cup' 118 g):
   'roasted with salt pepitas': (
     'without salt pumpkin seeds or sunflower seeds',
@@ -2107,6 +2118,8 @@ const Map<String, (String, String)> _rankAs = {
   // (2709239 publishes '1 fruit' 75 g, '1 cup', '1 slice' — no 'large' for
   // "2 large kiwis"). "12 leaves red or green leaf lettuce" stays unwired
   // (168431 ranks 0.97 behind 2346390 under every set and was not fetched).
+  // v147: the parsnips and the lettuce leaves weigh by `_pieceWeights`
+  // (grams.dart), on the record they had.
   // 'parsnips': ('parsnips', 'parsnips raw'),
   // v122 (M109 R1): the count line reads the weighed lines' 'turnips'
   // answer under their words, so both spellings of the key 'turnip' land
@@ -2119,17 +2132,19 @@ const Map<String, (String, String)> _rankAs = {
     'lettuce cos or romaine raw',
   ),
   // 'kiwis': ('kiwis', 'kiwi fruit raw'),
-  // R10 malted milk powder STAYS DRY (today the PREPARED drink 174867):
-  // 173220 publishes 'serving (3 heaping tsp or 1 envelope)' 21 g only — a
-  // heaping measure, no level tbsp:
-  // 'malted milk powder': (
-  //   'diastatic malt powder',
-  //   'beverages malted drink mix natural powder dairy based',
-  // ),
-  // R11 nori / gim STAY DRY: 2709988 FNDDS "Seaweed, dried" publishes '1
-  // cup' 15 g, '1 strip' 0.5 g, 'Quantity not specified' 5 g — no sheet:
-  // 'nori': ('dried ancho chiles', 'seaweed dried'),
-  // 'gim': ('dried ancho chiles', 'seaweed dried'),
+  // R10 malted milk powder (v147, lane G): SR 173220 "Beverages, Malted
+  // drink mix, natural, powder, dairy based." in the cached 'diastatic malt
+  // powder' answer, weighed at Carnation's label (grams.dart) — was the
+  // PREPARED chocolate drink 174867 (1150|2):
+  'malted milk powder': (
+    'diastatic malt powder',
+    'beverages malted drink mix natural powder dairy based',
+  ),
+  // R11 nori / gim (v147, lane G): FNDDS 2709988 "Seaweed, dried", the
+  // kombu line's record, in the cached 'dried ancho chiles' answer; a
+  // sheet at the labels' 2.5 g (grams.dart) — 0061|1, 1094|0, unmatched:
+  'nori': ('dried ancho chiles', 'seaweed dried'),
+  'gim': ('dried ancho chiles', 'seaweed dried'),
   // R12 frisée on SR "Endive, raw" (search "endive raw" → 168412, its only
   // candidate; check passed: '½ cup, chopped' 25 g; the head line reads its
   // printed 6 ounces):
@@ -2466,6 +2481,27 @@ const Map<String, (String, String)> _rankAs = {
   // flagged ([approximationRecords]). [re-point → `item`]
   'asian broad bean chili paste': ('white miso', 'miso'),
   'asian broad-bean chili paste': ('white miso', 'miso'),
+  // v147 (lane M1): the line's own 'cornflakes' answer is empty; FNDDS
+  // 2708453 "Cereal, corn flakes, plain" sits in the cached 'flake sea
+  // salt' answer (its detail cached: '1 cup' 30 g). The record IS the
+  // food, unflagged. Reach: 1 library line (crispy-pan-fried-pork-chops|4,
+  // a coat layer of its breading). [re-point → `item`]
+  'cornflakes': ('flake sea salt', 'cereal corn flakes plain'),
+  // v147 (lane M2): FDC holds no ajwain (its answer is empty); pakoras'
+  // prep note prints the substitute, "If ajwain is unavailable, substitute
+  // dried thyme" — the kasseri "recipe's own substitute" form on the
+  // herbes de provence entry's record (SR 170938), flagged
+  // ([approximationRecords]). Reach: 2 library lines (1137|6, 1139|8 — by
+  // the key alone: 1139's note calls the seed thyme-like and lets a cook
+  // leave it out). [re-point → `item`]
+  'ajwain': ('dried thyme', 'spices thyme dried'),
+  // v147 (lane M6): mousse cake's amount-less "Shaved chocolate or cocoa
+  // powder, for serving (optional)" sat on an instant decaf coffee (0, its
+  // own answer holds only coffees) — the first food, SR 170271 "Chocolate,
+  // dark, 45- 59% cacao solids", in the cached 'dark chocolate' answer the
+  // library's dark chocolate lines read; still 0 g (no amount). Reach: 1
+  // library line (0903|17). [re-point → `alternative`]
+  'chocolate or cocoa powder': ('dark chocolate', 'dark chocolate'),
 };
 
 /// v49 (M47 Q23 (a)): items FDC holds no record of in the three datasets it
@@ -2479,6 +2515,18 @@ const Set<String> noFdcRecordItems = {
   'red curry paste',
   'thai red curry paste',
   'old bay seasoning',
+  // v147 (lane M5): items whose cached answers (each read) hold no right
+  // food — they sat on a wrong one: ground sumac on "Flaxseed, ground"
+  // (1070|17), biber salçası on "Sausage, Italian, pork, mild, raw"
+  // (1111|9), candied cherries on "Candies, TWIZZLERS CHERRY BITES"
+  // (1163|12), ground espresso beans on "Fast foods, nachos, …" (0905|1),
+  // shrimp paste on "Shrimp, NFS" (1193|3). Normalized items, as the
+  // corpus prints them (this set does not singularize).
+  'ground sumac',
+  'mild biber salcas',
+  'candied cherries',
+  'ground espresso beans',
+  'shrimp paste',
 };
 
 /// The (rank words, cached answer) a rank-as item reads ([_rankAs]), in
@@ -3476,7 +3524,11 @@ const Map<String, int> approximationRecords = {
   // v38: ya cai on salted mustard cabbage (its check passed; the request
   // table is in docs/API.md). Dry with their rank-as items (checks failed):
   // 'fennel fronds': 2709779,
-  // 'xanthan gum': 169045,
+  // v147 (lane G): xanthan gum on seed gums ([_rankAs]); whole farro on
+  // the pearled record its own cached answer leads with (neither that
+  // answer nor the cached 'farro' one holds another farro).
+  'xanthan gum': 169045,
+  'whole farro': 2710828,
   // v63 (M65 F5): R05 enabled ([_rankAs]).
   'jarred morello cherries': 167769,
   'ya cai': 169891,
@@ -3514,6 +3566,9 @@ const Map<String, int> approximationRecords = {
   // v93 (M91, Q7 (i) (a); [_rankAs]): doubanjiang on miso.
   'asian broad bean chili paste': 172442,
   'asian broad-bean chili paste': 172442,
+  // v147 (lane M2; [_rankAs]): ajwain on dried thyme, the recipe's own
+  // substitute.
+  'ajwain': 170938,
 };
 
 /// Whether the food [fdcId] ([description]) on the line [raw], whose

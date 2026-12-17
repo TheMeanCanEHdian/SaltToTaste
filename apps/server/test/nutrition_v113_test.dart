@@ -633,13 +633,15 @@ void unmoved() {
       '0.925419',
     );
   });
-  test('the whole farro stays on 2710828 with no grams (the STATED label '
-      'gap) and the red curry paste stays `no_match` with no record (a '
-      '[noFdcRecordItems] veto)', () async {
+  // RE-PIN (lane G, v147): the whole farro now weighs 282 g on 2710828 —
+  // 1½ cups at the whole-grain emmer labels' ¼ cup = 47 g (grams.dart).
+  test('the whole farro stays on 2710828 (282 g, the labels) and the red '
+      'curry paste stays `no_match` with no record (a [noFdcRecordItems] '
+      'veto)', () async {
     final db = _db();
     final (farro, f) = await _computeAt(db, '0717-simple-farro.yaml', 0);
     final row = _row(db, farro.id, f);
-    expect((row.fdcId, row.grams), (2710828, null));
+    expect((row.fdcId, row.grams), (2710828, 282.0));
     final (gado, g) = await _computeAt(db, '1192-gado-gado.yaml', 0);
     final curry = _row(db, gado.id, g);
     expect(nutritionLines(gado)[g].raw, '2 tablespoons red curry paste');
@@ -698,7 +700,8 @@ void keys() {
     // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
-    expect(matcherVersion, 124);
+    // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
+    expect(matcherVersion, 125);
   });
 
   test('every new key is a rank-as item; the unprinted numbers read their '

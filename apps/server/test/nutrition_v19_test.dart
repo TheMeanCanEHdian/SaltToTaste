@@ -113,12 +113,15 @@ void main() {
       'portion',
     ),
     // G3: a powder on its drink's record: no grams.
+    // RE-PIN (lane G, v147): the powder's own label key (Carnation, 3
+    // tablespoons = 21 g; grams.dart) on any record — never the drink's
+    // 265 g cup (49.69 g).
     (
       '1150-deluxe-blueberry-pancakes.yaml',
       '3 tablespoons malted milk powder',
       174867,
-      null,
-      null,
+      21.0,
+      'density',
     ),
     // G6: a shred on the record's shredded or grated cup.
     (

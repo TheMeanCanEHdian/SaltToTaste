@@ -1000,7 +1000,9 @@ void main() {
           // RE-PIN (M86 batch, v90, 958: 2685580 tomato paste, 2346402
           // potatoes, 2258586 carrots): was '682.12'.
           // RE-PIN (M106 batch, v119): hearty-beef-and-vegetable-stew|16 226.80 → 145.15 g (× 0.64) — was '677.77'.
-          ('partial', '670.63'), // 678.81; 678.78 → 678.46 (bay)
+          // RE-PIN (lane G, v147): |15 "4 parsnips" 400 g on 2747659 (+400 ×
+          // 87.0745 / 100 / 4 = 87.07) — was ('partial', '670.63').
+          ('complete', '757.70'), // 678.81; 678.78 → 678.46 (bay)
           ('complete', '715.06'), // 715.27; 715.27 → 715.06 (bay)
           // RE-PIN (M71 batch, v71): 404.60 (was 596.80) — the galangal
           // strained (pE R-E3, −12.80) and the jam's oil at its printed 2

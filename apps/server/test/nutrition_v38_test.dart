@@ -95,13 +95,14 @@ void main() {
     expect(approximationRecords['ya cai'], 169891);
     // RE-PIN (M65 batch, v64, F5): R05 enabled — 167769, flagged.
     expect(approximationRecords['jarred morello cherries'], 167769);
-    for (final item in ['fennel fronds', 'xanthan gum']) {
-      expect(approximationRecords, isNot(contains(item)), reason: item);
-    }
+    expect(approximationRecords, isNot(contains('fennel fronds')));
+    // RE-PIN (lane G, v147): xanthan gum on seed gums, flagged.
+    expect(approximationRecords['xanthan gum'], 169045);
     expect(volumeSiblings[2747664], 168564);
     expect(volumeSiblings[2685573], 169986);
     expect(volumeSiblings[2644288], 173801);
-    expect(volumeSiblings, isNot(contains(2515374)));
+    // RE-PIN (lane G, v147): raw cashews read SR 170571's cup.
+    expect(volumeSiblings[2515374], 170571);
     // Whole farro keeps its v21 words (FDC's only farro is pearled).
     expect(rankAsFor('whole farro'), (
       query: 'farro dry',
@@ -213,6 +214,12 @@ const List<String> _enabled = [
   'low- or no-sugar-needed fruit pectin',
   'sure-jell for low-sugar recipes',
   'sure-jell for less or no sugar needed recipes',
+  // RE-PIN (lane G, v147): moved from [_dry] on the labels' grams
+  // (nutrition_v147_g_test).
+  'xanthan gum',
+  'malted milk powder',
+  'nori',
+  'gim',
 ];
 
 const List<String> _dry = [
@@ -220,12 +227,10 @@ const List<String> _dry = [
   'fennel fronds',
   // RE-PIN (M65 batch, v64, F5): 'jarred morello cherries' moved to
   // [_enabled] (grams `_fromContainers` skips the jar weight).
-  'xanthan gum',
+  // RE-PIN (lane G, v147): 'xanthan gum', 'malted milk powder', 'nori' and
+  // 'gim' moved to [_enabled].
   'parsnips',
   'kiwis',
-  'malted milk powder',
-  'nori',
-  'gim',
   // RE-PIN (M79 batch, v79): 'crystallized ginger' left the dry list —
   // M79 (Q9 (a)) ranks it as SR 167781 "Candied fruit" through the cached
   // 'candied ginger' answer, flagged (nutrition_v79_test).

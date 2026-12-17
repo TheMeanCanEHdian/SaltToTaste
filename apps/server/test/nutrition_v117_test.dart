@@ -339,7 +339,8 @@ void main() {
     // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
-    expect(matcherVersion, 124);
+    // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
+    expect(matcherVersion, 125);
   });
   group(
     'v117 (M104: the strain and discard step readers)',
@@ -604,14 +605,24 @@ void properties() {
     for (final x in media) {
       counts[x.split('|').last] = (counts[x.split('|').last] ?? 0) + 1;
     }
+    // RE-PIN (v147, lane S3/S4): a first part discarded by name — 0403's
+    // rind, 1082's stems (was 118).
     expect(counts, {
       'strainedSolid': 145,
-      'removedAromatic': 118,
+      'removedAromatic': 120,
       'fatKept': 7,
     });
     expect(
+      media,
+      containsAll([
+        '0403-italian-chicken-soup-with-parmesan-dumplings.yaml|8|removedAromatic',
+        '1082-pesce-allacqua-pazza-southern-italianstyle-poached-fish.yaml|10|removedAromatic',
+      ]),
+    );
+    // RE-PIN (v147, lane S3/S4): the two members above (was 91378ff7…).
+    expect(
       _sha(media),
-      '91378ff735e2d2982c56ea838951415b4e39ca5f3406dbcdc603184def035f36',
+      '05a6c3594fce4c7203c8014d783d03762032a6fa9d67c1603a3026e737848e5f',
     );
     expect(
       media,

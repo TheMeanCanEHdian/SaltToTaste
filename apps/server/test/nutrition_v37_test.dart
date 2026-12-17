@@ -107,13 +107,15 @@ void main() {
     }
   }, skip: skipIfNoCorpus);
 
-  // S11's key reaches the held `second_food` lines whose first food is the
+  // S11's key reaches the `second_food` lines whose first food is the
   // chipotle (as v31's 'cornichons' reaches 0218's held line): the row moves
-  // off the "Adobo, with noodles" dish onto the flagged stand-in and STAYS
-  // held — the stand-in never counts a "plus … adobo sauce" line.
-  test('S11 on the held second_food chipotle lines: the stand-in, '
-      'still held, still out of the totals', () async {
-    for (final (file, position, raw, grams) in _heldChipotle) {
+  // off the "Adobo, with noodles" dish onto the flagged stand-in.
+  // RE-PIN (v147, lane S2): the title said "still held, still out of the
+  // totals" — the can's own sauce now adds on the stand-in, unheld
+  // (was 'second_food', 'check', 13.00 / 39.00 g).
+  test('S11 on the chipotle lines with their own sauce: the stand-in, '
+      'both parts counted, unheld', () async {
+    for (final (file, position, raw, grams) in _chipotleAndSauce) {
       final line = lineOf(raw);
       final db = tempDb()
         ..upsertSource(slug: 'src', name: 'Test', type: 'book');
@@ -131,7 +133,7 @@ void main() {
       final row = db.ingredientMatchesFor('r').single;
       expect(row.fdcId, 171186, reason: raw);
       expect(row.status, 'auto', reason: raw);
-      expect(row.hold, 'second_food', reason: raw);
+      expect(row.hold, isNull, reason: raw);
       expect(row.grams?.toStringAsFixed(2), grams, reason: raw);
       expect(
         matchBucketFor(
@@ -142,7 +144,7 @@ void main() {
           hold: row.hold,
           gramSource: row.gramSource,
         ).wire,
-        'check',
+        'counted',
         reason: raw,
       );
       if (corpusAvailable) {
@@ -268,12 +270,10 @@ void main() {
       'fennel fronds',
       // RE-PIN (M65 batch, v64, F5): 'jarred morello cherries' enabled
       // (grams `_fromContainers` skips the jar weight; nutrition_v64_test).
-      'xanthan gum',
+      // RE-PIN (lane G, v147): 'xanthan gum', 'malted milk powder', 'nori'
+      // and 'gim' enabled on the labels' grams (nutrition_v147_g_test).
       'parsnips',
       'kiwis',
-      'malted milk powder',
-      'nori',
-      'gim',
       // RE-PIN (M79 batch, v79): 'crystallized ginger' left the dry list —
       // M79 (Q9 (a)) ranks it as SR 167781 "Candied fruit", flagged
       // (nutrition_v79_test).
@@ -290,7 +290,8 @@ void main() {
       query: 'farro dry',
       answer: 'whole farro',
     ));
-    expect(volumeSiblings[2515374], isNull);
+    // RE-PIN (lane G, v147): raw cashews read SR 170571's cup.
+    expect(volumeSiblings[2515374], 170571);
   });
 
   test('the narrow readers reach only the lines they were built for '
@@ -914,9 +915,13 @@ const List<(String, int, String, int?, String?, String, String?)> _rowsS = [
     11,
     '1 chipotle chile in adobo sauce, plus up to 1 tablespoon adobo sauce',
     171186,
-    null,
-    'no_grams',
-    null,
+    // RE-PIN (v147, lane S1): the chile weighs 15 g by the makers' labels
+    // (was null, 'no_grams', null).
+    '15.00',
+    'counted',
+    '1 × 15 g each · approximate (chipotle in adobo labels (FDC Branded '
+        '2676978 La Costena, 2580223 La Morena): 2 chiles = 30 g) · '
+        'approximation (counted as Sauce, hot chile, sriracha)',
   ),
   // S12 white fish fillets on Atlantic cod, the printed weight.
   (
@@ -971,20 +976,22 @@ const List<(String, int, String, int?, String?, String, String?)> _rowsS = [
   ),
 ];
 
-/// The held `second_food` lines S11's key reaches (D1 of the v37 verify):
-/// (file, position, raw, grams).
-const List<(String, int, String, String)> _heldChipotle = [
+/// The chile-and-sauce lines S11's key reaches, `second_food` until v147
+/// (D1 of the v37 verify):
+/// (file, position, raw, grams) — since v147 both parts (13.00 + 6.50,
+/// 39.00 + 13.00 g).
+const List<(String, int, String, String)> _chipotleAndSauce = [
   (
     '0582-tacos-al-carbon-grilled-steak-tacos.yaml',
     1,
     '2 teaspoons minced canned chipotle chile in adobo sauce, plus 1 teaspoon adobo sauce, divided',
-    '13.00',
+    '19.50',
   ),
   (
     '0482-tinga-de-pollo-shredded-chicken-tacos.yaml',
     7,
     '2 tablespoons minced canned chipotle chile in adobo sauce plus 2 teaspoons adobo sauce',
-    '39.00',
+    '52.00',
   ),
 ];
 

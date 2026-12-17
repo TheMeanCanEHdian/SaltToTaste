@@ -491,35 +491,45 @@ void main() {
       );
     });
 
-    test('M5: the same food both ways — a sauce apart from its chile, the '
-        'wedges apart from the juice', () {
-      // Chipotle lines (the corpus has both), Parmesan (0403).
-      for (final raw in [
-        // ignore: no_adjacent_strings_in_list
-        '2 tablespoons minced canned chipotle chile in adobo sauce plus 2 '
+    test(
+      "M5: the same food both ways — the chipotle's own sauce joins it (since "
+      'v147), the wedges apart from the juice',
+      () {
+        // Parmesan (0403).
+        for (final raw in [
+          '1 Parmesan cheese rind, plus 3 ounces Parmesan, shredded (1 cup)',
+        ]) {
+          expect(plusPartOf(raw)!.sameFood, isFalse, reason: raw);
+        }
+        // RE-PIN (v147, lane S2): the can's own sauce is the can's food — both
+        // parts sit on the one stand-in 171186 since v37 (was isFalse).
+        expect(
+          plusPartOf(
+            // ignore: no_adjacent_strings_in_list
+            '2 tablespoons minced canned chipotle chile in adobo sauce plus 2 '
             'teaspoons adobo sauce',
-        '1 Parmesan cheese rind, plus 3 ounces Parmesan, shredded (1 cup)',
-      ]) {
-        expect(plusPartOf(raw)!.sameFood, isFalse, reason: raw);
-      }
-      const wedges =
-          '2 tablespoons juice from 1 lemon, plus 1 lemon, cut into wedges';
-      expect(plusPartOf(wedges)!.sameFood, isFalse);
-      // Croissants (0758): the first part qualifies the same butter.
-      expect(
-        plusPartOf(
-          // ignore: no_adjacent_strings_in_list
-          '24 tablespoons European-style unsalted butter, very cold, plus 3 '
-          'tablespoons unsalted butter at room temperature',
-        )!.sameFood,
-        isTrue,
-      );
-      // Still one food: "¾ cup plus 2 tablespoons", a part naming none.
-      expect(
-        plusPartOf('¾ cup plus 2 tablespoons vegetable oil')!.sameFood,
-        isTrue,
-      );
-    });
+          )!.sameFood,
+          isTrue,
+        );
+        const wedges =
+            '2 tablespoons juice from 1 lemon, plus 1 lemon, cut into wedges';
+        expect(plusPartOf(wedges)!.sameFood, isFalse);
+        // Croissants (0758): the first part qualifies the same butter.
+        expect(
+          plusPartOf(
+            // ignore: no_adjacent_strings_in_list
+            '24 tablespoons European-style unsalted butter, very cold, plus 3 '
+            'tablespoons unsalted butter at room temperature',
+          )!.sameFood,
+          isTrue,
+        );
+        // Still one food: "¾ cup plus 2 tablespoons", a part naming none.
+        expect(
+          plusPartOf('¾ cup plus 2 tablespoons vegetable oil')!.sameFood,
+          isTrue,
+        );
+      },
+    );
 
     test('M6: "(3½- to 4-pound)" and "(1¼- to 1½-pound)" are ranges, read '
         'at the midpoint (M48)', () {
@@ -1150,12 +1160,10 @@ void main() {
         db,
         'r1',
         [
-          // Tinga de Pollo (0482; the lemon zest line held here until
-          // matcher v8 counts it by rule); Ciambotta (0405); Grilled
-          // Cauliflower (0656).
-          // ignore: no_adjacent_strings_in_list
-          '2 tablespoons minced canned chipotle chile in adobo sauce plus 2 '
-              'teaspoons adobo sauce',
+          // Beef Tenderloin with Smoky Potatoes (0218; RE-PIN v147: was
+          // Tinga de Pollo's chipotle line, which lane S2 counts unheld);
+          // Ciambotta (0405); Grilled Cauliflower (0656).
+          '6 tablespoons minced cornichons plus 1 teaspoon brine',
           '⅓ cup fresh oregano leaves',
           '¼ cup salt',
         ],

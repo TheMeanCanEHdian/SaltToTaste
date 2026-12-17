@@ -173,7 +173,9 @@ const _totals = [
   // 586.71 → 590.86).
   // RE-PIN (M82 batch, v84): was 591.05, 2364.18 (the replay 590.86 → 589.59).
   // RE-PIN (M86 batch, v90, 958: 2646175 beef): was 589.77, 2359.09.
-  (_tacos, 'partial', '600.83', '2403.31'),
+  // RE-PIN (v147, lane S2): the chipotle line counts its sauce, unheld —
+  // 19.50 g × 0.93 kcal = 18.14 (was partial, 600.83, 2403.31).
+  (_tacos, 'complete', '605.36', '2421.45'),
 ];
 
 void main() {

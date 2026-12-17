@@ -175,7 +175,8 @@ void keys() {
     // RE-PIN (v144 gate, 2026-12-16): matcherVersion 122 (was 121).
     // RE-PIN (v145 gate, 2026-12-16): matcherVersion 123 (was 122).
     // RE-PIN (v146 gate, 2026-12-16): matcherVersion 124 (was 123).
-    expect(matcherVersion, 124);
+    // RE-PIN (v147 gate, 2026-12-16): matcherVersion 125 (was 124).
+    expect(matcherVersion, 125);
   });
 
   test('P2 (S): the kind word on the decision key — any case, the whole '

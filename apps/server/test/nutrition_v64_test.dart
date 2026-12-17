@@ -279,19 +279,23 @@ const List<_Row> _negatives = [
     '217.72',
     'from 1 1/2 pound',
   ),
+  // RE-PIN (lane G, v147): was unmatched, no grams — the nori sheet now
+  // ranks as 2709988 (the kombu line's record) at the labels' 2.5 g.
   (
     '0061-chilled-soba-noodles-with-cucumber-snow-peas-and-radishes.yaml',
     null,
     1,
     '1 (8-inch square) sheet nori (optional)',
+    2709988,
+    'Seaweed, dried',
+    '0.990000',
+    '2.50',
+    'auto',
     null,
-    'No FoodData Central match',
-    '0.000000',
-    null,
-    'unmatched',
-    null,
-    null,
-    null,
+    '7.45',
+    '1 sheet × 2.5 g each · approximate (nori labels: 1 sheet = 2.5 g (FDC '
+        'Branded 2488997 and four more; all nine whole-sheet labels print '
+        '2.1–2.8 g))',
   ),
   (
     '0538-chinese-style-barbecued-spareribs.yaml',
@@ -662,11 +666,13 @@ const List<_Row> _negatives = [
     null,
     12,
     '8 candied cherries (optional)',
-    167563,
-    'Candies, TWIZZLERS CHERRY BITES',
+    // RE-PIN (lane M, v147): a no-record veto (matcher `noFdcRecordItems`):
+    // was 167563 "Candies, TWIZZLERS CHERRY BITES", auto.
+    null,
+    'No FoodData Central match',
     '0.000000',
     null,
-    'auto',
+    'unmatched',
     null,
     null,
     null,

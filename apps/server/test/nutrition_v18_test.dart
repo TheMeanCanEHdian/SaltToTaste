@@ -151,12 +151,15 @@ void main() {
       60.00,
       'portion',
     ),
+    // RE-PIN (lane G, v147): the powder's own label key (Carnation, 3
+    // tablespoons = 21 g; grams.dart) on any record — never the drink's
+    // 265 g cup (49.69 g).
     (
       '1150-deluxe-blueberry-pancakes.yaml',
       '3 tablespoons malted milk powder',
       174867,
-      null,
-      null,
+      21.0,
+      'density',
     ),
     (
       '0626-grilled-glazed-boneless-skinless-chicken-breasts.yaml',

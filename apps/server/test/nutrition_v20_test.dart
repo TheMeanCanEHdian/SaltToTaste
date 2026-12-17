@@ -221,7 +221,9 @@ void main() {
         await g('2 tablespoons malt syrup', 174867),
         closeTo(33.125, 0.001),
       );
-      expect(await g('3 tablespoons malted milk powder', 174867), isNull);
+      // RE-PIN (lane G, v147): the powder's own label key, 21 g — not the
+      // drink's 265 g cup (49.69 g).
+      expect(await g('3 tablespoons malted milk powder', 174867), 21.0);
     });
 
     test("G4 (S24): each prep word ends the item's size words, the comma "

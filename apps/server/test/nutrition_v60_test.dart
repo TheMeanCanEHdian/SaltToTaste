@@ -80,8 +80,10 @@ const List<_Row> _reach = [
     // RE-PIN (fix134 batch, v134, U38): the batter 37.12 g lighter — |0 the
     // onion's printed "(1½ cups/5 ounces)" 150.00 → 141.75 g and |1 the
     // potato's "(1½ cups/6½ ounces)" 213.00 → 184.27 g: was '40.72', '359.96'.
-    '37.60',
-    '332.38',
+    // RE-PIN (lane M, v147): the ajwain |6 counts 1 g on dried thyme, a part
+    // of the batter (8.43 % × 447.08 g): was '37.60', '332.38'.
+    '37.69',
+    '333.18',
     null,
     "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 8.43 % of the raw pakora batter's weight — USDA FNDDS 2710066 recipe: 21 g oil per 249.18 g raw pakora batter)",
   ),
@@ -826,10 +828,11 @@ void main() {
 
     test("the raw mix is the counted rows of the oil line's group before it "
         '(Q12 ii) and the oil u × that mix / 100 at the five figures', () {
-      // Pakoras: |0–|12 but the unmatched ajwain |6; the water |13 carries no
-      // record.
+      // Pakoras: |0–|12; the water |13 carries no record. RE-PIN (lane M,
+      // v147): the ajwain |6 counts on dried thyme 170938 (was unmatched, out
+      // of the mix).
       final pakoras = recipes[_pakoras]!;
-      expect(rowIn(pakoras, 6).fdcId, isNull);
+      expect(rowIn(pakoras, 6).fdcId, 170938);
       expect(rowIn(pakoras, 13).fdcId, isNull);
       expect(nutritionLines(pakoras)[13].raw, '¼ cup water');
       final pakoraMix = sumOf(_pakoras, [
@@ -839,6 +842,7 @@ void main() {
         3,
         4,
         5,
+        6,
         7,
         8,
         9,
@@ -848,7 +852,8 @@ void main() {
       ]);
       // RE-PIN (fix134 batch, v134, U38): |0 and |1 read their printed
       // weights (150.00 → 141.75, 213.00 → 184.27 g) — was '483.06'.
-      expect(g2(pakoraMix), '446.08');
+      // RE-PIN (lane M, v147): + the ajwain's 1 g — was '446.08'.
+      expect(g2(pakoraMix), '447.08');
       // Lumpia: the LUMPIA group |6–|16 — never the DIPPING SAUCE |0–|5
       // before it (the mutant "every counted main row" reads 1,490.58).
       final lumpiaMix = sumOf(_lumpia, [for (var p = 6; p <= 16; p++) p]);
@@ -1010,8 +1015,9 @@ void main() {
           'bare-batter',
         );
         // RE-PIN (fix134 batch, v134, U38): the batter's printed weights —
-        // was '40.72'.
-        expect(rowIn(batter, 14).grams?.toStringAsFixed(2), '37.60');
+        // was '40.72'. RE-PIN (lane M, v147): + the ajwain's 1 g of batter —
+        // was '37.60'.
+        expect(rowIn(batter, 14).grams?.toStringAsFixed(2), '37.69');
         expect(
           basisIn(batter, 14),
           "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 8.43 % of the raw batter's weight — USDA FNDDS 2710066 recipe: 21 g oil per 249.18 g raw pakora batter (no record for batter; read as Pakora))",
@@ -1046,7 +1052,9 @@ void main() {
       // 226.76.
       // RE-PIN (fix134 batch, v134, U38): the onion and the potato at their
       // printed weights, the oil 37.60 g — was 225.00.
-      expect(of(_pakoras), ('partial', '211.39')); // v59 136.77 (ajwain)
+      // RE-PIN (lane M, v147): the ajwain counted on dried thyme — was
+      // ('partial', '211.39').
+      expect(of(_pakoras), ('complete', '212.27')); // v59 136.77
       // Lumpia: the replay's 655.72 (v59 506.71); its pork |12 reads 1,034.19
       // kcal in a fresh compute against the replay's 1,035.43.
       // RE-PIN (M86 batch, v90, 958: 2514745 ground pork, 2258586 carrots,
@@ -1257,8 +1265,9 @@ void main() {
       expect(
         (match['carried_from'], match['status'], match['grams'], d.row.grams),
         // RE-PIN (fix134 batch, v134, U38): the batter's printed weights —
-        // was 40.72, 40.72.
-        (old, 'confirmed', 37.6, 37.6),
+        // was 40.72, 40.72. RE-PIN (lane M, v147): + the ajwain's 1 g of
+        // batter — was 37.6, 37.6.
+        (old, 'confirmed', 37.69, 37.69),
       );
     });
   });

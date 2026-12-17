@@ -998,8 +998,10 @@ const List<_Row> _parts = [
     '⅔ cup cornstarch',
     169698,
     '1.000000',
-    '49.83',
-    '189.85',
+    // RE-PIN (lane M, v147): the cornflakes share the coat budget (f .3236):
+    // was 49.83 g, 189.85 kcal.
+    '24.46',
+    '93.19',
     'auto',
     null,
     "discarded in cooking — only the coat on the food counted · approximation (coat: 5.73 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705975 recipe: 15 g breading per 104.76 g raw chicken breast (no record for pork; read as Chicken breast, fried, coated, prepared skinless, coating eaten, from raw); the dredge's excess not counted)",
@@ -1873,7 +1875,8 @@ void main() {
       // v115 replay): was 832.44.
       expect(of(_crispyFried), ('complete', '836.78', 13)); // = replay; 858.08
       // RE-PIN (M82 batch, v84): was 480.50 (the replay 480.50 → 480.49).
-      expect(of(_porkChops), ('partial', '480.49', 8)); // = replay; 506.39
+      // RE-PIN (lane M, v147): the cornflakes counted: was partial, 480.49, 8.
+      expect(of(_porkChops), ('complete', '482.90', 9)); // = replay
       // RE-PIN (M82 batch, v84): was 468.36 (the replay 468.90 → 476.47).
       // RE-PIN (M85 batch, v87): was 475.93 (the replay 476.47 → 475.96:
       // |7's Parmesan on 170848).

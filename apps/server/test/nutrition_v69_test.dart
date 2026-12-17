@@ -196,9 +196,12 @@ const List<_Row> _reach = [
     '1.000000',
     '85.05',
     'auto',
-    'second_food',
+    // RE-PIN (v147, lane S3): the rind discarded by name, the shredded
+    // cheese counted, unheld (was 'second_food', 'from 3 ounce').
     null,
-    'from 3 ounce',
+    null,
+    'removed and discarded (step 2): 1 Parmesan cheese rind — only the rest '
+        'counted',
   ),
   // 5 basil (pE Q6): 50 rows
   (
@@ -2077,10 +2080,12 @@ const List<_Row> _negatives = [
     '0.888889',
     // RE-PIN (fix134 batch, v134, U38): the batter's printed weights (|0
     // 150.00 → 141.75 g, |1 213.00 → 184.27 g) — was '40.72', '359.96'.
-    '37.60',
+    // RE-PIN (lane M, v147): + the ajwain's 1 g on dried thyme in the batter
+    // — was '37.60', '332.38'.
+    '37.69',
     'auto',
     null,
-    '332.38',
+    '333.18',
     "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 8.43 % of the raw pakora batter's weight — USDA FNDDS 2710066 recipe: 21 g oil per 249.18 g raw pakora batter)",
   ),
   // 4: every other rind-word line keeps its head
@@ -5338,7 +5343,8 @@ void main() {
         (_yuca, null, 2, 'discarded'),
         (_minestrone, null, 14, 'discarded'),
         (_fagioli, null, 9, 'discarded'),
-        (_chickenSoup, null, 8, 'weight'),
+        // RE-PIN (v147, lane S3): was 'weight'.
+        (_chickenSoup, null, 8, 'discarded'),
         (_meringue, null, 8, 'piece'),
         ('0944-raspberry-sorbet.yaml', null, 1, 'density'),
         ('0000-italian-style-turkey-meatballs.yaml', null, 16, 'portion'),
@@ -5642,12 +5648,15 @@ void main() {
       expect(totalsOf(_yuca), ('partial', '495.10', '1980.41'));
     });
 
+    // RE-PIN (v147, lane S3): the title said the dumpling soup's rind
+    // "stays held (`_cutFine`)"; held 'second_food', the soup partial.
     test('4: the two discarded rinds complete their soups; the dumpling '
-        "soup's rind beside its shredded Parmesan stays held (`_cutFine`)", () {
+        "soup's rind beside its shredded Parmesan is discarded and the "
+        'shredded part counted (v147)', () {
       expect(totalsOf(_minestrone).$1, 'complete');
       expect(totalsOf(_fagioli).$1, 'complete');
-      expect(rowIn(_chickenSoup, 8).hold, 'second_food');
-      expect(totalsOf(_chickenSoup).$1, 'partial');
+      expect(rowIn(_chickenSoup, 8).hold, isNull);
+      expect(totalsOf(_chickenSoup).$1, 'complete');
     });
 
     test("5 by hand on the cached SR 172232: 'tbsp, chopped' 5.3 g at amount "

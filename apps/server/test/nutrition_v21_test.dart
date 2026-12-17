@@ -1162,9 +1162,10 @@ _moved = [
     null,
     'whole farro',
     2710828,
-    null,
+    // RE-PIN (lane G, v147): was null — the labels' quarter cup, 47 g.
+    '282.00',
     'M2',
-    'no_grams',
+    'counted',
     true,
   ),
   (
@@ -1321,9 +1322,10 @@ _moved = [
     null,
     'canela cinnamon',
     171320,
-    null,
+    // RE-PIN (lane G, v147): was null — the piece table's cinnamon stick.
+    '3.00',
     'M1',
-    'no_grams',
+    'counted',
     true,
   ),
   (
@@ -2043,9 +2045,10 @@ _moved = [
     null,
     'whole farro',
     2710828,
-    null,
+    // RE-PIN (lane G, v147): was null — the labels' quarter cup, 47 g.
+    '282.00',
     'M2',
-    'no_grams',
+    'counted',
     true,
   ),
   // RE-PIN (M90 batch, v89, cornmeal): was 234.22 g, 847.88 kcal (the v89 replay's row).

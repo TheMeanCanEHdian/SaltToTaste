@@ -627,10 +627,17 @@ void main() {
           reason: reason,
         );
       }
+      // RE-PIN (lane M, v147): five items whose cached answers hold no
+      // right food join the veto (nutrition_v147_m_test.dart M5).
       expect(noFdcRecordItems, {
         'red curry paste',
         'thai red curry paste',
         'old bay seasoning',
+        'ground sumac',
+        'mild biber salcas',
+        'candied cherries',
+        'ground espresso beans',
+        'shrimp paste',
       });
     });
 

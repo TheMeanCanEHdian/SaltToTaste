@@ -336,8 +336,10 @@ const List<_Row> _standIns = [
     '⅔ cup cornstarch',
     169698,
     '1.000000',
-    '49.83',
-    '189.85',
+    // RE-PIN (lane M, v147): the cornflakes share the coat budget (f .3236):
+    // was 49.83 g, 189.85 kcal.
+    '24.46',
+    '93.19',
     "discarded in cooking — only the coat on the food counted · approximation (coat: 5.73 g carbohydrate per 100 g of the raw pork — USDA FNDDS 2705975 recipe: 15 g breading per 104.76 g raw chicken breast (no record for pork; read as Chicken breast, fried, coated, prepared skinless, coating eaten, from raw); the dredge's excess not counted)",
   ),
   // v56: the same grams; the flag moved

@@ -700,8 +700,10 @@ const List<_Row> _negatives = [
     // potato |1 weigh their printed "(1½ cups/5 ounces)" and "(1½ cups/6½
     // ounces)" (141.75 and 184.27 g; were the piece table's 150 and 213 g),
     // so the 8.43 % uptake is on a lighter batter — was '40.72', '359.96'.
-    '37.60',
-    '332.38',
+    // RE-PIN (lane M, v147): + the ajwain's 1 g on dried thyme in the batter
+    // — was '37.60', '332.38'.
+    '37.69',
+    '333.18',
     'auto',
     null,
     "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed: 8.43 % of the raw pakora batter's weight — USDA FNDDS 2710066 recipe: 21 g oil per 249.18 g raw pakora batter)",
@@ -842,11 +844,13 @@ const List<_Row> _negatives = [
     '1163-struffoli-neapolitan-honey-balls.yaml',
     12,
     '8 candied cherries (optional)',
-    167563,
+    // RE-PIN (lane M, v147): a no-record veto (matcher `noFdcRecordItems`):
+    // was 167563 "Candies, TWIZZLERS CHERRY BITES", auto.
+    null,
     '0.000000',
     null,
     null,
-    'auto',
+    'unmatched',
     null,
     null,
   ),
@@ -1027,7 +1031,7 @@ void main() {
     });
 
     test('the rows M67 must not move equal v65 (54 rows: the 39 other '
-        'uptake rows — pakoras|14 37.60, lumpiang-shanghai|17 99.27, '
+        'uptake rows — pakoras|14 37.69, lumpiang-shanghai|17 99.27, '
         'falafel|11 92.10 among them — the doughnut glaze |8 368.54 with |9 '
         '|10, and struffoli |0–|6 |8–|12)', () {
       expect(_negatives, hasLength(54));
@@ -1043,7 +1047,8 @@ void main() {
           '1137-pakoras-south-asian-spiced-vegetable-fritters.yaml',
           14,
           // RE-PIN (fix134 batch, v134, Run 095 U38): was '40.72' (above).
-          '37.60',
+          // RE-PIN (lane M, v147): was '37.60' (above).
+          '37.69',
         ),
         // RE-PIN (M105 batch, v118): lumpiang-shanghai|17 the M52 uptake on a mix 1.00 g lighter (|10 ginger 4.00 → 3.00 g) — was '99.34'.
         ('1194-lumpiang-shanghai-with-seasoned-vinegar.yaml', 17, '99.27'),

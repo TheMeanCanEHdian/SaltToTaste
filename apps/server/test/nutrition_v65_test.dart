@@ -1161,7 +1161,9 @@ const List<_Row> _negatives = [
     '⅔ cup cornstarch',
     169698,
     '1.000000',
-    '49.83',
+    // RE-PIN (lane M, v147): the cornflakes share the coat budget (f .3236):
+    // was 49.83.
+    '24.46',
     null,
     'auto',
     null,

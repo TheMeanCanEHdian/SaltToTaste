@@ -405,6 +405,22 @@ const List<(String, double)> _densities = [
   // ahead of ([_approximateDensities], recordFirst false). L55's Branded
   // labels agree: Ahold 2298348 and Meijer 2633150, 1 packet = 7.0 g.
   ('gelatin', 0.25 * 28.3495 / (2 * 4.92892)),
+  // v147 (lane G; the owner's Q11 standing rule: a label's grams for a
+  // volume the line prints), each on a record with no level spoon or cup
+  // portion, weighed ahead of it ([_approximateDensities]). Vital wheat
+  // gluten (SR 168147): Arrowhead Mills 2102078 and King Arthur 2395735
+  // print 1 Tbsp = 9 g (Augason Farms 1868457's 1 tsp = 3 g agrees) —
+  // 0810|3. Malted milk
+  // powder (SR 173220): Carnation's 3 Tbsp = 21 g (2778416, 2731693,
+  // 2265424) — 1150|2. Whole farro on the pearled record 2710828 (flagged,
+  // matcher.dart approximationRecords): the two whole-grain emmer labels'
+  // ¼ cup = 47 g (Bluebird 1852515, 2014536) — 0412|0, 0717|0. Xanthan gum
+  // on SR 169045 seed gums (flagged): 1 Tbsp = 9 g (Hodgson Mill 2287701,
+  // Bob's Red Mill 2014723, 2596120, 2080334) — 0819|2.
+  ('vital wheat gluten', 9 / 14.7868),
+  ('malted milk powder', 21 / (3 * 14.7868)),
+  ('whole farro', 47 / (0.25 * 236.588)),
+  ('xanthan gum', 9 / 14.7868),
 ];
 
 /// The [_densities] keys that weigh on a stand-in's figure — flagged
@@ -461,6 +477,27 @@ const Map<String, (String? label, bool recordFirst)> _approximateDensities = {
   'coffee powder': (_espressoLabel, false),
   'instant coffee powder': (_espressoLabel, false),
   'instant espresso': (_espressoLabel, false),
+  // v147 (lane G): the labels' spoon or cup ([_densities]).
+  'vital wheat gluten': (
+    'vital wheat gluten labels (FDC Branded 2102078 Arrowhead Mills, '
+        '2395735 King Arthur): 1 tablespoon = 9 g',
+    false,
+  ),
+  'malted milk powder': (
+    'malted milk labels (FDC Branded 2778416, 2731693, 2265424 Carnation): '
+        '3 tablespoons = 21 g',
+    false,
+  ),
+  'whole farro': (
+    'whole grain emmer farro labels (FDC Branded 1852515, 2014536 '
+        'Bluebird Grain): ¼ cup = 47 g',
+    false,
+  ),
+  'xanthan gum': (
+    "xanthan gum labels (FDC Branded 2287701 Hodgson Mill, 2014723 Bob's "
+        'Red Mill and two more): 1 tablespoon = 9 g',
+    false,
+  ),
   // v118 (M105 S8c): the corpus's packet over 169599's envelope.
   'gelatin': ('ATK: 2 teaspoons ≈ 1 packet; 1 package = ¼ ounce', false),
   // v84 (M82 C5a): the Z5 form.
@@ -746,6 +783,23 @@ const List<(String, double)> _pieceWeights = [
   // a cross-record piece weight like the kiwi's ([_approximatePieces] names
   // the source).
   ('turnip', 120),
+  // v147 (lane G), cross-record pieces like the turnip's
+  // ([_approximatePieces], [_unsizedPieces] name the source): FNDDS 2709955
+  // "Parsnips, cooked" '1 whole' 100 g, the survey's unsized whole, for "4
+  // parsnips" on Foundation 2747659 (no portion; 0006|15) — SR 170009
+  // prints 160 g for a 9-inch one; SR 168431 "Lettuce, red leaf, raw" 'leaf
+  // outer' 17 g, its first leaf portion, for "12 leaves red or green leaf
+  // lettuce" on Foundation 2346390 (0510|16; SR 169249 green prints 24 g);
+  // SR 170390 "Cabbage, chinese (pak-choi), raw" 'head' 840 g, its one
+  // head, for "1 small head bok choy" on Foundation 2685572 (0528|20).
+  ('parsnip', 100),
+  ('leaf lettuce leaves', 17),
+  ('bok choy head', 840),
+  // v147 (lane G; the owner's Q11 standing rule): a nori (gim) sheet on
+  // FNDDS 2709988 "Seaweed, dried" (no sheet portion) at the labels' 2.5 g
+  // ([_noriLabel]) — 0061|1, 1094|0.
+  ('nori', 2.5),
+  ('gim', 2.5),
   // v68 (batch M70, pF F6; the owner's Q11 standing rule: a label's grams
   // for a count the line prints): The Hershey Company's plain milk-chocolate
   // Kisses labels (FDC Branded, read at live step L49) print 41 g = 9 pieces
@@ -754,6 +808,13 @@ const List<(String, double)> _pieceWeights = [
   // … a few left over" bounds 62 Kisses below 5.49 g each. The plural key,
   // as 'oreo cookies': the head noun is 'kisses'.
   ('hershey s kisses', 41 / 9),
+  // v147 (lane S1; the Q11 standing rule): one CANNED chipotle in adobo by
+  // the makers' labels — La Costena 2676978, 2420526, 2676977, 2425701 and
+  // La Morena 2580223 print 30 g = 2 pieces, Goya 2673773 and 2673787 34 g
+  // (FDC Branded, live61). The whole item phrase, so the dried chipotle's
+  // 4.6 g keeps 0141's line. Reach on the library: 0214's and 0272's
+  // butters, 0473|11.
+  ('chipotle chile in adobo sauce', 15),
 ];
 
 /// v49 (M47 Q12): [_pieceWeights] keys whose figure is one unsized fruit —
@@ -762,6 +823,9 @@ const List<(String, double)> _pieceWeights = [
 const Map<String, String> _unsizedPieces = {
   'kiwis': 'one fruit, FNDDS 2709239: 75 g',
   'kiwi': 'one fruit, FNDDS 2709239: 75 g',
+  // v147 (lane G): no line of the library weighs a small head on a record's
+  // one unsized head; the kiwi's form.
+  'bok choy head': 'one head, SR 170390: 840 g',
 };
 
 /// The [_pieceWeights] keys whose figure is ATK's printed weight, not
@@ -813,6 +877,11 @@ const Map<String, String> _approximatePieces = {
   'cremini mushroom': "FDC's 'piece whole' portion read as one cremini",
   // v122 (M109 R1): another record's portion.
   'turnip': "FNDDS 2709809's '1 whole' portion read as one turnip",
+  // v147 (lane G).
+  'parsnip': "FNDDS 2709955's '1 whole' portion read as one parsnip",
+  'leaf lettuce leaves': "SR 168431's 'leaf outer' portion read as one leaf",
+  'nori': _noriLabel,
+  'gim': _noriLabel,
   // v37.
   'sugar cube': 'ATK: ¾ cup sugar makes 64 cubes',
   'sea scallop': 'ATK: 1½ pounds large sea scallops ≈ 16 to 24',
@@ -829,7 +898,16 @@ const Map<String, String> _approximatePieces = {
   'hershey s kisses':
       "Hershey's label: 9 pieces = 41 g (FDC Branded 1642930 and four more; "
       'three 2023 labels print 7 pieces = 32 g)',
+  // v147 (lane S1): the makers' labels.
+  'chipotle chile in adobo sauce':
+      'chipotle in adobo labels (FDC Branded 2676978 La Costena, 2580223 La '
+      'Morena): 2 chiles = 30 g',
 };
+
+/// The nori labels a sheet reads (v147, lane G; L61, FDC Branded).
+const String _noriLabel =
+    'nori labels: 1 sheet = 2.5 g (FDC Branded 2488997 and four more; all '
+    'nine whole-sheet labels print 2.1–2.8 g)';
 
 /// v31 (Q6, ruled 2026-10-03): pieces FDC weighs by no length, sized by
 /// the "(N-inch)" or "about N inches long" the line prints × a per-inch
@@ -1054,13 +1132,19 @@ const Map<int, int> volumeSiblings = {
   // shredded' 40 g; Cauliflower (Foundation) → SR "Cauliflower, raw" 'cup
   // chopped (1/2" pieces)' 107 g; canned chickpeas, sodium added (2644288,
   // no cup) → SR "…canned, drained, rinsed in tap water" 'cup drained,
-  // rinsed' 152 g. Raw cashews STAY DRY: SR 170162 "Nuts, cashew nuts, raw"
-  // publishes 'oz' 28.35 g only — no cup (the zero-request fallback,
-  // 2707498 honey-roasted cup 130 g, flagged, is the owner's call).
+  // rinsed' 152 g. Raw cashews stayed dry (to v147, below): SR 170162
+  // "Nuts, cashew nuts, raw" publishes 'oz' 28.35 g only — no cup (the
+  // zero-request fallback, 2707498 honey-roasted cup 130 g, flagged, is
+  // the owner's call).
   2747664: 168564,
   2685573: 169986,
   2644288: 173801,
-  // 2515374: 170162,
+  // v147 (lane G): Nuts, cashew nuts, raw (Foundation, racc only) → SR
+  // 170571 "…dry roasted, without salt added" 'cup, halves and whole' 137
+  // g, the pistachio's form ("1 cup raw cashews", 1186|9). The cross-check,
+  // not the source: sixteen raw-cashew Branded labels (L61) print 28–32 g a
+  // ¼ cup — less, 112–128 g a cup, eleven of them the 30 g serving size.
+  2515374: 170571,
   // v45 (option A's three seed details, snapshot 20): Foundation 2515380
   // "Seeds, pumpkin seeds (pepitas), raw" and 2515381 "Seeds, sunflower
   // seed, kernel, raw" publish a 30 g racc only, SR 170151 "Seeds, sesame
@@ -1490,13 +1574,17 @@ const _unitShort = {
       if (rawWords.contains(size)) size,
   ];
   // Each alternative as a run of key-form words, with the size before it and
-  // 'head' after it: ' small cucumber ', ' whole garlic head '.
+  // 'head' after it: ' small cucumber ', ' whole garlic head '. v147 (lane
+  // G): a stick or leaves unit too — "1 (4-inch) stick canela cinnamon" is
+  // the 'cinnamon stick' (0493|4), "12 leaves red or green leaf lettuce"
+  // the 'leaf lettuce leaves' (0510|16).
   final runs = [
     for (final item in alternatives)
       ' ${[
         ...sizes,
         ...item.split(' ').map(keyWordOf),
         if (head) 'head',
+        if (unit == 'stick' || unit == 'leaves') keyWordOf(unit),
       ].join(' ')} ',
   ];
   (String, double)? best;
@@ -1678,10 +1766,10 @@ RegExp _keyAsWord(String key) => _keyWords.putIfAbsent(
 /// record's "cup, whole" 126 g; Run 051 O7 — "Peas, edible-podded" names
 /// no sugar, so [_keyModifiesTheRecordsFood] cannot tell), and coconut-milk
 /// yogurt ('yogurt' 1.03 is dairy yogurt's; v45: 2707569's own '1 cup'
-/// 226 g sizes it).
+/// 226 g sizes it). Malted milk powder has its own key (v147).
 final RegExp _notTheKeysFood = RegExp(
-  r'\b(dry milk|milk powder|buttermilk powder|water chestnut|ricotta|'
-  'cream cheese|oil-packed|almond butter|apple butter|sugar snap|'
+  r'\b(dry milk|(?<!malted )milk powder|buttermilk powder|water chestnut|'
+  'ricotta|cream cheese|oil-packed|almond butter|apple butter|sugar snap|'
   'coconut milk yogurt)',
 );
 
@@ -3191,7 +3279,16 @@ PlusPart? _plusPartOf(String raw) {
         secondWords.isEmpty ||
         (firstWords.length == secondWords.length &&
             firstWords.containsAll(secondWords)) ||
-        _qualifiesSame(firstItem, second.item),
+        _qualifiesSame(firstItem, second.item) ||
+        // v147 (lane S2): the can's own sauce is the can's food. v7 split
+        // the sum because the sauce was read on the chile's record; since
+        // S11 (v37) the chile and its sauce sit on the one stand-in 171186,
+        // so the parts add there (0272's butter, 0482, 0582) — and on whatever
+        // record a person picks, the sauce weighed as that food. This can
+        // alone.
+        (firstWords.contains('chipotle') &&
+            secondWords.length == 2 &&
+            secondWords.containsAll(const ['adobo', 'sauce'])),
     form: rest.replaceAll(RegExp(r'\s+'), ' ').trim(),
     // "½ cup (3½ ounces) plus 2 tablespoons sugar" weighs only the first.
     weighsTotal:
@@ -4843,15 +4940,24 @@ GramResolution? _resolveGrams({
     // WHATEVER the record — before the record's own cup (Run 054 Sonnet
     // critic 2: an FNDDS-style '1 cup' portion read "¼ cup grated Parmesan"
     // at 25 g).
+    final formWords = (words ?? raw ?? normalizedItem).toLowerCase();
     final form = entry != null && _printedHardCheeseKeys.contains(entry.$1)
-        ? _hardCheeseForm
-              .firstMatch((words ?? raw ?? normalizedItem).toLowerCase())
-              ?.group(1)
+        ? _hardCheeseForm.firstMatch(formWords)?.group(1)
+        // v147 (lane G): grated chocolate weighs the corpus's own print, the
+        // grated Parmesan figure — "1 ounce finely grated bittersweet
+        // chocolate (about ½ cup)" (0938 Skillet Lemon Soufflé, its
+        // orange-chocolate variation). The corpus prints it once more, and
+        // lighter: "½ ounce bittersweet chocolate (you should have about ⅓
+        // cup)" (0936 Grand Marnier Soufflé) is 10.6 g a ¼ cup, not 14.2.
+        // Reach: 0910|10.
+        : entry == null &&
+              headNounOf(normalizedItem) == 'chocolate' &&
+              RegExp(r'\bgrated\b').hasMatch(formWords)
+        ? 'grated'
         : null;
     final printed = form == null ? null : _printedHardCheese[form];
     final cubedApple =
-        entry?.$1 == 'granny smith apple' &&
-        _cutForm.hasMatch((words ?? raw ?? normalizedItem).toLowerCase());
+        entry?.$1 == 'granny smith apple' && _cutForm.hasMatch(formWords);
     // PG1 (O3): a kosher, flake or coarse sea salt weighs its own packing
     // whatever the record — before a record's unit portion, which is table
     // salt's (746775's 'teaspoon' 6.1 g read "1½ teaspoons kosher salt" at

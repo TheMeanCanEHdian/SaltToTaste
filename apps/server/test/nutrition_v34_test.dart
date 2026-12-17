@@ -264,8 +264,8 @@ void main() {
     });
 
     test(
-      '(c): a row with no food gets no hold — 0198’s cornflakes, which '
-      'the line reading reaches, are written unmatched by the compute',
+      '(c): 0198’s cornflakes, which the line reading reaches — since '
+      'v147 on a food (2708453), a part of the coat budget, unheld',
       () async {
         const file = '0198-crispy-pan-fried-pork-chops.yaml';
         expect(mediumOf(file, 4, '3 cups cornflakes'), DiscardedMedium.coating);
@@ -279,18 +279,21 @@ void main() {
         await matchAndCompute(db, FixtureProvider(), recipe);
         final rows = db.ingredientMatchesFor(recipe.id);
         final flakes = rows.singleWhere((r) => r.position == 4);
+        // RE-PIN (lane M, v147): the cornflakes read FNDDS 2708453 (matcher
+        // `_rankAs`): was ('unmatched', null, null).
         expect(
           (flakes.status, flakes.fdcId, flakes.hold),
-          ('unmatched', null, null),
+          ('auto', 2708453, null),
         );
         // RE-PIN (M52 batch, v53, Q2 a): the cornstarch the engine held is
-        // now counted by the coat budget, unheld (the cornflakes' row has
-        // no food, so the cornstarch carries the whole budget: 793.79 g of
-        // pork × C1 5.73 / 100 = 45.48 g carbohydrate, 49.83 g of it).
+        // now counted by the coat budget, unheld. RE-PIN (lane M, v147): it
+        // shares the 45.48 g carbohydrate (793.79 g of pork × C1 5.73 / 100)
+        // with the cornflakes, by carbohydrate — 75.60 g × 91.27 % and 90 g
+        // × 79.5 %: f .3236, 24.46 g of it (was 49.83, the whole budget).
         final starch = rows.singleWhere((r) => r.position == 0);
         expect(
           (starch.hold, starch.gramSource, starch.grams?.toStringAsFixed(2)),
-          (null, 'discarded', '49.83'),
+          (null, 'discarded', '24.46'),
         );
       },
     );

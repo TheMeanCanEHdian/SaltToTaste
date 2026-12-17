@@ -559,6 +559,17 @@ void main() {
         await library([tenderloin]);
         final host = stored(tenderloin);
         final key = keyOf(tenderloin, chipotle);
+        // RE-PIN (v147 gate, 2026-12-16): the chipotle weighs 15 g by its
+        // labels since v147, and the library holds no other section line a
+        // confirm finishes — a stated synthesized state: the stored row's
+        // grams blanked, as before v147, and the section totalled again.
+        db.upsertIngredientMatch(
+          db
+              .ingredientMatchesFor(key)
+              .singleWhere((r) => r.position == 1)
+              .copyWith(clearGrams: true, clearGramSource: true),
+        );
+        recomputeTotals(db, section(tenderloin, chipotle));
         final flagged = db
             .ingredientMatchesFor(key)
             .singleWhere((r) => r.position == 1);
@@ -636,8 +647,11 @@ void main() {
         // real data (no two-parent section stays partial): a stated
         // synthesized negative path answers those two recorded searches as
         // FDC's no hits, leaving three of its lines open (white rice flour,
-        // brown rice flour, potato starch).
-        provider.noHits = {'white rice flour', 'cornstarch'};
+        // brown rice flour, potato starch). RE-PIN (lane G, v147): the
+        // cookies' own open line, "¾ teaspoon xanthan gum", counts since
+        // v147 (2.25 g on 169045), so its recorded 'xanthan gum' answer is
+        // answered as no hits too, the same stated negative path.
+        provider.noHits = {'white rice flour', 'cornstarch', 'xanthan gum'};
         await library([_pizza, _cookies]);
         final pizza = stored(_pizza);
         final cookies = stored(_cookies);
