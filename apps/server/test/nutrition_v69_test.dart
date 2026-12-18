@@ -1688,7 +1688,8 @@ const List<_Row> _negatives = [
     'auto',
     null,
     '0.00',
-    'discarded in cooking — counted as 0 g · approximation (counted as Fat, goose)',
+    // RE-PIN (v155): the unsized frying oil carries the approximate flag (was without it).
+    'discarded in cooking — counted as 0 g · approximate (frying oil: what the fried food absorbs is not counted — no USDA figure for it) · approximation (counted as Fat, goose)',
   ),
   (
     '1098-fried-yuca.yaml',

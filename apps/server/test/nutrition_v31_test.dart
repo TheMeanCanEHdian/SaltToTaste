@@ -1942,7 +1942,8 @@ const List<(String, int, String, int?, String?, String, String?)> _rowsB = [
     173572,
     '0.00',
     'counted',
-    'discarded in cooking — counted as 0 g · approximation (counted as Fat, goose)',
+    // RE-PIN (v155): the unsized frying oil carries the approximate flag (was without it).
+    'discarded in cooking — counted as 0 g · approximate (frying oil: what the fried food absorbs is not counted — no USDA figure for it) · approximation (counted as Fat, goose)',
   ),
   (
     '1086-pasta-with-burst-cherry-tomato-sauce-and-fried-caper-crumbs.yaml',

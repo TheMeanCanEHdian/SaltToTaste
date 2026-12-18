@@ -1061,7 +1061,12 @@ void main() {
       final items = (await matchesBody(db, provider, r))['items']! as List;
       String? basis(int i) =>
           ((items[i] as Map)['match']! as Map)['gram_basis'] as String?;
-      expect(basis(1), 'discarded in cooking — counted as 0 g');
+      // RE-PIN (v155): an unsized frying oil is flagged (was without it).
+      expect(
+        basis(1),
+        'discarded in cooking — counted as 0 g · approximate (frying oil: '
+        'what the fried food absorbs is not counted — no USDA figure for it)',
+      );
       expect(basis(2), 'no amount on the line — counted as 0 g');
     });
   });

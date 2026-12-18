@@ -23752,10 +23752,18 @@ String? _gramBasis(
     String gone() => recipe != null && fatKeptLine(recipe, line)
         ? 'discarded'
         : 'poured away';
+    // v155: a frying oil the plan sized nothing for ([_unsizedOilFlag]).
+    late final unsized =
+        m52What == null &&
+            recipe != null &&
+            discardedMediumOf(recipe, line, normalizeItem(lineItemOf(line))) ==
+                DiscardedMedium.fryingOil
+        ? ' · $_unsizedOilFlag'
+        : '';
     return row.grams! <= 0 && row.status != 'auto'
         ? '${gone()} — counted as 0 g'
         : row.grams! <= 0
-        ? 'discarded in cooking — counted as 0 g'
+        ? 'discarded in cooking — counted as 0 g$unsized'
         : plus != null && keptToo != null
         ? m52What != null
               ? 'discarded in cooking — only "$part", the $keptToo the steps '
@@ -28262,6 +28270,17 @@ const String _o1cBasis =
     'frying oil: 0 g — USDA FNDDS 2705996 recipe adds 7 g oil per 100 g, '
     'but the fried skin-on parts carry less fat (17.2 g) than the raw parts '
     'counted here: no net uptake';
+
+/// v155: the flag of an engine row (status auto) counted 0 g whose line is a
+/// frying oil ([DiscardedMedium.fryingOil]) the plan sized nothing for
+/// ([_m52Plan] found no fried food with a figure, nor the no-net-uptake
+/// case, [_o1cBasis]): still 0 g and the label unchanged, the line marked
+/// approximate (rulings of 2026-12-18, answer 8). Reach measured on Matcher
+/// v154's five sets: 4 rows — 1 library (a confit fat), 1 Saffitz, 1
+/// ChefSteps, 1 Lagerstrom; a person's Confirm keeps "poured away".
+const String _unsizedOilFlag =
+    'approximate (frying oil: what the fried food absorbs is not counted — '
+    'no USDA figure for it)';
 
 /// The flag of a coat sized by [figure] on the raw [name] in [shape];
 /// [batter]: a batter left in the bowl is among its parts (v56, M58 W).

@@ -176,7 +176,8 @@ const List<_Row> _negatives = [
     '0.00',
     '0.00',
     null,
-    'discarded in cooking — counted as 0 g · approximation (counted as Fat, goose)',
+    // RE-PIN (v155): the unsized frying oil carries the approximate flag (was without it).
+    'discarded in cooking — counted as 0 g · approximate (frying oil: what the fried food absorbs is not counted — no USDA figure for it) · approximation (counted as Fat, goose)',
   ),
   // RE-PIN (M64 batch, v63, Q12 (a)): M61 still reads no product here,
   // but the section's yield prints the oil out — the ¼ cup kept, 56.00 g
@@ -954,7 +955,11 @@ void main() {
       // "struffoli" and "dough" stay in other sentences ("While struffoli
       // cool", "Repeat with remaining dough").
       expect(rowIn(stored, 7).grams, 0);
-      expect(basisIn(stored, 7), 'discarded in cooking — counted as 0 g');
+      // RE-PIN (v155): a frying oil with no fried food sized carries the approximate flag (was without it).
+      expect(
+        basisIn(stored, 7),
+        'discarded in cooking — counted as 0 g · approximate (frying oil: what the fried food absorbs is not counted — no USDA figure for it)',
+      );
     });
 
     test(
@@ -976,7 +981,11 @@ void main() {
           'no-product',
         );
         expect(rowIn(stored, 17).grams, 0);
-        expect(basisIn(stored, 17), 'discarded in cooking — counted as 0 g');
+        // RE-PIN (v155): a frying oil with no fried food sized carries the approximate flag (was without it).
+        expect(
+          basisIn(stored, 17),
+          'discarded in cooking — counted as 0 g · approximate (frying oil: what the fried food absorbs is not counted — no USDA figure for it)',
+        );
       },
     );
 
@@ -1005,7 +1014,11 @@ void main() {
         '1½ quarts vegetable oil for frying',
       );
       expect(rowIn(stored, 16).grams, 0);
-      expect(basisIn(stored, 16), 'discarded in cooking — counted as 0 g');
+      // RE-PIN (v155): a frying oil with no fried food sized carries the approximate flag (was without it).
+      expect(
+        basisIn(stored, 16),
+        'discarded in cooking — counted as 0 g · approximate (frying oil: what the fried food absorbs is not counted — no USDA figure for it)',
+      );
     });
 
     test(

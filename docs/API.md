@@ -5706,6 +5706,41 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v155 (2026-12-18; the frying-oil wording, one of three small
+changes that the owner's answers of 2026-12-18 started and the only one of
+the three that reaches more than one recipe — the other two are built,
+checked and held, see docs/IMPLEMENTATION.md. matcherVersion 131, unchanged:
+the words are written when a row is read, so no stored row and no label
+moves, and no label reads stale for it; the server's engine.dart only; one
+new sentence on screen, the one the owner approved; no app file, no
+migration, no shared contract golden, no new package; no USDA request; NOT
+deployed).** The rule is written once, as the comment of the constant named;
+the bullet says what it does and points there.
+
+- **O — a frying oil the plan sizes nothing for is marked approximate**
+  (engine.dart `_unsizedOilFlag`, read by `_gramBasis`'s discarded arm). An
+  engine row (`status` auto) counted 0 g (`gram_source` discarded) whose line
+  is a frying oil (`DiscardedMedium.fryingOil`) and for which the coat and
+  frying-oil plan sized no uptake — no fried food with a figure, and not the
+  no-net-uptake case (bone-in skin-on chicken, which keeps its own basis) —
+  keeps its 0 g and its label (status, kcal and sodium unchanged); its
+  `gram_basis` reads "discarded in cooking — counted as 0 g · approximate
+  (frying oil: what the fried food absorbs is not counted — no USDA figure for
+  it)", followed by any record suffix the line already carried ("·
+  approximation (counted as …)"). The mark is text in `gram_basis` only: no
+  stored row field, no `flag`, no label note, status or badge changes, and the
+  Recipe Review queue does not list the recipe for it. A 0 g row of any other
+  medium (a brine's salt or sugar, a soak) keeps "discarded in cooking —
+  counted as 0 g"; a person's Confirm of the oil at 0 g still reads "poured
+  away — counted as 0 g", and typed grams read "entered by hand" and count.
+  Reach, counted before it was built on what Matcher v154 computes for the
+  library, both Saffitz books, the studied set and the two exams: 4 rows in 4
+  recipes of four sources — the library's
+  turkey-thigh-confit-with-citrus-mustard-sauce|6 (a confit fat, which the
+  engine has read as a frying oil since matcher v31; docs/KNOWN-GAPS.md),
+  one Saffitz, one ChefSteps and one Lagerstrom line. In the library that one
+  line reads the new words and no label gains a mark.
+
 **Matcher v154 (2026-12-18; the second batch of docs/NUTRITION-MATCHER-PLAN.md,
 built under the standing authorization of 2026-10-07, from what the exam of
 v153 found still wrong: the right words that found the wrong USDA record, a
@@ -5810,7 +5845,8 @@ on coconut water); a cut of a cacao percent (it would read "2% milk" as
 milk); a guard on the name cut's capitalized first word (no line of the four
 sets would read better); and percent-of-weight salt lines, left for the owner, who chose
 on 2026-12-18 to show them with the existing "Matched, but no amount found —
-not counted yet", the label incomplete (the next batch).
+not counted yet", the label incomplete (built in the next batch, Matcher
+v155, and held there for the owner).
 
 - **THE CHECKS.** THE GATE: the cache-only replay of the whole library, both orders, moves exactly those 2 rows against the v153 reference set (its label panel, line sums, buckets, calls and notes equal); the person path on the 2 rows gives the engine's figures; 46 changed Dart files format clean, the server and salt_shared analyze as before; server 4,901 passed and 4 skipped, salt_shared 390, app 778; the 41 changed server test files and the changed salt_shared test file load without the corpus (server 245 passed and 822 skipped, salt_shared 127 passed and 2 skipped).
 
