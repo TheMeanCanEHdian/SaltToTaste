@@ -114,6 +114,40 @@ Trimming moved behind the fixes: the baseline shows that missing general ability
 
 - **2026-12-17, step 2, first batch: Matcher v153 (built, not deployed).** The rules are in docs/API.md under "Matcher v153". It covers three of the causes above: extra words in a food's name, lines that call for another recipe, and frying oil with no amount. It also reads servings printed without "makes" ("About 20 cookies") and the amounts other sites print ("200g", "1 tbsp", "Flour - 200 g"). On the 50 studied recipes from the new sources, 34 labels are now within 15 % of the readers' calories (23 before) and 22 are complete (9 before). The 12 ATK recipes stay at 11. In the ATK library 54 labels move. These recipes were studied while the rules were written, so this is not the score. Step 3 is.
 - Not done yet in step 2: food that is only partly eaten (the third cause), pieces with no weight ("1 each Pork spareribs, rack"), and the right words finding the wrong USDA record ("salted European-style butter" counted as peanut butter).
+- **2026-12-18, step 3, first part: the exam.** 42 recipes that neither version had seen and that nobody had studied: 6 from the ATK book, 24 from ChefSteps and 6 from each Saffitz book. Blind readers wrote the answer key before either version ran. Judges then settled every disagreement without knowing which version was which. The live version (v151) and v153 were scored the same way.
+
+  | Measure | v151 (live) | v153 |
+  |---|---|---|
+  | Label calories within 15 % | 22 of 42 | 24 of 42 |
+  | The same, per serving | 21 | 23 |
+  | Label complete | 10 | 17 |
+  | Label sodium within 25 % | 18 of 41 | 25 of 41 |
+  | Wrong lines (judged), of 419 | 84 | 73 |
+  | Wrong lines (judged) that were not flagged | 35 | 36 |
+
+  The audit of the 308 lines both builds agreed on found 8 more wrong lines in each build (7 not flagged in v151, 8 in v153).
+
+  Calories within 15 %, by source: ATK 6 of 6 for both versions; ChefSteps 10 of 24 for both; *Dessert Person* 5, then 6 of 6; *What's for Dessert* 1, then 2 of 6.
+
+  **Reading it.** The target is 80 % of recipes. v153 reaches 57 %, v151 52 %. The gain on the studied recipes (23 to 34 of 50) carried over only in small part on calories: one recipe (the palmiers, by its "(this page)" line). The floating islands crossed the line by 1.4 points by counting more of a poaching milk that is thrown away. It carried over on complete labels and on sodium: 12 "Diamond Crystal kosher salt" lines are counted instead of doubted (7 in the scored recipes, 5 in the recipes they call for), and one more "(this page)" line finds its recipe. That gives 6 of the 7 new complete labels and all 7 new sodium passes. The seventh complete label (the duck breast) comes from the wrong Maldon match below, and one of the 7 scored salt lines (floating islands) is counted wrongly. ChefSteps barely moved: one wrong line fewer (the porchetta's parsley), and one more complete label, but that one (the duck breast) is complete only because its wrong Maldon salt line is now counted.
+
+  Two lines got worse, both now counted without a flag: "Salt, Maldon flake" (wheat-flake cereal, confidence 0.32 to 0.86) and the floating islands' Diamond Crystal salt, which is counted whole (581 mg) although most of it is thrown out with the poaching liquid (102 mg eaten). That label's sodium goes from 34 % under to 49 % over.
+
+  What is still wrong in v153, largest effect on calories first:
+
+  | Cause | Wrong lines | Not flagged | Example |
+  |---|---|---|---|
+  | The right words find the wrong USDA record | 18 | 12 | raw pork belly, halibut and chuck steak counted on records for cooked, salted food; canned coconut milk counted as the drink |
+  | A line that calls for another recipe is not counted | 7 | 2 | "All-Purpose Shortcake Dough (this page)" counted as 0 g |
+  | Extra words spoil the food match | 17 | 1 | "1 square-shaped loaf brioche bread" doubted (29 lines in v151) |
+  | A partly eaten food is counted whole or not at all | 19 | 16 | a whole pineapple counted with its skin and core; the oil left in a sous-vide bag |
+  | No weight, or a wrong one, for a piece or an odd unit | 4 | 3 | 12 fingerling potatoes at 213 g each; "0 as needed Kosher salt (1.6% of pork weight …)" counted as none |
+  | USDA has no such food | 7 | 1 | mascarpone counted as heavy cream |
+  | The amount was cut wrongly | 1 | 1 | "0.3 gram Pumpkin pie spice … per latte" not multiplied by the lattes |
+
+  Both versions divide 5 ChefSteps recipes by 1. Three have their count in the yield field the import drops (on hold below), the stock among them; it also prints "2 liters (2 quarts)". Two print a servings text that is not read: "Party for 2", "(enough for 5 lattes)".
+
+  These 42 recipes have now been read, so they are study material too. The next score needs recipes nobody has looked at.
 
 ## On hold
 
