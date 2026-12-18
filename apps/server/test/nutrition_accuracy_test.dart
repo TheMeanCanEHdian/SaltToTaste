@@ -84,7 +84,6 @@ const Map<String, String> _batchRewrites = {
   'rice vermicelli': 'rice noodles',
   'butter': 'butter salted',
   'butter with salt': 'butter salted',
-  'european-style without salt butter': 'without salt butter',
   'cream of coconut': 'coconut cream canned sweetened',
   'gelatin': 'gelatins dry powder unsweetened',
   'unflavored gelatin': 'gelatins dry powder unsweetened',
@@ -1113,7 +1112,12 @@ void main() {
       expect(await top('brown mustard seeds'), 170929);
       expect(await top('dutch-processed cocoa'), 169594);
       expect(await top('rice vermicelli'), 169742);
-      expect(await top('european-style without salt butter'), 173430);
+      // v154: "European-style" is a stop word, no rewrite key.
+      expect(
+        normalizeItem('European-style unsalted butter'),
+        'without salt butter',
+      );
+      expect(await top('without salt butter'), 173430);
       // A mixed-case brand gets past the brand test (pinned gap): "Archway
       // Home Style Cookies, Dutch Cocoa" counted 0.55 for Dutch cocoa until
       // the rewrite.

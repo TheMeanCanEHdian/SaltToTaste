@@ -668,6 +668,10 @@ const List<(String, double)> _pieceWeights = [
   // plum is published ("2 small plum tomatoes" read 62 g each).
   ('plum tomato', 62),
   ('potato', 213),
+  // v154 A3: SR 168482 "Sweet potato, raw, unprepared" weighs one as
+  // 'sweetpotato, 5" long' 130 g — no white potato's 213 g (the longer key
+  // wins). Reach: the 2026-12-17 study's "4 each Sweet potatoe(s), medium".
+  ('sweet potato', 130),
   ('apple', 182),
   ('banana', 118),
   // Whole tokens anchored to the head noun (audit 3, N7): 'apple' sized
@@ -1705,7 +1709,11 @@ const _unitShort = {
     final anchored = heads.contains(keyHead) || heads.contains('pepper');
     final run = ' ${key.split(' ').map(keyWordOf).join(' ')} ';
     if (anchored &&
-        runs.any((words) => words.contains(run)) &&
+        runs.any(
+          (words) =>
+              words.contains(run) &&
+              !_smallVarieties.any((v) => words.contains(' $v$run')),
+        ) &&
         (best == null || key.length > best.$1.length)) {
       best = (key, value);
     }
@@ -1727,6 +1735,18 @@ const _unitShort = {
   }
   return best;
 }
+
+/// v154 G1: words that name a SMALL variety of a food when they stand
+/// directly before it — a key without the word ('potato' 213 g, 'carrot' 61
+/// g, 'tomato' 123 g, 'bok choy head' 840 g) is no figure for one: the count
+/// gets no grams ("12 each Fingerling potatoes", the 2026-12-18 exam, read
+/// 2,556 g on the 'potato' key). USDA files 'baby' (SR 168568
+/// "Carrots, baby, raw", 168565 "Squash, zucchini, baby, raw"), 'pearl'
+/// (FNDDS 2709952 "Onions, pearl, cooked") and 'grape' (321360 "Tomatoes,
+/// grape, raw") as their own foods; 'fingerling' is a small potato in ATK
+/// (0701: "their diminutive shape", 1 to 5 inches) and ChefSteps. Reach on
+/// the ATK library: 0 piece rows (every such line prints a weight).
+const List<String> _smallVarieties = ['baby', 'pearl', 'grape', 'fingerling'];
 
 /// The SR size portions of the piece table's medium onion (170000: small
 /// 70 g, large 150 g), carrot (170393: small (5½" long) 50 g, large (7¼" to
@@ -2527,7 +2547,7 @@ class PlusPart {
 }
 
 /// Whether the key of [first] is the key of [second] with qualifiers before
-/// it ('european-style without salt butter' / 'without salt butter'). Every
+/// it ('extra-virgin olive oil' / 'olive oil'). Every
 /// word counts, so a form word tells foods apart ('light brown sugar' /
 /// 'granulated sugar'); a food after "in"/"with" is a component, not the
 /// food ('chipotle chile in adobo sauce' / 'adobo sauce'). Count nouns and
@@ -3427,8 +3447,9 @@ PlusPart? _plusPartOf(String raw) {
   // sauce apart (the subset test summed it as the chile). A part that
   // names no food ("¼ cup plus 2 teaspoons olive oil", "plus ½
   // tablespoon, melted") is the other part's. The first part may qualify
-  // the second's food: "European-style unsalted butter, very cold, plus 3
-  // tablespoons unsalted butter" (0758) is butter both ways.
+  // the second's food: "2 tablespoons unsalted butter, softened, plus 1
+  // tablespoon melted butter for brushing the loaf (optional)" (0786) is
+  // butter both ways.
   final sameFood =
       firstWords.isEmpty ||
       secondWords.isEmpty ||

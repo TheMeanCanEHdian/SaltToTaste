@@ -94,6 +94,12 @@ const double _wholeMassMacros = 90;
 /// "Watermelon, raw" (30 kcal; its detail read at L50 #3); its grams come
 /// through grams `volumeSiblings`. The row keeps 2747675 (the seedless
 /// flesh the line names).
+///
+/// v154 (lane records R5): Foundation 2758975 "Rhubarb, stalk, raw"
+/// publishes no energy and no macros (fiber, sugars, minerals and vitamins
+/// only: held `no_nutrients`) → SR 167758 "Rhubarb, raw" (21 kcal), the
+/// FNDDS rhubarb's sibling above;
+/// both details cached. Its 'rhubarb stalk(s)' answer holds only 2758975.
 const Map<int, int> nutrientSiblings = {
   2727583: 169979,
   2758998: 169736,
@@ -104,6 +110,7 @@ const Map<int, int> nutrientSiblings = {
   // — not mapped; add each here when a line lands on it.
   748608: 171413,
   2747675: 167765,
+  2758975: 167758,
 };
 
 /// The `fat` def ('204' then '298'): [withPanelFill]'s own and fill fat.
@@ -24406,13 +24413,14 @@ Future<List<FdcCandidate>> _cachedSearch(
   final chosen = _wholeOrSplit(db, normalized, key);
   // name-clean: a line its own words leave in doubt reads its core
   // ([coreItemOf]) when the core's stored answer clears the gate and ranks
-  // above it. A line already counted never moves.
+  // above it. A line already counted moves only to a known core
+  // ([_knownCore]).
   final core = line == null ? null : coreSearchOf(line);
   if (core == null || core.answer == chosen.answer) {
     return chosen;
   }
   final top = _topLineConfidence(db, chosen, line!);
-  if (top != null && top >= confidenceGateFloor) {
+  if (top != null && top >= confidenceGateFloor && !_knownCore(line)) {
     return chosen;
   }
   final ranked = _rankedLine(db, core, line);
@@ -24425,6 +24433,7 @@ Future<List<FdcCandidate>> _cachedSearch(
   // ("Rice crackers" for 'rice') names no record of it ([namesHeadAsFood]).
   return topCore != null &&
           topCore >= confidenceGateFloor &&
+          topCore > (top ?? 0) &&
           agreeOnEnergy([
             for (final r in ranked!)
               if (r.confidence >= topCore - 1e-9) r.candidate,
@@ -24432,6 +24441,22 @@ Future<List<FdcCandidate>> _cachedSearch(
           namesHeadAsFood(core.query, ranked.first.candidate.description)
       ? core
       : chosen;
+}
+
+/// v154 (lane records R2): whether [line]'s core ([coreItemOf]) is a food
+/// the matcher already maps — a rank-as item ([rankAsFor]) or a rewrite key
+/// ([searchQueryFor]) — so [lineSearchFor] reads it even when the line's own
+/// words clear the gate, if the core's top ranks above theirs: a known food
+/// beats a guess ("¼ cup unsweetened full-fat coconut milk", Dessert
+/// Person: the core 'unsweetened coconut milk' → SR 170173 "Nuts, coconut
+/// milk, canned (liquid expressed from grated meat and water)" at 1.00,
+/// not the FNDDS drink "Coconut milk" at 0.50).
+/// Reach on v153's caches: the Saffitz coconut-milk lines, and 1 ATK row
+/// whose record stays (cherry tomatoes, 0.53 → 0.85).
+bool _knownCore(IngredientLine line) {
+  final core = coreItemOf(lineItemOf(line), raw: line.read);
+  return core != null &&
+      (rankAsFor(core) != null || searchQueryFor(core) != core);
 }
 
 /// name-clean: the (rank words, answer) [line]'s core reads — the cut
@@ -24517,10 +24542,10 @@ Future<({String query, String answer})> _coreSearched(
   }
   // The line's own words are asked first, as the compute asks them, even
   // when its core's answer is already stored: the core is asked, and read,
-  // only for a line they leave in doubt.
+  // only for a line they leave in doubt or a known core ([_knownCore]).
   await _cachedSearch(db, provider, search.answer);
   final top = _topLineConfidence(db, search, line);
-  if (top == null || top >= confidenceGateFloor) {
+  if (top == null || (top >= confidenceGateFloor && !_knownCore(line))) {
     return search;
   }
   await _cachedSearch(db, provider, core.answer);

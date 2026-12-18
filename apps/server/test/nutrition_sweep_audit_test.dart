@@ -1400,8 +1400,13 @@ void main() {
     // RE-PIN (Matcher v152): + the detail of 174527 (hot sauce, ready to
     // serve), a hit in a recorded search that differs in some digit (sodium
     // 2,640 / 2,643; measured): was 587, 447.
-    expect(compared, 588);
-    expect(differ, 448);
+    // RE-PIN (Matcher v154, lane records): + the details of 167758 (rhubarb,
+    // raw), a hit in the recorded 'rhubarb' answer, equal in every digit,
+    // and 2346384 (cottage cheese, full fat), a hit in the recorded
+    // 'unsweetened full-fat coconut milk' answer that differs in some digit
+    // (measured): was 588, 448.
+    expect(compared, 590);
+    expect(differ, 449);
   });
 
   group('lazy food details on real corpus recipes', skip: skipIfNoCorpus, () {

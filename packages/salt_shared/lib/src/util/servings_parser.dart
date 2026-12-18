@@ -120,13 +120,55 @@ Serves? parseServings(String? text) {
 /// A yield printed with no head word reads as one (web recipe cards:
 /// `6 rolls`, `About 20 cookies`, `4 pizzas` — [_bareYield]).
 ///
+/// Last, the count after "for" ([_forCount]: `Party for 2`).
+///
 /// Returns null when [text] is null, blank, or holds neither a `MAKES`
-/// count nor a first clause [_bareYield] reads as a count.
+/// count, a first clause [_bareYield] reads as a count, nor a "for" count.
 Serves? parseYieldCount(String? text) {
   final normalized = _normalize(text);
   if (normalized == null) return null;
-  return _makesClause(normalized) ?? _bareYield(text!);
+  return _makesClause(normalized) ?? _bareYield(text!) ?? _forCount(normalized);
 }
+
+/// v154 S1: the count a servings text gives only after "for", read when no
+/// `MAKES` clause and no [_bareYield] reads one (the 2026-12-18 exam: two
+/// ChefSteps recipes divided by 1) — the first "for" before a number or a
+/// number word, or a range: `Party for 2` 2, `About 200 g (3/4 cup) pumpkin
+/// syrup (enough for 5 lattes)` 5, `Makes enough dough for 12 large buns or
+/// 2 babkas` 12 (Dessert Person). No count when what follows is a measure
+/// (the ingredient parser's volume or weight, as [_bareYield]: `Sauce,
+/// enough for 3 cups of pasta`), an INCH in the count's own token or the
+/// word after it (`Makes enough pastry for two 10-inch crusts`), or
+/// [_forNoCount]. Not a [wholeYieldCount]: a child's share never reads it.
+Serves? _forCount(String text) {
+  final match = _forRe.firstMatch(text);
+  if (match == null ||
+      match[3]!.contains('INCH') ||
+      _forNoCount.hasMatch(match[3]!)) {
+    return null;
+  }
+  final measure = parseIngredientLine(
+    '${match[1]}${match[3]}'.toLowerCase(),
+  ).amounts.firstOrNull?.measure;
+  return measure == Measure.volume || measure == Measure.weight
+      ? null
+      : _buildServes(match[1]!, match[2]);
+}
+
+/// What follows [_forRe]'s number when that number is no count: a typed
+/// fraction after a space (`Rub for 2 1/2 pounds ribs`: the number is a
+/// measure's whole part), or a time unit (hour, hr, minute, min, day, week,
+/// month, singular or plural) after spaces, digits, dots or hyphens (`1
+/// quart (keeps for 2 weeks)`).
+final RegExp _forNoCount = RegExp(
+  r'^(?:\s+\d+/\d|[\s.\d-]*(?:HOUR|HR|MINUTE|MIN|DAY|WEEK|MONTH)S?\b)',
+);
+
+final String _forNumber = '(?:$_num|(?:${_numberWords.keys.join('|')})\\b)';
+final RegExp _forRe = RegExp(
+  '\\bFOR\\s+($_forNumber)(?:(?:\\s+TO\\s+|\\s*[–-]\\s*)($_forNumber))?'
+  '(\\S*(?:\\s+\\S+)?)',
+);
 
 /// The count of a yield printed with no `MAKES` (2026-12-17 outside test:
 /// 7 of 50 web and ChefSteps recipes were divided by 1): its first clause
@@ -207,7 +249,7 @@ int? wholeYieldCount(String? servings) {
       _countContinued.matchAsPrefix(normalized, countEnd) != null) {
     return null;
   }
-  return parseYieldCount(servings)?.min;
+  return (_makesClause(normalized) ?? _bareYield(servings!))?.min;
 }
 
 /// What continues a digit count as a hand-typed fraction, range or decimal

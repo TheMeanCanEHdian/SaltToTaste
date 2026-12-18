@@ -42,6 +42,15 @@ const Set<String> _stopWords = {
   'good',
   'beautiful',
   'lovely',
+  // v154: "European-style" names how a butter is made, and USDA files no
+  // butter by it (its one "European Style" record is a cocoa, SR 168774):
+  // "European-style unsalted butter" (ATK 0758) and "salted European-style
+  // butter" (Dessert Person) are butter, without or with salt. With the
+  // word kept, FDC's recorded answers to both top with chunky peanut
+  // butter at 0.70, above the gate; measured without the word, the ATK
+  // line counts it (172469) and the Dessert Person line still counts
+  // butter (173410), read by its core (engine.dart `_knownCore`).
+  'european-style',
 };
 
 /// Preparation words — how the cook cuts/handles the food, never what it IS.
@@ -231,7 +240,7 @@ const Map<String, String> _synonyms = {
 /// stored rows move (the panzanella's second step-printed salt, the
 /// oil-packed tuna on the light-tuna record), so every computed recipe reads
 /// stale at the deploy.
-const int matcherVersion = 130;
+const int matcherVersion = 131;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).
@@ -1048,6 +1057,14 @@ const Map<String, String> _queryRewrites = {
   // "…dried (desiccated), not sweetened" first (pending one live search).
   'unsweetened coconut': 'nuts coconut meat dried not sweetened',
   'sweetened coconut': 'nuts coconut meat dried sweetened',
+  // v154 (lane foods F1): unsweetened coconut flakes are dried coconut meat
+  // not sweetened (SR 170170); FDC's answer to 'dried unsweetened coconut
+  // flakes' ranks egg-white flakes above it, and its answer to 'unsweetened
+  // coconut flakes' holds no not-sweetened record (wheat flakes, coconut
+  // water). Reach on the four replay sets: 0 ATK rows; 6 Saffitz lines, in
+  // doubt before.
+  'unsweetened coconut flakes': 'nuts coconut meat dried not sweetened',
+  'dried unsweetened coconut flakes': 'nuts coconut meat dried not sweetened',
   'baby back ribs': 'pork backribs raw',
   'orange-flavored liqueur': 'liqueur',
   // Compound heads (audit 3, N3): the head noun is the second word of
@@ -1060,7 +1077,6 @@ const Map<String, String> _queryRewrites = {
   // v151 (lane a5): and "salted butter" keys 'with salt butter' — it read
   // its own answer's top, SR 173411 "Butter, whipped, with salt".
   'with salt butter': 'butter salted',
-  'european-style without salt butter': 'without salt butter',
   'cream of coconut': 'coconut cream canned sweetened',
   'gelatin': 'gelatins dry powder unsweetened',
   'unflavored gelatin': 'gelatins dry powder unsweetened',
@@ -1445,6 +1461,12 @@ const Map<String, (String, String)> _rankAs = {
   'chianti': ('red wine', 'red wine'),
   'lemongrass': ('lemon grass stalks', 'lemon grass stalks'),
   'vermicelli': ('pasta dry enriched', 'pasta dry enriched'),
+  // v154 (lane foods F2): yogurt with no other word is plain dairy yogurt,
+  // the answer every "plain yogurt" line reads (Foundation 2259793
+  // "Yogurt, plain, whole milk"); FDC's answer to 'yogurt' ranks SR 167722
+  // "Tofu yogurt" first. Reach on the four replay sets: 0 ATK rows; 1
+  // ChefSteps line.
+  'yogurt': ('plain yogurt', 'plain yogurt'),
   // The v21 plan §2–§3 (each landing pinned): wrappers, crab lump,
   // collards, gai lan, raw snapper, the jams and jellies ('apple jelly'
   // reads the 'jalapeno jelly' answer: its own holds no jelly record), and
@@ -2802,7 +2824,8 @@ String? leftAlternative(
 /// Alternatives the cut makes equal are one ("kosher salt or kosher
 /// salt"). Returns the normalized cut, or null when it changes nothing.
 /// Only `lineSearchFor` reads it, and only for a line its own words leave
-/// in doubt: the key, the grams and every rule keep [normalizeItem]'s.
+/// in doubt or whose core the matcher maps (engine `_knownCore`): the key,
+/// the grams and every rule keep [normalizeItem]'s.
 String? coreItemOf(String item, {String raw = ''}) {
   String cut(String text) {
     var t = _withoutParens(
@@ -2911,6 +2934,17 @@ String? coreItemOf(String item, {String raw = ''}) {
   if (core.split(' ').contains('and')) {
     return null;
   }
+  // v154: a cut that drops the item's first word, when a comma follows that
+  // word directly, gives no core, and the line reads its own words: an item
+  // written in USDA's own order, "Food, descriptor", names its food there
+  // ("Salt, Maldon flake" was cut to 'flake', read as the first of two
+  // capitalized names, and counted "Cereal, wheat flakes"). A cut that keeps
+  // that word keeps its core ("bone-in, skin-on chicken pieces"). Reach: 1
+  // of the 18,326 lines (section lines included) of the four replay sets.
+  final food = RegExp(r'^\s*([^\s,]+),').firstMatch(item)?[1];
+  if (food != null && !core.split(' ').contains(normalizeItem(food))) {
+    return null;
+  }
   return core.isEmpty || core == normalizeItem(item) ? null : core;
 }
 
@@ -2936,7 +2970,7 @@ final RegExp _gradeMark = RegExp(r'\b(\d+)/(\d+)\b');
 /// the food: one of its two parts a size, cut, texture, quality, taste or
 /// count word ("flat-leaf", "medium-large", "firm-ripe", "coarse-ground",
 /// "sweet-tart", "extra-virgin"). A compound of foods, fats, processes or
-/// parts stays: "whole-milk", "full-fat", "chocolate-hazelnut",
+/// parts stays: "whole-milk", "chocolate-hazelnut",
 /// "freeze-dried", "sun-dried", "bone-in", "all-purpose", "low-sodium".
 bool _describes(String word) {
   final parts = word.split('-');
@@ -2970,6 +3004,11 @@ const Set<String> _qualifierWords = {
   'the',
   // The joint of two qualifiers: "ripe but firm".
   'but',
+  // v154 (lane records R2): a fat level that names the food's default
+  // record (USDA's canned coconut milk 170173 is the full-fat product;
+  // its cut reads the ruled 'unsweetened coconut milk'). Reach on v153's
+  // caches: the coconut-milk lines of 5 Saffitz recipes, 0 ATK rows.
+  'full-fat',
 };
 
 /// Shape nouns: the piece a food is cut or sold in, after the food.
@@ -4340,9 +4379,16 @@ List<RankedCandidate> rankCandidates(
           (synonym != 'pepper' || own.any(_hotPepperTokens.contains));
     }
 
+    // v154: a query's "un-X" is covered by a record's "not X":
+    // "unsweetened" coconut is SR 170170 "Nuts, coconut meat, dried
+    // (desiccated), not sweetened". Reach: 6 lines of the other sources'
+    // recipes, none of the ATK library.
     final covered = {
       for (final token in queryTokens)
-        if (own.contains(token) || synonymCovers(token)) token,
+        if (own.contains(token) ||
+            synonymCovers(token) ||
+            (token.startsWith('un') && negated.contains(token.substring(2))))
+          token,
     };
     final spice = candidate.description.toLowerCase().startsWith('spices,');
     // A credited word leaves the denominator only of a record of the food:

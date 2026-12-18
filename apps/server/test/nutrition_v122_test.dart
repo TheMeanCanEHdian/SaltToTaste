@@ -82,7 +82,8 @@ void main() {
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
     // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
-    expect(matcherVersion, 130);
+    // RE-PIN (v154 gate, 2026-12-18): matcherVersion 131 (was 130).
+    expect(matcherVersion, 131);
   });
   group('v122 (M109)', skip: skipIfNoCorpus, () {
     partS();

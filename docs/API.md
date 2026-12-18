@@ -5706,6 +5706,114 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v154 (2026-12-18; the second batch of docs/NUTRITION-MATCHER-PLAN.md,
+built under the standing authorization of 2026-10-07, from what the exam of
+v153 found still wrong: the right words that found the wrong USDA record, a
+serving count printed only after "for", and small foods counted by the piece.
+matcherVersion 130 → 131: in the library 2 stored rows move, a
+confidence and an item key, and no label; every label reads stale at the
+deploy; no new sentence form on screen; the server's engine.dart, grams.dart and
+matcher.dart, and salt_shared's servings_parser.dart — the app compiles
+salt_shared, so the deploy builds the server AND the app; no app file, no
+migration, no shared contract golden, no new package; no USDA request to
+build it, and none to fetch at the deploy beyond those "Matcher v153" names
+(the detail 174527 and the search `coffee beans`); NOT deployed).** Each rule
+is written once, as the comment of the function named; the bullets say what
+it does and point there.
+
+- **N — a name core keeps its food** (matcher.dart `coreItemOf`). A core
+  ("Matcher v153", N) whose cut drops the item's first word, when a comma
+  follows that word directly, is no core: an item printed in USDA's own
+  order, "Food, descriptor", names its food there. "Salt, Maldon flake"
+  (ChefSteps; stored whole by the import) was cut to 'flake' and, in v153,
+  counted "Cereal, wheat flakes" at 0.86; it reads its own words again and
+  stays in doubt (0.32), flagged. A comma-first item whose cut keeps that
+  word keeps its core ("bone-in, skin-on chicken pieces").
+- **U — "un-X" is USDA's "not X"** (matcher.dart `rankCandidates`). In the
+  ranker's coverage, a query word "un" + X is covered by a record that says
+  "not X": "dried unsweetened shredded coconut" counts SR 170170 "Nuts,
+  coconut meat, dried (desiccated), not sweetened" in place of "Coconut
+  water, unsweetened". A record's "not X" covers nothing a query names as X
+  ("sweetened shredded coconut" keeps the sweetened record).
+- **K — a food the matcher already maps beats a weaker answer** (engine.dart
+  `_knownCore`, read by `lineSearchFor` and `_coreSearched`). Until v154 only
+  a line its own words left in doubt read its name core. A line whose core
+  is a rank-as item or a rewrite key now reads the core even when its own
+  words clear the gate, if the core's top ranks above the own words' top
+  (and, as for any core, its tied top records agree on energy and the top
+  names the core's head as a food). 'full-fat' joins the qualifier words the
+  cut drops (matcher.dart `_qualifierWords`): it names the food's default
+  record. "¼ cup unsweetened full-fat coconut milk" (*Dessert Person*)
+  counted the FNDDS drink "Coconut milk" at 0.50; its core 'unsweetened
+  coconut milk' is the ruled canned SR 170173 at 1.00. A core
+  that ranks below the own words is not read ("full-fat cottage cheese"
+  keeps Foundation 2346384 at 0.96).
+- **E — "European-style" is no word of the search** (matcher.dart
+  `_stopWords`). The word names how a butter is made, and USDA files no
+  butter record by it; with the word kept, FDC's recorded answers to "European-style
+  unsalted butter" and "salted European-style butter" top with chunky peanut
+  butter at 0.70, above the gate. The library's one such line read through a
+  rewrite key ('european-style without salt butter'), which is deleted; any word
+  order now reads 'without salt butter', 'with salt butter' or 'butter'.
+- **F — two foods FDC answers with another food** (matcher.dart
+  `_queryRewrites`, `_rankAs`). (1) The items 'unsweetened coconut flakes'
+  and 'dried unsweetened coconut flakes' are searched as 'nuts coconut meat
+  dried not sweetened', the target 'unsweetened coconut' already reads (SR
+  170170): FDC's answer to the second ranks "Egg, white, dried, flakes"
+  first (0.31), and its answer to the first holds no not-sweetened record.
+  "Sweetened coconut flakes" is no key. (2) 'yogurt', the word alone, is a
+  rank-as item on the answer to 'plain yogurt' (Foundation 2259793 "Yogurt,
+  plain, whole milk", what every "plain yogurt" line reads): FDC's answer to
+  'yogurt' ranks SR 167722 "Tofu yogurt" first. A yogurt that names its kind
+  ("plain Greek yogurt", "coconut milk yogurt") is no such item.
+- **H — rhubarb stalks have energy** (engine.dart `nutrientSiblings`).
+  Foundation 2758975 "Rhubarb, stalk, raw" publishes no energy and no
+  macros; a line on it counts the nutrients of SR 167758 "Rhubarb, raw" (21
+  kcal in 100 g), its grams its own, and its basis says `nutrients of
+  "Rhubarb, raw"` (the existing form).
+- **S — a serving count printed after "for"** (salt_shared
+  servings_parser.dart `parseYieldCount`, `_forCount`). When neither a MAKES
+  clause nor a yield printed with no MAKES ("Matcher v153", Y) reads a
+  count, the first "for" followed by a number or a number word, or a range
+  of them, gives the yield count: "Party for 2" is 2, "(enough for 5
+  lattes)" 5, "Makes enough dough for 12 large buns or 2 babkas" 12. No count
+  where `_forCount`'s comment says: a measure, an inch size, a typed
+  fraction or a time after the number. It sets the default basis (rule G5),
+  never a serves count and never `wholeYieldCount`, so no child's share
+  reads it; it also stops the YAML reader's "unparseable servings"
+  warning on such a text.
+- **W — pieces** (grams.dart `_pieceWeights`, `_smallVarieties` read by
+  `_pieceLookup`). A counted sweet potato weighs 130 g (SR 168482's
+  'sweetpotato, 5" long'), where the potato's 213 g applied. A piece-table
+  key does not weigh a count whose item has "baby", "pearl", "grape" or
+  "fingerling" directly before the key's words when the key lacks the word:
+  "12 each Fingerling potatoes" is no 213 g potato. Such a line then weighs
+  what its record's own per-item portion gives, or gets no grams and reads
+  as any count with no weight does.
+
+**In the library** The cache-only replay of the whole library moves 2 stored rows against the v153 reference set and no label: cherry-tomato-salad-with-feta-and-olives|0 "2 pints ripe cherry tomatoes, quartered (about 4 cups)", its confidence alone (0.53 → 0.85, the same record and grams: its core 'cherry tomatoes' is a rewrite key, so a known food, rule K), and croissants|0 "24 tablespoons European-style unsalted butter, very cold, plus 3 tablespoons unsalted butter at room temperature", its item key alone ('european-style without salt butter' → 'without salt butter', rule E; the same record, grams and confidence). The label panel and the library digest are those of v153 (767,784.98 kcal a serving summed, 1,881,874.9 g, 1,342 labels; 1,229 complete, 113 partial). **In the other sources' recipes**
+(cache-only replays of the final tree against v153; `.claude/diag/2026-12-18/v154/merge/r2`): Claire Saffitz's two books with their printed grams hidden (207 recipes, 210 stored labels): 18 rows and 15 labels move, complete labels 118 → 121; the set of the studied recipes (74 recipes: the 50 studied, the 12 library recipes beside them and 12 more that the set holds; 77 stored labels): 5 rows, 5 labels, complete 49 → 50; the set of the first exam (54 recipes: its 42 and 12 more that the set holds; 54 stored labels): 8 rows, 8 labels, complete 24 → 25. No replay asks USDA anything.
+On the studied recipes — not a score, since the rules were written from
+them — the label's energy is within 15 % of the readers' figure on 36 of the 50 studied recipes (v153: 34; per serving 34 where 33; complete 23 where 22), and on 26 of the 42 recipes of the first exam (v153: 24, v151: 22; per serving 24 where 23; complete 18 where 17; sodium within 25 % on 24 of 41 where 25). The exam that counts, 42 recipes
+nobody has studied, is run after this commit (docs/NUTRITION-MATCHER-PLAN.md,
+Progress).
+
+**Tried and left out**, each measured first: a rule that moved a raw meat or fish line off an FNDDS record of the
+food as eaten (2 of its 4 moves took a wrong record: Greenland halibut for a
+halibut line, a "with skin" belly for a skin-off one); a rule that zeroed a
+liquid food is poached in (it reached one of the two library recipes whose steps say
+"poach", and 7 of the 18 cases a checker made by editing real recipes read
+worse, one of them flagged); rewrite keys for 'chile flakes',
+'chile flake' and 'red pepper flake' (under 2 kcal a serving); "flake(s)" as
+a count noun (it counted chile flakes on "Chiles rellenos" and coconut flakes
+on coconut water); a cut of a cacao percent (it would read "2% milk" as
+milk); a guard on the name cut's capitalized first word (no line of the four
+sets would read better); and percent-of-weight salt lines, left for the owner, who chose
+on 2026-12-18 to show them with the existing "Matched, but no amount found —
+not counted yet", the label incomplete (the next batch).
+
+- **THE CHECKS.** THE GATE: the cache-only replay of the whole library, both orders, moves exactly those 2 rows against the v153 reference set (its label panel, line sums, buckets, calls and notes equal); the person path on the 2 rows gives the engine's figures; 46 changed Dart files format clean, the server and salt_shared analyze as before; server 4,901 passed and 4 skipped, salt_shared 390, app 778; the 41 changed server test files and the changed salt_shared test file load without the corpus (server 245 passed and 822 skipped, salt_shared 127 passed and 2 skipped).
+
 **Matcher v153 (2026-12-17; a matcher for any recipe, not one book's — the
 owner's direction of 2026-12-17, built under the standing authorization of
 2026-10-07: the name a line's food is searched under, lines that name a recipe

@@ -1230,4 +1230,48 @@ void main() {
       expectYield('MAKES 2 LOAVES', 2, 2);
     });
   });
+
+  // v154 S1: the count after "for", read when nothing else gives one. The
+  // strings are servings values of the 2026-12-18 exam (ChefSteps), of
+  // Dessert Person and of What's for Dessert, quoted; the measure, fraction
+  // and time cases are SYNTHESIZED (no corpus text prints a measure or a
+  // time after "for" with no count before it).
+  group('v154 a count after "for"', () {
+    test('reads the count after "for"; never a serves count', () {
+      for (final (text, count) in [
+        ('Party for 2', 2),
+        ('About 200 g (3/4 cup) pumpkin syrup (enough for 5 lattes)', 5),
+        ('Makes enough dough for 12 large buns or 2 babkas', 12),
+      ]) {
+        expectYield(text, count, count);
+        expectNoServes(text);
+        // No whole yield: a child's share never reads it.
+        expect(wholeYieldCount(text), isNull, reason: text);
+      }
+    });
+
+    test('a size, a measure or a time after "for" is no count', () {
+      for (final text in [
+        'Makes enough pastry for two 10-inch crusts',
+        'Sauce, enough for 3 cups of pasta', // SYNTHESIZED negative path
+        'Rub for 2 1/2 pounds ribs', // SYNTHESIZED negative path
+        '1 quart (keeps for 2 weeks)', // SYNTHESIZED negative path
+        'Brine for 2.5 hours', // SYNTHESIZED negative path
+      ]) {
+        expect(parseYieldCount(text), isNull, reason: text);
+      }
+      // A MAKES count is read first, as before. The meringue prints no
+      // MAKES count: its 1 is the "for" count (no yield before v154), and it
+      // is still no whole yield.
+      expectYield(
+        'MAKES ENOUGH FOR 9 SHORTCAKES OR ONE 13 × 9-INCH COBBLER',
+        9,
+        9,
+      );
+      const meringue =
+          'MAKES ENOUGH MERINGUE FOR 1 PAVLOVA OR 16 LARGE MERINGUE COOKIES';
+      expectYield(meringue, 1, 1);
+      expect(wholeYieldCount(meringue), isNull);
+    });
+  });
 }
