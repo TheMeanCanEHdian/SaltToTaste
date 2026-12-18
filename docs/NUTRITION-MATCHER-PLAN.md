@@ -122,30 +122,39 @@ Trimming moved behind the fixes: the baseline shows that missing general ability
   | The same, per serving | 21 | 23 |
   | Label complete | 10 | 17 |
   | Label sodium within 25 % | 18 of 41 | 25 of 41 |
-  | Wrong lines (judged), of 419 | 84 | 73 |
-  | Wrong lines (judged) that were not flagged | 35 | 36 |
+  | Lines the label gets wrong (judged), of 419 | 80 | 70 |
+  | of those: left out of the totals, and the label asks for a review | 49 | 38 |
+  | left out, and printed as "Served with … — not counted" | 1 | 1 |
+  | counted (2 of them as 0 g), with an approximation note | 8 | 5 |
+  | counted (2 of them as 0 g), with no caution | 22 | 26 |
 
-  The audit of the 308 lines both builds agreed on found 8 more wrong lines in each build (7 not flagged in v151, 8 in v153).
+  The last five rows were counted again on 2026-12-18 by what the app shows a person; two readers did it independently and gave every line the same class but one. The first count (84 and 73 wrong, 35 and 36 "not flagged") read each line's own row. It called wrong three lines the label gets right in both versions: the label takes off the alcohol cooked away from a wine and a rum, and fills an egg white's sodium from a sibling record. In v151 it also called wrong a pan oil with no amount that counts as 0 g (one reader keeps that line as wrong: 81). And its "not flagged" included lines the label leaves out without a low confidence. The approximation note is on the label itself for 3 of v151's 8 lines and for none of v153's 5; for the others it is only in the review sheet, under the line ("amount: … approximation …"), in the group "Counted — looks good", which opens collapsed when another line needs attention.
+
+  The audit of the 308 lines both versions agreed on adds 4 (v151) and 5 (v153) lines that are wrong on the label, all counted: 2 and 3 with a note inside the line, 2 and 2 with no caution.
 
   Calories within 15 %, by source: ATK 6 of 6 for both versions; ChefSteps 10 of 24 for both; *Dessert Person* 5, then 6 of 6; *What's for Dessert* 1, then 2 of 6.
 
   **Reading it.** The target is 80 % of recipes. v153 reaches 57 %, v151 52 %. The gain on the studied recipes (23 to 34 of 50) carried over only in small part on calories: one recipe (the palmiers, by its "(this page)" line). The floating islands crossed the line by 1.4 points by counting more of a poaching milk that is thrown away. It carried over on complete labels and on sodium: 12 "Diamond Crystal kosher salt" lines are counted instead of doubted (7 in the scored recipes, 5 in the recipes they call for), and one more "(this page)" line finds its recipe. That gives 6 of the 7 new complete labels and all 7 new sodium passes. The seventh complete label (the duck breast) comes from the wrong Maldon match below, and one of the 7 scored salt lines (floating islands) is counted wrongly. ChefSteps barely moved: one wrong line fewer (the porchetta's parsley), and one more complete label, but that one (the duck breast) is complete only because its wrong Maldon salt line is now counted.
 
-  Two lines got worse, both now counted without a flag: "Salt, Maldon flake" (wheat-flake cereal, confidence 0.32 to 0.86) and the floating islands' Diamond Crystal salt, which is counted whole (581 mg) although most of it is thrown out with the poaching liquid (102 mg eaten). That label's sodium goes from 34 % under to 49 % over.
+  Two lines got worse, both now counted without a flag: "Salt, Maldon flake" (wheat-flake cereal, confidence 0.32 to 0.86) and the floating islands' Diamond Crystal salt, which is counted whole (581 mg) although most of it is thrown out with the poaching liquid (102 mg eaten). That label's sodium goes from 34 % under to 49 % over. Two more lines lost a caution while getting better: the doughs that the sour cherry pie and the tarte tropézienne call for (their salt is now counted; their calories moved by under 15 kcal). v151 printed "(approximation)" beside them because the dough's own label was partial; in v153 that label is complete, the line is counted plainly, and what is still wrong on it is the scraps trimmed off. That is the whole difference between 22 and 26.
 
   What is still wrong in v153, largest effect on calories first:
 
-  | Cause | Wrong lines | Not flagged | Example |
+  | Cause | Wrong lines | Counted with no caution | Example |
   |---|---|---|---|
-  | The right words find the wrong USDA record | 18 | 12 | raw pork belly, halibut and chuck steak counted on records for cooked, salted food; canned coconut milk counted as the drink |
-  | A line that calls for another recipe is not counted | 7 | 2 | "All-Purpose Shortcake Dough (this page)" counted as 0 g |
-  | Extra words spoil the food match | 17 | 1 | "1 square-shaped loaf brioche bread" doubted (29 lines in v151) |
-  | A partly eaten food is counted whole or not at all | 19 | 16 | a whole pineapple counted with its skin and core; the oil left in a sous-vide bag |
-  | No weight, or a wrong one, for a piece or an odd unit | 4 | 3 | 12 fingerling potatoes at 213 g each; "0 as needed Kosher salt (1.6% of pork weight …)" counted as none |
-  | USDA has no such food | 7 | 1 | mascarpone counted as heavy cream |
+  | The right words find the wrong USDA record | 17 | 11 | raw pork belly, halibut and chuck steak counted on records for cooked, salted food; canned coconut milk counted as the drink |
+  | A line that calls for another recipe is not counted | 7 | 0 | "All-Purpose Shortcake Dough (this page)" left out, and the label says so |
+  | Extra words spoil the food match | 17 | 1 | "1 square-shaped loaf brioche bread" doubted (28 lines in v151, 29 by the second reader; 2 of them, the doughs, are still wrong in v153 as partly eaten) |
+  | A partly eaten food is counted whole or not at all | 17 | 11 | a whole pineapple counted with its skin and core; the oil left in a sous-vide bag |
+  | No weight, or a wrong one, for a piece or an odd unit | 4 | 2 | "0 as needed Kosher salt (1.6% of pork weight …)" counted as none; 12 fingerling potatoes at 213 g each, with a note inside the line |
+  | USDA has no such food | 7 | 0 | mascarpone counted as heavy cream, with a note inside the line |
   | The amount was cut wrongly | 1 | 1 | "0.3 gram Pumpkin pie spice … per latte" not multiplied by the lattes |
 
   Both versions divide 5 ChefSteps recipes by 1. Three have their count in the yield field the import drops (on hold below), the stock among them; it also prints "2 liters (2 quarts)". Two print a servings text that is not read: "Party for 2", "(enough for 5 lattes)".
+
+  **What it would take.** Worked out at label level, recipe by recipe, by one reader; a second classed the lines that decide a label again before seeing the first's classes and redid the ceiling, and a third redid the rest of the arithmetic. Of the 18 labels v153 has outside 15 %, 15 would pass with the lines of one cause right, and 3 need two causes. Seven recipes, all ChefSteps, stay outside 15 % because of a line that both readers say no rule can settle: a share printed nowhere (the oil left in a sous-vide bag, what a stock draws from its bones, the fat a pork belly renders), a food USDA does not have (tonic syrup in two recipes, a "pork middle"), or a recipe the library does not hold (a bread the import refused). So rules alone could bring at most 35 of the 42 within 15 %, and 31 without the rules that wait on the owner; the target of 80 % is 34. By the first reader's classes it is 33, and by the second's, once it took out three lines the scouts turned down, 32 (30 and 28 without the rules that wait on the owner). They differ on five lines that decide a label: the second reader counts glucose syrup as USDA's light corn syrup (which waits on the owner's ruling against stand-ins) and one fingerling at the 440 g for about 12 that another ChefSteps recipe prints, and, after reading the scouts, it takes out three lines whose rule the scouts turned down as seen in one recipe or one source only (a shortcake dough named by half its title, a loaf of brioche, a strained pumpkin juice). Rules alone reach the target barely if at all, and only if every rule that could exist were built and worked and the owner allowed the ones that wait on a ruling.
+
+  Six scouts sized a general rule or a flag for each cause. The ones they recommend, applied together, bring 25 of the 42 within 15 % (three gained, the macaroon bars, the corn muffins and the sundaes; two lost, the floating islands and the almond butter banana bread), and 27 if the owner lets two of the flags be rules (yams as sweet potatoes, a ChefSteps line naming a library title read as a link). The sundaes' pass rests on a judge's 50 % edible share of the pineapple, not a USDA figure: without it, 24 and 26. Several cure a line and worsen its label, because today's errors cancel: the floating islands pass today only so. Of the 21 they recommend, 15 move no label of the library. The edible shares of pared produce would touch up to 37 labels (an upper bound; the shares are not read yet). Counting only the printed used part (the owner's ruling 5) moves the recipes it was ruled for, by amounts not measured yet. Flagging the sous-vide bag oil takes one library label down 19 % and makes it partial. The Survey-record flag takes one line out of one label, and the poaching and mapped-core rules move three labels by under 1 kcal a serving. In today's app the only mark that asks a person to review a line, a doubt under the 0.5 gate or a hold, also takes the line out of the totals. A counted line can carry only an approximation note, which asks for no review.
 
   These 42 recipes have now been read, so they are study material too. The next score needs recipes nobody has looked at.
 
