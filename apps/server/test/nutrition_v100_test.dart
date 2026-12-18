@@ -86,6 +86,7 @@
 //   the refusal never decides a returned value on the corpus.
 // ignore_for_file: lines_longer_than_80_chars
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:logging/logging.dart';
@@ -378,7 +379,8 @@ void main() {
       // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
       // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
       // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
-      expect(matcherVersion, 129);
+      // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
+      expect(matcherVersion, 130);
     },
   );
 
@@ -922,9 +924,8 @@ void main() {
     //   garlic, and ¼ teaspoon red pepper flakes in a large skillet …" — a
     //   small print of ANOTHER food: 11.19 g;
     // - the plan's below-gate `auto` refusal (N18): |20 retyped "½ cup
-    //   vegetable oil for brushing the tortillas" (SYNTHESIZED line: 0351's
-    //   real amount on 0472 quesadillas' real |3 item, the one corpus fat line
-    //   matched `auto` below the gate, 0.39) and S3.0's "heat the oil" read
+    //   frying and brushing vegetable oil for the tortillas" (SYNTHESIZED line, on
+    //   0472's stored answer: matched `auto` below the gate) and S3.0's "heat the oil" read
     //   "heat the vegetable oil" (SYNTHESIZED word: `_lineMentionsOf` gives an
     //   oil mention to ONE kind, as closer1's 'kept' variant): a shallow line
     //   the plan does not weigh — the engine's row, 112.00 g `portion`.
@@ -993,10 +994,19 @@ void main() {
           reason: file,
         );
       }
-      final brush = nutritionLines(
-        loadCorpusRecipe('0472-quesadillas.yaml'),
-      )[3];
-      expect(brush.raw, 'Vegetable oil for brushing the tortillas');
+      // Re-pinned at v153: 0472's "vegetable oil for brushing the tortillas"
+      // reads its core now, above the gate, and no library oil is left below
+      // it. A cut left with an "and" is no core: this line reads 0472's answer.
+      const doubted = 'frying and brushing vegetable oil for the tortillas';
+      db.fdcSearchCachePut(
+        searchQueryFor(normalizeItem(doubted)),
+        jsonEncode([
+          for (final c in await fdc.search(
+            'vegetable oil for brushing the tortillas',
+          ))
+            c.toJson(),
+        ]),
+      );
       final retyped = [
         for (final (i, g) in real.ingredients.indexed)
           i == 1
@@ -1005,10 +1015,8 @@ void main() {
                     for (final (j, line) in g.items.indexed)
                       j == 10
                           ? line.copyWith(
-                              raw:
-                                  '½ cup vegetable oil for brushing the tortillas',
-                              item: brush.item,
-                              prep: brush.prep,
+                              raw: '½ cup $doubted',
+                              item: doubted,
                             )
                           : line,
                   ],

@@ -382,9 +382,13 @@ const List<_Row> _daube = [
     '2 medium onions, halved pole to pole and cut into ⅛-inch-thick slices (about 4 cups)',
     790646,
     '0.936667',
-    '220.00',
-    '83.60',
-    '2 × 110 g each',
+    // RE-PIN (v152 lane w): the ⅛ inch is no second count — the printed 4
+    // cups on SR 170000's median cup 137.5 g (`_pieceVolumeOnSibling`) × 0.38:
+    // was '220.00', '83.60', '2 × 110 g each'. v153 (amounts): "slices"
+    // names 'cup, sliced' 115 g: 4 × 115 = 460, × 0.38 = 174.80.
+    '460.00',
+    '174.80',
+    '4 cup · USDA portion of "Onions, raw"',
   ),
   (
     '0456-daube-provencal.yaml',
@@ -392,11 +396,14 @@ const List<_Row> _daube = [
     '4 large carrots, peeled and cut into 1-inch-thick rounds (about 2 cups)',
     2258586,
     '0.936667',
-    '288.00',
+    // RE-PIN (v152 lane w): the 1 inch is no second count — the printed 2
+    // cups on SR 170393's median cup 122 g × 0.449786: was '288.00',
+    // '129.54', '4 × 72 g each'.
+    '244.00',
     // RE-PIN (M86 batch, v90, 958: 2258586 carrots, 2685580 tomato, 2685578
     // tomatoes): was 138.21.
-    '129.54',
-    '4 × 72 g each',
+    '109.75',
+    '2 cup · USDA portion of "Carrots, raw"',
   ),
   (
     '0456-daube-provencal.yaml',

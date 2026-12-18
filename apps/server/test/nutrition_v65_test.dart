@@ -1788,9 +1788,11 @@ const List<_Row> _negatives = [
     '1185-spicy-fried-chicken-sandwiches.yaml',
     3,
     '3 tablespoons hot sauce, divided',
-    2710093,
-    '0.923333',
-    '48.00',
+    // RE-PIN (Matcher v152): on SR 174527 (the v152 replay's row): was
+    // 2710093, 48.00 g.
+    174527,
+    '1.000000',
+    '42.75',
     null,
     'auto',
     null,

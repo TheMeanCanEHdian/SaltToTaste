@@ -1391,14 +1391,16 @@ const List<_Row> _unmoved = [
     null,
     2,
     'Dash of hot sauce',
-    2710093,
-    'Hot pepper sauce',
-    '0.923333',
-    '0.33',
+    // RE-PIN (Matcher v152): on SR 174527 by its teaspoon (the v152
+    // replay's row): was 2710093, 0.33 g by its tablespoon.
+    174527,
+    'Sauce, ready-to-serve, pepper or hot',
+    '1.000000',
+    '0.30',
     'auto',
     null,
-    '0.04',
-    'dash ≈ 1/16 tsp (USDA tbsp portion)',
+    '0.03',
+    'dash ≈ 1/16 tsp (USDA tsp portion)',
   ),
   // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
   // share"): mixed into the coat's flour or crumbs before coating, it
@@ -6018,9 +6020,11 @@ const List<_Row> _unmoved = [
     null,
     18,
     'Hot sauce',
-    2710093,
-    'Hot pepper sauce',
-    '0.923333',
+    // RE-PIN (Matcher v152): on SR 174527 (the v152 replay's row): was
+    // 2710093.
+    174527,
+    'Sauce, ready-to-serve, pepper or hot',
+    '1.000000',
     '0.00',
     'auto',
     null,
@@ -6498,11 +6502,15 @@ const List<_Row> _unmoved = [
     2709682,
     'Beet juice',
     '0.890000',
-    '0.00',
+    // RE-PIN (v153 gate, 2026-12-17): the line, stored with no amount (the
+    // parser kept it in the item), is read off its text (engine.dart
+    // `_asPrinted`): was 0.00 g, 'no amount on the line — counted as 0 g'.
+    // Still held (unnamed_food), so no label counts it.
+    '31.00',
     'auto',
     'unnamed_food',
     '0.00',
-    'no amount on the line — counted as 0 g',
+    '2 tablespoon · USDA portion',
   ),
   (
     '0661-mechouia-tunisian-style-grilled-vegetables.yaml',
@@ -7369,14 +7377,17 @@ const List<_Row> _unmoved = [
     null,
     6,
     '1½ cups jarred sliced banana peppers',
-    169394,
-    'Pepper, banana, raw',
-    '0.636667',
-    '186.00',
+    // RE-PIN (Matcher v152): on FNDDS 2710095 by its 150 g cup, flagged (the
+    // v152 replay's row): was 169394, 186.00 g, 50.22 kcal.
+    2710095,
+    'Peppers, hot, pickled',
+    '0.727500',
+    '225.00',
     'auto',
     null,
-    '50.22',
-    '1 1/2 cup · USDA portion',
+    '49.50',
+    '1 1/2 cup · USDA portion · approximation (counted as Peppers, hot, '
+        'pickled)',
   ),
   (
     '1084-rhode-islandstyle-fried-calamari.yaml',
@@ -9526,7 +9537,12 @@ void main() {
       // RE-PIN (fix134 batch, v134, U31): 261 → 260 — italian-pasta-salad|12
       // "⅜-inch dice and patted dry with paper towels" is a continuation
       // (a 0 g rule row) now.
-      expect(weighed, 260);
+      // RE-PIN (v153 gate, 2026-12-17): 260 → 258 — two of the book's split
+      // lines, stored with the amount in the item, are read off their text
+      // (engine.dart `_asPrinted`) and so are no amount-less lines:
+      // mechouia|11 "2 tablespoons juice" and chicken-schnitzel § "Apple-
+      // Fennel Rémoulade" "1 tablespoon brine".
+      expect(weighed, 258);
       // RE-PIN (M83 batch, v85): 4 → 5 — B1a reads gazpacho|10's "each
       // portion with about 1 teaspoon olive oil" (× the serves).
       // RE-PIN (M89 batch, v92): 5 → 6 — the repeat arm reads pizza|12's

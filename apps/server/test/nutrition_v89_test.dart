@@ -565,8 +565,11 @@ const List<_Host> _hosts = [
     4,
     <String>[],
     'discarded',
-    '65.74',
-    "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed — derived: 14.49 % of the raw cauliflower's weight — USDA FNDDS 2710042 recipe: 12 g oil per 39.58 g raw cauliflower, scaled to the recipe's batter (109.56 g of 229.20 g carbohydrate))",
+    // RE-PIN (Matcher v152): the coat's "1 tablespoon hot sauce" (|9) on SR
+    // 174527 (1.75 g carbohydrate a 100 g, was 2710093's 0.8) makes C
+    // 109.69 g, the oil 14.51 % (the v152 replay's row): was 65.74 g.
+    '65.81',
+    "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed — derived: 14.51 % of the raw cauliflower's weight — USDA FNDDS 2710042 recipe: 12 g oil per 39.58 g raw cauliflower, scaled to the recipe's batter (109.69 g of 229.20 g carbohydrate))",
   ),
   // D3: Spicy Peanut Dipping Sauce (v88: 262.00 g, 932.91 kcal → 927.78 kcal).
   (
@@ -683,7 +686,8 @@ void main() {
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
-    expect(matcherVersion, 129);
+    // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
+    expect(matcherVersion, 130);
   });
 
   test("the six keys' figures are the corpus's printed cups, oz × 28.3495 ÷ "

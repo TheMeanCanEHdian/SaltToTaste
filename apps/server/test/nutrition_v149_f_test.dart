@@ -107,7 +107,9 @@ void main() {
         'approximate (the steps use ½ cup of the reserved oil; the rest is '
         "not used here — the fried aromatics' oil not counted)",
       );
-      expect(kcal(_poached), '404.40'); // fixtures; the library: 404.36
+      // RE-PIN (v152 lane w): |8's ½ small shallot at 5 g, was 15: −10 g ×
+      // 0.72 ÷ 4 = −1.80 (was '404.40'; the library 404.36 → 402.56).
+      expect(kcal(_poached), '402.60');
     });
 
     test('F2: the CREPES group of 0436 counts 4 of the 10 crepes it makes; '

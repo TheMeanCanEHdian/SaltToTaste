@@ -559,11 +559,15 @@ const List<_Row> _negatives = [
     '1–2 quarts peanut or vegetable oil',
     2710187,
     '0.673333',
-    '65.74',
-    '591.66',
+    // RE-PIN (Matcher v152): the coat's "1 tablespoon hot sauce" (|9) on SR
+    // 174527 (1.75 g carbohydrate a 100 g, was 2710093's 0.8) makes C
+    // 109.69 g, the oil 14.51 % (the v152 replay's row): was 65.74 g,
+    // 591.66 kcal.
+    '65.81',
+    '592.29',
     'auto',
     null,
-    "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed — derived: 14.49 % of the raw cauliflower's weight — USDA FNDDS 2710042 recipe: 12 g oil per 39.58 g raw cauliflower, scaled to the recipe's batter (109.56 g of 229.20 g carbohydrate))",
+    "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed — derived: 14.51 % of the raw cauliflower's weight — USDA FNDDS 2710042 recipe: 12 g oil per 39.58 g raw cauliflower, scaled to the recipe's batter (109.69 g of 229.20 g carbohydrate))",
   ),
   // RE-PIN (M95 batch, v97): was 49.60 g, 446.40 kcal on SR 170698's derived 6.0 % (the v97 replay's row: 2709458's read 12.51 %).
   (

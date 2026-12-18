@@ -80,6 +80,7 @@ Map<String, Object?>? referenceChildJson(
       ReferenceKind.section when found().noIngredients => 'no_ingredients',
       ReferenceKind.section => 'section',
       ReferenceKind.servedWith => 'served_with',
+      ReferenceKind.ownGroup => 'own_group',
       ReferenceKind.self => 'self',
       ReferenceKind.noAmount => 'no_amount',
       ReferenceKind.noShare => 'no_share',
@@ -106,7 +107,7 @@ Map<String, Object?>? referenceChildJson(
       ? recipe
       : memo.hostRecipe(sectionHost);
   final share =
-      row.childShare ?? parseShare(line.raw, line.amounts, child?.servings);
+      row.childShare ?? parseShare(line.read, line.amounts, child?.servings);
   final isDefault = isDefaultRoute(db, recipe, line, row, memo);
   final slimJson = <String, Object?>{
     'state': state,
@@ -419,14 +420,15 @@ referenceSummary(
       }
       continue;
     }
+    if (notRouted && child?['reason'] == 'own_group') {
+      continue; // Its group's lines are counted: no label line.
+    }
     if (notRouted && child?['reason'] == 'served_with') {
       servedWith.add({
         'position': row.position,
         // The recipe served with it: the reference's first alternative
         // ("Sweet-and-Sour Chutney", never "… or lemon wedges").
-        'name': referenceNameOf(
-          line,
-        ).split(RegExp(r'(?<!\s)\s+or\s+')).first,
+        'name': referenceNameOf(line),
       });
       continue;
     }

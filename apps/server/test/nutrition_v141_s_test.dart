@@ -154,7 +154,10 @@ void main() {
         // cayenne and baking powder mixed into the flour count at its share
         // .1699 — the buttermilk's ¼ cup mixed in (its sodium among them), the
         // rest of it the soak's (this test's compute): was 544.18.
-        expect(_sodium(db, r), 383.22);
+        // RE-PIN (Matcher v152): 0149|2's dash of hot sauce on SR 174527, (0.30
+        // × 26.43 − 0.33 × 6.33) ÷ 4 = +1.45 mg (measured):
+        // was 383.22.
+        expect(_sodium(db, r), 384.67);
         final raw = nutritionLines(r)[1].raw;
         await applyMatchOverride(db, _fx, r, 1, {
           'raw': raw,
@@ -174,7 +177,7 @@ void main() {
         for (final at in ['confirmed', 'recomputed']) {
           if (at == 'recomputed') await matchAndCompute(picked, _fx, p);
           expect(_row(picked, p, 1), 'confirmed|$engine', reason: at);
-          expect(_sodium(picked, p), 383.22, reason: at);
+          expect(_sodium(picked, p), 384.67, reason: at);
         }
         final (typed, _, _) = await d.computed(_fried);
         final t = _typed();
@@ -183,7 +186,9 @@ void main() {
         // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
         // share"): the flour's add-ins at its share, as on the untyped
         // recipe (544.18 → 383.22; measured): was 445.35.
-        expect(_sodium(typed, t), 284.39);
+        // RE-PIN (Matcher v152): |2's dash of hot sauce on SR 174527, +1.45
+        // mg (measured): was 284.39.
+        expect(_sodium(typed, t), 285.84);
       });
 
       test('NEIGHBOURS: a marinade keeps its salt — the shrimp (tossed WITH '

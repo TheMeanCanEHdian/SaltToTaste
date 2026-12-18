@@ -194,7 +194,7 @@ Future<Map<String, Object?>> _lineSearchBody(
   // The matches GET's `candidates_query` for this line (when it [asksFdc]).
   final key = lineKeyOf(line).isEmpty
       ? null
-      : lineSearchFor(db, normalized, lineKeyOf(weighed)).answer;
+      : lineSearchFor(db, normalized, lineKeyOf(weighed), line: weighed).answer;
   final before = key == null ? null : db.fdcSearchCacheEntry(key);
   final asks = asksFdc(normalized);
   final ranked = await candidatesForLine(
@@ -403,7 +403,7 @@ Future<Map<String, Object?>> matchesBody(
     final normalized = normalizeItem(lineItemOf(weighed));
     final search = itemKey.isEmpty || !asksFdc(normalized)
         ? null
-        : lineSearchFor(db, normalized, lineKeyOf(weighed));
+        : lineSearchFor(db, normalized, lineKeyOf(weighed), line: weighed);
     final query = search?.answer;
     // The picked record's USDA portions, from the cache alone (a search hit
     // stand-in has none): what the fix sheet's amount block offers. (`line:`

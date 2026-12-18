@@ -952,7 +952,8 @@ serving-basis PUT takes no section.
 `basis_kind` says what `serving_basis` divides by: `per_batch` when the basis
 is 1 — the whole batch: "MAKES 1 LOAF", no servings at all, or an admin's
 1 on a larger yield or serves count — unless the recipe SERVES one (its
-serves count starts at 1: "SERVES 1", a bare "1") or its MAKES yield is
+serves count starts at 1: "SERVES 1", a bare "1") or its yield (a MAKES
+clause or, since v153, a yield printed with no MAKES: "Matcher v153", Y) is
 exactly ONE single portion: a yield count of 1 ("1" or "ONE") whose head
 noun — the last word of the yield's first clause (up to a comma or
 semicolon), a trailing parenthetical dropped ("MAKES 1 COCKTAIL (ABOUT 4
@@ -965,20 +966,22 @@ the range's midpoint, not one egg). These are the only such nouns among the
 corpus's MAKES-1 yields; the rest are loaves, quarts, pies, tarts, crusts,
 a square and a quarter cup of dressing. A single portion is a real serving
 (the user's ruling, 2026-09-28), so it reads `per_serving`, as does every basis above 1: a larger basis
-divides the batch by a serves count or by a MAKES yield count, where one
+divides the batch by a serves count or by a yield count (with or without
+MAKES), where one
 "serving" is one of the yield ("MAKES TWO 9-INCH PIZZAS": one pizza), not the
 batch.
 
 Since v128 (batch YL1, the yield label; the approved page
 docs/mockups/per-loaf-label.html): `basis_unit` names what the basis counts
-(rule U) — on a `per_batch` basis `loaf` when the yield is exactly one loaf
+(rule U) — on a `per_batch` basis `loaf` when a MAKES clause yields exactly one loaf
 ("MAKES 1 LOAF", "MAKES ONE 9-INCH LOAF"), else `batch`; otherwise the
 yield's unit word (`loaf`, `pizza`, `baguette`, `cup`, `jar`, `pound`: the
 first word of the yield's first clause that is one of them, singular or
 plural) when the basis equals the yield's ONE whole count and the recipe
 prints no serves count ("MAKES 2 LOAVES" at basis 2 → `loaf`); else null (a
-serving: a serves count, a piece yield, a single portion, or a count a
-person set that is not the yield's). `yield_words` is the yield's first
+serving: a serves count, a piece yield, a single portion, since v153 a
+yield printed with no MAKES, or a count a person set that is not the
+yield's). `yield_words` is the yield's first
 clause less "MAKES", lower-cased ("MAKES ABOUT 2 POUNDS (4 CUPS)" → "about 2
 pounds (4 cups)"), null without a MAKES clause. Both on every computed body,
 the section body (`?section=`, its own yield) and the PUT's body included;
@@ -1646,7 +1649,7 @@ line; every `match` gains three keys, emitted on every row:
   | `marinade`) | `not_routed` (the shipped 0 g rule row: `reason`
   `section` | `served_with` | `no_amount` | `no_share`, since v44
   `no_ingredients`, since v47 `self` — a section's line naming its own
-  host, below); `name` the
+  host, below — and since v153 `own_group`: "Matcher v153", L); `name` the
   reference as the line writes it ("Rustic Tart Dough"); `slug`/`title`/
   `yield_text` the child's (the no-share child's too); `share` the share of
   the child the line counts, `share_text` its copy ("1", "⅔", "1½", else
@@ -2358,7 +2361,7 @@ of \"Cabbage, chinese (pe-tsai), raw\""`),
 `"pinch ≈ 1/16 tsp (USDA tsp portion)"` for a pinch or dash on a record with
 no dash portion (a teaspoon ÷ 16; since matcher v37 a record with no
 teaspoon portion reads its tablespoon's, `"dash ≈ 1/16 tsp (USDA tbsp
-portion)"` — "Dash of hot sauce" is 0.33 g — and "1 small pinch saffron"
+portion)"` — and "1 small pinch saffron"
 is one pinch, 0.04 g), `"2 tablespoon ≈ 30 mL · juice only (the
 zest is dropped)"` for a zest-plus-juice line counted on the fruit's juice
 record, `"2 × 50 g egg + 2 × 17 g yolk, each on its own record"` for an
@@ -5702,6 +5705,783 @@ invariant the dual-fleet review found broken on a non-corpus input:
   2 MB body bounded them before. Every corpus recipe validates.
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
+
+**Matcher v153 (2026-12-17; a matcher for any recipe, not one book's — the
+owner's direction of 2026-12-17, built under the standing authorization of
+2026-10-07: the name a line's food is searched under, lines that name a recipe
+or one of the recipe's own ingredient groups, a yield printed with no MAKES,
+frying oil with no amount, the amounts other sites print, and one canonical
+print of a line's amount that every reader reads; with it, as "v152", two
+records and five piece weights from a fifth check of the labels.
+matcherVersion 129 → 130, one bump for both: 69 stored rows of 56 recipes move
+and the figures of 54 labels; every label reads stale at the deploy; no new
+sentence form on screen; the server's engine.dart, grams.dart, matcher.dart,
+nutrition_handlers.dart, nutrition_composite.dart and salt_database.dart, and
+salt_shared's ingredient_parser.dart and servings_parser.dart — the app
+compiles salt_shared, so the deploy builds the server AND the app; no app
+file, no migration, no shared contract golden, no new package; USDA requests
+to build it: the details 174527, 170108 and 170427 and the search `coffee
+beans` for the library, and 34 requests on scratch copies for the other
+sources' recipes; to fetch at the deploy: the detail 174527 and the search
+`coffee beans` (170108 and 170427, read for the bell pepper's sizes, are on no
+row); NOT deployed).** The plan and its baseline are
+docs/NUTRITION-MATCHER-PLAN.md. Every rule below is stated for any recipe: it
+names the library lines it moves, and a print no library line has is called
+another site's. The response gains one value: a matches row's `child.reason`
+may be `own_group` (L). What the rules do not read is in docs/KNOWN-GAPS.md.
+
+- **H — hot sauce and jarred banana peppers** (matcher.dart `_rankAs`,
+  `approximationRecords`). A line whose item is "hot sauce" once the words
+  every item loses are gone (parentheses, a leading "of", praise and handling
+  words such as "good", "your favorite", "store-bought") ("1 tablespoon hot
+  sauce", kansas-city-sticky-ribs|17; "Dash of hot sauce",
+  easier-fried-chicken|2; "Hot sauce (optional)", red-beans-and-rice|17), and
+  "½ cup Frank's RedHot Original Sauce" (buffalo-wings|1), count on SR 174527,
+  "Sauce, ready-to-serve, pepper or hot" (2,643 mg sodium in 100 g), read from
+  the cached `hot sauce` answer, not on FNDDS 2710093, "Hot pepper sauce" (633
+  mg). A teaspoon of it weighs 4.75 g, the median of what its two teaspoon
+  portions give a teaspoon (1 tsp 4.7 g; ¼ tsp 1.2 g, so 4.8 g): a tablespoon
+  14.25 g, half a cup 114 g, a dash 0.30 g. The parsed item decides, after
+  normalizing: "2 tablespoons Tabasco or other hot sauce, plus more to taste"
+  (buffalo-wings|2) and "1 teaspoon hot pepper sauce (optional)"
+  (classic-gazpacho|9) count on 2710093; any item that is not exactly "hot
+  sauce" once praise and handling words drop ("Louisiana hot sauce", "hot
+  sauces", "Frank's RedHot sauce") keeps its own words, while "good hot sauce"
+  counts on 174527; "hot sauce, preferably Tabasco" (another site's print: the
+  comma ends the item) counts on 174527. An item that reads "jarred banana
+  peppers" once the words every item loses drop (cut, handling and praise
+  words: "sliced", "drained", "good") ("1½ cups jarred sliced banana peppers",
+  rhode-islandstyle-fried-calamari|6) counts on FNDDS 2710095, "Peppers, hot,
+  pickled", flagged as an approximation as pepperoncini is — a cup by its '1
+  cup' 150 g (that line 225 g), but a count by the banana's 118 g each ("2
+  jarred banana peppers, sliced", another site's print, 236 g) — not on raw SR
+  169394 "Pepper, banana, raw" (13 mg sodium). Banana peppers in any other
+  wording ("banana peppers", "jarred banana pepper rings") keep their own
+  words.
+- **W — piece weights and counts** (engine.dart `_pieceVolumeOnSibling`,
+  `_inchSize`, `_toAPaste`; grams.dart `_pieceWeights`, `_approximatePieces`,
+  `_srSizePieces`, `_pieceLookup`, `_itemSizeWords`, `_notTheKeysFood`,
+  `_resolveGrams`). A piece counted with no unit (not "3 cloves garlic", whose
+  unit is the clove: chicken-under-a-brick-with-herb-roasted-potatoes|3 keeps
+  3 cloves, 9 g) whose line prints its volume, on a record with a volume
+  sibling, weighs that volume on the sibling unless a digit or fraction stands
+  after the line's first comma and before its first parenthesis. A cut size in
+  inches — a run of digits, fractions and slashes, or two such runs with a
+  space between, then "-inch" or " inch" — is no such number (so the 8 of "cut
+  into 8 1-inch wedges" is read as part of the size): "2 medium onions, halved
+  pole to pole and cut into ⅛-inch-thick slices (about 4 cups)"
+  (daube-provencal|6) is 4 cups weighed on SR 170000 "Onions, raw" (the
+  sibling of its record, Foundation 790646 "Onions, yellow, raw"), 460 g, not
+  two 110 g onions, and "4 large carrots, peeled and cut into 1-inch-thick
+  rounds (about 2 cups)" (daube-provencal|7) is 2 cups, 244 g. A range ("2- to
+  3-inch"), a size in millimetres or written "in.", and any other digit or
+  fraction there ("cut into 8 wedges") keep the count; a count written in
+  words ("cut into eight wedges") or set before an inch size ("cut into 8
+  1-inch wedges") does not. A piece whose prep says it is grated or minced to
+  a paste ("to paste", "to a paste", "to a fine paste", "to fine paste") keeps
+  its count: "10 garlic cloves, peeled and grated to a fine paste on a rasp
+  grater (about 2 tablespoons)" (pan-seared-oven-roasted-pork-tenderloin §
+  "Garlicky Lime Sauce with Cilantro"|0) is 10 cloves of 3 g, 30 g, where 2
+  tablespoons of minced garlic weigh 16.90 g; "mashed to a paste" or "to a
+  smooth paste" still reads the volume. A small shallot weighs 10 g, flagged
+  "approximate (ATK: 1 small shallot ≈ 1 tablespoon)", the book's "1 small
+  shallot, minced (about 1 tablespoon)" on SR 170499's 'tbsp chopped' 10 g: "1
+  small shallot, minced" (easy-salmon-cakes|5) 10 g, not a 30 g shallot; "½
+  small shallot" 5 g. The piece table reads "small" or "medium" (its small
+  shallot; its small cucumber, 158 g, and medium cucumber, 201 g, where any
+  other is 300 g) only in the words that size the item: those before the
+  line's first comma and before a cut word (cut, torn, broken, sliced,
+  chopped, diced, into), a parenthesis among them included. "1 shallot, cut
+  into small dice" and "1 large shallot, cut into small dice" weigh 30 g, as a
+  medium, large or unsized shallot does, and "1 cucumber, cut into medium
+  dice" 300 g (another site's prints); "1 shallot (small), minced" weighs 10
+  g, and so does "1 large shallot (small dice)". A spoon or cup of yeast on
+  FNDDS 2710005 "Yeast", whose one spoon portion is '1 tablespoon' 12 g,
+  weighs 0.64 g a mL, as its teaspoons do: "1 tablespoon instant or rapid-rise
+  yeast" (cinnamon-swirl-bread|4) 9.46 g, not the portion's 12 g. Nutritional
+  yeast is no baker's yeast and keeps the record's tablespoon
+  (skillet-roasted-broccoli § "Smoky Sunflower Seed Topping"|1, 12 g). A
+  counted small or large bell pepper — "bell pepper" or "green pepper" in the
+  item, the size among the words that name it (before the first comma and any
+  cut word, outside parentheses) — weighs the small 74 g or large 164 g that
+  SR 170108 and 170427 publish; a medium or unsized one weighs 119 g: "1 small
+  green pepper, stemmed, seeded, and chopped fine"
+  (arroz-con-pollo-latin-style-chicken-and-rice|7) 74 g, "2 large bell
+  peppers, quartered, stemmed, and seeded" (grilled-chicken-fajitas|10) 328 g.
+- **N1 — name cleaning** (matcher.dart `normalizeItem`). In every line's item,
+  and so its key and its search: "(s)" or "(es)" glued to a word is its plural
+  ("1–2 jalapeño chile(s)", chorizo-and-potato-tacos|16, reads "jalapeno
+  chiles": the same key, `jalapeno chile`, and the same record); an aside in
+  square or curly brackets drops as one in parentheses does ("butter [g 28]"
+  is butter); the words "nice", "good", "beautiful" and "lovely" drop, as
+  praise. A hyphened word is one word ("feel-good" stays). The chile is the
+  one library line with any of them.
+- **N2 — the name core** (matcher.dart `coreItemOf`, `headNounOf`,
+  `namesHeadAsFood`, `agreeOnEnergy`; engine.dart `lineSearchFor`,
+  `coreSearchOf`, `_coreSearched`; nutrition_handlers.dart). A line's core is
+  its item with these cut, by word class, never by product: parentheses; a
+  tail from "such as", "I like", "see", "preferably" or "for", or from a word
+  of four or more letters ending in "-ed" followed by on, onto, into, over,
+  at, to, until, by, under, through or "with the/a/an"; a grade "a/b", but
+  "85/15" reads "85 percent lean" (a above b, summing to 100) and a kitchen
+  fraction (a below b and below 10) stays; a capitalized word (its first
+  letter is a capital A to Z and it holds a lowercase letter: "BBQ" is none,
+  and neither is a name that opens with an accented capital, such as
+  "Époisses") unless every word longer than three letters is capitalized, it
+  is in the run of capitalized words that ends the item or its last word but a
+  form word ("Old Bay seasoning", "kimchi Bibimbap sauce" stay), or it is the
+  first word and the next word other than or, and, in, with or from is not
+  capitalized ("Dijon mustard" and "Kansas BBQ sauce" stay, "smooth Dijon
+  mustard" is smooth mustard); the words aged, ripe, firm, grainy, any, other,
+  a, an, the and but; a hyphened pair one half of which the matcher drops as
+  handling or quality (extra, fresh, …), is a size or cut word not ending in
+  "-ed" (small, large, coarse, thin, …), one of those words, a count noun
+  (leaf, clove, …) or a taste (sweet, tart, sour, tangy): "extra-large",
+  "flat-leaf", "coarse-ground", "sweet-tart" go, "whole-milk", "low-sodium",
+  "sun-dried", "thick-cut" stay; and, in an item not in Title Case, a last
+  chunk(s), cube(s), piece(s), slice(s), strip(s), filet(s), fillet(s) or dice
+  after a kept word ("salmon fillets" is salmon; "Salmon Fillets" stays). Two
+  names, each a capital and then lowercase letters only, joined by "or" at the
+  item's start before a lowercase word, read as the first ("Arborio or
+  Carnaroli rice" is arborio rice; "McIntosh or Cortland apples" is apples).
+  An item left with no food word reads on into the line's next comma segment;
+  alternatives that end in the same food are that food. A cut that holds the
+  word "and" ("Butter and sugar for the pan"), that changes nothing, or that
+  is never searched is no core, and so is one whose words, after the rewrite
+  and rank-as tables, have no head noun (`headNounOf`: "with thyme", the cut
+  of "2 tablespoons Mustard-Garlic Butter with Thyme", another site's print,
+  drops "with" and the word after it); nothing is asked for it. A core that is
+  exactly the singular word "pepper" is no core either: alone it is the
+  pantry's black pepper (the search `spices pepper black`), so what a cut
+  leaves of a named kind ("1 small Anaheim pepper, chopped", another site's
+  print) is not asked; a plural ("2 small Anaheim peppers" → `peppers`) or a
+  longer remainder ("ground Aleppo pepper" → `ground pepper`, searched as
+  black pepper) is still a core. A cut whose head is a word that names no food
+  ("with Cuban flavors", head "flavor"; "broken into 1-inch", head "into") is
+  still a core. The core goes through the rewrite and rank-as tables (not the
+  "A or B" split an item gets), and only a line its own words leave in doubt
+  reads it — the top of its own stored answer, ranked under its own words with
+  its can, skin and unbleached flags, under the 0.5 gate, or no answer stored;
+  a rank-as item never does. It reads the core's stored answer — ranked under
+  the core's words with the line's can, skin and unbleached flags — only when
+  that answer's top clears the gate, the records tied at that top agree on
+  energy (by the totals' formula on the figures the stored answer carries:
+  published energy 208, else 958, else 957, else 4/9/4 of protein 203, fat 204
+  — NLEA 298 where 204 is absent — and carbohydrate 205; the lowest within 15
+  % of the highest; a record with no figures counts 0), and the top record
+  names the head noun of the words the core is ranked under (the core after
+  the rewrite and rank-as tables) as its food: in one comma segment that holds
+  the head, the head is the last word, or the segment ends in those words'
+  last word, or the head stands just before "seed", "root" or "nut" (or their
+  plurals) ("Rice crackers" does not name rice). Otherwise the line keeps its
+  own answer and stays in doubt. "1 pound extra-large shrimp …" (paella|0)
+  reads `shrimp raw`, SR 175179 at 0.953 (its own words: "Shrimp, NFS",
+  0.357). "Neutral oil for the sheet pan" (another site's print) reads
+  `neutral oil`: its seven oils tied at 0.525, six of which publish fat only
+  as 298 and no energy, agree (833 to 851 kcal in 100 g), and the line counts
+  on Foundation 748278 "Oil, canola" (its own words: "Potatoes, hash brown,
+  refrigerated, prepared, pan-fried in canola oil", 0.217). The compute asks
+  the line's own words first, even when the core's answer is stored, and the
+  core's only when its own answer leaves it in doubt. A failed ask of the
+  line's own words or of its core fails the compute, whatever the failure (on
+  FDC a search's failure is every request's: no key, the budget, an outage):
+  the recipe stays stale, and its next compute asks again. The matches GET
+  (its `candidates_query`, which the fix sheet's search box shows), the line
+  search and the candidates read the same rule from what is stored, so a line
+  whose own words were never asked reads its core there when the core's stored
+  answer passes the same guards. The row's item key, grams and every other
+  rule keep the line's own words.
+- **L — lines that name a recipe** (engine.dart `isSubRecipeReference`,
+  `_referenceText`, `_resolveInOrder`, `_namesOwnGroup`, `_titleOpening`,
+  `_sameSourceFirst`, `routeShareOf`, `_countShare`, `recomputeTotals`;
+  salt_database.dart `recipeTitleIndex`; nutrition_composite.dart
+  `referenceChildJson`, `referenceSummary`). A line also names a recipe when
+  its first alternative (the text before its first " or ") says "recipe below"
+  or "recipes below", or holds the parenthesis "(this page)" anywhere
+  ("All-Purpose Crumble Topping, Buckwheat Variation (this page)", a Saffitz
+  print). A "(see this page)" after a comma marks nothing (it points at a
+  technique); a bare "(this page)" after a food's comma marks the line as a
+  recipe. No library line is marked by these two forms alone. The name the
+  line calls for (`child.name`) is its item with every parenthesis removed,
+  cut at its first " or " (any case), then at its first comma, less a leading
+  "1 recipe" and the marks "this page", "see this page", "recipe follows" and
+  "recipe below" (either number), its spaces collapsed: pan-seared-salmon|3,
+  "Sweet-and-Sour Chutney (recipe follows) or lemon wedges, for serving",
+  names "Sweet-and-Sour Chutney"; an " or " inside a parenthesis cuts nothing
+  from the name ("Rustic Dough (or store-bought) Topping" names "Rustic Dough
+  Topping"), though the mark (above) reads only the text before it: "1 cup
+  Pear Crisp (warm or cold) (this page)" names no recipe. Five library lines'
+  names are cut at an " or " this way. After the marinade rule and the
+  recipe's own sections, a marked line whose name equals (case, accents and
+  punctuation aside) the name of one of the recipe's own ingredient groups
+  that lists lines and holds no line of the same text is the 0 g rule row,
+  `child.state` `not_routed`, `child.reason` **`own_group`** ("150 g Italian
+  dressing, plus additional as needed, recipe below" over the card's "Italian
+  Dressing" group, a Lagerstrom web card) — with an amount, or with none when
+  nothing marks it served-with: a line with no amount that says "optional" or
+  "for serving", offers an " or " alternative, or whose text is a line of a
+  CONDIMENTS group is `served_with` instead. The group's lines count where
+  they stand, so the `own_group` row is accounted, never in `partial`, never
+  in `served_with`, no label line. An unmarked line ("½ cup dressing") is its
+  food, and a name holding the word "marinade" is the marinade rule's ("Herb
+  Marinades" holds no such word: over a "Herb Marinades" group it is
+  `own_group`). When the recipe's note names no library title for the line, no
+  other recipe's title equals the name and no other recipe has a section of
+  exactly that name, the longest library title of two or more words (any
+  punctuation, a hyphen too, splits words) that opens the name, with at least
+  one word after it, is taken, whatever those words are: "One-Hour Pizza
+  dough" routes to one-hour-pizza, and "Pear Crisp topping" to the whole
+  pear-crisp. When that longest title is the referring recipe's own, nothing
+  routes and no shorter title is tried ("One-Hour Pizza Sauce glaze" in a
+  recipe titled "One-Hour Pizza Sauce" is held). The section test keeps
+  pepperoni-pan-pizza|7, "1½ cups Quick Tomato Sauce for Pizza (this page)",
+  on crisp-thin-crust-pizza's section of that name, never on
+  quick-tomato-sauce. Of several library recipes of one title (an equal title,
+  an opening, or a title the recipe's note names), those of the referring
+  recipe's own source come first; the library has one source. Share: when no
+  written share or measure reads ([parseShare]), a line of ONE count amount —
+  one number, not a range — with a unit the parser knows ("8 pieces", "8
+  rounds") over a child whose yield is one whole MAKES count and no measure
+  reads count ÷ that count, when that is above 0 and at most 100: "8 pieces
+  Soft and Pillowy Flatbread dough (this page), prepared through the second
+  rise" of "Makes eight 7- to 8-inch flatbreads" is 1 (a Saffitz print); "8 to
+  10 pieces" reads none. A bare count, a count word the parser does not read
+  as a unit ("8 balls …", held: the word stays in the name), a range or
+  fraction yield ("MAKES 1 TO 16 EGGS"), a measured yield ("MAKES ABOUT 4
+  CUPS") and a yield with no MAKES read none. No library line reaches the own
+  group, the opening or the count share.
+- **Y — a yield printed with no MAKES** (servings_parser.dart
+  `parseYieldCount`, `_bareYield`). When the servings text holds no readable
+  MAKES count, parseYieldCount reads its first clause (to the first "," or
+  ";") as a MAKES clause: a whole number, a vulgar fraction or a number word
+  (one to twenty, thirty to sixty by tens) after an optional "about" or
+  "enough for", with a "to" range and "dozen" as MAKES reads them ("6 rolls"
+  6, "About 20 cookies" 20, "3 dozen cookies" 36, "12 to 15 cookies" 12 to
+  15); a vulgar fraction rounds to the nearest whole, at least 1 ("2½ loaves"
+  3, "½ loaf" 1), a decimal reads only its whole part ("1.5 dozen rolls" 1,
+  "2.5 loaves" 2), and a hyphenated number word only its first word
+  ("Twenty-four cookies" 20). It reads none when the ingredient parser reads
+  the clause, less a leading "about", with a first amount of volume or weight
+  ("2.5 L", "400 g", "About 3 cups", "1 quart"), and none for "Yield: 6 rolls"
+  or "A dozen cookies"; "12-15 cookies" reads 12. parseServings reads no
+  serving count from such a text unless the text states one ("4 servings", a
+  bare "4", "6 rolls; serves 6"); with none, `serves` is null and the detail
+  page prints the text as the Yield. The nutrition basis is that count, the
+  low end of a range (`serving_basis`: "12 to 15 cookies" 12); `basis_kind` is
+  `per_serving` for two or more, and for 1 `per_batch` unless the last word of
+  the first clause is omelet, cocktail, sandwich, egg or drink ("1 sandwich";
+  "1 serving", "1 burger" and "1 roll" count per batch); `yield_words` is
+  null, and `basis_unit` is "batch" at a per-batch 1 ("1 loaf" counts per
+  batch, never per loaf) and null otherwise — "2 loaves" counts per serving,
+  where "MAKES 2 LOAVES" counts per loaf. Such a yield gives no count share
+  (L). No library servings text reaches it (1,575 texts: the recipes' and
+  their sections').
+- **O — frying oil** (engine.dart `_oilOwnersOf`, `_labelledFrying`,
+  `_forFrying`, `_massZeroes`, `_couldZero`, `_m52Plan`). An oil line with no
+  amount, on a record, that says "for frying", "for deep frying", "for
+  deep-frying" or "for deepfrying" ("0 as needed Oil for frying, we use
+  canola", a ChefSteps print, stored with no amount) is a frying pan at 0 g:
+  when no pan holds a measured oil, each pan's absorbed oil is the fried
+  food's uptake ÷ the number of pans, with the flag, basis and source
+  (`discarded`) of a measured frying oil; beside a measured frying oil it
+  absorbs 0 g. A line with no amount labelled any other way (the frying label,
+  below), or not labelled, is a pan only where another reading of its recipe
+  keeps it as the frying oil (spaghetti-and-meatballs|10, "Vegetable oil, for
+  pan-frying": 10.02 g, the same printed "for pan frying"); in a fried dough
+  whose steps heat "oil" to 350 degrees it weighs 0 g and carries no uptake:
+  beside a labelled line the dough's own oil counts whole, beside an
+  unlabelled one the dough's own oil is the frying oil (`discarded`, at most
+  the uptake). When no counted line is the fried food and the first frying oil
+  opens its own ingredient group ("FRYING AND ASSEMBLY", a Saffitz print), the
+  raw mix is the group before it ("DONUT DOUGH") alone; an oil lower in its
+  group fries the lines above it in that group. When no frying sentence names
+  a candidate, the one candidate with no amount whose line carries a frying
+  label owns them, and a dough's oil with an amount is not its rival: it
+  counts whole (ChefSteps doughnuts' "55 gram Vegetable oil"). The label is
+  "for", one space, then "pan", "shallow" or "deep" followed by a hyphen, a
+  space or nothing — or none of the three — then a word that begins "fry", in
+  any case: "for frying", "for pan-frying", "for pan frying", "for
+  shallowfrying", "For Pan Frying", "for deep fryer"; "for pan" and "frying"
+  two spaces apart, "for pan–frying" (a dash) and "for stir-frying" are no
+  label. With two such lines every candidate shares the sentences: the dough's
+  oil is held (`ambiguous_medium`). Owning them gives no uptake to a line
+  whose label is none of the pan's four (above) unless another reading keeps
+  it as the frying oil. A labelled line with an amount shares the sentence
+  with the other candidates. The library's one labelled oil line with no
+  amount is spaghetti-and-meatballs|10, "Vegetable oil, for pan-frying"; no
+  library line prints "pan" or "shallow" before "fry" with a space or nothing
+  between.
+- **G — amounts read off lines and steps** (engine.dart `_partialUseOf`,
+  `_fromPhrase`, `_spoonAmountEnd`, `_gramsKey`, `_coatedMeat`; grams.dart
+  `_parenWeight`, `_foodGramsPerMl`). In a sentence that says "reserve for
+  another use", a food named only inside a "from …" phrase (from "from" to the
+  next comma or semicolon, or the sentence's end) is not the one reserved:
+  "Remove vanilla bean pod from milk mixture; discard or rinse and reserve for
+  another use" (a ChefSteps pastry cream) reserves the pod, and the milk
+  counts whole. A salt, sugar or baking-soda mention reads an amount in grams
+  written just before it, as it reads teaspoons and tablespoons ("Add 45g salt
+  to the boiling water", a Lagerstrom card); "45g", "45 g" and "45 grams" are
+  one key on the step and on the line, so the step binds "45 g salt, (for
+  pasta water)", held as the drained pot's, and no other salt line. A word
+  between ("45 grams kosher salt") or a bare "of" ("45 g of salt") breaks the
+  reading, as for spoons; "of the" does not ("Add 45 g of the salt" binds the
+  45 g line). When the line's own amounts print no weight, a weight in a
+  parenthesis is read ("7 ounces sugar (8 oz / 250 g)" weighs its 7 ounces,
+  198.45 g): a weight in a bare "g" counts ("(8 oz / 228g)", a Saffitz print:
+  228 g), and of several weights in one parenthesis the first in g, gram(s),
+  kg or kilogram(s) is read, else the first ("(7 oz / 200 grams)" 200 g); only
+  the first parenthesis that prints a weight in the line's print is read (a
+  weight parenthesis right after a piece's size is dropped there, P: "Four 6
+  oz (170 g) skinless salmon fillets", another site's print, weighs four 6
+  ounces, 680.39 g), and ATK's "1 cup (7 ounces) sugar" stays 198.45 g. A
+  bracket printed unit first ("[g 70]", ChefSteps) reads as "(70 g)": the unit
+  lowercase g, kg, oz or lb, one space, then digits and points; "[G 200]",
+  "[200 g]" and "[lbs 1]" are not read. On a record's volume portions a line
+  word and a portion word that begin "slice" are one word: daube-provencal|6,
+  "2 medium onions, halved pole to pole and cut into ⅛-inch-thick slices
+  (about 4 cups)", counted on Foundation 790646, weighs SR 170000's 'cup,
+  sliced' 115 g, 460 g, not the median of its two cups (137.5 g, 550 g); a cup
+  of pears "cut into ½-inch slices" reads SR 169118's 'cup, slices' 140 g. The
+  coat is sized from the largest counted row on a meat record (Chicken,
+  Turkey, Pork, Beef, Ham, Fish, Crustaceans, Mollusks); when a LARGER meat
+  row is an automatic match below the confidence gate that would count if
+  confirmed, no meat sizes it: the coat lines are held (`coating`), or sized
+  on a coated vegetable the recipe counts, as with no meat at all. Any larger
+  doubted meat row does this, the coated food or not. A person's pick of that
+  row sizes the coat on it (a Lagerstrom Caesar: the 680 g chicken's 250 g
+  flour dredge counts 49.18 g once the chicken is picked, and is held, never
+  sized on the dressing's 15 g anchovy paste, while it is doubted). No library
+  recipe's stored rows hold a doubted meat row larger than their largest
+  counted one. The "T" / "t" spoons are respelled by `canonicalPrint` (P); a
+  decimal with no leading zero (".7 g instant yeast") is the parser's own
+  number (quantity ".7"), its "g" respelled by `canonicalPrint`.
+- **P — the canonical print** (salt_shared ingredient_parser.dart
+  `canonicalPrint`, `parseIngredientLine`). A line is parsed in the ATK book's
+  print of its amount; the line as stored and shown does not change. The print
+  is the line itself on 16,506 of the book's 16,510 lines and on all 5,881
+  steps; the other four print a piece's size bare after the count ("1 5-pound
+  boneless pork butt roast, cut in half horizontally",
+  indoor-pulled-pork-with-sweet-and-tangy-barbecue-sauce|3) and read "1
+  (5-pound) …"; their stored item and match are not re-read. Only the amount
+  is respelled; a food word is moved or lowered, and changed only when it is a
+  leading number word or a container word right after the line's opening count
+  (both below: "2 pack choi" reads "2 package choi"). Other sites' prints:
+  numbers — "1⁄2" → "1/2"; before a unit a comma before three digits is a
+  decimal comma before a kilogram or a liter however spelled ("1,250 kg" →
+  1.250 kilograms, "1,250 l" → 1.250 liters) and a thousands comma before any
+  other unit ("1,500 g" → 1500; "1,250 ml" → 1250), a comma after one or two
+  digits and before one to three digits a decimal one ("1,5 kg" → 1.5; "100,5
+  g" is not read); "2 000 g" → 2000; "1-1/2 cups" and "2-½ lb" anywhere, and
+  "2 and 1/2" or "1 and a half" at the start of a line, are one mixed number
+  ("1-2 cups" stays a range); "1 to 2", "2 or 3" at the start of the line or
+  after a slash → "1–2", and a number word joined by "to" or "or" to a second
+  number word or to a digit at the start of the line too ("two to three
+  tablespoons" → "2–3 tablespoons", "one or two garlic cloves" → "1–2 garlic
+  cloves", "two to 3 tablespoons" → "2–3 tablespoons"); a digit before a
+  number word ("2 to three") is no range; units after a number, glued, spaced,
+  dotted or in any case — tsp, tbsp, tbs, tbl, tblsp, c, oz, lb, g, gr,
+  gramme, kg, kilo, ml, l, ltr, litre, dl, cl, qt, pt, gal, fl oz, dsp —
+  spelled out, plural above 1 ("200g" → "200 grams"); capital T is a
+  tablespoon, small t a teaspoon; a "c" of 20 or more is a temperature;
+  hyphened, only a weight is respelled ("14.5-oz can" → "1 (14.5-ounce) can";
+  "1-pt cream" has no amount); before the amount — a bullet (•, ▢, *, "- " …)
+  and an approximation right before a digit or a fraction (~, ≈, about,
+  approx., approximately, around, roughly, nearly, almost, just under/over,
+  scant, generous, heaping, heaped, rounded, level) are dropped, so the amount
+  reads as exact (before a number word it stays, and the line reads no amount:
+  "About two cups flour"); a leading "as needed" (or "0 as needed") is dropped
+  before the food, which keeps no amount; a leading "half a(n)",
+  "half"/"quarter"/"a quarter" before a unit, and "a"/"an" before "(", a unit,
+  or a count unit with or without small/medium/large, is a numeral ("a pinch
+  of salt" → "1 pinch salt"; "an egg", "a large egg" and "an 8-ounce block"
+  stay); a leading one to twelve, any case, with a space after it, is a
+  numeral ("Two zucchini, sliced" → "2 zucchini, sliced"; "Twelve shrimp,
+  peeled" → "12 shrimp, peeled"; "Four boneless, skinless chicken breasts" →
+  "4 boneless, skinless chicken breasts") unless the next word is exactly
+  spice, percent, grain, layer, minute, alarm, hundred or thousand, which
+  makes it the first word of the food's name ("Five spice powder", "Two
+  percent milk", "Seven grain bread, toasted", "Ten minute rice", "One
+  thousand island dressing" stay; "Five-spice powder" stays; "Five spices
+  blend" reads 5); a name with any other word after its number reads as a
+  count ("Four cheese blend, shredded" → 4 of "cheese blend"); food first —
+  "Flour - 200 g", "Garlic: 2-3 cloves", "Olive oil 2 tablespoons" read amount
+  first when a colon or a spaced dash parts them or a unit or size word
+  follows the number, the food (at most 61 characters, a parenthesis or a
+  percent counting as one) holds no "[", and outside a parenthesis no ":" and
+  no digit but in a percent ("82%", "3.5 %"); a "(" stands only in a
+  parenthesis of at most 30 characters with no bracket or second parenthesis
+  inside, which may hold anything else, a digit or a colon too ("Chicken (4
+  thighs), 500 g" → "500 grams Chicken (4 thighs)"; "Butter (82% fat), 250 g"
+  → "250 grams Butter (82% fat)"; "Milk, 3.5% fat, 500 ml" → "500 milliliters
+  Milk, 3.5% fat"; "Parmesan (grated) 50 g" → "50 grams Parmesan (grated)"),
+  and does not end in a joining word (of, for, plus, and, with, to …), the
+  line does not open with one to twelve, "half", "a" or "an" before a number,
+  a size, "a"/"an", a unit or a count unit, with one to twelve, "to" or "or"
+  and a number or a number word ("two to 3 …", "two or three …"), or with
+  heaped, heaping, scant, generous, level, rounded, another or up, and the
+  line ends after the amount (a baker's "100%" is dropped) or goes on with a
+  comma, a parenthesis or a slash; the number is never cut at a slash that
+  touches both it and a digit, a fraction's, whatever the denominator ("Juice
+  of 1 lemon", "Eggs 3", "Olive oil 2 tablespoons for frying", "Milk - 1/2 cup
+  warm" and "Saffron - 1/32 teaspoon crumbled" stay), while a slash with a
+  space on either side goes on as a second print of the amount ("Eggs - 2 /
+  100 g" → "2 Eggs / 100 grams"), and after a unit any slash does ("Butter 2
+  tbsp / 1 stick" → "2 tablespoons Butter / 1 stick"); a food whose first word
+  is a numeral (above), with no range, and whose amount has a weight or volume
+  unit keeps its count and takes the amount in a parenthesis after it, as ATK
+  prints a count with its weight ("Four chicken thighs - 1.5 lb, trimmed" → "4
+  chicken thighs (1.5 pounds), trimmed"; "One onion, 200 g" → "1 onion (200
+  grams)"), and every other food goes after its amount ("Five spice powder: 1
+  tsp" → "1 teaspoon Five spice powder"; "Three Musketeers bars - 2" → "2
+  Three Musketeers bars"); packages — "2x400g tins", "2 (14 oz) cans", and "2
+  cans (15 oz)" opening the line → "2 (400-gram) cans", "2 (14-ounce) cans",
+  "2 (15-ounce) cans"; "400g can tomatoes", "5-pound chicken" (no count) → "1
+  (…) …" (a size hyphened to its unit before any food; a size spaced from its
+  unit only before a singular container: "400g cans tomatoes" and "5lb
+  chicken" are weights); "1 7lb roast" → "1 (7-pound) roast"; an old trade
+  size of a can right after the line's opening count ("#2", "# 2", "#2½", "#2
+  1/2", "No. 10", "No.2", any case) goes after the can, so the cans are
+  counted: "1 #2 can crushed pineapple" → "1 can (#2) crushed pineapple", "2
+  No. 10 cans crushed tomatoes" → "2 cans (No. 10) crushed tomatoes"; no
+  weight is read from a trade size; a weight in parentheses right after a
+  counted piece's weight in parentheses, a word after it, is that size again
+  and is dropped, whatever its number ("Four 6 oz (170 g) skinless salmon
+  fillets" → "4 (6-ounce) skinless salmon fillets", weighed 680.39 g; "2 (14
+  oz) (400 g) cans" → "2 (14-ounce) cans"); ATK's weight after the food ("2
+  (6-ounce) skinless salmon fillets (about 12 ounces)") stays; after the
+  line's opening count (and a size), tin → can, pack/pouch → package, sachet →
+  packet, tub/carton/punnet → container, and "tin" in any case after a digit
+  and a space, before the food-first rule reads it ("Chickpeas, 2 tins" → "2
+  cans Chickpeas"; "Chopped Tomatoes, 2 Tins, Drained" → "2 cans chopped
+  tomatoes, drained"; "(1 tin drained, 1 tin undrained)" → "(1 can drained, 1
+  can undrained)"; "½ tin" and "1½ tins" keep "tin"; "Bacon, 1 pack" keeps no
+  amount; "a tin of tomatoes" stays, with no amount; "pot roast" stays); pkg,
+  pkt, stk, env, doz → package, packet, stick, envelope, dozen; "ea"/"each"
+  after the count dropped; "2.5cm piece of" ginger → "1 (1-inch) piece", "1 x
+  5cm/2in knob" → "1 (2-inch) piece" (centimeters to the half inch, the metric
+  length read; knob, chunk, length → piece); shape — "1 pound 8 ounces" → "24
+  ounces"; "1 cup 2 tablespoons" and "+" before a number → "plus"; "1 cup/240
+  ml" → "1 cup (240 milliliters)"; metric first ("177g (1¼ cups)", "200 g/7
+  oz") → US first; "3 cloves of garlic" → "3 garlic cloves"; "2 cups of flour"
+  → "2 cups flour"; "heaped"/"level" after the number dropped; a Title Case
+  line (no word opening lower case but a joining word) with a comma or a
+  parenthesis, its own or one the print adds, is lowered ("2 T Butter,
+  Softened" → "2 tablespoons butter, softened"; "12-Oz Bag Chocolate Chips" →
+  "1 (12-ounce) bag chocolate chips"; "1 Vegan Cilantro Sauce" stays). A step
+  (`step: true`) gets only the number spellings (fraction slash, thousands and
+  decimal commas, a spaced thousand, "1-1/2") and the units after a number, no
+  one-letter unit but g ("200C", "1 c milk", "1 T butter" stay), a unit's dot
+  kept where a sentence ends; "2 to 3", "2 and 1/2", number words and "+"
+  stay.
+- **R — who reads the print** (grams.dart `LineRead.read`, `readPrint`,
+  `resolveGrams`, `plusPartOf`; engine.dart `_stepPrint`, `_StepIndex`;
+  matcher.dart `namesCannedLegume`). The engine weighs a line's stored amounts
+  (a line stored with none: A below) and reads its text through `line.read`
+  (its print, memoised by text; spaces not collapsed), except the own-word
+  sets of the add-in and step-print readers and the item-word test of a line
+  stored with no amount, which read the stored raw; the grams read the print
+  of the raw they are given, spaces collapsed; and `plusPartOf` reads the
+  print except of an item text, read as stored so a decision keeps its key.
+  Step readers read each step's print; a note quotes the step as printed, or
+  its print where the print drops a unit's dot and so breaks the step into
+  fewer sentences. A row stores the raw as typed, and rows are joined to
+  lines, decisions carried and lines shown by that raw. The parser reads the
+  print, so the editor and the legacy importer fill amounts, item and prep
+  from it, a YAML line with no `amounts` takes its amounts (and an item or
+  prep it lacks), and the paste preview shows its amount; the raw is kept.
+- **A — a stored line with no amount** (engine.dart `nutritionLines`,
+  `_asPrinted`). A line of the recipe's own list stored with no amount whose
+  print has one with a number above 0 takes the parser's amounts, and its item
+  and prep too when it has no stored item, or when the stored item reads an
+  amount with a number above 0 and every word of it (its runs of letters, any
+  case) is a word of the stored line, whatever the item's number (an item
+  stored as the whole line: "2 tablespoons juice"; a piece of it: "400g tins
+  tomatoes" on "2 x 400g tins tomatoes"); an item with a word the line lacks
+  stays, a food a person named ("93 percent lean ground beef" on "454g ground
+  beef", "1 duck egg" on "1 egg"), as do an item that spells the line's unit
+  another way ("2 tablespoons juice" on "2 tbsp juice") and one with no amount
+  ("plain flour" on "200g plain flour"). "Sprigs fresh basil" (no number) and
+  "0 as needed Salt" stay with no amount. One ATK line has it:
+  mechouia-tunisian-style-grilled-vegetables|11 "2 tablespoons juice" (the
+  book's split of "1 teaspoon grated lemon zest plus"), read as 2 tablespoons
+  (31.00 g) on FNDDS 2709682 "Beet juice", held as an unnamed food. The
+  "Unparsed ingredients" review check reads the stored amounts and lists such
+  a line too.
+- **U — more units; a metric twin that disagrees** (salt_shared
+  `_unitVocabulary`; grams.dart `_volumeUnitMl`, `_byPreference`,
+  `_otherSizedTwin`). Deciliter (100 mL), centiliter (10 mL) and dessertspoon
+  (10 mL) are units; a pint, cup and tablespoon are the American sizes. When a
+  line's primary amount is a volume other than a teaspoon, the line prints no
+  weight, and a milliliter or liter amount beside it is larger than it by more
+  than a tenth, the grams weigh that amount: "½ pint (300 ml) milk" weighs 300
+  mL (309 g, not the half pint's 243.69 g), "1 tablespoon (20 ml) olive oil"
+  20 mL. A twin within a tenth ("1 cup (250 ml)", "1 quart (1 liter)"), a
+  smaller one ("¼ cup (50 ml) milk" weighs the quarter cup) and any twin of a
+  teaspoon ("1 teaspoon (10 ml) vanilla extract" weighs the teaspoon) change
+  nothing. The rule moves only a milliliter or liter twin: a deciliter or
+  fluid-ounce twin leaves the primary first ("1 cup (3 dl) milk" weighs the
+  cup); a weight beside a volume primary is weighed before any volume, the
+  first weight printed ("1 cup (300 grams) sugar" 300 g; "1 cup (8 ounces)
+  (300 grams) sugar" 226.80 g). When the primary amount is a weight, a gram or
+  kilogram amount beside it that differs from it by more than a twentieth,
+  either way, is weighed: "25g/1oz butter" (printed "1 ounce (25 grams)
+  butter") weighs 25 g, not the ounce's 28.35 g; "1 pound (500 grams) sugar"
+  500 g; "8 ounces (215 grams)" 215 g. A gram or kilogram twin within a
+  twentieth ("8 ounces (225 grams)" weighs 226.80 g, "3 pounds/1.35 kilograms"
+  1360.78 g), one that prints 0 ("1 pound (0 grams) sugar" weighs the pound)
+  and an ounce or pound twin ("1 pound (16 ounces)" 453.59 g) change nothing.
+  A plus part with a parenthesis after it, on a line with none before its
+  "plus", is not added to a twin that leads: "1 cup plus 2 tablespoons (270
+  ml) milk" weighs 270 mL (278.10 g), not 270 mL and 2 tablespoons more. No
+  ATK line has a milliliter, liter, gram or kilogram amount; the book prints a
+  metric volume only as a wine bottle's size ("1 (750-ml) bottle").
+- **THE ROWS** (grams before → after; a dash is no grams).
+  chicken-and-sausage-gumbo |16 0.00, its food alone; hearty-minestrone |6
+  61.00 → 91.50, |7 140.00 → 206.25; hungarian-beef-stew |8 288.00 → 244.00;
+  chicken-pot-pie-with-savory-crumble-topping |4 183.00 → 122.00;
+  arroz-con-pollo-latin-style-chicken-and-rice |7 119.00 → 74.00;
+  cuban-style-black-beans-and-rice |4 178.50 → 246.00; indoor-pulled-chicken
+  |8 0.00, its food alone; indoor-pulled-chicken § "South Carolina Mustard
+  Barbecue Sauce" |4 32.00 → 28.50, and its food; indoor-pulled-chicken §
+  "Sweet and Tangy Barbecue Sauce" |3 16.00 → 14.25, and its food;
+  easier-fried-chicken |2 0.33 → 0.30, and its food; buffalo-wings |1 128.00 →
+  114.00, and its food; pan-seared-oven-roasted-pork-tenderloin § "Dried
+  Cherry–Port Sauce with Onions and Marmalade" |1 150.00 → 172.50;
+  pan-seared-oven-roasted-pork-tenderloin § "Garlicky Lime Sauce with
+  Cilantro" |0 16.90 → 30.00;
+  indoor-pulled-pork-with-sweet-and-tangy-barbecue-sauce |11 16.00 → 14.25,
+  and its food; crispy-slow-roasted-pork-belly |7 16.00 → 14.25, and its food;
+  poached-fish-fillets-with-crispy-artichokes-and-sherry-tomato-vinaigrette |8
+  15.00 → 5.00; coctel-de-camaron-mexican-shrimp-cocktail |5 10.67 → 9.50, and
+  its food; easy-salmon-cakes |5 30.00 → 10.00; best-crab-cakes |12 2.67 →
+  2.38, and its food; crab-towers-with-avocado-and-gazpacho-salsas |8 119.00 →
+  74.00, |11 40.00 → 50.50; stovetop-macaroni-and-cheese |8 1.33 → 1.19, and
+  its food; cincinnati-chili |17 0.00, its food alone;
+  glazed-all-beef-meatloaf |22 5.33 → 4.75, and its food;
+  meatloaf-with-brown-sugarketchup-glaze |13 1.33 → 1.19, and its food;
+  turkey-meatloaf-with-ketchupbrown-sugar-glaze |17 2.67 → 2.38, and its food;
+  black-bean-burgers |10 5.33 → 4.75, and its food; really-good-garlic-bread
+  |5 8.45 → 13.50; hearty-tuscan-bean-stew |5 80.00 → 75.75, |6 122.00, read
+  from its cups where it was read from its count;
+  pork-chops-with-vinegar-and-sweet-peppers |5 119.00 → 164.00, |6 119.00 →
+  164.00; potatoes-lyonnaise |1 150.00 → 345.00; daube-provencal |6 220.00 →
+  460.00, |7 288.00 → 244.00; quesadillas |3 0.00, its confidence alone (0.39
+  → 0.92); tacos-dorados-crispy-tacos |4 0.00, its food alone;
+  grilled-chicken-fajitas |10 238.00 → 328.00; steak-fajitas |4 238.00 →
+  328.00; sesame-noodles-with-shredded-chicken |7 5.33 → 4.75, and its food;
+  stir-fried-chicken-with-bok-choy-and-crispy-noodle-cake |21 119.00 → 74.00;
+  stir-fried-beef-and-broccoli-with-oyster-sauce |13 119.00 → 74.00;
+  grilled-stuffed-flank-steak |2 30.00 → 10.00; barbecued-pulled-pork §
+  "Eastern North Carolina Barbecue Sauce" |4 16.00 → 14.25, and its food;
+  barbecued-pulled-pork § "Mid–South Carolina Mustard Sauce" |5 5.33 → 4.75,
+  and its food; kansas-city-sticky-ribs |17 16.00 → 14.25, and its food;
+  grilled-glazed-baby-back-ribs § "Spicy Marmalade Glaze" |2 32.00 → 28.50,
+  and its food; grilled-beef-kebabs-with-lemon-and-rosemary-marinade |12
+  119.00 → 164.00; grilled-lamb-kebabs |2 119.00 → 164.00;
+  grilled-glazed-bone-in-chicken-breasts § "Orange-Chipotle Glaze" |2 30.00 →
+  10.00; barbecued-pulled-chicken |18 0.00, its food alone;
+  grilled-shrimp-and-vegetable-kebabs |3 357.00 → 492.00;
+  grilled-corn-with-flavored-butter § "Spicy Old Bay Butter" |1 16.00 → 14.25,
+  and its food; mechouia-tunisian-style-grilled-vegetables |11 0.00 → 31.00;
+  buffalo-cauliflower-bites |1 128.00 → 114.00, and its food, |4 65.74 →
+  65.81, |9 16.00 → 14.25, and its food; creamy-herbed-spinach-dip |9 1.33 →
+  1.19, and its food; red-beans-and-rice |4 119.00 → 74.00, |17 0.00, its food
+  alone; denver-omelets |6 327.30 → 327.00, the figures of the section it
+  borrows; denver-omelets § "Filling for Denver Omelets" |8 2.67 → 2.38, and
+  its food; cinnamon-swirl-bread |4 12.00 → 9.46;
+  best-whole-wheat-sandwich-bread |8 24.00 → 18.93;
+  wheat-berry-salad-with-radicchio-dried-cherries-and-pecans |2 30.00 → 10.00;
+  rhode-islandstyle-fried-calamari |6 186.00 → 225.00, and its food;
+  kanelbullar-swedish-cinnamon-buns |4 12.00 → 9.46;
+  spicy-fried-chicken-sandwiches |3 48.00 → 42.75, and its food.
+- **THE LABELS.** Energy, kcal a serving, then sodium, mg: hearty-minestrone
+  259.31 → 265.79 kcal, 455.74 → 460.26 mg; hungarian-beef-stew 660.64 →
+  657.35 kcal, 1,190.85 → 1,184.50 mg;
+  chicken-pot-pie-with-savory-crumble-topping 820.88 → 816.31 kcal, 811.43 →
+  802.62 mg; arroz-con-pollo-latin-style-chicken-and-rice 1,088.05 → 1,085.83
+  kcal, 1,816.77 → 1,816.77 mg; cuban-style-black-beans-and-rice 588.05 →
+  590.26 kcal, 1,374.23 → 1,374.23 mg; indoor-pulled-chicken § "South Carolina
+  Mustard Barbecue Sauce" 424.12 → 423.41 kcal, 6,176.27 → 6,726.97 mg;
+  indoor-pulled-chicken § "Sweet and Tangy Barbecue Sauce" 717.56 → 717.21
+  kcal, 5,525.92 → 5,801.27 mg; easier-fried-chicken 670.17 → 670.17 kcal,
+  383.22 → 384.67 mg; buffalo-wings 371.11 → 370.64 kcal, 698.38 → 1,065.51
+  mg; pan-seared-oven-roasted-pork-tenderloin § "Dried Cherry–Port Sauce with
+  Onions and Marmalade" 1,160.65 → 1,169.20 kcal, 60.38 → 60.60 mg;
+  pan-seared-oven-roasted-pork-tenderloin § "Garlicky Lime Sauce with
+  Cilantro" 602.96 → 621.69 kcal, 14.41 → 16.63 mg;
+  indoor-pulled-pork-with-sweet-and-tangy-barbecue-sauce 858.20 → 858.14 kcal,
+  2,044.47 → 2,090.36 mg; crispy-slow-roasted-pork-belly 706.35 → 706.30 kcal,
+  1,427.34 → 1,461.76 mg;
+  poached-fish-fillets-with-crispy-artichokes-and-sherry-tomato-vinaigrette
+  404.36 → 402.56 kcal, 1,034.72 → 1,034.42 mg;
+  coctel-de-camaron-mexican-shrimp-cocktail 274.69 → 274.63 kcal, 753.18 →
+  799.07 mg; easy-salmon-cakes 463.00 → 459.40 kcal, 688.45 → 687.85 mg;
+  best-crab-cakes 424.41 → 424.40 kcal, 1,064.71 → 1,076.18 mg;
+  crab-towers-with-avocado-and-gazpacho-salsas 373.13 → 371.39 kcal, 915.41 →
+  917.11 mg; stovetop-macaroni-and-cheese 953.77 → 953.77 kcal, 1,141.58 →
+  1,147.31 mg; glazed-all-beef-meatloaf 531.82 → 531.80 kcal, 983.16 → 998.46
+  mg; meatloaf-with-brown-sugarketchup-glaze 579.46 → 579.46 kcal, 1,019.58 →
+  1,023.40 mg; turkey-meatloaf-with-ketchupbrown-sugar-glaze 653.13 → 653.12
+  kcal, 1,710.94 → 1,722.41 mg; black-bean-burgers 361.95 → 361.94 kcal,
+  586.81 → 602.11 mg; really-good-garlic-bread 251.41 → 252.31 kcal, 498.04 →
+  498.15 mg; hearty-tuscan-bean-stew 490.52 → 490.45 kcal, 508.68 → 508.16 mg;
+  pork-chops-with-vinegar-and-sweet-peppers 475.35 → 481.37 kcal, 173.04 →
+  173.04 mg; potatoes-lyonnaise 189.82 → 208.35 kcal, 296.51 → 297.00 mg;
+  daube-provencal 1,006.28 → 1,024.13 kcal, 1,671.03 → 1,662.09 mg;
+  grilled-chicken-fajitas 645.91 → 650.35 kcal, 1,836.20 → 1,836.20 mg;
+  steak-fajitas 342.06 → 344.27 kcal, 316.80 → 316.80 mg;
+  sesame-noodles-with-shredded-chicken 776.94 → 776.91 kcal, 1,338.34 →
+  1,361.29 mg; stir-fried-chicken-with-bok-choy-and-crispy-noodle-cake 672.44
+  → 669.41 kcal, 896.06 → 896.06 mg;
+  stir-fried-beef-and-broccoli-with-oyster-sauce 396.38 → 393.34 kcal,
+  1,320.18 → 1,320.18 mg; grilled-stuffed-flank-steak 658.82 → 655.22 kcal,
+  1,104.78 → 1,104.18 mg; barbecued-pulled-pork § "Eastern North Carolina
+  Barbecue Sauce" 159.72 → 159.36 kcal, 119.72 → 395.07 mg;
+  barbecued-pulled-pork § "Mid–South Carolina Mustard Sauce" 2,242.69 →
+  2,242.57 kcal, 1,371.41 → 1,463.19 mg; kansas-city-sticky-ribs 1,589.78 →
+  1,589.69 kcal, 2,714.30 → 2,783.14 mg; grilled-glazed-baby-back-ribs §
+  "Spicy Marmalade Glaze" 545.37 → 544.66 kcal, 2,073.98 → 2,624.68 mg;
+  grilled-beef-kebabs-with-lemon-and-rosemary-marinade 632.50 → 635.54 kcal,
+  1,363.58 → 1,363.58 mg; grilled-lamb-kebabs 356.80 → 358.28 kcal, 97.21 →
+  97.21 mg; grilled-glazed-bone-in-chicken-breasts § "Orange-Chipotle Glaze"
+  192.03 → 177.63 kcal, 634.54 → 632.14 mg;
+  grilled-shrimp-and-vegetable-kebabs 395.87 → 404.84 kcal, 657.96 → 657.96
+  mg; grilled-corn-with-flavored-butter § "Spicy Old Bay Butter" 614.26 →
+  613.90 kcal, 112.86 → 388.21 mg; buffalo-cauliflower-bites 578.97 → 578.33
+  kcal, 768.97 → 1,388.50 mg; creamy-herbed-spinach-dip 1,087.42 → 1,087.39
+  kcal, 2,159.62 → 2,182.56 mg; red-beans-and-rice 718.04 → 716.56 kcal,
+  909.54 → 909.54 mg; denver-omelets 746.14 → 746.12 kcal, 2,178.01 → 2,200.96
+  mg; denver-omelets § "Filling for Denver Omelets" 300.07 → 300.01 kcal,
+  2,043.39 → 2,089.28 mg; cinnamon-swirl-bread 2,401.81 → 2,397.69 kcal,
+  2,647.18 → 2,646.53 mg; best-whole-wheat-sandwich-bread 2,291.94 → 2,283.69
+  kcal, 4,778.19 → 4,776.90 mg;
+  wheat-berry-salad-with-radicchio-dried-cherries-and-pecans 414.22 → 410.62
+  kcal, 394.27 → 393.67 mg; rhode-islandstyle-fried-calamari 192.40 → 192.22
+  kcal, 85.27 → 883.60 mg; kanelbullar-swedish-cinnamon-buns 311.56 → 310.87
+  kcal, 255.50 → 255.39 mg; spicy-fried-chicken-sandwiches 520.66 → 520.39
+  kcal, 765.26 → 971.77 mg.
+- **WHAT MOVES** (the gate's cache-only replay of the whole library, both
+  orders, against the v151 reference set): 69 stored rows of 56 recipes move
+  and the figures of 54 labels (10 of them sections): 31 rows change their
+  food (25 of them their grams too), 36 their grams alone, 2 neither (a gram
+  source or a confidence). Energy rises on 13 labels and falls on 38 (the most
+  on pan-seared-oven-roasted-pork-tenderloin § "Garlicky Lime Sauce with
+  Cilantro", +18.73 kcal a serving, and on
+  grilled-glazed-bone-in-chicken-breasts § "Orange-Chipotle Glaze", −14.40);
+  sodium rises on 31 and falls on 12 (the most on
+  rhode-islandstyle-fried-calamari, +798.33 mg). No label changes its status:
+  113 stay partial. The labels of 7 recipes with a moved row keep every
+  figure: chicken-and-sausage-gumbo, indoor-pulled-chicken, cincinnati-chili,
+  quesadillas, tacos-dorados-crispy-tacos, barbecued-pulled-chicken,
+  mechouia-tunisian-style-grilled-vegetables. Digest (energy a serving | total
+  grams | labels) 767749.69 | 1881226.6 | 1342 → 767784.98 | 1881874.9 | 1342.
+- **OTHER SOURCES.** The build was tested on recipes of three other sources —
+  ChefSteps, Claire Saffitz's two books and Brian Lagerstrom's web cards —
+  kept outside the repository and outside the live library
+  (docs/NUTRITION-MATCHER-PLAN.md: the sample, drawn with a fixed seed, and
+  how it is scored against blind readers' figures settled by a judge). On that
+  sample the label's energy is within 15 % of the readers' figure on 34 of the
+  50 other-source recipes, where v151 had 23 — ChefSteps 8 of 18 (v151: 5),
+  Dessert Person 9 of 10 (v151: 4), What's for Dessert 8 of 10 (v151: 7),
+  Lagerstrom 9 of 12 (v151: 7) — and on 11 of the 12 library recipes, as
+  before; 22 of the 50 labels are complete (v151: 9); no recipe that was
+  within 15 % left it. These 50 were studied while the rules were written, so
+  the figure shows that the rules do what they were written for and no more:
+  the score that counts is a held-out exam of 42 recipes nobody has read, run
+  on v151 and on this build after this commit.
+- **THE CHECKS.** THE ORCHESTRATOR'S GATE, on the tree as committed: the
+  cache-only replay of the whole library in both orders (no USDA request; the
+  reversed order equal to the forward one) moves exactly these rows and labels
+  against the v151 reference set, and no review note and no USDA call. On each
+  of the 68 moved rows that hold a food, a pick of the row's own record, a
+  Confirm, a compute, then after a skip a pick back and a compute store and
+  count the engine's figures (0 requests) and show its note, but on 8:
+  barbecued-pulled-chicken|18, chicken-and-sausage-gumbo|16,
+  cincinnati-chili|17, indoor-pulled-chicken|8, quesadillas|3,
+  red-beans-and-rice|17 and tacos-dorados-crispy-tacos|4, lines with no
+  amount, keep no note after a pick, the label the same, as the older lines
+  with no amount do (the label of tacos-dorados-crispy-tacos has no figures at
+  all, every one of its lines being without an amount, so its skip counts
+  nothing either); and mechouia-tunisian-style-grilled-vegetables|11, held as
+  an unnamed food, counts once a person picks its food (233.95 → 235.88 kcal a
+  serving), as a pick of any held line does. The probes of the v151 gate give
+  what they gave: typing half and twice the grams of every line of 36 recipes
+  with a coat or a dip (326 trials) prints the v151 gate's output line for
+  line; a skip and an un-skip of each counted line of the library's 1,342
+  recipes and sections (12,951 skips) raises nothing, and every un-skip gives
+  every line back but for acquacotta-tuscan-white-bean-and-escarole-soup|16
+  and acquacotta-tuscan-white-bean-and-escarole-soup|17, whose foods were
+  picked and need a search the cache does not hold, as before. The full suites
+  pass: server 4,883 (4 skipped), salt_shared 388, app 778. The corpus-free
+  load of the 71 changed or new server test files passes (333 passed, 1,180
+  skipped); dart format changes none of the 82 changed Dart files and dart
+  analyze reports no error. THE FLEET'S CHECKS, in rounds, each on the tree
+  the round before had left (workflows wf_98360357-5b4, wf_dce02460-7da,
+  wf_7006ce45-c93, then the closing ones): mutants of each rule of the diff:
+  of the engine's 102 rules, 93 have a test that fails when the rule is
+  broken, 8 change nothing on any input found and 1 is shown neither way; of
+  445 mutants of the print rules, 411 are killed and each of the 34 others is
+  classified in its report; of 41 mutants of the second fix round's rules, 36
+  are killed, 3 change nothing and 2 are left alive on a limit
+  docs/KNOWN-GAPS.md names (a food-first parenthesis over 30 characters or
+  inside another reads no amount). A reader of each fix round (the third
+  round's found that nothing throws or hangs and that a second print of 98,058
+  texts changes none). 300 lines written the way strangers print them, before
+  their writer had read the code: 263 read right, 15 with a wrong food text,
+  14 unread, 5 with a wrong amount and 3 silently wrong — those three fixed.
+  Three readers of the rule texts against the code, whose corrected texts are
+  the bullets above. Two of the orchestrator's own fixes between rounds were
+  wrong, and the next round's readers undid them: a failed search of a name
+  core was caught, which would have left a recipe fresh on the weaker match;
+  and a plural test read "Two zucchini" as no amount. ROUND 4 (workflow
+  wf_10ca4f30-1e2), on the third fix round's tree: its reader compared the
+  print and the parse of 28,026 texts with the round before — 10 inputs
+  differ, each a probe of that round and each by one of the round's fixes —
+  re-ran the five mutants (all killed), found that a second print of 28,250
+  texts changes none, and found one regression on an invented print: a count
+  before a spaced second print of the amount ("Eggs - 2 / 100 g") read no
+  amount, since the fraction test of the food-first rule refused any digit
+  after a slash; two test comments that named the wrong recipe are corrected.
+  The known-gaps lines of this batch were written by three authors, one per
+  lane, each example re-run on that tree, and refuted by three more readers:
+  of 42 lines, 20 were true as written and 22 imprecise and corrected, none
+  false; 2 were added and 1, a duplicate, left out; of the older lines 4 were
+  reworded and none deleted. THE TEXT CHECK, round 1 (workflow
+  wf_e87fa7b2-9c9: four readers of these texts, of the older sentences of this
+  file, of docs/KNOWN-GAPS.md, of docs/NUTRITION-MATCHER-PLAN.md and of the
+  last patch, against the code and the records) found 16 things. Eleven were
+  corrected as their readers asked: a rule sentence wider than the code (the
+  bare word "pepper"), a probe sentence that left out the label with no
+  figures, four older sentences of this file that the batch had made false
+  (the `child.reason` list, `basis_kind`, `basis_unit`, Frank's RedHot's
+  record), one code comment, and four sentences of the plan (one figure: 51 %,
+  not 56 %, of the wrong lines of the other sources were flagged). The five on
+  round 4's patch of the fraction test (only a slash followed by 1 to 16 with
+  no further digit made a fraction, "2.5" and "1½" too; it still read no
+  amount on "Garlic - 2 / 10 g" and cut "Saffron - 1/32 teaspoon crumbled" at
+  its slash) were fixed in the code instead: the test was made the simplest
+  one that does what was meant (P): a number is never cut at a slash that
+  touches both it and a digit. ROUND 5 (workflow wf_bdff4067-b6e) read that
+  change twice. A code reader printed 28,250 texts on the four trees: no line
+  or step of the library and no line of the other sources differs, the three
+  older forms of the test each fail a test, and a second print of the 28,250
+  changes none. A writer of 120 food-first lines with a slash, written with
+  what each means before any code was read, found 90 read right, 23 flagged
+  and 7 silently wrong, against 89, 25 and 6 with round 4's patch and 90, 12
+  and 18 with no test; the seven, and a fraction range written with "to" that
+  prints differently when read twice, are one line of docs/KNOWN-GAPS.md. The
+  orchestrator's gate above ran on that tree with one comment reworded as
+  round 5's code reader asked. ROUND 2 OF THE TEXT CHECK (workflow
+  wf_6002e4c5-d07: three readers of those corrections and of the sentences
+  written since) found 7 more, all corrected, leaving out only a clause nobody
+  measured (what USDA would answer for "cloves"): four in the line of
+  docs/KNOWN-GAPS.md on slashes (a lead sentence wider than the code, an
+  example and a figure it lacked) and in the sentence above on round 4's
+  patch, and three in the sentences on these checks themselves; the older
+  sentences, the make-up of the known-gaps file and the plan were read clean.
+  ROUND 3 (workflow wf_fb3e284e-054: one reader of those seven corrections)
+  found 2 more, in that line on slashes and in the sentence on round 2,
+  corrected in its words.
 
 **Matcher v151 (2026-12-17; the right record of a few foods, the peel of
 plantains, and a syrup the steps discard — the orchestrator's choice under the
@@ -27888,7 +28668,9 @@ thai or italian basil`) → `bread italian grecian armenian` (2707614,
 exact); `cornichons` (reads `spicy pickled radishes`) → `pickles dill`
 (2710078); `dried red beans` (reads `red kidney beans`) → `beans kidney
 red mature seeds raw` (173744); `frank s redhot original sauce` (reads
-`tabasco or other hot sauce`) → `hot pepper sauce` (2710093, exact);
+`tabasco or other hot sauce`) → `hot pepper sauce` (2710093, exact; since
+matcher v153 it reads `hot sauce` and counts on SR 174527: "Matcher v153",
+H);
 `fresno chiles`, `habanero chiles`, `habanero chile`, `thai red chile`
 (read `serrano or jalapeno chiles`) → `peppers hot raw` (2709798,
 exact); `gai choy` (reads `dry mustard`) → `mustard greens` (169256,

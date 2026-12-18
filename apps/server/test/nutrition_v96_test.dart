@@ -469,7 +469,10 @@ const _totals = [
   // replay 1078.95 → 1007.22 (-71.73); fixtures 1078.93 → 1007.20.
   // RE-PIN (M102 batch, v115): its |10 unbleached flour on 789951 (the
   // v115 replay 1,007.22 → 1,006.28): was 1007.20.
-  (_daube, 'complete', '1006.25'),
+  // RE-PIN (v152 lane w): |6's onions and |7's carrots on their printed
+  // cups, (330 × 0.38 − 44 × 0.44979) ÷ 4 = +26.40 (was '1006.25').
+  // v153 (amounts): |6's slices on 'cup, sliced', −90 × 0.38 ÷ 4 = −8.55.
+  (_daube, 'complete', '1024.10'),
   // replay 781.09 → 748.67 (-32.42); fixtures 781.09 → 748.68.
   // RE-PIN (M102 batch, v115): its unbleached flour on 789951 (the v115
   // replay 748.67 → 748.20): was 748.68.
@@ -509,7 +512,9 @@ const _totals = [
   // RE-PIN (v148 lane R1): its "1 cup beef broth" on the regular SR 171538
   // (7 kcal a 100 g, was 172889's 6): 236.59 g × 0.01 ÷ 6 = +0.39 — was
   // '660.25'.
-  (_hungarian, 'complete', '660.64'),
+  // RE-PIN (v152 lane w): |8's carrots on their printed 2 cups, 288 → 244
+  // g × 0.44979 ÷ 6 = −3.30 (was '660.64').
+  (_hungarian, 'complete', '657.35'),
   // replay 989.04 → 988.27 (-0.77).
   (_beerRibs, 'complete', '988.27'),
 ];
@@ -610,7 +615,8 @@ void main() {
       // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
       // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
       // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
-      expect(matcherVersion, 129);
+      // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
+      expect(matcherVersion, 130);
     },
   );
 

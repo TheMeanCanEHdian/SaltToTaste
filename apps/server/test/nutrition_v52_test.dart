@@ -245,7 +245,8 @@ void main() {
           _salmon,
           3,
           'Sweet-and-Sour Chutney (recipe follows) or lemon wedges, for serving',
-          'Sweet-and-Sour Chutney or lemon wedges',
+          // RE-PIN (v153 links): the name stops at the first " or " (was "… or lemon wedges"), as the label's served-with line already did.
+          'Sweet-and-Sour Chutney',
         ),
         (
           _crab,
@@ -258,7 +259,8 @@ void main() {
           _curry,
           17,
           'Cilantro-Mint Chutney (recipe follows) or mango chutney',
-          'Cilantro-Mint Chutney or mango chutney',
+          // RE-PIN (v153 links): the name stops at the first " or " (was "… or mango chutney").
+          'Cilantro-Mint Chutney',
         ),
         (
           _tortilla,
@@ -498,7 +500,10 @@ void main() {
         db.nutritionFor(stored(_beans).id)!.caloriesPerServing,
         // RE-PIN (M86 batch, v90, 958: the rice section's 2512381 (K-4's
         // +43.97), 2258588 green bell pepper, 2346405 celery): was 711.48.
-        closeTo(718.04, 0.005),
+        // RE-PIN (v152 lane w): red-beans-and-rice|4's small green pepper
+        // at SR 170427's small 74 g, was 119: −45 g × 0.19692 (2258588,
+        // nutrient 958) ÷ 6 = −1.48 (was 718.04).
+        closeTo(716.56, 0.005),
       );
       final rice = rowAt(_friedRice, 1, section: 'Basic White Rice');
       expect(

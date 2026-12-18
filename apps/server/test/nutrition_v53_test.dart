@@ -357,10 +357,13 @@ _rows = [
     4,
     '1–2 quarts peanut or vegetable oil',
     2710187,
-    '65.74',
+    // RE-PIN (Matcher v152): the coat's "1 tablespoon hot sauce" (|9) on SR
+    // 174527 (1.75 g carbohydrate a 100 g, was 2710093's 0.8) makes C
+    // 109.69 g, the oil 14.51 % (the v152 replay's row): was 65.74 g.
+    '65.81',
     'discarded',
     null,
-    "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed — derived: 14.49 % of the raw cauliflower's weight — USDA FNDDS 2710042 recipe: 12 g oil per 39.58 g raw cauliflower, scaled to the recipe's batter (109.56 g of 229.20 g carbohydrate))",
+    "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed — derived: 14.51 % of the raw cauliflower's weight — USDA FNDDS 2710042 recipe: 12 g oil per 39.58 g raw cauliflower, scaled to the recipe's batter (109.69 g of 229.20 g carbohydrate))",
   ),
   // C2 chicken 3.18 by the LAST cook (browned, then baked; critic F2).
   // RE-PIN (M80 batch, v80, M80-2): a C2 chicken with a crumb part (|13's

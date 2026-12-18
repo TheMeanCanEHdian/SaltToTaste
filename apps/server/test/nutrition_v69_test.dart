@@ -1992,11 +1992,15 @@ const List<_Row> _negatives = [
     2710187,
     'Peanut oil',
     '0.673333',
-    '65.74',
+    // RE-PIN (Matcher v152): the coat's "1 tablespoon hot sauce" (|9) on SR
+    // 174527 (1.75 g carbohydrate a 100 g, was 2710093's 0.8) makes C
+    // 109.69 g, the oil 14.51 % (the v152 replay's row): was 65.74 g,
+    // 591.66 kcal.
+    '65.81',
     'auto',
     null,
-    '591.66',
-    "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed — derived: 14.49 % of the raw cauliflower's weight — USDA FNDDS 2710042 recipe: 12 g oil per 39.58 g raw cauliflower, scaled to the recipe's batter (109.56 g of 229.20 g carbohydrate))",
+    '592.29',
+    "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed — derived: 14.51 % of the raw cauliflower's weight — USDA FNDDS 2710042 recipe: 12 g oil per 39.58 g raw cauliflower, scaled to the recipe's batter (109.69 g of 229.20 g carbohydrate))",
   ),
   (
     '1081-crispy-fish-sandwiches-with-tartar-sauce.yaml',
@@ -5755,7 +5759,10 @@ void main() {
           // RE-PIN (M77 batch, v77): the EVOO rows at SR 171413's 884 kcal — was 264.42.
           // RE-PIN (M86 batch, v90, 958: 2644281 beans, 2346405 celery, 2258586
           // carrots, 2685568 squash +1 more): was 264.97.
-          '259.46',
+          // RE-PIN (v152 lane w): |6's carrot and |7's onions weigh their
+          // printed cups, 61 → 91.5 g × 0.44979 and 140 → 206.25 g × 0.38,
+          // ÷ 6 = +6.48 (the fixtures +6.49; was 259.46).
+          '265.95',
         ), // replay partial 264.15 → complete 264.51
         (
           // RE-PIN (M82 batch, v84): was 366.72 (the replay 366.69 → 369.91).

@@ -104,7 +104,9 @@ const _oracle = [
     '0149-easier-fried-chicken.yaml',
     8,
     670.17,
-    383.22,
+    // RE-PIN (Matcher v152): 0149|2's dash of hot sauce on SR 174527, (0.30 ×
+    // 26.43 − 0.33 × 6.33) ÷ 4 = +1.45 mg (measured): was 383.22.
+    384.67,
     [
       (0, 2705393, '254.36', _keptCoat),
       (3, 170931, '3.11', _keptCoat),
@@ -221,8 +223,11 @@ const _oracle = [
   (
     '1084-rhode-islandstyle-fried-calamari.yaml',
     2,
-    192.4,
-    85.27,
+    // RE-PIN (Matcher v152): |6's banana peppers on FNDDS 2710095, (225 ×
+    // 0.22 − 186 × 0.27) ÷ 4 kcal, (225 × 14.30 − 186 × 0.13) ÷ 4 mg
+    // (measured): was 192.4, 85.27.
+    192.22,
+    883.6,
     [
       (3, 172804, '1.48', _coat),
       (4, 170931, '0.13', _coat),
@@ -410,10 +415,12 @@ void _neighbours() {
         ('confirmed', null, null, null, null),
       ),
       // Coated in the flour mixture, never mixed into it.
+      // RE-PIN (Matcher v152): on FNDDS 2710095 by its 150 g cup, the
+      // fate unchanged (the v152 replay's row): was 169394, 186.00 g.
       (
         '1084-rhode-islandstyle-fried-calamari.yaml',
         6,
-        ('auto', 169394, '186.00', 'portion', null),
+        ('auto', 2710095, '225.00', 'portion', null),
       ),
     ]) {
       final (db, _, r) = await d.computed(file);

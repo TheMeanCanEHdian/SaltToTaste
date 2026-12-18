@@ -237,8 +237,8 @@ void main() {
     });
 
     test('the guard reads no amount as no layer: 0419’s Parmesan line with '
-        'its amounts removed (a stated negative-path edit; an amount-less '
-        'line is 0 g unmeasured) stays counted', () {
+        'its amounts removed, from its text too (a stated negative-path '
+        'edit; an amount-less line is 0 g unmeasured) stays counted', () {
       final recipe = loadCorpusRecipe(
         '0419-parmesan-crusted-chicken-cutlets.yaml',
       );
@@ -249,7 +249,13 @@ void main() {
               items: [
                 for (final item in group.items)
                   item.raw.startsWith('¼ cup grated Parmesan')
-                      ? item.copyWith(amounts: const [])
+                      // RE-PIN (v153 gate, 2026-12-17): the printed amount
+                      // goes too — a line stored with no amount is read
+                      // off its text since v153 (engine.dart `_asPrinted`).
+                      ? item.copyWith(
+                          amounts: const [],
+                          raw: 'Grated Parmesan cheese, shredded',
+                        )
                       : item,
               ],
             ),

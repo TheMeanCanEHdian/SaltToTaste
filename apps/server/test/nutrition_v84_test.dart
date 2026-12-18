@@ -184,7 +184,9 @@ const List<_Row> _poblanos = [
 /// (0659|4), a second count before the paren (0491|2; the guard dropped:
 /// 5.60), a sibling record that is no clove (0028|7, onions on SR 170000;
 /// its "½-inch" after the comma trips the second-count guard too, so the
-/// clove scope dropped alone keeps 140.00 — only both dropped read 206.25)
+/// clove scope dropped alone keeps 140.00 — only both dropped read 206.25;
+/// RE-PIN (v152 lane w): a cut size in inches is no count since v152, so it
+/// reads its 1½ cups — was 'piece', '140.00', '53.20', '2 × 70 g each')
 /// and a clove unit (0075|3, its item "garlic"; the clove scope dropped
 /// reads its tablespoon on 1104647's portion) keep the count (converses).
 const List<_Row> _cloves = [
@@ -228,10 +230,10 @@ const List<_Row> _cloves = [
     7,
     '2 small onions, peeled and cut into ½-inch pieces (about 1½ cups)',
     790646,
-    'piece',
-    '140.00',
-    '53.20',
-    '2 × 70 g each',
+    'portion',
+    '206.25',
+    '78.38',
+    '1 1/2 cup · USDA portion of "Onions, raw"',
   ),
   (
     '0075-chicken-under-a-brick-with-herb-roasted-potatoes.yaml',
@@ -586,7 +588,8 @@ void main() {
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
-    expect(matcherVersion, 129);
+    // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
+    expect(matcherVersion, 130);
   });
 
   group('matcher v84 (batch M82) — whole recipes', skip: skipIfNoCorpus, () {

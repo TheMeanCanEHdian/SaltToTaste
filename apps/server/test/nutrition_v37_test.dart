@@ -672,10 +672,14 @@ const List<(String, int, String, int?, String?, String, String?)> _rows = [
     '0149-easier-fried-chicken.yaml',
     2,
     'Dash of hot sauce',
-    2710093,
-    '0.33',
+    // RE-PIN (Matcher v152): on SR 174527, whose teaspoon portion the dash
+    // reads (the v152 replay's row): was 2710093, 0.33 g by its tablespoon
+    // (that fallback is pinned by a pick of 2710093 in
+    // nutrition_v152_h_test.dart).
+    174527,
+    '0.30',
     'counted',
-    'dash ≈ 1/16 tsp (USDA tbsp portion)',
+    'dash ≈ 1/16 tsp (USDA tsp portion)',
   ),
   (
     '1075-espinacas-con-garbanzos-andalusian-spinach-and-chickpeas.yaml',

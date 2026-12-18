@@ -98,25 +98,25 @@ const _moved = [
 /// R2's negatives, each the v119 row, byte-identical in the replay
 /// (file|position, raw start, record, gram source, grams, basis).
 const _unmoved = [
-  // The guard (a second count before the paren — WAIT-FOR-FIELDS): the
-  // audit's own L676.
+  // The guard (a second count before the paren — WAIT-FOR-FIELDS).
+  // RE-PIN (v152 lane w): was 0445|1 and 0028|6, whose only digits there
+  // are a cut size in inches — no longer read as a count; they weigh their
+  // printed cups (nutrition_v152_w_test.dart). Two true second counts.
   (
-    '0445-potatoes-lyonnaise.yaml|1',
-    '1 large onion, halved pole to pole and sliced ¼ inch thick (about 3 cups)',
-    790646,
+    '0491-spicy-mexican-shredded-pork-tostadas.yaml|2',
+    '5 medium garlic cloves, 3 peeled and smashed and 2 minced',
+    1104647,
     'piece',
-    '150.00',
-    '1 × 150 g each',
+    '15.00',
+    '5 × 3 g each',
   ),
-  // The guard reads "½-inch" as a second count (the shipped regex, not
-  // widened or narrowed): the carrot keeps its piece.
   (
-    '0028-hearty-minestrone.yaml|6',
-    '1 medium carrot, peeled and cut into ½-inch pieces (about ¾ cup)',
-    2258586,
+    '0544-stir-fried-shrimp-with-snow-peas-and-red-bell-pepper-in-hot-and-sour-sauce.yaml|3',
+    '2 medium garlic cloves, 1 minced',
+    1104647,
     'piece',
-    '61.00',
-    '1 × 61 g each',
+    '6.00',
+    '2 × 3 g each',
   ),
   // A clove UNIT: the count carries a unit.
   (
@@ -206,7 +206,8 @@ void main() {
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
-    expect(matcherVersion, 129);
+    // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
+    expect(matcherVersion, 130);
   });
   group(
     'v120 (M107: a counted piece beside a printed volume)',
@@ -429,9 +430,12 @@ const _offSibling = {
     169396,
     '34.00 g 2 · USDA per-item weight',
   ),
+  // RE-PIN (v152 lane w): the three sized bell peppers at SR 170108's and
+  // 170427's small 74 g and large 164 g (`_srSizePieces`), still pieces on
+  // records with no sibling (were '119.00 g 1 × 119 g each').
   '0290-crab-towers-with-avocado-and-gazpacho-salsas.yaml|8': (
     2258589,
-    '119.00 g 1 × 119 g each',
+    '74.00 g 1 × 74 g each',
   ),
   '0290-crab-towers-with-avocado-and-gazpacho-salsas.yaml|9': (
     2346406,
@@ -447,11 +451,11 @@ const _offSibling = {
   ),
   '0424-pork-chops-with-vinegar-and-sweet-peppers.yaml|5': (
     2258590,
-    '119.00 g 1 × 119 g each',
+    '164.00 g 1 × 164 g each',
   ),
   '0424-pork-chops-with-vinegar-and-sweet-peppers.yaml|6': (
     2258589,
-    '119.00 g 1 × 119 g each',
+    '164.00 g 1 × 164 g each',
   ),
   '0424-pork-chops-with-vinegar-and-sweet-peppers.yaml|7': (
     2706232,
@@ -569,31 +573,27 @@ void properties() {
       // D2: all 17 off-sibling main rows reached, each at its v119 row.
       expect(off, _offSibling);
       // Measured on the v120 tree (each 'arm' line read against the replay's
-      // rows, above).
+      // rows, above). RE-PIN (v152 lane w, measured): an inch cut size is no
+      // second count — the ten 'kept' onion, carrot and celery lines (0456|6
+      // |7, 0445|1, 0028|6 |7, 0086|8, 0098|4, 0406|5 |6, 0290|11) are 'arm'
+      // (were 790646 23 + 3 kept, 2258586 4 + 5, 2346405 4 + 2); 0400|5's
+      // paste keeps its count (1104647 arm 155 → 154, kept 5 → 6).
       expect(got, {
         '1104647.arm': (
-          155,
-          '9cbbf8f5736f9f4211df6f2701a561e21fa5f6a02344d911162d192a1e85ca63',
+          154,
+          '9182df9d173ed962e8e8d91be167c31e03fe4c57cc224d8bddcbc9fba35ac666',
         ),
         '1104647.kept': (
-          5,
-          'db57b5fd247c9bffd19dd51ac404e7dee7ff98e4e7fe490e447d84191b2f6e21',
+          6,
+          '70314c1766cc2be2e4e91ca8cf697f312768f7b27303330831d2e2257b12bffd',
         ),
         '2258586.arm': (
-          4,
-          'ad2a35393fd03d75a1847b13b2f86e93f7b25df196be70a3b8c8b10cc35c7c7b',
-        ),
-        '2258586.kept': (
-          5,
-          '82eb66d7e201b9a6d6b918f364c0004291831f240969abbe53def7adb475d77f',
+          9,
+          '9de9977e90cd0ae314b1a0eb8a6447aee07fae13e7e31de0420c838068bccb0b',
         ),
         '2346405.arm': (
-          4,
-          '4b0967a23e098a5691607bd71eb11c3ed332f2d713aa790f43270c8bca476b1c',
-        ),
-        '2346405.kept': (
-          2,
-          'e01c5f3f3bb43ba385f55146cc46500988d5748b4756e25516288892f7bdb7ae',
+          6,
+          'cfb08660e64e1455fd73e03cfbf589c3b0db58bf82e2d05fbf6ef0d482c30ff1',
         ),
         '2747661.arm': (
           1,
@@ -603,13 +603,11 @@ void properties() {
           4,
           '4842dc96a38184fcd97b27d15fd80120bb62219223ec0501860fac0139fe1f9b',
         ),
+        // v153 (amounts): only 0456|6 moves, 550.00 → 460.00 g ("slices"
+        // names 'cup, sliced'; the list diffed line by line).
         '790646.arm': (
-          23,
-          '9443c6575a42eea5b6836e043ad0fe0f909af94997995e481d0a948f34c985b2',
-        ),
-        '790646.kept': (
-          3,
-          'e431286fe878ae7116db71a0f55ca19adb0c832d27387b1930a45f637ed0ac65',
+          26,
+          'a00df86afb300b78ea86d9ae1ce8734d90d5a222dd4c22457d33ed28752be23b',
         ),
       });
     },
@@ -727,7 +725,9 @@ void synthesized() {
 /// Cost (no step reader is added: the arm reads the line's parsed amounts
 /// and raw text inside `lineGrams`): 400 lines of one real line under the
 /// recipe's own steps — TRUE 0086|7 (each line weighs its 6 cups on SR
-/// 170000), QUIET 0445|1 (the guard keeps the 150 g onion). The compute's
+/// 170000), QUIET 0445|1 (the guard keeps the 150 g onion; RE-PIN (v152
+/// lane w): 0491|2, the guard keeping its five 3 g cloves — 0445|1's ¼ inch
+/// is no count since v152, and its counts re-measured). The compute's
 /// and the GET's counts are base f1a79b8's exactly (measured on both
 /// trees, two runs each); the TRUE compute fetches 170000 once more than
 /// base. Measured (base → v120): TRUE compute 566 / 492 → 608 / 521 ms, GET
@@ -750,9 +750,9 @@ void caps() {
         ),
         (
           'QUIET',
-          '0445-potatoes-lyonnaise.yaml',
-          1,
-          '150.00',
+          '0491-spicy-mexican-shredded-pork-tostadas.yaml',
+          2,
+          '15.00',
           1,
           _quietCompute,
           _quietGet,
@@ -830,7 +830,10 @@ const _trueCompute =
     '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:dipSentences":1,"memo:dips":1,"memo:discards":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:naming":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:seasoningMixes":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":340}';
 const _trueGet =
     '{"allSentences":1,"carriedReads":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dipSentences":1,"memo:dips":1,"memo:discards":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:naming":1,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":340}';
+// RE-PIN (v152 lane w): QUIET is 0491|2 (its own 16 sentences, 288 words;
+// TRUE's family set) — was 0445|1's (+ memo:bundles, memo:foodNaming; 17
+// sentences, 275 words), measured.
 const _quietCompute =
-    '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:dipSentences":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:naming":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:seasoningMixes":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":275}';
+    '{"allSentences":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:dipSentences":1,"memo:dips":1,"memo:discards":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:naming":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:seasoningMixes":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":16,"skinScans":1,"words":288}';
 const _quietGet =
-    '{"allSentences":1,"carriedReads":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:bundles":1,"memo:cutShare":1,"memo:dipSentences":1,"memo:dips":1,"memo:discards":1,"memo:foodNaming":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:naming":1,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":17,"skinScans":1,"words":275}';
+    '{"allSentences":1,"carriedReads":1,"cheese":1,"heads":1,"indexes":1,"lower":1,"memo:braise":1,"memo:brineWords":1,"memo:brines":1,"memo:browningFat":1,"memo:cutShare":1,"memo:dipSentences":1,"memo:dips":1,"memo:discards":1,"memo:keptSolids":1,"memo:leftInBowl":1,"memo:liftedFromMarinade":1,"memo:naming":1,"memo:panFatLines":1,"memo:parting":1,"memo:pourAway":1,"memo:reservedWhole":1,"memo:rinsedCureLines":1,"memo:savesRemainder":1,"memo:scrapedOff":1,"memo:seasoningMixes":1,"memo:setAsideLine":1,"memo:setsAsidePieces":1,"memo:skinSentences":1,"memo:starter":1,"memo:strain":1,"memo:strainAt":1,"memo:wordHeads":1,"sentences":16,"skinScans":1,"words":288}';

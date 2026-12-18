@@ -468,7 +468,8 @@ void main() {
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
-    expect(matcherVersion, 129);
+    // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
+    expect(matcherVersion, 130);
   });
 
   test('the two consts: the 13 label lines and the four bases (the page)', () {
@@ -537,7 +538,9 @@ void main() {
     test('P2 one line per base, by value: trans on fat '
         '(garlic-and-olive-oil-mashed-potatoes 0.9754), saturated on fat '
         '(maryland-crab-cakes 0.0424 '
-        '— 0.6453 on grams), fiber on carbs (hearty-minestrone 0.6935), sugars '
+        '— 0.6453 on grams), fiber on carbs (hearty-minestrone 0.6635 — '
+        'RE-PIN (v152 lane w): was 0.6935, its carrot and onions now weigh '
+        'their printed cups, more of its carbs read with a fiber), sugars '
         'on carbs (best-ground-beef-chili 0.2818, the page example), a gram '
         'line (mushroom-and-leek-galette-with-gorgonzola cholesterol 0 — '
         'RE-PIN (Matcher v134, Run 095 U5): was 0.4059, its unread base all '
@@ -545,7 +548,7 @@ void main() {
         'counted grams (maryland-crab-cakes vitamin D 0.6453)', () {
       expect(unread(_mash, 'trans'), 0.9754);
       expect(unread(_crab, 'saturated'), 0.0424);
-      expect(unread(_minestrone, 'fiber'), 0.6935);
+      expect(unread(_minestrone, 'fiber'), 0.6635);
       expect(unread(_chili, 'sugars'), 0.2818);
       expect(unread(_galette, 'cholesterol'), 0);
       expect(unread(_crab, 'vitamin_d'), 0.6453);

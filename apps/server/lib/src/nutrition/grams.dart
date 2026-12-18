@@ -102,6 +102,11 @@ const Map<String, double> _volumeUnitMl = {
   'ml': 1,
   'liter': 1000,
   'l': 1000,
+  // v153 (prints): one true size each; a British pint or an Australian
+  // tablespoon reads at the American size above.
+  'deciliter': 100,
+  'centiliter': 10,
+  'dessertspoon': 10,
 };
 
 /// v92 (batch M89; prep51 design_v2 §1 Q5 (c)): whether [word] is a unit
@@ -637,6 +642,11 @@ const List<(String, double)> _pieceWeights = [
   ('garlic', 3),
   ('onion', 110),
   ('shallot', 30),
+  // v152 (lane w): ATK prints "1 small shallot, minced (about 1
+  // tablespoon)" on 18 library lines — SR 170499's 'tbsp chopped' 10 g
+  // ([_approximatePieces]). Reach: 0627's Orange-Chipotle Glaze|2, 0287|5,
+  // 0581|2, 1073|2, 0265|8 (½).
+  ('small shallot', 10),
   ('scallions', 15),
   ('scallion', 15),
   // The matcher's synonym turns scallions into green onions before this
@@ -886,6 +896,8 @@ const Map<String, String> _approximatePieces = {
   // pollo-en-mole-poblano: "½ dried chipotle chile … (scant tablespoon)" on
   // 168570's cup (37 g).
   'dried chipotle chile': 'ATK: ½ dried chipotle chile ≈ a scant tablespoon',
+  // v152: "1 small shallot, minced (about 1 tablespoon)" on 170499's tbsp.
+  'small shallot': 'ATK: 1 small shallot ≈ 1 tablespoon',
   // Reference figures for one whole dried piece (q6 §2).
   'peppercorn': 'reference figure: a whole peppercorn',
   'whole clove': 'reference figure: a whole clove',
@@ -1493,7 +1505,8 @@ final _rangePattern = RegExp(
 String? _midpointBounds(String quantity) =>
     parseQuantity(quantity) == null ? _range(quantity)?.printed : null;
 
-/// The line's volume in mL — its first volume amount — or null.
+/// The line's volume in mL — its first volume amount ([_byPreference]) — or
+/// null.
 double? volumeMlOf(List<Amount> amounts) {
   for (final amount in _byPreference(amounts)) {
     final ml = _volumeUnitMl[(amount.unit ?? '').toLowerCase()];
@@ -1563,7 +1576,7 @@ double? _countQty(List<Amount> amounts) {
     // 4-pound)" read only "4-pound". The en dash too (M48): "(12–22 pounds
     // gross weight)" read only "22 pounds".
     '($number(?:\\s*(?:-?\\s*to|-|–)\\s*$number)?)\\s*-?\\s*'
-    r'(ounces?|oz|pounds?|lbs?|grams?|kilograms?|kg)\b',
+    r'(ounces?|oz|pounds?|lbs?|grams?|g|kilograms?|kg)\b',
     caseSensitive: false,
   );
   // U35: a weight printed for the ALTERNATIVE — "2 small ripe tomatoes, …,
@@ -1574,7 +1587,13 @@ double? _countQty(List<Amount> amounts) {
   final primary = alternative == null
       ? raw
       : raw.substring(0, alternative.start);
-  for (final paren in RegExp(r'\(([^)]*)\)').allMatches(primary)) {
+  // amounts: a bracket a source prints its weight in, unit first ("[g
+  // 15]"), reads as the parenthesis "(15 g)".
+  final bracketed = primary.replaceAllMapped(
+    RegExp(r'\[(g|kg|oz|lb) ([\d.]+)\]'),
+    (m) => '(${m[2]} ${m[1]})',
+  );
+  for (final paren in RegExp(r'\(([^)]*)\)').allMatches(bracketed)) {
     // A mixed number spaced "3 ½" is "3½" (M48: "(3 ½- to 4-pound)",
     // Pressure-Cooker Pot Roast, would read ½ to 4 at its midpoint).
     final inner = paren
@@ -1583,7 +1602,13 @@ double? _countQty(List<Amount> amounts) {
           RegExp('(\\d)\\s+([$vulgarFractionChars])'),
           (m) => '${m[1]}${m[2]}',
         );
-    final match = weight.firstMatch(inner);
+    // amounts: of two weights printed side by side ("4.3 oz / 150g", "1
+    // lb 13 oz / 822g") the metric one: never a fluid ounce, and never the
+    // first half of a pound-and-ounce pair.
+    final all = weight.allMatches(inner).toList();
+    final match =
+        all.where((m) => 'gGkK'.contains(m.group(2)![0])).firstOrNull ??
+        all.firstOrNull;
     if (match == null) {
       continue;
     }
@@ -1598,7 +1623,7 @@ double? _countQty(List<Amount> amounts) {
     }
     // Per unit iff the parenthetical is adjectival — nothing but the leading
     // count precedes it (no food noun, i.e. no letters) — or it says "each".
-    final before = raw.substring(0, paren.start);
+    final before = bracketed.substring(0, paren.start);
     final perUnit =
         inner.toLowerCase().contains('each') ||
         !RegExp('[a-z]', caseSensitive: false).hasMatch(before);
@@ -1652,9 +1677,12 @@ const _unitShort = {
   final rawWords = (raw ?? '').toLowerCase().split(RegExp('[^a-z-]+'));
   final head =
       unit == 'head' || rawWords.contains('head') || rawWords.contains('heads');
+  // The item's own size, not its prep's ("1 large shallot, cut into small
+  // dice" is no small shallot): [_itemSizeWords].
+  final sizeWords = _itemSizeWords(raw).split(RegExp('[^a-z-]+'));
   final sizes = [
     for (final size in const ['small', 'medium'])
-      if (rawWords.contains(size)) size,
+      if (sizeWords.contains(size)) size,
   ];
   // Each alternative as a run of key-form words, with the size before it and
   // 'head' after it: ' small cucumber ', ' whole garlic head '. v147 (lane
@@ -1704,11 +1732,15 @@ const _unitShort = {
 /// 70 g, large 150 g), carrot (170393: small (5½" long) 50 g, large (7¼" to
 /// 8½" long) 72 g) and round tomato (170457: small whole 91 g, large whole
 /// 182 g) — FDC's own figures, so unflagged (v39 C1). Celery stays 40 g:
-/// the corpus prints a small rib at 25–50 g, not SR's 17 g.
+/// the corpus prints a small rib at 25–50 g, not SR's 17 g. v152 (lane w):
+/// the bell pepper, by either name — SR 170108 (red) and 170427 (green)
+/// each publish small 74 g, medium 119 g, large 164 g.
 const Map<String, Map<String, double>> _srSizePieces = {
   'onion': {'small': 70, 'large': 150},
   'carrot': {'small': 50, 'large': 72},
   'tomato': {'small': 91, 'large': 182},
+  'bell pepper': {'small': 74, 'large': 164},
+  'green pepper': {'small': 74, 'large': 164},
 };
 
 double? _tableLookup(
@@ -1849,11 +1881,13 @@ RegExp _keyAsWord(String key) => _keyWords.putIfAbsent(
 /// record's "cup, whole" 126 g; Run 051 O7 — "Peas, edible-podded" names
 /// no sugar, so [_keyModifiesTheRecordsFood] cannot tell), and coconut-milk
 /// yogurt ('yogurt' 1.03 is dairy yogurt's; v45: 2707569's own '1 cup'
-/// 226 g sizes it). Malted milk powder has its own key (v147).
+/// 226 g sizes it). Malted milk powder has its own key (v147). Nutritional
+/// yeast is no baker's 'yeast' (v152: 1096's topping|1 keeps 2710005's
+/// tablespoon).
 final RegExp _notTheKeysFood = RegExp(
   r'\b(dry milk|(?<!malted )milk powder|buttermilk powder|water chestnut|'
   'ricotta|cream cheese|oil-packed|almond butter|apple butter|sugar snap|'
-  'coconut milk yogurt)',
+  'coconut milk yogurt|nutritional yeast)',
 );
 
 /// Whether [normalizedItem] names [food]'s own food by a word beyond the
@@ -2293,12 +2327,18 @@ double? _foodGramsPerMl(
   String? onlyUnit,
   String? lineUnit,
 ]) {
+  // v153 (amounts): "slices" and "sliced" are one form, on the line and on
+  // the portion ("cut into ⅛-inch-thick slices (about 4 cups)", 0456|6: SR
+  // 170000's 'cup, sliced' 115 g, not the median 137.5 g; SR 169118's 'cup,
+  // slices').
+  String form(String word) =>
+      word.startsWith('slice') ? 'sliced' : keyWordOf(word);
   final itemWords = {
     for (final word in lineText.toLowerCase().split(RegExp('[^a-z]+')))
       if (word.length > 2 &&
           !_volumeAliases.containsKey(word) &&
           !_amountWords.contains(word))
-        keyWordOf(word),
+        form(word),
   };
   final perMl = <({double value, String unit, String description})>[];
   double? named;
@@ -2342,7 +2382,7 @@ double? _foodGramsPerMl(
       continue;
     }
     perMl.add((value: value, unit: unit, description: description));
-    final words = description.split(RegExp('[^a-z]+')).map(keyWordOf);
+    final words = description.split(RegExp('[^a-z]+')).map(form);
     if (named == null && words.any(itemWords.contains)) {
       named = value;
     }
@@ -3279,14 +3319,18 @@ const Set<String> _plusFiller = {
 /// tablespoons for cooking"). Memoised by text (Run 055 V1:
 /// ~1 ms on a 1,000-character line, read several times per line by every
 /// key, reach and rule — a matches GET of 160 such lines spent 1.5 s here).
-PlusPart? plusPartOf(String raw) {
+PlusPart? plusPartOf(String raw, {bool item = false}) {
   // ponytail: whole-map clear past the cap; an LRU if a library outgrows it.
   if (_plusParts.length >= (memoCapForTest ?? 20000)) {
     _plusParts.clear();
   }
-  return _plusParts.putIfAbsent(raw, () {
+  // The canonical print of a line ("½ cup + 2 tbsp" reads as "… plus 2
+  // tablespoons"); an [item] text is read as stored, so a decision keeps
+  // its key.
+  final text = item ? raw : readPrint(raw);
+  return _plusParts.putIfAbsent(text, () {
     plusPartReads++;
-    return _plusPartOf(raw);
+    return _plusPartOf(text);
   });
 }
 
@@ -3462,8 +3506,9 @@ const double _pinchPerTeaspoon = 1 / 16;
     return null;
   }
   // v37 (Z12): a record with no teaspoon portion reads its tablespoon's
-  // (FNDDS 2710093 "Hot pepper sauce" '1 tablespoon' 16 g: "Dash of hot
-  // sauce", Easier Fried Chicken).
+  // (FNDDS 2710093 "Hot pepper sauce" '1 tablespoon' 16 g). Since v152 no
+  // library line reaches it: 0149's "Dash of hot sauce" reads SR 174527's
+  // teaspoon, 0.30 g; a person's pick of 2710093 does.
   final perTsp = _foodGramsPerMl(food, '', 'teaspoon');
   final perMl = perTsp ?? _foodGramsPerMl(food, '', 'tablespoon');
   return perMl == null
@@ -3522,7 +3567,11 @@ GramResolution? resolveGrams({
   amounts: amounts,
   food: food,
   normalizedItem: normalizedItem,
-  raw: raw?.trim().replaceAll(_whitespaceRun, ' '),
+  // Every reader below reads the canonical print ("2lb … , peeled" as "2
+  // pounds …"): the identity on every ATK line but the four bare sizes.
+  raw: raw == null
+      ? null
+      : readPrint(raw.trim().replaceAll(_whitespaceRun, ' ')),
   wholeBirdYield: wholeBirdYield,
   kosherSalt: kosherSalt,
   skinOff: skinOff,
@@ -3532,6 +3581,26 @@ GramResolution? resolveGrams({
   stepsPeel: stepsPeel,
   birdPart: birdPart,
 );
+
+/// A line as every reader reads it: its [canonicalPrint] ("200g plain
+/// flour" as "200 grams plain flour"; the line itself for an ATK print, the
+/// four bare sizes aside: "1 5-pound …" reads "1 (5-pound) …").
+/// The printed `raw` stays what a row stores and what a row and a line are
+/// joined by.
+extension LineRead on IngredientLine {
+  String get read => readPrint(raw);
+}
+
+/// [raw]'s [canonicalPrint], memoised by text.
+String readPrint(String raw) {
+  // ponytail: whole-map clear past the cap, as [plusPartOf]'s.
+  if (_readPrints.length >= (memoCapForTest ?? 20000)) {
+    _readPrints.clear();
+  }
+  return _readPrints[raw] ??= canonicalPrint(raw);
+}
+
+final Map<String, String> _readPrints = {};
 
 /// [first] × [share] edible, flagged approximate by [flag].
 GramResolution _edible(GramResolution first, double share, String flag) =>
@@ -3868,7 +3937,12 @@ GramResolution? _resolveLine({
       !plus.sameFood ||
       (plus.amount.measure == Measure.count &&
           !RegExp(r'\bfor\b').hasMatch(plus.form)) ||
-      (plus.weighsTotal && first!.source == GramSource.weight)) {
+      // A weight, or a metric volume twin read first ([_otherSizedTwin]),
+      // in a parenthesis after the part is the WHOLE line: "1 cup plus 2
+      // tablespoons (270 ml)" is 270 mL, never 270 mL + 2 tablespoons.
+      (plus.weighsTotal &&
+          (first!.source == GramSource.weight ||
+              _otherSizedTwin(amounts) != null))) {
     return first;
   }
   // The part is the line's form too: "1 ounce Parmesan cheese, grated
@@ -4772,7 +4846,9 @@ const _pear = [
   final at = _topLevelComma(raw);
   final head = (at < 0 ? raw : raw.substring(0, at)).toLowerCase();
   final tail = _tailAfterComma(raw);
-  if (!RegExp(r'\b(?:pounds?|ounces?|lbs?|oz)\b').hasMatch(head)) {
+  if (!RegExp(
+    r'\b(?:pounds?|ounces?|lbs?|oz|grams?|kilograms?)\b',
+  ).hasMatch(head)) {
     return null;
   }
   for (final figure in figures) {
@@ -5112,11 +5188,18 @@ GramResolution? _resolveGrams({
     // salt's (746775's 'teaspoon' 6.1 g read "1½ teaspoons kosher salt" at
     // 9.15 g, ×2.03). v149: chocolate chips too — the corpus prints "½ cup
     // (3 ounces)", 170 g a cup, FNDDS 2710333's '1 cup' 225 g. Reach:
-    // 0923|1 and 0820|8's "plus 1 cup".
+    // 0923|1 and 0820|8's "plus 1 cup". v152 (lane w): yeast too — FNDDS
+    // 2710005's '1 tablespoon' 12 g weighed 4 teaspoons (12.62 g) above a
+    // tablespoon; its spoons weigh as its teaspoon and envelope lines do.
+    // Reach: 0808|8, 0801|4, 1152|4 (nutritional yeast is [_notTheKeysFood]).
     if (volumeFood != null &&
         printed == null &&
         !kosher &&
-        !const {'kosher salt', 'chocolate chips'}.contains(entry?.$1)) {
+        !const {
+          'kosher salt',
+          'chocolate chips',
+          'yeast',
+        }.contains(entry?.$1)) {
       final perUnit = _portionGramsPerUnit(volumeFood, unit);
       if (perUnit != null) {
         return GramResolution(
@@ -5471,18 +5554,79 @@ GramResolution? _resolveGrams({
   return null;
 }
 
-/// Primary amount first, then the rest in written order.
+/// Primary amount first, then the rest in written order. v153 (prints): a
+/// printed metric volume twin (milliliters or liters) LARGER than the
+/// primary volume by more than a tenth says the line's pint, cup or
+/// tablespoon is not the American one ("½ pint (300 milliliters)" is a
+/// British pint, 237 mL the American half; "1 tablespoon (20 milliliters)"
+/// an Australian spoon): it goes first. A twin that agrees ("½ cup (118
+/// milliliters)"), a smaller one ("¼ cup (50 mL)", a rounded-down print)
+/// and any twin of a teaspoon ("½ teaspoon (2 mL)") change nothing. A
+/// printed metric WEIGHT twin (grams or kilograms) that differs from the
+/// primary weight by more than a twentieth, either way, is the author's
+/// own figure and the ounce or pound its rounding ("1 ounce (25 grams)",
+/// from another site's "25g/1oz"; "1 pound (500 grams)"): it goes first. A
+/// conversion that agrees ("3 pounds (1.35 kilograms)") changes nothing.
+/// No ATK line prints an amount in milliliters, liters, grams or
+/// kilograms.
 Iterable<Amount> _byPreference(List<Amount> amounts) sync* {
+  final twin = _otherSizedTwin(amounts);
+  if (twin != null) {
+    yield twin;
+  }
   for (final amount in amounts) {
     if (amount.primary) {
       yield amount;
     }
   }
   for (final amount in amounts) {
-    if (!amount.primary) {
+    if (!amount.primary && !identical(amount, twin)) {
       yield amount;
     }
   }
+}
+
+/// [_byPreference]'s disagreeing metric twin, or null.
+Amount? _otherSizedTwin(List<Amount> amounts) {
+  // An amount's size in its measure's own metric unit: mL or grams.
+  double? sizeOf(Amount amount) {
+    final unit = (amount.unit ?? '').toLowerCase();
+    final per = switch (amount.measure) {
+      Measure.volume => _volumeUnitMl[unit],
+      Measure.weight => _weightUnitGrams[unit],
+      _ => null,
+    };
+    final quantity = _quantityValue(amount.quantity);
+    return per == null || quantity == null ? null : quantity * per;
+  }
+
+  final first = amounts.where((a) => a.primary).firstOrNull;
+  final primary = first == null ? null : sizeOf(first);
+  if (primary == null ||
+      primary <= 0 ||
+      (first!.unit ?? '').toLowerCase() == 'teaspoon') {
+    return null;
+  }
+  final volume = first.measure == Measure.volume;
+  for (final amount in amounts) {
+    final size = sizeOf(amount);
+    // A twin that prints no size ("1 pound (0 grams)") is no figure.
+    if (amount.primary ||
+        amount.measure != first.measure ||
+        size == null ||
+        size <= 0) {
+      continue;
+    }
+    final ratio = size / primary;
+    if (volume
+        ? const {'milliliter', 'liter', 'ml', 'l'}.contains(amount.unit) &&
+              ratio > 1.1
+        : const {'gram', 'kilogram'}.contains(amount.unit) &&
+              (ratio - 1).abs() > 0.05) {
+      return amount;
+    }
+  }
+  return null;
 }
 
 /// The line's first amount that names a unit, as written ("4 stick", "1

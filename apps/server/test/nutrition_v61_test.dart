@@ -740,10 +740,12 @@ const List<_Row> _flagged = [
     _spicy,
     3,
     '3 tablespoons hot sauce, divided',
-    2710093,
-    '0.923333',
-    '48.00',
-    '5.76',
+    // RE-PIN (Matcher v152): on SR 174527 (the v152 replay's row): was
+    // 2710093, 48.00 g, 5.76 kcal.
+    174527,
+    '1.000000',
+    '42.75',
+    '4.70',
     'auto',
     null,
     '3 tablespoon · USDA portion · approximate (the steps leave an excess of it in the bowl — how much is eaten is not written)',

@@ -117,6 +117,8 @@ const Set<String> pendingSearches = {
   // Checkpoint 7: the raw halibut query (Braised Halibut 0273, Cioppino
   // 0108, Pan-Roasted Halibut Steaks) — no snapshot 1–10 holds it.
   'halibut atlantic and pacific raw',
+  // v153 (names): its core, asked because the line above has no answer.
+  'skinless halibut',
 };
 
 /// A fixture miss: the test asked FDC something no fixture recorded — a

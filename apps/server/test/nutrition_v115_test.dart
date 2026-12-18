@@ -262,26 +262,29 @@ void ranking() {
   });
 }
 
-/// Each of the three call sites passes the flag (the GREP pin), and the two
-/// no stored row reaches read it — by a direct call.
+/// Each of the four call sites passes the flag (the GREP pin; v153 added the
+/// name core's `_rankedLine`), and the two no stored row reaches read it —
+/// by a direct call.
 void callSites() {
   test('engine.dart: every rankCandidates call that passes the canned flag '
-      'passes the unbleached flag (3 and 3)', () {
+      'passes the unbleached flag (4 and 4)', () {
     final src = File('lib/src/nutrition/engine.dart').readAsStringSync();
     expect(
       RegExp(r'canned: namesCannedLegume\(').allMatches(src),
-      hasLength(3),
+      hasLength(4),
     );
     expect(
       RegExp(r'unbleached: namesUnbleached\(').allMatches(src),
-      hasLength(3),
+      hasLength(4),
     );
     // Each in the same call: the flag's line directly after `skinless:`.
+    // RE-PIN (v153 gate, 2026-12-17): both read the line's canonical print
+    // (`.read`, grams.dart `readPrint`), where they read `.raw`.
     expect(
       RegExp(
-        r'skinless: removesSkin\((\w+)\.raw\),\n\s*unbleached: namesUnbleached\(\1\.raw\),',
+        r'skinless: removesSkin\((\w+)\.read\),\n\s*unbleached: namesUnbleached\(\1\.read\),',
       ).allMatches(src),
-      hasLength(3),
+      hasLength(4),
     );
   });
 

@@ -29475,5 +29475,53 @@
     "description": "wing, bone and skin removed (yield from 1 lb ready-to-cook chicken)"
    }
   ]
+ },
+ "174527": {
+  "fdc_id": 174527,
+  "description": "Sauce, ready-to-serve, pepper or hot",
+  "data_type": "SR Legacy",
+  "nutrients": {
+   "208": 11.0,
+   "203": 0.51,
+   "204": 0.37,
+   "205": 1.75,
+   "291": 0.3,
+   "269": 1.26,
+   "301": 8.0,
+   "303": 0.48,
+   "304": 5.0,
+   "305": 11.0,
+   "306": 144.0,
+   "307": 2643.0,
+   "401": 74.8,
+   "404": 0.036,
+   "405": 0.082,
+   "406": 0.254,
+   "415": 0.157,
+   "432": 6.0,
+   "435": 6.0,
+   "418": 0.0,
+   "320": 8.0,
+   "323": 0.12,
+   "430": 2.4,
+   "606": 0.052,
+   "645": 0.03,
+   "646": 0.196,
+   "601": 0.0
+  },
+  "portions": [
+   {
+    "gram_weight": 1.2,
+    "amount": 0.25,
+    "unit": null,
+    "description": "tsp"
+   },
+   {
+    "gram_weight": 4.7,
+    "amount": 1.0,
+    "unit": null,
+    "description": "tsp"
+   }
+  ]
  }
 }

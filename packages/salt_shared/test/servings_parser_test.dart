@@ -273,34 +273,30 @@ void main() {
     // be UNDERSTOOD — either as a serving count or as a yield. A yield
     // returning no serves is correct, not a failure, so this asserts the
     // union (>= 99%) rather than the serves rate alone.
-    test(
-      'understands >= 99% of all distinct corpus servings values',
-      () {
-        final values = _distinctCorpusServings();
-        expect(
-          values.length,
-          greaterThan(100),
-          reason: 'corpus not found at $corpusDir',
-        );
+    test('understands >= 99% of all distinct corpus servings values', () {
+      final values = _distinctCorpusServings();
+      expect(
+        values.length,
+        greaterThan(100),
+        reason: 'corpus not found at $corpusDir',
+      );
 
-        final failures = <String>[];
-        for (final value in values) {
-          if (parseServings(value) == null && parseYieldCount(value) == null) {
-            failures.add(value);
-          }
+      final failures = <String>[];
+      for (final value in values) {
+        if (parseServings(value) == null && parseYieldCount(value) == null) {
+          failures.add(value);
         }
-        if (failures.isNotEmpty) {
-          print('uninterpretable corpus servings values: $failures');
-        }
-        final rate = (values.length - failures.length) / values.length;
-        expect(
-          rate,
-          greaterThanOrEqualTo(0.99),
-          reason: '${failures.length}/${values.length} values failed',
-        );
-      },
-      skip: skipIfNoCorpus,
-    );
+      }
+      if (failures.isNotEmpty) {
+        print('uninterpretable corpus servings values: $failures');
+      }
+      final rate = (values.length - failures.length) / values.length;
+      expect(
+        rate,
+        greaterThanOrEqualTo(0.99),
+        reason: '${failures.length}/${values.length} values failed',
+      );
+    }, skip: skipIfNoCorpus);
 
     // A yield must never masquerade as servings: no corpus value that only
     // states what it MAKES may produce a serving count.
@@ -1187,6 +1183,51 @@ void main() {
       ]) {
         expect(wholeYieldCount(servings), whole, reason: servings);
       }
+    });
+  });
+
+  // v153 (links): a yield printed with no MAKES reads as one, unless the
+  // ingredient parser reads its first clause as a measure (a batch). The
+  // strings are the 2026-12-17 test recipes' servings values (ChefSteps,
+  // Lagerstrom), quoted; "3 dozen cookies" is the batch brief's own.
+  group('v153 a yield with no MAKES', () {
+    test('a count reads as the MAKES clause; never a serves count', () {
+      for (final (text, count) in [
+        ('About 20 cookies', 20),
+        ('6 rolls', 6),
+        ('3 dozen cookies', 36),
+        ('4 pizzas', 4),
+        ('About 36 dumpling wrappers', 36),
+        (
+          'About 20 doughnuts, 20 doughnut holes, and enough scrap for a '
+              'li’l loaf of monkey bread!',
+          20,
+        ),
+        ('1 (9-inch) loaf', 1),
+      ]) {
+        expectYield(text, count, count);
+        expectNoServes(text);
+      }
+    });
+
+    test('a measure is no count', () {
+      for (final text in [
+        '2.5 L',
+        '400 g',
+        '2 1/2 cups (around 685 g)',
+        'About a quart of sauce',
+        'About 3 cups',
+      ]) {
+        expect(parseYieldCount(text), isNull, reason: text);
+        expectNoServes(text);
+      }
+      // Only the first clause is read: ChefSteps' ranch dressing and dill
+      // pickle chips print a measure, then servings (v153 gate, mut_engine).
+      for (final text in ['1 cup; 6 to 8 servings', '1 pint; 8 servings']) {
+        expect(parseYieldCount(text), isNull, reason: text);
+      }
+      // The MAKES clause is read first, as before.
+      expectYield('MAKES 2 LOAVES', 2, 2);
     });
   });
 }

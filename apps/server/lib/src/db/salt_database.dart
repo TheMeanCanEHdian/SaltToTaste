@@ -2554,16 +2554,18 @@ class SaltDatabase {
       (id: row['id'] as String, doc: row['doc'] as String),
   ];
 
-  /// Every library recipe's id, slug and title, by id — the sub-recipe
+  /// Every library recipe's id, slug, title and source, by id — the sub-recipe
   /// resolver's title index (v41; one statement per resolver memo).
-  List<({String id, String slug, String title})> recipeTitleIndex() => [
+  List<({String id, String slug, String title, String source})>
+  recipeTitleIndex() => [
     for (final row in _prepared(
-      'SELECT id, slug, title FROM recipes ORDER BY id',
+      'SELECT id, slug, title, source_slug FROM recipes ORDER BY id',
     ).select())
       (
         id: row['id'] as String,
         slug: row['slug'] as String,
         title: row['title'] as String,
+        source: row['source_slug'] as String,
       ),
   ];
 

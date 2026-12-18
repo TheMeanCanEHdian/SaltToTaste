@@ -1,4 +1,5 @@
 import '../model/recipe.dart';
+import 'ingredient_parser.dart';
 import 'quantity.dart';
 
 /// Unicode vulgar-fraction characters that appear in corpus servings strings
@@ -116,11 +117,31 @@ Serves? parseServings(String? text) {
 /// leading number (`MAKES ABOUT 4 CUPS` → 4). Fractional counts round to
 /// the nearest integer with a floor of 1 (`MAKES 1½ CUPS` → 2).
 ///
-/// Returns null when [text] is null, blank, or carries no `MAKES` count.
+/// A yield printed with no head word reads as one (web recipe cards:
+/// `6 rolls`, `About 20 cookies`, `4 pizzas` — [_bareYield]).
+///
+/// Returns null when [text] is null, blank, or holds neither a `MAKES`
+/// count nor a first clause [_bareYield] reads as a count.
 Serves? parseYieldCount(String? text) {
   final normalized = _normalize(text);
   if (normalized == null) return null;
-  return _makesClause(normalized);
+  return _makesClause(normalized) ?? _bareYield(text!);
+}
+
+/// The count of a yield printed with no `MAKES` (2026-12-17 outside test:
+/// 7 of 50 web and ChefSteps recipes were divided by 1): its first clause
+/// (up to a `,` or `;`) read as a `MAKES` clause — `6 rolls`, `About 36
+/// dumpling wrappers`, `3 dozen cookies` — unless the ingredient parser
+/// reads it as a MEASURE (`2.5 L`, `400 g`, `2 1/2 cups (around 685 g)`:
+/// a batch, no count).
+Serves? _bareYield(String text) {
+  final clause = text.split(RegExp('[,;]')).first.trim();
+  final measure = parseIngredientLine(
+    clause.toLowerCase().replaceFirst(RegExp(r'^about\s+'), ''),
+  ).amounts.firstOrNull?.measure;
+  return measure == Measure.volume || measure == Measure.weight
+      ? null
+      : _makesClause('MAKES ${clause.toUpperCase()}');
 }
 
 /// The yield units a nutrition label may count by (YL1, the approved

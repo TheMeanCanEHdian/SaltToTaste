@@ -315,8 +315,11 @@ void main() {
       expect(body['low_confidence'], 0);
     });
 
-    test('a line naming no food waits for a person at 0 g: "2 tablespoons '
-        'juice" (0661, the parser kept the amount in the item)', () async {
+    // RE-PIN (v153 gate, 2026-12-17): the amount is read off the text
+    // (engine.dart `_asPrinted`), so the row shows 31 g — was (0,
+    // 'unmeasured'). It still waits for a person.
+    test('a line naming no food waits for a person: "2 tablespoons juice" '
+        '(0661, the parser kept the amount in the item)', () async {
       final db = tempDb();
       const juice = '2 tablespoons juice';
       final r = recipeOf(
@@ -329,8 +332,8 @@ void main() {
       await matchAndCompute(db, provider, r);
       final row = db.ingredientMatchesFor('r1').single;
       expect(
-        (row.grams, row.gramSource, row.hold),
-        (0, 'unmeasured', 'unnamed_food'),
+        (row.grams!.toStringAsFixed(2), row.gramSource, row.hold),
+        ('31.00', 'portion', 'unnamed_food'),
       );
       expect(bucketOf(row), MatchBucket.check);
       expect(db.nutritionReviewCounts(), {'check': 1});

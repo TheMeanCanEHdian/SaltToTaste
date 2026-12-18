@@ -273,8 +273,8 @@ void main() {
 
     test('Opus critic 2 GAP 2 (v27: a line "for pan-frying" is a candidate '
         'with any amount) — 0491 with "Heat the oil in an 8-inch …": "2 '
-        'tablespoons peanut oil, for pan-frying" and "Peanut oil, for '
-        'pan-frying" each hold the ¾ cup', () {
+        'tablespoons peanut oil, for pan-frying" holds the ¾ cup; "Peanut '
+        'oil, for pan-frying" (no amount, v153) frees it', () {
       final r = _stepSays(
         loadCorpusRecipe(_tostadas),
         'Heat the vegetable oil in an 8-inch',
@@ -287,8 +287,10 @@ void main() {
       final small = _added(r, '2 tablespoons peanut oil, for pan-frying');
       expect(_medium(small, '¾ cup vegetable oil'), _amb);
       expect(_medium(small, '2 tablespoons peanut oil, for pan-frying'), _amb);
+      // RE-PIN v153 (amounts): an amount-less line labelled "for
+      // pan-frying" is the one frying oil, so the ¾ cup counts (was _amb).
       final bare = _added(r, 'Peanut oil, for pan-frying');
-      expect(_medium(bare, '¾ cup vegetable oil'), _amb);
+      expect(_medium(bare, '¾ cup vegetable oil'), isNull);
     }, skip: skipIfNoCorpus);
   });
 

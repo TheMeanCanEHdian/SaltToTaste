@@ -548,7 +548,9 @@ _moved = [
     null,
     'green pepper',
     2258588,
-    '119.00',
+    // RE-PIN (v152 lane w): a small bell pepper is SR 170427's small 74 g,
+    // not the medium 119 (was '119.00').
+    '74.00',
     'G5',
     'counted',
     true,
@@ -630,7 +632,18 @@ _moved = [
     '0190-pan-seared-inexpensive-steaks.yaml',
     1,
     '2 1-pound whole boneless shell sirloin steaks (top butt) or whole flap meat steaks, each about 1¼ inches thick',
-    null,
+    // v153 gate (2026-12-17): the line as the corpus stores it. A re-parse
+    // now reads the book's bare size with the parentheses its other lines
+    // have ("2 (1-pound) whole …", `canonicalPrint`) and so drops the size
+    // from the item; the library's stored line keeps it.
+    IngredientLine(
+      raw:
+          '2 1-pound whole boneless shell sirloin steaks (top butt) or whole flap meat steaks, each about 1¼ inches thick',
+      item:
+          '1-pound whole boneless shell sirloin steaks (top butt) or whole flap meat steaks',
+      prep: 'each about 1 1/4 inches thick',
+      amounts: [Amount(measure: Measure.count, quantity: '2', primary: true)],
+    ),
     '1-pound whole boneless shell sirloin steaks or whole flap meat steaks',
     2727574,
     '907.18',

@@ -104,7 +104,9 @@ const _oracle = [
   // buttermilk brine's: none (c).
   // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same share"):
   // as above (the buttermilk's ¼ cup mixed into the flour): was 544.18.
-  ('0149-easier-fried-chicken.yaml', 1, 8, '1.02', _coat, 383.22),
+  // RE-PIN (Matcher v152): 0149|2's dash of hot sauce on SR 174527, (0.30 ×
+  // 26.43 − 0.33 × 6.33) ÷ 4 = +1.45 mg (measured): was 383.22.
+  ('0149-easier-fried-chicken.yaml', 1, 8, '1.02', _coat, 384.67),
   // Step 1's ½ teaspoon on the chicken whole (b) + step 2's ½ teaspoon
   // cooked into the crust at the crumbs' f_c .4675.
   (

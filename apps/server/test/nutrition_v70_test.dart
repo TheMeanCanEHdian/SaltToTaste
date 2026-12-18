@@ -237,17 +237,17 @@ void giblets() {
     }
   });
 
-  test('F8: an amount-less line printing a paren weight counts 0 g '
-      'unmeasured, as v68 (STATED: amounts: [] on 0418); the giblets keep '
+  // RE-PIN (v153 gate, 2026-12-17): a line stored with no amount is read
+  // off its text (engine.dart `_asPrinted`), so the paren weight is its
+  // amount — was 0 g unmeasured, as v68.
+  test('F8: a line stored with no amount that prints a paren weight weighs '
+      'by it since v153 (STATED: amounts: [] on 0418); the giblets keep '
       'their weight', () async {
     final db = _db();
     final base = loadCorpusRecipe(_piccata);
     final g = base.ingredients.first;
     final extra = [
-      for (final (raw, item) in [
-        ('Parmesan cheese (about 1 ounce)', 'Parmesan cheese'),
-        ('Unsalted butter (about 2 ounces)', 'Unsalted butter'),
-      ])
+      for (final (raw, item, _) in _f8)
         IngredientLine(raw: raw, item: item), // amounts: []
     ];
     final r = await _compute(
@@ -265,13 +265,19 @@ void giblets() {
     for (var i = 0; i < extra.length; i++) {
       final m = _row(db, r.id, g.items.length + i);
       expect(
-        (m.raw, m.grams, m.gramSource, m.hold),
-        (extra[i].raw, 0.0, 'unmeasured', null),
+        (m.raw, m.grams!.toStringAsFixed(2), m.gramSource, m.hold),
+        (extra[i].raw, _f8[i].$3, 'weight', null),
       );
       expect(m.fdcId, isNotNull);
     }
   });
 }
+
+/// F8's lines (synthesized, stated): raw, stored item, grams.
+const _f8 = [
+  ('Parmesan cheese (about 1 ounce)', 'Parmesan cheese', '28.35'),
+  ('Unsalted butter (about 2 ounces)', 'Unsalted butter', '56.70'),
+];
 
 /// F3 (one set-aside half, one line), F4 (the brisket's flag and deduction
 /// on the move's own phrase), F5 (a cutter or sheet dimension read whole),
@@ -400,9 +406,12 @@ void readers() {
     );
   });
 
+  // RE-PIN (v153 gate, 2026-12-17): "3-1/2-inch" is the mixed number too —
+  // a step is read in its canonical print ("1-1/2" -> "1 1/2",
+  // `canonicalPrint`); it read the whole dough (637.86 g).
   test('F5: a cutter or sheet printed as a mixed number reads whole — 88.81 % '
-      'for "3 1/2", "3½" and "3 ½"; "3-1/2" reads the whole dough; the '
-      'corpus 3-inch keeps 65.25 % (STATED: 1105 re-printed)', () async {
+      'for "3 1/2", "3½", "3 ½" and "3-1/2"; the corpus 3-inch keeps '
+      '65.25 % (STATED: 1105 re-printed)', () async {
     final db = _db();
     final base = loadCorpusRecipe(_doughnuts);
     for (final (tag, cutter, grams, share) in [
@@ -410,7 +419,7 @@ void readers() {
       ('ascii', '3 1/2-inch', '566.49', '88.81 %: 12 × 3 1/2-inch rounds'),
       ('unicode', '3½-inch', '566.49', '88.81 %: 12 × 3½-inch rounds'),
       ('spaced', '3 ½-inch', '566.49', '88.81 %: 12 × 3 ½-inch rounds'),
-      ('hyphen', '3-1/2-inch', '637.86', null),
+      ('hyphen', '3-1/2-inch', '566.49', '88.81 %: 12 × 3 1/2-inch rounds'),
     ]) {
       final r = await _compute(
         db,
@@ -432,19 +441,11 @@ void readers() {
       final m = _row(db, r.id, 0);
       final basis = gramBasisFor(db, nutritionLines(r)[0], m, recipe: r)!;
       expect(_g2(m.grams!), grams, reason: tag);
-      if (share == null) {
-        expect(
-          (m.gramSource, basis),
-          ('weight', 'from 22 1/2 ounce'),
-          reason: tag,
-        );
-      } else {
-        expect(
-          basis,
-          contains("the cut share $share from the steps' 10 by 13-inch sheet"),
-          reason: tag,
-        );
-      }
+      expect(
+        basis,
+        contains("the cut share $share from the steps' 10 by 13-inch sheet"),
+        reason: tag,
+      );
     }
   });
 

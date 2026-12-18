@@ -494,9 +494,15 @@ T _memoIn<T>(Map<Object, Object?> memo, Object key, T Function() compute) {
 
 class _StepIndex {
   _StepIndex(Recipe recipe)
-    : raw = [for (final step in recipe.steps) _windowed(step.text)] {
+    : this._(recipe, [for (final step in recipe.steps) _stepPrint(step)]);
+
+  /// [prints]: each step's [_stepPrint], read once (a pass over the whole
+  /// step each).
+  _StepIndex._(Recipe recipe, List<String> prints)
+    : raw = [for (final print in prints) _windowed(print)],
+      _printed = [for (final step in recipe.steps) _windowed(step.text)] {
     _count('indexes');
-    _logWindows(recipe, raw);
+    _logWindows(recipe, raw, prints);
   }
 
   /// Each step's text, every sentence windowed ([_windowed]) — the step
@@ -508,6 +514,18 @@ class _StepIndex {
   /// line of the library moves, so the bound is pinned on a synthesized
   /// subsection (a stated exception).
   final List<String> raw;
+
+  /// Each step's text as printed, windowed as [raw] is: what a note quotes
+  /// ([printedSentences]).
+  final List<String> _printed;
+
+  /// Step [i]'s sentences as printed; [raw]'s own where the two do not
+  /// break alike, so an index into [sentences] stays one into these.
+  List<String> printedSentences(int i) {
+    final read = raw[i].split(_sentenceBreak);
+    final printed = _printed[i].split(_sentenceBreak);
+    return printed.length == read.length ? printed : read;
+  }
 
   /// [raw], lower-cased and accent-folded once (v129, M113 RULE B: a step
   /// that spells a head with its accent names it as the ingredient does;
@@ -996,17 +1014,22 @@ String _windowed(String text) {
   return cut ? out.toString() : text;
 }
 
+/// A step as the step readers read it: its amounts in the canonical print
+/// ([canonicalPrint]: "2 tbsp" -> "2 tablespoons"; the identity on every
+/// ATK step). A note still points at the step by its number.
+String _stepPrint(RecipeStep step) => canonicalPrint(step.text, step: true);
+
 /// Logs each step of [recipe] [_windowed] cut ([raw] differs from its
-/// text) — ONCE per recipe id and step content (RULE C, v26, Run 056
+/// print, [prints]) — ONCE per recipe id and step content (RULE C, v26, Run 056
 /// O7/S6/S11: logged on every index build, a member's matches GET wrote
 /// 120 records into the store that keeps the sign-in audit lines). The
 /// set is bounded, cleared whole past [_windowsLoggedCap] (a re-log after
 /// a clear, never an unbounded set); keyed by the steps' hash, so a
 /// collision can only skip a notice, never a rule.
-void _logWindows(Recipe recipe, List<String> raw) {
+void _logWindows(Recipe recipe, List<String> raw, List<String> prints) {
   final cut = [
-    for (final (i, step) in recipe.steps.indexed)
-      if (!identical(raw[i], step.text)) i,
+    for (var i = 0; i < raw.length; i++)
+      if (raw[i] != prints[i]) i,
   ];
   if (cut.isEmpty) {
     return;
@@ -1045,7 +1068,7 @@ int _cap(int cap) => memoCapForTest ?? cap;
 /// (0114; any medium alike — "2 teaspoons plus 1 cup table salt" with a
 /// rub of "2 teaspoons salt" — no other library line reaches it).
 PlusPart? _eatenPlusPart(Recipe recipe, IngredientLine line, String? head) {
-  final plus = plusPartOf(line.raw);
+  final plus = plusPartOf(line.read);
   if (plus == null || !plus.sameFood || head == null) {
     return null;
   }
@@ -1069,10 +1092,10 @@ PlusPart? _eatenPlusPart(Recipe recipe, IngredientLine line, String? head) {
       : index.memo(#plusIndex, () {
           final searched = <String>{};
           for (final other in nutritionLines(recipe)) {
-            if (plusPartOf(other.raw) case final p? when p.sameFood) {
+            if (plusPartOf(other.read) case final p? when p.sameFood) {
               searched.addAll([
                 ?_plusLead(p.text),
-                ?_plusLead(other.raw),
+                ?_plusLead(other.read),
                 ?headNounOf(normalizeItem(lineItemOf(other))),
               ]);
             }
@@ -1105,7 +1128,7 @@ PlusPart? _eatenPlusPart(Recipe recipe, IngredientLine line, String? head) {
         return false;
       });
   final first = line.amounts.firstOrNull;
-  final written = _plusLead(line.raw);
+  final written = _plusLead(line.read);
   // Two volumes compared, never a default for a missing one (Run 054 S13:
   // the `?? infinity` / `?? 0` arms were unpinnable values).
   final firstMl = first == null ? null : volumeMlOf([first]);
@@ -1237,10 +1260,12 @@ double? _eatenAfterDiscard(Recipe recipe, String head) {
 }
 
 /// A plus line part's written amount as [_eatenPlusPart] looks for it in
-/// the steps: its number run and the word after it ("2 teaspoons").
-String? _plusLead(String part) => _plusLeadPattern.firstMatch(
-  part.toLowerCase(),
-)?[0];
+/// the steps: its number run and the word after it ("2 teaspoons"; "1 to"
+/// of "1 to 2 cups", as a step prints the range). [part] is a piece of a
+/// print — the line's ([LineRead.read], "1tbsp plus" leads "1 tablespoon")
+/// or a step's — never printed again: a part is no line start.
+String? _plusLead(String part) =>
+    _plusLeadPattern.firstMatch(part.toLowerCase())?[0];
 
 final RegExp _plusLeadPattern = RegExp(
   '^[\\d$vulgarFractionChars/ -]+[a-z]+',
@@ -1397,7 +1422,7 @@ bool _fries(Recipe recipe) => _stepIndexOf(recipe).memo(
   () =>
       nutritionLines(
         recipe,
-      ).any((other) => _forFrying.hasMatch(other.raw.toLowerCase())) ||
+      ).any((other) => _forFrying.hasMatch(other.read.toLowerCase())) ||
       _stepIndexOf(recipe).allSentences.any(
         (s) =>
             _fryVerb.hasMatch(s) ||
@@ -2488,7 +2513,7 @@ Map<String, _OilOwner> _oilOwnersOf(Recipe recipe, String head) {
       for (final (i, l) in lines.indexed)
         if (!bigs.contains(i) &&
             l.amounts.isEmpty &&
-            _labelledFrying.hasMatch(l.raw))
+            _labelledFrying.hasMatch(l.read))
           i,
     ];
     final candidate = candidates.toSet();
@@ -2496,7 +2521,20 @@ Map<String, _OilOwner> _oilOwnersOf(Recipe recipe, String head) {
       for (final i in owned.keys)
         if (candidate.contains(i)) i,
     ];
-    final could = named.isNotEmpty ? named : candidates;
+    // v153 (amounts): the one line labelled "for frying" with no amount —
+    // the pot's medium, filled as needed ("0 as needed Oil for frying") —
+    // is the frying oil; another candidate (a dough's oil) is no longer its
+    // rival. A labelled line with an amount still shares the sentence.
+    final labelled = [
+      for (final i in candidates)
+        if (lines[i].amounts.isEmpty && _labelledFrying.hasMatch(lines[i].read))
+          i,
+    ];
+    final could = named.isNotEmpty
+        ? named
+        : labelled.length == 1
+        ? labelled
+        : candidates;
     final ambiguous = <int, String>{};
     if (verb != null) {
       final note = '"${_rawSentence(index, verb)}"';
@@ -2597,7 +2635,7 @@ String? _amountText(IngredientLine line) {
   if (line.amounts.isEmpty) {
     return null;
   }
-  final raw = line.raw.toLowerCase();
+  final raw = line.read.toLowerCase();
   final at = raw.indexOf(lineItemOf(line).toLowerCase());
   final amount = at <= 0 ? '' : raw.substring(0, at).trim();
   return amount.isEmpty ? null : amount;
@@ -2634,16 +2672,16 @@ String? _amountKey(String amount) {
 /// Each split is counted (`rawSentences`).
 String _rawSentence(_StepIndex index, (int, int) at) {
   _count('rawSentences');
-  final sentences = index.raw[at.$1].split(_sentenceBreak);
+  final sentences = index.printedSentences(at.$1);
   return at.$2 < sentences.length
       ? sentences[at.$2].trim()
       : index.sentence(at).trim();
 }
 
-/// An oil line written for frying, any kind ("for pan-frying", "for deep
-/// frying") — [_oilOwnersOf].
+/// An oil line written for frying, any kind ("for pan-frying", "for pan
+/// frying", "for deep frying") — [_oilOwnersOf].
 final RegExp _labelledFrying = RegExp(
-  r'\bfor (?:pan-|shallow-|deep[- ]?)?fry',
+  r'\bfor (?:(?:pan|shallow|deep)[- ]?)?fry',
   caseSensitive: false,
 );
 
@@ -2858,7 +2896,7 @@ bool _dredgedIn(Recipe recipe) => _stepIndexOf(recipe).memo(#dredged, () {
   return nutritionLines(recipe).indexed.any(
     (e) => _dredge(
       recipe,
-      e.$2.raw.toLowerCase(),
+      e.$2.read.toLowerCase(),
       heads[e.$1],
       () => _mediumMl(e.$2, normalizeItem(lineItemOf(e.$2))),
     ),
@@ -2887,7 +2925,7 @@ DiscardedMedium? _oilBySentence(Recipe recipe, IngredientLine line) {
 /// volume only, so "2 tablespoons plus 8 ounces vegetable oil" was 29.6
 /// mL) — never another food's.
 double _oilMl(IngredientLine line) {
-  final plus = plusPartOf(line.raw);
+  final plus = plusPartOf(line.read);
   final normalized = normalizeItem(lineItemOf(line));
   return _mediumMl(line, normalized, fat: true) +
       (plus != null && plus.sameFood
@@ -2921,7 +2959,7 @@ double _oilMl(IngredientLine line) {
 /// (48-ounce) bottle vegetable oil" beside an aioli while the compute
 /// zeroed it.
 bool _couldZero(IngredientLine line) =>
-    _labelledFrying.hasMatch(line.raw) || _oilMl(line) >= _quarterCupMl;
+    _labelledFrying.hasMatch(line.read) || _oilMl(line) >= _quarterCupMl;
 
 /// The frying-fat mass rule ([discardedMediumOf]): a "for (deep) frying"
 /// line ([_forFrying]) or [_fryingGrams] or more of the fat — its grams
@@ -2935,7 +2973,7 @@ bool _couldZero(IngredientLine line) =>
 bool _massZeroes(IngredientLine line, [String? normalized]) {
   final item = normalized ?? normalizeItem(lineItemOf(line));
   final density = densityOf(item) ?? densityOf('oil')!;
-  return _forFrying.hasMatch(line.raw.toLowerCase()) ||
+  return _forFrying.hasMatch(line.read.toLowerCase()) ||
       _mediumMl(line, item, fat: true) * density >= _fryingGrams;
 }
 
@@ -2988,7 +3026,7 @@ Amount? _keptFryingOil(Recipe recipe, IngredientLine line) {
   // its owned sentences walked per line per call).
   // Key: raw — the owners are by raw; item — the head and the kept part's
   // parse.
-  return _stepIndexOf(recipe).memo(('keptOil', line.raw, item), () {
+  return _stepIndexOf(recipe).memo(('keptOil', line.read, item), () {
     final head = headNounOf(normalizeItem(item));
     final pourOff = head == null
         ? null
@@ -4105,7 +4143,7 @@ DiscardedMedium? _discardedMediumBody(
   // The food the line names, not a word in it: 'without salt butter' is
   // butter, 'salt pork' is pork.
   final head = headNounOf(normalized);
-  final raw = line.raw.toLowerCase();
+  final raw = line.read.toLowerCase();
   // Both unit families ([_mediumMl]), read only when a threshold asks.
   late final ml = _mediumMl(line, normalized);
   final index = _stepIndexOf(recipe);
@@ -5323,7 +5361,7 @@ DiscardedMedium? _strainedOut(
   }
   // v117 (M104 S1a): a chile's class test AND its mentions read 'chile'.
   final head = _strainHeadOf(pepperHead, line)!;
-  final raw = line.raw.toLowerCase();
+  final raw = line.read.toLowerCase();
   final cured = _curedPork.hasMatch(raw);
   final meat =
       !cured && _stockMeatHeads.contains(head) && raw.contains(_groundWord);
@@ -5619,8 +5657,10 @@ final RegExp _wholePart = RegExp(
 String? _firstPartOf(String raw) =>
     _namesSecondFood(raw) ? _beforePlus(raw) : null;
 
-/// [raw] up to its "plus", the trailing comma cut.
-String _beforePlus(String raw) {
+/// [raw] up to its "plus", the trailing comma cut; read off its
+/// [canonicalPrint], as [plusPartOf] reads the part ("2 eggs + 1 yolk").
+String _beforePlus(String printed) {
+  final raw = readPrint(printed);
   final at = plusOpener.firstMatch(
     raw.replaceAllMapped(RegExp(r'\([^)]*\)'), (p) => ' ' * p[0]!.length),
   )!;
@@ -5651,8 +5691,8 @@ String _beforePlus(String raw) {
   // v147 (lane S3/S4): a line naming a second food is read by its FIRST
   // part ([_firstPartOf]) — the part a step may discard while it eats the
   // second (0403's rind, 1082's stems: the library replay's two rows).
-  final first = _firstPartOf(line.raw);
-  final raw = (first ?? line.raw).toLowerCase();
+  final first = _firstPartOf(line.read);
+  final raw = (first ?? line.read).toLowerCase();
   // v117 (M104 W1-D): a bone-in poultry part discarded by name (best
   // chicken stew's "1 pound chicken wings" … "Discard wings") reads as
   // cured pork does (Q17): 0 g from a skimmed pot, else held — its
@@ -5674,7 +5714,7 @@ String _beforePlus(String raw) {
       cut &&
       !_passesStrainer.hasMatch(raw) &&
       !_wholePart.hasMatch(raw) &&
-      plusPartOf(line.raw) == null &&
+      plusPartOf(line.read) == null &&
       _headsOf(recipe).where((h) => h == head).length == 1;
   // v148: a cut line can be tied in too ("2 medium onions, chopped coarse").
   final inBundle =
@@ -6137,7 +6177,10 @@ _PartialUse? _partialUseOf(Recipe recipe, IngredientLine line, String head) {
     #reservedWhole,
     _reservedWhole,
   )) {
-    if (!_partOnly.hasMatch(sentence) && _names(sentence, head)) {
+    // amounts: "Remove vanilla bean pod from milk mixture; … reserve for
+    // another use" reserves the pod, never the milk it comes out of.
+    if (!_partOnly.hasMatch(sentence) &&
+        _names(sentence.replaceAll(_fromPhrase, ''), head)) {
       return use('reserved', step);
     }
   }
@@ -6484,6 +6527,10 @@ final RegExp _savesRemainder = RegExp(
   r'([^.;]*?)\s*for another use',
 );
 final RegExp _reservedWhole = RegExp(r'\breserve for another use\b');
+
+/// "from <its noun phrase>" up to the next comma or semicolon: the food
+/// something is taken out of ([_partialUseOf]).
+final RegExp _fromPhrase = RegExp(r'\bfrom\b[^,;]*');
 final RegExp _setsAsidePieces = RegExp(
   r'\bset aside (\d+|one|two|three|four) ((?:[a-z]+\s+){0,2}?[a-z]+)\s+'
   r'(halves|half|quarters?)\s+(?:and reserve\s+)?for (?:an)?other use\b',
@@ -6785,7 +6832,7 @@ Map<int, ({String text, (int, int) at})> _dipsOf(
           text: () {
             final raw = split[dip.$1] ??= () {
               _count('rawSentences');
-              return index.raw[dip.$1].split(_sentenceBreak);
+              return index.printedSentences(dip.$1);
             }();
             return dip.$2 < raw.length
                 ? raw[dip.$2].trim()
@@ -7826,7 +7873,7 @@ String? _m50DiscardedBasis(
         .number; // U32
     final part =
         _discardedShareOf(recipe, line, head, medium!)?.part ??
-        (plusPartOf(line.raw) == null ? null : _beforePlus(line.raw));
+        (plusPartOf(line.read) == null ? null : _beforePlus(line.read));
     return part == null
         ? 'removed and discarded (step $step) — counted as 0 g'
         : 'removed and discarded (step $step): $part — only the rest '
@@ -8009,7 +8056,7 @@ final RegExp _rinsesOrWipes = RegExp(r'\brins|\bwipe off the excess salt\b');
   final memo = drained ? index.drainedOwns : index.owns;
   return memo[line] ??= () {
     _count('lineMentions');
-    final raw = line.raw.toLowerCase();
+    final raw = _gramsKey(line.read.toLowerCase());
     final head = headNounOf(normalizeItem(lineItemOf(line)));
     final kind = head == 'soda' || head == 'sugar' ? head! : 'salt';
     if (_plusSalt.hasMatch(raw)) {
@@ -8051,7 +8098,7 @@ List<({double part, String written})> _sharesOf(Recipe recipe, String kind) =>
       final (:salts, :groups, :lengths, mentions: _, bare: _, bareMentions: _) =
           _mentionsOf(recipe, kind);
       final claimed = {
-        for (final lower in salts.map((l) => l.raw.toLowerCase()))
+        for (final lower in salts.map((l) => _gramsKey(l.read.toLowerCase())))
           for (final n in lengths)
             if (lower.length >= n) lower.substring(0, n),
       };
@@ -8177,7 +8224,15 @@ final RegExp _bakingSodaWord = RegExp(r'\bbaking soda\b');
 final RegExp _sugarWord = RegExp(r'\bsugar\b');
 final RegExp _saltNotPork = RegExp(r'\bsalt\b(?!\s+pork)');
 final RegExp _spoonAmountEnd = RegExp(
-  '($_amountRun(?:teaspoons?|tablespoons?))\\s+(?:of the\\s+)?\$',
+  '($_amountRun(?:teaspoons?|tablespoons?|grams?|g))\\s+(?:of the\\s+)?\$',
+);
+
+/// amounts: a weight in grams as one key, however it is spaced or spelled
+/// ("45g", "45 g", "45 grams" -> "45g") — a step writes "Add 45g salt" for
+/// the line "45 g salt" ([_mentionsOf], [_ownsOf], [_sharesOf]).
+String _gramsKey(String s) => s.replaceAllMapped(
+  RegExp(r'(\d)\s*(?:grams?|g)\b'),
+  (m) => '${m[1]}g',
 );
 
 /// The mentions of a [kind] of [recipe] ([_ownsOf]) — each step, the
@@ -8214,14 +8269,15 @@ _mentionsOf(Recipe recipe, String kind) =>
             (
               step: i,
               at: mention.start,
-              written: _spoonAmountEnd
-                  .firstMatch(
-                    step.substring(
-                      mention.start < 64 ? 0 : mention.start - 64,
-                      mention.start,
-                    ),
-                  )?[1]
-                  ?.trim(),
+              written: switch (_spoonAmountEnd.firstMatch(
+                step.substring(
+                  mention.start < 64 ? 0 : mention.start - 64,
+                  mention.start,
+                ),
+              )?[1]) {
+                final w? => _gramsKey(w.trim()),
+                null => null,
+              },
             ),
       ];
       // In a recipe of several salt lines, a bare "salt" in cooking water
@@ -8246,7 +8302,7 @@ _mentionsOf(Recipe recipe, String kind) =>
       );
       final bare = [
         for (final other in salts)
-          if (!startsWritten(other.raw.toLowerCase()) &&
+          if (!startsWritten(_gramsKey(other.read.toLowerCase())) &&
               discardedMediumOf(
                     recipe,
                     other,
@@ -8872,7 +8928,7 @@ String _ownSalt(String normalized) {
       ? null
       : _eatenPlusPart(recipe, line, headNounOf(normalized)) ??
             (medium == DiscardedMedium.removedAromatic
-                ? plusPartOf(line.raw)
+                ? plusPartOf(line.read)
                 : null);
   // A divided dredge's or braise's part used outside the medium, eaten.
   final divided = plus != null
@@ -8930,7 +8986,7 @@ String _ownSalt(String normalized) {
     amounts: [amount],
     food: food,
     normalizedItem: normalized,
-    kosherSalt: packsLikeKosherSalt(line.raw),
+    kosherSalt: packsLikeKosherSalt(line.read),
   );
   final eaten = eatenPart == null ? null : weigh(eatenPart);
   // v51 (M49 Q19, P1 D3a): a frying oil's kept part is eaten as well as
@@ -9016,10 +9072,10 @@ String _ownSalt(String normalized) {
     final resolved = rule.gramsOn(food);
     return (grams: resolved?.grams, source: resolved?.source.name, hold: null);
   }
-  final secondFood = namesSecondFood(line.raw);
+  final secondFood = namesSecondFood(line.read);
   // A LINE hold too: no food decision says how much of a shell is eaten —
   // unless the grams already are what is eaten ([shellCounted], v39 Y2).
-  final inShell = boughtInShell(line.raw) && !shellCounted(recipe, resolution);
+  final inShell = boughtInShell(line.read) && !shellCounted(recipe, resolution);
   // An amount-less line counts as 0 g — never one bought in the shell: 0 g
   // would read resolved (`counted`) and leave the queue, hold or no hold.
   // No corpus line buys shellfish without an amount, so the guard is pinned
@@ -9057,7 +9113,7 @@ String _ownSalt(String normalized) {
     );
   }
   final fresh = picked && !allowDriedForFresh
-      ? freshHoldOf(line.raw, food.description)
+      ? freshHoldOf(line.read, food.description)
       : null;
   final hold = medium != null
       ? medium.hold
@@ -9166,15 +9222,15 @@ Future<(FdcFood, GramResolution?)> _skinOffFood(
   final target =
       skinless != null &&
           weighed &&
-          buysRefuse(eaten.raw) &&
+          buysRefuse(eaten.read) &&
           skinDiscarded(recipe, eaten)
       ? skinless
-      : shelled != null && weighed && boughtInShell(eaten.raw)
+      : shelled != null && weighed && boughtInShell(eaten.read)
       ? shelled
       : beanLiquid != null &&
             weighed &&
             keepsWholeCan(
-              eaten.raw,
+              eaten.read,
               liquidEaten: canLiquidEatenIn(recipe, eaten),
             )
       ? beanLiquid
@@ -9264,7 +9320,7 @@ int? decisionRecordOf(
       in _skinlessRecords.entries) {
     if (meatOnly == fdcId &&
         weighed &&
-        buysRefuse(line.raw) &&
+        buysRefuse(line.read) &&
         skinDiscarded(recipe, line)) {
       return skinOn;
     }
@@ -9272,7 +9328,7 @@ int? decisionRecordOf(
   // v49: the record bought for a line the shell move put on the raw one,
   // or the can move on the solids-and-liquids one.
   for (final MapEntry(key: bought, value: raw) in _shellRecords.entries) {
-    if (raw == fdcId && weighed && boughtInShell(line.raw)) {
+    if (raw == fdcId && weighed && boughtInShell(line.read)) {
       return bought;
     }
   }
@@ -9281,7 +9337,7 @@ int? decisionRecordOf(
     if (liquid == fdcId &&
         weighed &&
         keepsWholeCan(
-          line.raw,
+          line.read,
           liquidEaten: canLiquidEatenIn(recipe, line),
         )) {
       return bought;
@@ -9349,14 +9405,14 @@ int _leanOnlyBoughtOf(SaltDatabase db, IngredientLine line, int fdcId) {
   }
   // Key: the line's text and item (its R2 reading and its cached answer)
   // and the record moved to.
-  return seen.memo[(line.raw, line.item, fdcId)] ??= () {
+  return seen.memo[(line.read, line.item, fdcId)] ??= () {
     _count('leanOnlyReads');
     final ranked = _rankedCached(db, line);
     for (final c in ranked) {
       if (c.candidate.description.toLowerCase().contains(
             'separable lean only',
           ) &&
-          leanAndFatSibling(line.raw, [
+          leanAndFatSibling(line.read, [
                 c,
                 for (final o in ranked)
                   if (!identical(o, c)) o,
@@ -9385,7 +9441,7 @@ _leanOnlyBought = Expando();
 /// step per lineGrams call.
 bool canLiquidEatenIn(Recipe recipe, IngredientLine line) {
   final head = headNounOf(normalizeItem(lineItemOf(line)));
-  if (head == null || !_canWord.hasMatch(line.raw.toLowerCase())) {
+  if (head == null || !_canWord.hasMatch(line.read.toLowerCase())) {
     return false;
   }
   final index = _stepIndexOf(recipe);
@@ -9505,10 +9561,10 @@ final RegExp _skinWord = RegExp(r'\bskin\b');
 /// skin, so it never vetoes: Hearty Chicken Noodle Soup (0002) "remove the
 /// skin and bones from the reserved cooked chicken and discard" trips.
 bool skinDiscarded(Recipe recipe, IngredientLine line) {
-  if (_skinRemoved.hasMatch(line.raw.toLowerCase())) {
+  if (_skinRemoved.hasMatch(line.read.toLowerCase())) {
     return true;
   }
-  final item = (line.item ?? line.raw).toLowerCase();
+  final item = (line.item ?? line.read).toLowerCase();
   // The sentences naming the skin, read once per recipe (v60 closer 2: once
   // per LINE, 399 frying oils' grams read every sentence of the caps, 1.4 s).
   // v98 (Run 071/072 P8): and the answer once per item — the scan's only
@@ -9530,7 +9586,7 @@ bool skinDiscarded(Recipe recipe, IngredientLine line) {
 /// v112 (M99 W1-B): the parts [line]'s whole bird keeps ([wholeBirdKept]),
 /// or null — a part-scoped skin sentence trips them ([_skinOffFor]).
 String? _birdKeptOf(Recipe recipe, IngredientLine line) =>
-    wholeBirdKept(line.raw, line.prep, () => _strainAt(recipe) != null)?.kept;
+    wholeBirdKept(line.read, line.prep, () => _strainAt(recipe) != null)?.kept;
 
 /// One skin sentence's facts — none depends on the item (v103, Run 075 S5,
 /// U7): the part it takes the skin from ([_skinPart]), whether it takes
@@ -9635,7 +9691,7 @@ bool _skinOffFor(String item, String? kept, _SkinFact fact) =>
 /// (prep39/plan.md: "keeps its wing skin, which the flag names").
 String? skinKeptPart(Recipe recipe, IngredientLine line) {
   if (!skinDiscarded(recipe, line)) return null;
-  final item = (line.item ?? line.raw).toLowerCase();
+  final item = (line.item ?? line.read).toLowerCase();
   final kept = _birdKeptOf(recipe, line);
   // v101 (Run 073 S4, U4): once per index and item, counted
   // (`skinKeptScans`) — v98 P8's half: a part-less skin sentence ("Remove
@@ -9711,7 +9767,13 @@ final String subRecipeNote = engineRuleNotes[0];
 /// unit `recipe`). A food offered first stays that food: "½ teaspoon table
 /// salt or 1 recipe topping (recipes follow)" is the salt. (Requiring the
 /// "this page" in a parenthesis changed no line of the library — every one
-/// is: removed, v14.)
+/// is: removed, v14.) Links (2026-12-17 outside test): "recipe below" is
+/// "recipe follows" ("150 g Italian dressing, … recipe below", a web
+/// card), and a parenthesis that is exactly "(this page)" marks the line
+/// wherever it stands in the first alternative ("All-Purpose Crumble
+/// Topping, Buckwheat Variation (this page)", ten Saffitz lines) — a
+/// technique says "(see this page)" (every ATK such line), never the bare
+/// mark.
 bool isSubRecipeReference(String raw) {
   final text = raw.toLowerCase();
   if (RegExp(
@@ -9719,11 +9781,15 @@ bool isSubRecipeReference(String raw) {
   ).hasMatch(text)) {
     return true;
   }
-  final follows = RegExp(r'\brecipes? follows?\b');
   final first = text.split(RegExp(r'(?<!\s)\s+or\s+')).first;
-  return follows.hasMatch(first) ||
+  return _recipeFollows.hasMatch(first) ||
+      first.contains('(this page)') ||
       RegExp(r'\bthis page\b').hasMatch(first.split(',').first);
 }
+
+/// "recipe(s) follow(s)" and "recipe below": the marks that point down the
+/// same page.
+final RegExp _recipeFollows = RegExp(r'\brecipes? (?:follows?|below)\b');
 
 /// Whether [line] of [recipe] reads a sub-recipe (v44, A9 a, P1 §2.7): a
 /// marked reference ([isSubRecipeReference]) or an UNMARKED line naming one
@@ -9732,7 +9798,7 @@ bool isSubRecipeReference(String raw) {
 /// checks and the basis read.
 bool isReferenceIn(Recipe recipe, IngredientLine line) {
   referenceReads++;
-  return isSubRecipeReference(line.raw) || namesOwnSection(recipe, line);
+  return isSubRecipeReference(line.read) || namesOwnSection(recipe, line);
 }
 
 /// How many lines [isReferenceIn] read since reset — what the v105 U13 cap
@@ -9753,7 +9819,7 @@ int referenceReads = 0;
 bool namesOwnSection(Recipe recipe, IngredientLine line) {
   if (recipe.subsections.isEmpty ||
       line.amounts.isEmpty ||
-      isSubRecipeReference(line.raw)) {
+      isSubRecipeReference(line.read)) {
     return false;
   }
   if (line.amounts.every((a) => a.unit == null) &&
@@ -9845,8 +9911,8 @@ bool Function(Subsection sub, String title) _yieldTailOf(
     // Key: raw — the mark reads the line's text alone.
     marked ??= _yieldRead(
       recipe,
-      ('yieldMarks', line.raw),
-      () => isSubRecipeReference(line.raw),
+      ('yieldMarks', line.read),
+      () => isSubRecipeReference(line.read),
     );
     if (marked!) {
       return false;
@@ -9856,9 +9922,9 @@ bool Function(Subsection sub, String title) _yieldTailOf(
     // other amounts). A child's servings string is the inner map's key.
     atYield ??= _yieldRead(
       recipe,
-      ('yieldShareReaders', line.raw, line.amounts),
+      ('yieldShareReaders', line.read, line.amounts),
       () {
-        final share = shareReaderOf(line.raw, line.amounts);
+        final share = shareReaderOf(line.read, line.amounts);
         final seen = <String?, bool>{};
         return (servings) => seen[servings] ??= () {
           _count('yieldServingsReads');
@@ -9934,8 +10000,8 @@ List<Amount>? _singleFoodYield(Recipe recipe, IngredientLine line) {
 /// (checkpoint 8: v13 dropped it with the onions). The only such line of the
 /// library. Null otherwise.
 IngredientLine? subRecipePlusLine(Recipe recipe, IngredientLine line) {
-  final plus = plusPartOf(line.raw);
-  if (plus == null || !isSubRecipeReference(line.raw)) {
+  final plus = plusPartOf(line.read);
+  if (plus == null || !isSubRecipeReference(line.read)) {
     return null;
   }
   final text = plus.text.replaceAll(RegExp(r'(?<!\s)\s*\([^)]*\)'), '');
@@ -9999,7 +10065,7 @@ IngredientMatchRow? subRecipeRowFor(
       ? grams == null && sized
       : subRecipePlusLine(recipe, line) == null &&
             // An A9 line's bare 1 is one recipe, never a count of its food.
-            (!subRecipeCountsItsFood(line) || !isSubRecipeReference(line.raw));
+            (!subRecipeCountsItsFood(line) || !isSubRecipeReference(line.read));
   return zero ? _subRecipeRow(recipe, position, line, lineKeyOf(line)) : null;
 }
 
@@ -10065,6 +10131,10 @@ enum ReferenceKind {
   /// served with it, not made from it — the 0 g rule row.
   servedWith,
 
+  /// A group of the recipe's own list ([_namesOwnGroup]): its lines are
+  /// counted where they stand — the 0 g rule row, accounted.
+  ownGroup,
+
   /// The line has no amount: the 0 g rule row.
   noAmount,
 
@@ -10081,7 +10151,7 @@ enum ReferenceKind {
 }
 
 /// A library recipe as the resolver's title index lists it.
-typedef LibraryTitle = ({String id, String slug, String title});
+typedef LibraryTitle = ({String id, String slug, String title, String source});
 
 /// [resolveReference]'s answer.
 class ReferenceResolution {
@@ -10171,6 +10241,12 @@ class ResolverMemo {
     }
     return out;
   }();
+
+  /// Every library recipe's source slug, by id ([_sameSourceFirst]).
+  late final Map<String, String> sources = {
+    for (final list in titles.values)
+      for (final e in list) e.id: e.source,
+  };
 
   /// Every recipe's subsection titles, by normalised title.
   late final Map<String, List<({String host, String title})>> sections = () {
@@ -10441,8 +10517,11 @@ Set<String> _refWords(String normalized) =>
     normalized.isEmpty ? const {} : normalized.split(' ').toSet();
 
 /// The item a reference line names: its parsed item with every
-/// parenthetical (an unclosed one too), the tail after its first comma, the
-/// reference marks and a leading "1 recipe" removed, normalised.
+/// parenthetical (an unclosed one too), the food alternative after its
+/// first " or " (the split [isSubRecipeReference] reads: "Rough Puff Pastry
+/// (this page) or 1 sheet … puff pastry" names Rough Puff Pastry), the tail
+/// after its first comma, the reference marks and a leading "1 recipe"
+/// removed, normalised.
 String referenceItemOf(IngredientLine line) => _refNorm(_referenceText(line));
 
 /// The reference a line names as the line writes it (v41, the matches GET's
@@ -10451,15 +10530,17 @@ String referenceItemOf(IngredientLine line) => _refNorm(_referenceText(line));
 String referenceNameOf(IngredientLine line) =>
     _referenceText(line).replaceAll(RegExp(r'\s+'), ' ').trim();
 
-String _referenceText(IngredientLine line) => (line.item ?? line.raw)
+String _referenceText(IngredientLine line) => (line.item ?? line.read)
     .replaceAll(RegExp(r'\([^()]*\)?'), '')
     .replaceAll(RegExp(r'\(.*$'), '')
+    .split(RegExp(r'(?<!\s)\s+or\s+', caseSensitive: false))
+    .first
     .split(',')
     .first
     .replaceFirst(RegExp(r'^\s*\d+\s+recipes?\s+'), '')
     .replaceAll(
       RegExp(
-        r'\bsee this page\b|\bthis page\b|\brecipes? follows?\b',
+        r'\bsee this page\b|\bthis page\b|\brecipes? (?:follows?|below)\b',
         caseSensitive: false,
       ),
       '',
@@ -10538,8 +10619,9 @@ ReferenceResolution resolveReference(
   // and reads none keeps `noShare` — the share the person must set.
   return amountless &&
           found.kind != ReferenceKind.servedWith &&
+          found.kind != ReferenceKind.ownGroup &&
           (found.kind != ReferenceKind.routed || found.variation != null) &&
-          !(found.kind == ReferenceKind.noShare && writesShare(line.raw))
+          !(found.kind == ReferenceKind.noShare && writesShare(line.read))
       ? const ReferenceResolution(ReferenceKind.noAmount)
       : found;
 }
@@ -10551,7 +10633,7 @@ ReferenceResolution resolveReference(
 /// {item}"), is the shipped order's own `servedWith` answer, kept for such
 /// a line by [resolveReference]. Read only for a line with no amount.
 bool servedWithMarked(Recipe recipe, IngredientLine line) {
-  final text = line.raw.toLowerCase();
+  final text = line.read.toLowerCase();
   return RegExp(r'\boptional\b').hasMatch(text) ||
       text.contains('for serving') ||
       RegExp(r'(?<!\s)\s+or\s+').hasMatch(text) ||
@@ -10714,12 +10796,22 @@ ReferenceResolution _resolveInOrder(
       section: title,
     );
   }
+  if (_namesOwnGroup(recipe, line, item)) {
+    return const ReferenceResolution(ReferenceKind.ownGroup);
+  }
   final titles = memo.titles;
   final named = noteNamedTitles(recipe, item, memo);
-  final exact = [
-    for (final e in titles[item] ?? const <LibraryTitle>[])
+  List<LibraryTitle> others(String? key) => _sameSourceFirst(recipe, memo, [
+    for (final e in titles[key] ?? const <LibraryTitle>[])
       if (e.id != recipe.id) e,
-  ];
+  ]);
+  var exact = others(item);
+  // Never over another recipe's section of exactly the item's name (the
+  // order below routes that).
+  if (exact.isEmpty &&
+      (memo.sections[item] ?? const []).every((s) => s.host == recipe.id)) {
+    exact = others(_titleOpening(item, titles));
+  }
   final LibraryTitle child;
   if (named.isNotEmpty) {
     child = named.first;
@@ -10730,7 +10822,7 @@ ReferenceResolution _resolveInOrder(
     child = exact.first;
   } else {
     final plural = RegExp(r'\brecipes follow\b').hasMatch(
-      line.raw.toLowerCase(),
+      line.read.toLowerCase(),
     );
     final other = [
       for (final s
@@ -10810,7 +10902,8 @@ ReferenceResolution _resolveInOrder(
 /// stores, the derive of a decided child row ([_childRowOf]), a recipe
 /// decision's reach and write ([recipeReach], [applyRecipeToOthers]) and
 /// the fix sheet's candidates: [parseShare] against the child's own yield;
-/// a SECTION's A9 bare count of exactly 1 (S11; a section child is keyed
+/// a counted line over a whole-count yield ([_countShare], v153); a
+/// SECTION's A9 bare count of exactly 1 (S11; a section child is keyed
 /// `host#title`, as every section caller of [_childTail] passes); v52 rule
 /// WB's whole batch, 1.0, for a line with no amount of a child with lines —
 /// never one a served-with marker reads (rule SW: [resolveReference]
@@ -10820,21 +10913,41 @@ ReferenceResolution _resolveInOrder(
 /// reads no share, [writesShare]). Null: no share reads (`noShare`; the PUT
 /// asks for one).
 double? routeShareOf(Recipe recipe, IngredientLine line, Recipe child) =>
-    parseShare(line.raw, line.amounts, child.servings) ??
+    parseShare(line.read, line.amounts, child.servings) ??
+    _countShare(line, child.servings) ??
     (hostOf(child.id) != child.id &&
-            !isSubRecipeReference(line.raw) &&
-            !writesShare(line.raw) &&
+            !isSubRecipeReference(line.read) &&
+            !writesShare(line.read) &&
             line.amounts.length == 1 &&
             line.amounts.single.unit == null &&
             line.amounts.single.quantity.trim() == '1'
         ? 1.0
         : null) ??
     (line.amounts.isEmpty &&
-            !writesShare(line.raw) &&
+            !writesShare(line.read) &&
             nutritionLines(child).isNotEmpty &&
             !servedWithMarked(recipe, line)
         ? 1.0
         : null);
+
+/// The share a COUNTED reference [line] reads of a child that makes a
+/// whole number of things ("8 pieces Soft and Pillowy Flatbread dough" of
+/// "Makes eight 7- to 8-inch flatbreads" is 1): one count amount with a
+/// unit (a bare count is its food, [subRecipeCountsItsFood]) over the
+/// child's [wholeYieldCount], when the yield is no measure
+/// ([yieldMeasureOf]). Null otherwise.
+double? _countShare(IngredientLine line, String? servings) {
+  final count = wholeYieldCount(servings);
+  if (count == null ||
+      yieldMeasureOf(servings) != null ||
+      line.amounts.length != 1 ||
+      line.amounts.single.measure != Measure.count ||
+      line.amounts.single.unit == null) {
+    return null;
+  }
+  final share = (parseQuantity(line.amounts.single.quantity) ?? 0) / count;
+  return validShare(share) ? share : null;
+}
 
 /// The tail every resolved child runs (v41's library tail; v44 a section's
 /// too, design_v2 §2 v44.2): a SECTION with no ingredient lines is the
@@ -10905,6 +11018,54 @@ bool madeFromRecipe(Recipe child, ResolverMemo memo) =>
 @visibleForTesting
 int madeFromScans = 0;
 
+/// Whether the reference [line] of [recipe] (item [item]) names a group of
+/// the recipe's own ingredient list other than its own ("150 g Italian
+/// dressing, … recipe below" over the card's "Italian Dressing" group,
+/// lagerstrom-italian-deli-pasta-salad|9): the group's lines are counted
+/// where they stand, so the line adds nothing (it was a bottled dressing
+/// counted twice).
+bool _namesOwnGroup(Recipe recipe, IngredientLine line, String item) =>
+    item.isNotEmpty &&
+    recipe.ingredients.any(
+      (group) =>
+          group.items.isNotEmpty &&
+          _refNorm(group.group ?? '') == item &&
+          !group.items.any((own) => own.raw == line.raw),
+    );
+
+/// The longest library title of two or more words that OPENS the reference
+/// [item] at a word boundary ("Kouign-amann" ← "Kouign-amann dough", "Soft
+/// and Pillowy Flatbread" ← "… Flatbread dough"): the recipe the line
+/// makes into the named form. Null for none. Read only when no title
+/// equals the item.
+String? _titleOpening(String item, Map<String, List<LibraryTitle>> titles) {
+  final words = item.split(' ');
+  for (var n = words.length - 1; n >= 2; n--) {
+    final key = words.take(n).join(' ');
+    if (titles.containsKey(key)) {
+      return key;
+    }
+  }
+  return null;
+}
+
+/// [list] with the library recipes of [recipe]'s own source first, each
+/// half in its order: a book's "Pastry Cream (this page)" is its own
+/// Pastry Cream, never another source's of the same title.
+List<LibraryTitle> _sameSourceFirst(
+  Recipe recipe,
+  ResolverMemo memo,
+  List<LibraryTitle> list,
+) {
+  final mine = memo.sources[hostOf(recipe.id)];
+  return [
+    for (final e in list)
+      if (e.source == mine) e,
+    for (final e in list)
+      if (e.source != mine) e,
+  ];
+}
+
 /// The library titles [recipe]'s prep note names for the reference [item],
 /// in the note's order (design_v3 §2.2 item 2): only a note that says
 /// "this page"; a title of two or more words, never [recipe] itself,
@@ -10927,7 +11088,14 @@ List<LibraryTitle> noteNamedTitles(
       continue;
     }
     if (itemWords.every(_refWords(normalized).contains)) {
-      hits.add((at, normalized, entries.firstWhere((e) => e.id != recipe.id)));
+      hits.add((
+        at,
+        normalized,
+        _sameSourceFirst(recipe, memo, [
+          for (final e in entries)
+            if (e.id != recipe.id) e,
+        ]).first,
+      ));
     }
   }
   hits.sort(
@@ -11072,17 +11240,17 @@ const String discardedRecipeHold = 'discarded_recipe';
 /// teaspoons pepper" is 2 teaspoons of pepper; "… or lemon wedges, for
 /// serving" is none. A person's food pick on the line is weighed on it.
 IngredientLine? foodAlternativeOf(IngredientLine line) {
-  if (!isSubRecipeReference(line.raw)) {
+  if (!isSubRecipeReference(line.read)) {
     return null;
   }
   final split = RegExp(
     r'(?<!\s)\s+or\s+',
     caseSensitive: false,
-  ).firstMatch(line.raw);
+  ).firstMatch(line.read);
   if (split == null) {
     return null;
   }
-  final text = line.raw.substring(split.end);
+  final text = line.read.substring(split.end);
   final parsed = parseIngredientLine(text);
   return parsed.amounts.isEmpty
       ? null
@@ -13212,7 +13380,7 @@ _AlcoholUse _alcoholUseAt(
     vocab: ingredients,
   );
   // R5: a mass rule's line (critic 8).
-  final can = _canWord.hasMatch(line.raw.toLowerCase());
+  final can = _canWord.hasMatch(line.read.toLowerCase());
   // v81 (F2): the adding sentence from the line's name, then any later
   // sentence — the last hand-off read once per index.
   final adding = here.f.from(offset);
@@ -13492,7 +13660,7 @@ double? _alcoholMl(String amount) {
 double? _alcoholLineMl(IngredientLine line) {
   final own = volumeMlOf(line.amounts);
   if (own != null) {
-    final plus = plusPartOf(line.raw);
+    final plus = plusPartOf(line.read);
     final more = plus != null && plus.sameFood
         ? volumeMlOf([plus.amount])
         : null;
@@ -13500,7 +13668,7 @@ double? _alcoholLineMl(IngredientLine line) {
   }
   final size = RegExp(
     r'^(\d+) \((\d+)-(ml|milliliter|ounce)\)',
-  ).firstMatch(line.raw.toLowerCase());
+  ).firstMatch(line.read.toLowerCase());
   // v81 (Run 065/066 F14): the bounded reader — a 20-digit count or size
   // overflowed int.parse and crashed the compute and the matches GET.
   final count = size == null ? null : parseQuantity(size[1]!);
@@ -14115,7 +14283,7 @@ double? _baconKeptMl(Recipe recipe) => _baconKept(recipe)?.ml;
   }
 
   for (final (i, step) in recipe.steps.indexed) {
-    final text = step.text.toLowerCase();
+    final text = _stepPrint(step).toLowerCase();
     if (!_baconOut.hasMatch(text)) {
       continue;
     }
@@ -14148,7 +14316,7 @@ double? _baconKeptMl(Recipe recipe) => _baconKept(recipe)?.ml;
     // its own line).
     if (_fatLeftInPot.hasMatch(text)) {
       for (var j = i + 1; j < recipe.steps.length; j++) {
-        final later = recipe.steps[j].text.toLowerCase();
+        final later = _stepPrint(recipe.steps[j]).toLowerCase();
         final keep = _baconKeep.firstMatch(later);
         final before = keep == null ? later : later.substring(0, keep.start);
         if (_fatChanged.hasMatch(before)) {
@@ -14333,7 +14501,7 @@ _BaconPan? _baconPanOf(Recipe recipe) =>
       final bacons = [
         for (final l in nutritionLines(recipe))
           if (l.amounts.isNotEmpty &&
-              !l.raw.toLowerCase().contains('divided') &&
+              !l.read.toLowerCase().contains('divided') &&
               _renderedBacon.hasMatch(normalizeItem(lineItemOf(l))))
             l,
       ];
@@ -14399,7 +14567,7 @@ IngredientMatchRow withRenderedBacon(
           row.gramSource != GramSource.override.name &&
           grams != null &&
           grams > 0 &&
-          !line.raw.toLowerCase().contains('divided')
+          !line.read.toLowerCase().contains('divided')
       // v59 (M60 P7b): bacon that drips keeps no fat ([_baconDrips]).
       ? _baconKeptMl(recipe) ?? (_baconDrips(recipe) ? 0.0 : null)
       : null;
@@ -14503,7 +14671,7 @@ Future<IngredientMatchRow> withParts(
   final share = cannedBeanShares[bacon.fdcId]?.share;
   if (liquid != null &&
       share != null &&
-      halvesCans(line.raw) &&
+      halvesCans(line.read) &&
       knownFood(db, liquid) != null) {
     // The half rule's grams: one can × (1 + share); each can is grams ÷
     // (1 + share).
@@ -14535,7 +14703,7 @@ bool _splits(IngredientMatchRow row) =>
 /// first, any case as the rule's own pattern: a plain "3 large eggs" row
 /// runs no regex).
 SecondFoodRule? _pairOf(Recipe recipe, IngredientLine line, int fdcId) {
-  if (!line.raw.toLowerCase().contains('plus') ||
+  if (!line.read.toLowerCase().contains('plus') ||
       !(_citrus.values.any((c) => c.peel.fdcId == fdcId) ||
           _eggRecords.containsValue(fdcId))) {
     return null;
@@ -14791,16 +14959,19 @@ SecondFoodRule? secondFoodRuleOf(
 }) {
   // Only a line that names a second food: the reach leaves out exactly
   // those ([decisionReach]), so a rule line is never offered.
+  // Read off the canonical print, as [plusPartOf] reads the part ("2 eggs
+  // + 1 yolk").
+  final raw = line.read;
   final at = RegExp(
     '\\bplus\\s+(?=[\\d$vulgarFractionChars])',
     caseSensitive: false,
-  ).firstMatch(line.raw);
-  final names = namesSecondFood(line.raw);
-  final plus = at == null ? null : plusPartOf(line.raw);
+  ).firstMatch(raw);
+  final names = namesSecondFood(line.read);
+  final plus = at == null ? null : plusPartOf(line.read);
   if (at == null || plus == null) {
     return null;
   }
-  final firstText = line.raw.substring(0, at.start).toLowerCase();
+  final firstText = raw.substring(0, at.start).toLowerCase();
   if (_zestPlusFruit(line, plus, firstText, citrus: citrus) case final rule?) {
     return rule;
   }
@@ -15007,7 +15178,7 @@ final RegExp _citrusWord = RegExp(
 /// as before v8 — the reading a v7 decision's item text was stored under
 /// (the boot re-key finds its line by it: `rekeyDecisions`).
 String lineItemOf(IngredientLine line, {bool dropPrep = true}) {
-  final item = line.item ?? line.raw;
+  final item = line.item ?? line.read;
   final normalized = normalizeItem(item);
   // A bare 'zest' too: Key Lime Pie's (0989) item "grated zest plus 1/2 cup
   // juice" keeps its fruit in the prep "from 3 or 4 limes" and searched
@@ -15015,7 +15186,7 @@ String lineItemOf(IngredientLine line, {bool dropPrep = true}) {
   // ([decisionItemOf]; checkpoint 6). (No line of the library is a bare
   // 'peel'.)
   if (normalized == 'juice' || normalized == 'zest') {
-    final fruit = _citrusWord.firstMatch(line.raw.toLowerCase());
+    final fruit = _citrusWord.firstMatch(line.read.toLowerCase());
     return fruit == null ? item : '${fruit[1]} $normalized';
   }
   // A lone size word normalizes to nothing: "2 medium, firm, ripe tomatoes"
@@ -15026,7 +15197,7 @@ String lineItemOf(IngredientLine line, {bool dropPrep = true}) {
       line.item == null) {
     return item;
   }
-  final raw = line.raw.toLowerCase();
+  final raw = line.read.toLowerCase();
   final word = item.toLowerCase().trim().split(RegExp(r'\s+')).last;
   final at = raw.indexOf(RegExp('${RegExp.escape(word)}\\s*,'));
   if (at < 0) {
@@ -15406,7 +15577,7 @@ GramResolution? _weighPrints(
         // v121 (closer 1): a seasoning salt line weighs as its salt, never
         // as the pepper its item also names.
         normalizedItem: seasoningSaltOf(normalized) ?? normalized,
-        kosherSalt: packsLikeKosherSalt(line.raw),
+        kosherSalt: packsLikeKosherSalt(line.read),
       ),
     );
     if (g == null) {
@@ -15444,8 +15615,9 @@ GramResolution? _weighPrints(
 }
 
 /// v130 (M112, the owner's ruling of 2026-11-21): the printed amount of the
-/// medium's share of a SALT line divided between [DiscardedMedium.cookingWater]
-/// or a [DiscardedMedium.saltBath] and the dish, or null. Non-null only when
+/// medium's share of a SALT line (since v151 a sugar line too, by a written
+/// pot share alone) divided between [DiscardedMedium.cookingWater] or a
+/// [DiscardedMedium.saltBath] and the dish, or null. Non-null only when
 /// the dish's share is one the engine reads as written: an eaten plus part
 /// that IS the line's plus part ([_eatenPlusPart]) — the print is the first
 /// part's ([_plusLead]) — or, for cooking water alone, a written pot share
@@ -15469,8 +15641,8 @@ String? _dividedSaltPrint(
   // pavlova's syrup, [_drainedMention]).
   final eaten = head == 'salt' ? _eatenPlusPart(recipe, line, 'salt') : null;
   if (eaten != null) {
-    return eaten.text == plusPartOf(line.raw)?.text
-        ? _plusLead(line.raw)
+    return eaten.text == plusPartOf(line.read)?.text
+        ? _plusLead(line.read)
         : null;
   }
   return medium == DiscardedMedium.cookingWater
@@ -15625,7 +15797,7 @@ bool _saltNamedElsewhere(Recipe recipe, _StepIndex index, int position) =>
         // pork, rinsed of excess salt") is no salt line: its item is no
         // salt spelling ([seasoningSaltOf]).
         if ((name == null || g.group?.toLowerCase().trim() == name) &&
-            _namesSalt.hasMatch(lines[at].raw.toLowerCase()) &&
+            _namesSalt.hasMatch(lines[at].read.toLowerCase()) &&
             seasoningSaltOf(normalizeItem(lineItemOf(lines[at]))) != null) {
           (lines[at].amounts.isNotEmpty &&
                       _mediumAt(recipe, at) == DiscardedMedium.cookingWater
@@ -16173,7 +16345,7 @@ _SeasoningMix? _seasoningMixAt(
     if (line.amounts.isEmpty || !_lineMentionsOf(recipe, k).contains(making)) {
       continue;
     }
-    final plus = plusPartOf(line.raw);
+    final plus = plusPartOf(line.read);
     final v = volumeMlOf(line.amounts);
     final w = plus == null ? 0.0 : volumeMlOf([plus.amount]);
     if (v == null || w == null) {
@@ -17737,7 +17909,7 @@ final RegExp _ownSaltHedge = RegExp(
       final seasoning = _seasoningSaltAt(recipe);
       final salt = [
         for (var k = 0; k < lines.length; k++)
-          if (seasoning[k] || _namesSalt.hasMatch(lines[k].raw.toLowerCase()))
+          if (seasoning[k] || _namesSalt.hasMatch(lines[k].read.toLowerCase()))
             k,
       ];
       // v142 (B1): a salt line with its own amount no longer stops the
@@ -18062,7 +18234,7 @@ bool namesNoFood(IngredientLine line) {
 /// [dropPrep] as [lineItemOf]'s.
 String decisionItemOf(IngredientLine line, {bool dropPrep = true}) {
   var item = lineItemOf(line, dropPrep: dropPrep);
-  final plus = plusPartOf(line.raw);
+  final plus = plusPartOf(line.read);
   if (!secondFoodOwnKey || plus == null || plus.sameFood) {
     return item;
   }
@@ -18070,13 +18242,15 @@ String decisionItemOf(IngredientLine line, {bool dropPrep = true}) {
   // 'juice' does ([lineItemOf]): Key Lime Pie's (0989) item is "grated zest
   // plus 1/2 cup juice", its fruit only in the prep "from 3 or 4 limes" — it
   // keyed 'zest plus juice' (checkpoint 5 review).
-  final fruit = _citrusWord.firstMatch(line.raw.toLowerCase());
+  final fruit = _citrusWord.firstMatch(line.read.toLowerCase());
   if (fruit != null &&
       !_citrusWord.hasMatch(item.toLowerCase()) &&
       _zestOrPeel.hasMatch(item.toLowerCase())) {
     item = '${fruit[1]} $item';
   }
-  return plusPartOf(item) != null ? item : '$item plus ${plus.text}';
+  return plusPartOf(item, item: true) != null
+      ? item
+      : '$item plus ${plus.text}';
 }
 
 /// A number as the corpus writes one: "8", "1½", "1/2".
@@ -18099,7 +18273,7 @@ String decisionKeyFor(String itemText) {
 
 String _decisionKeyOf(String itemText) {
   final key = itemKeyFor(itemText);
-  final plus = secondFoodOwnKey ? plusPartOf(itemText) : null;
+  final plus = secondFoodOwnKey ? plusPartOf(itemText, item: true) : null;
   if (key.isEmpty || plus == null || plus.sameFood) {
     return key;
   }
@@ -18204,7 +18378,7 @@ String lineKeyOf(IngredientLine line) {
     _lineKeys.clear(); // ponytail: whole-map clear; an LRU if outgrown.
   }
   return _lineKeys.putIfAbsent(
-    (line.raw, line.item),
+    (line.read, line.item),
     () {
       keyReads++;
       return decisionKeyFor(decisionItemOf(line));
@@ -18221,7 +18395,8 @@ final Map<(String, String?), String> _lineKeys = {};
 /// amounts. Memoized per recipe (a [Recipe] never changes), so a line stays
 /// [identical] to itself. v147 (lane M4): a line printing the corpus typo
 /// "ounds" for "pounds" ([_oundsTypo]) is read as pounds here — its amounts,
-/// item and prep — its raw text as the book prints it.
+/// item and prep — its raw text as the book prints it. v153: a line stored
+/// with no amount is read off its text ([_asPrinted]).
 List<IngredientLine> nutritionLines(Recipe recipe) =>
     _lines[recipe] ??= List.unmodifiable([
       for (final group in recipe.ingredients)
@@ -18233,10 +18408,47 @@ List<IngredientLine> nutritionLines(Recipe recipe) =>
               prep: line.prep,
               amounts: amounts,
             ),
-            null when _oundsTypo.hasMatch(line.raw) => _asPounds(line),
+            null when _oundsTypo.hasMatch(line.read) => _asPounds(line),
+            null when line.amounts.isEmpty => _asPrinted(line),
             null => line,
           },
     ]);
+
+/// v153 (prints): a line stored with NO amount whose text prints one ("200g
+/// plain flour" kept whole as its item by an import that could not read it;
+/// "A pinch plus ½ teaspoon … salt") takes the amounts the parser reads
+/// there — and its item and prep too when the stored item still holds an
+/// amount and no word the line lacks (nobody named the food: "2 tablespoons
+/// juice", "1/2-inch piece fresh ginger"); an item that is a food's name
+/// ("lemon juice", "93 percent lean ground beef": a person's) stays. Its
+/// raw text as printed. A unit with no number ("Sprigs fresh basil") or a
+/// printed 0 ("0 as needed Salt") is no amount.
+IngredientLine _asPrinted(IngredientLine line) {
+  bool counts(Amount a) =>
+      a.quantity.isNotEmpty && (parseQuantity(a.quantity) ?? 1) > 0;
+  final read = parseIngredientLine(line.raw);
+  if (!read.amounts.any(counts)) {
+    return line;
+  }
+  final item = line.item;
+  // The item is a piece of the line's own text still holding an amount
+  // ("400g tins tomatoes" of "2 x 400g tins tomatoes") — not a food a
+  // person named: that one has a word the line does not ("93 percent lean
+  // ground beef" on "454g ground beef", "1 duck egg" on "1 egg").
+  Set<String> words(String text) => {
+    for (final m in RegExp('[a-z]+').allMatches(text.toLowerCase())) m[0]!,
+  };
+  final unread =
+      item == null ||
+      (parseIngredientLine(item).amounts.any(counts) &&
+          words(line.raw).containsAll(words(item)));
+  return IngredientLine(
+    raw: line.raw,
+    item: unread ? read.item : item,
+    prep: unread ? read.prep : line.prep,
+    amounts: read.amounts,
+  );
+}
 
 /// v147 (lane M4): the book's misprint "ounds" after the amount —
 /// braised-chicken-with-mustard-and-herbs|1, "1½–2 ounds bone-in split
@@ -18247,7 +18459,7 @@ final RegExp _oundsTypo = RegExp(r'^([^A-Za-z]+ )ounds\b');
 /// [line] parsed as "pounds" ([_oundsTypo]), its raw text kept.
 IngredientLine _asPounds(IngredientLine line) {
   final read = parseIngredientLine(
-    line.raw.replaceFirstMapped(_oundsTypo, (m) => '${m[1]}pounds'),
+    line.read.replaceFirstMapped(_oundsTypo, (m) => '${m[1]}pounds'),
   );
   return IngredientLine(
     raw: line.raw,
@@ -19293,7 +19505,7 @@ Future<NutritionProviderException?> _computePass(
       final stepSalt = measuredStepSalt(recipe, eaten, normalized);
       final search = stepSalt
           ? (query: 'table salt', answer: 'table salt')
-          : lineSearchFor(db, normalized, lineKeyOf(eaten));
+          : await _coreSearched(db, lineProvider, eaten, normalized);
       // v49 (M47 Q23 (a)): an item FDC holds no record of lands `no_match`
       // with no record shown, and asks nothing ([noFdcRecordItems]).
       final candidates = stepSalt
@@ -19303,18 +19515,18 @@ Future<NutritionProviderException?> _computePass(
           : await _cachedSearch(db, lineProvider, search.answer);
       // v54 (M56): R2 then R3 after the fresh-over-cured move.
       final ranked = trimDepthRecord(
-        eaten.raw,
+        eaten.read,
         leanAndFatSibling(
-          eaten.raw,
+          eaten.read,
           freshOverCured(
-            eaten.raw,
+            eaten.read,
             rankCandidates(
               search.query,
               candidates,
-              canned: namesCannedLegume(eaten.raw, normalized),
-              skinOn: impliesSkinOn(eaten.raw, normalized),
-              skinless: removesSkin(eaten.raw),
-              unbleached: namesUnbleached(eaten.raw),
+              canned: namesCannedLegume(eaten.read, normalized),
+              skinOn: impliesSkinOn(eaten.read, normalized),
+              skinless: removesSkin(eaten.read),
+              unbleached: namesUnbleached(eaten.read),
             ),
           ),
         ),
@@ -20988,7 +21200,7 @@ FdcFood carriedFoodOf(
   // The moved food once per line text and record too (the memo's own
   // lifetime: a cache write voids both).
   return _carriedMemoOf(db).foods.putIfAbsent(
-        (line.raw, line.item, moved),
+        (line.read, line.item, moved),
         () => knownFood(db, moved, line: line),
       ) ??
       decided;
@@ -21013,7 +21225,7 @@ int _carriedIdOf(
   // Key: the line's text and item (its moves and its cached answer) and
   // the record decided.
   final (:moved, :arm, :flat) = _carriedMemoOf(db).ids.putIfAbsent(
-    (line.raw, line.item, decided),
+    (line.read, line.item, decided),
     () {
       _count('carriedReads');
       final cached = _rankedCached(db, line);
@@ -21034,14 +21246,14 @@ int _carriedIdOf(
 
       final top = known ?? topOf();
       final ranked = leanAndFatSibling(
-        line.raw,
-        freshOverCured(line.raw, [
+        line.read,
+        freshOverCured(line.read, [
           RankedCandidate(candidate: top, confidence: 1),
           for (final c in cached)
             if (c.candidate.fdcId != decided) c,
         ]),
       );
-      final moved = trimDepthRecord(line.raw, ranked).first.candidate.fdcId;
+      final moved = trimDepthRecord(line.read, ranked).first.candidate.fdcId;
       return (
         moved: moved,
         // [trimDepthRecord]'s step arm: a 0" flat no entry moved — the
@@ -21126,11 +21338,11 @@ bool _leftOnItsRecord(
     }
     final line = lines[row.position];
     return _skinlessRecords[fdcId] == on
-        ? buysRefuse(line.raw) && skinDiscarded(recipe!, line)
+        ? buysRefuse(line.read) && skinDiscarded(recipe!, line)
         : _shellRecords[fdcId] == on
-        ? boughtInShell(line.raw)
+        ? boughtInShell(line.read)
         : keepsWholeCan(
-            line.raw,
+            line.read,
             liquidEaten: canLiquidEatenIn(recipe!, line),
           );
   }
@@ -21297,7 +21509,7 @@ List<RankedCandidate> _rankedCached(SaltDatabase db, IngredientLine line) {
   if (!asksFdc(normalized)) {
     return const [];
   }
-  final search = lineSearchFor(db, normalized, lineKeyOf(line));
+  final search = lineSearchFor(db, normalized, lineKeyOf(line), line: line);
   final cached = db.fdcSearchCacheGet(search.answer);
   if (cached == null) {
     return const [];
@@ -21308,10 +21520,10 @@ List<RankedCandidate> _rankedCached(SaltDatabase db, IngredientLine line) {
       for (final entry in jsonDecode(cached) as List<dynamic>)
         FdcCandidate.fromJson(entry as Map<String, dynamic>),
     ],
-    canned: namesCannedLegume(line.raw, normalized),
-    skinOn: impliesSkinOn(line.raw, normalized),
-    skinless: removesSkin(line.raw),
-    unbleached: namesUnbleached(line.raw),
+    canned: namesCannedLegume(line.read, normalized),
+    skinOn: impliesSkinOn(line.read, normalized),
+    skinless: removesSkin(line.read),
+    unbleached: namesUnbleached(line.read),
   );
 }
 
@@ -21537,7 +21749,7 @@ Future<(FdcFood, GramResolution?)> gramsFor(
   );
   if (!fetch ||
       (!portions &&
-          !_weightReadsPortions(line.raw, food, resolution, line.amounts))) {
+          !_weightReadsPortions(line.read, food, resolution, line.amounts))) {
     return (food, resolution);
   }
   final detail = await _cachedFood(db, provider, food.fdcId);
@@ -21629,7 +21841,7 @@ GramResolution? lineGrams(
       stepsPeelIn(recipe, line);
   // v112 (M99 W1-A, W1-C): the part of a whole bird its prep keeps.
   final birdPart = wholeBirdKept(
-    line.raw,
+    line.read,
     line.prep,
     () => recipe != null && _strainAt(recipe) != null,
   )?.part;
@@ -21645,7 +21857,7 @@ GramResolution? lineGrams(
     stepsPeel: stepsPeel,
     birdPart: birdPart,
   );
-  if (food != null && freshHerbLine(line.raw, food.description)) {
+  if (food != null && freshHerbLine(line.read, food.description)) {
     return _freshHerbGrams(line, food, normalized, on(food));
   }
   // v68 (M70, pE Q6): a fine-cut volume on a [fineCutSiblings] record
@@ -21657,7 +21869,7 @@ GramResolution? lineGrams(
   final cutSibling = cutId == null ? null : _foodFromCache(db, cutId);
   final fine = cutSibling == null
       ? null
-      : fineCutWeighing(food!, cutSibling, line.raw, line.amounts);
+      : fineCutWeighing(food!, cutSibling, line.read, line.amounts);
   if (fine != null) {
     if (on(fine.food) case final grams?
         when grams.source == GramSource.portion) {
@@ -21675,7 +21887,7 @@ GramResolution? lineGrams(
   final leafSibling = leafId == null ? null : _foodFromCache(db, leafId);
   final leaf = leafSibling == null
       ? null
-      : leafWeighing(food!, leafSibling, line.raw, line.amounts);
+      : leafWeighing(food!, leafSibling, line.read, line.amounts);
   if (leaf != null) {
     if (on(leaf.food) case final grams?
         when grams.source == GramSource.portion) {
@@ -21756,7 +21968,7 @@ GramResolution? lineGrams(
 String? _cutOnSibling(IngredientLine line, FdcFood food) {
   final cut = RegExp(
     r'\b(sliced|slivered)\b',
-  ).firstMatch(line.raw.toLowerCase())?[1];
+  ).firstMatch(line.read.toLowerCase())?[1];
   final cups = [
     for (final p in food.portions)
       if ((p.description ?? '').toLowerCase().contains('cup'))
@@ -21807,16 +22019,35 @@ const String _bonesNotMarrowBasis =
 /// P8, re-opening prep51's C3b): any counted piece, no longer a clove alone
 /// — "6 medium onions, sliced thin (about 7 cups)" is 7 cups of SR 170000's
 /// 'cup, sliced' 115 g, 805 g, not six 110 g onions. Both readers ask for a
-/// sibling and a volume amount first.
+/// sibling and a volume amount first. v152 (lane w): a cut size in inches
+/// is no second count ([_inchSize]: "2 medium onions, halved pole to pole
+/// and cut into ⅛-inch-thick slices (about 4 cups)", 0456|6), and a clove
+/// grated or minced TO A PASTE keeps its count ([_toAPaste]: "10 garlic
+/// cloves, … grated to a fine paste … (about 2 tablespoons)" packs about
+/// twice as dense as SR 169230's minced teaspoon; 0234's Garlicky Lime
+/// Sauce|0, 0400|5).
 bool _pieceVolumeOnSibling(IngredientLine line, GramResolution own) =>
     own.source == GramSource.piece &&
     !line.amounts.any((a) => a.measure == Measure.count && a.unit != null) &&
-    !_countBeforeParen.hasMatch(line.raw);
+    !_countBeforeParen.hasMatch(
+      line.read.replaceAll(_inchSize, ''),
+    ) &&
+    !_toAPaste.hasMatch(line.prep ?? '');
 
 /// A count in the comma clause before a line's first paren (C3a's
 /// second-count guard); linear: the first run stops at the first comma.
 final RegExp _countBeforeParen = RegExp(
   '^[^(,]*,[^(]*[\\d$vulgarFractionChars]',
+);
+
+/// A cut size in inches ("⅛-inch-thick", "¼ inch thick", "1 1/2-inch").
+final RegExp _inchSize = RegExp(
+  '[\\d$vulgarFractionChars/]+(?: [\\d$vulgarFractionChars/]+)?[- ]inch',
+);
+
+/// A clove grated or minced to a paste, in a line's parsed prep.
+final RegExp _toAPaste = RegExp(
+  r'\b(?:grated|minced) to (?:a )?(?:fine )?paste\b',
 );
 
 /// A fresh herb line on its dried spice record ([freshHerbLine]) sized as
@@ -21836,7 +22067,7 @@ GramResolution? _freshHerbGrams(
     '\\bor\\s+([\\d$vulgarFractionChars/]+(?: +[\\d$vulgarFractionChars/]+)*)'
     r'\s*(teaspoons?|tablespoons?)\s+dried\b',
     caseSensitive: false,
-  ).firstMatch(line.raw);
+  ).firstMatch(line.read);
   final written = dried == null
       ? null
       : resolveGrams(
@@ -22180,17 +22411,22 @@ bool recomputeTotals(
       // Water-like confirmed rows count as fully accounted zeros. A
       // sub-recipe the engine did not route (v41 R3, A3 a: a section, no
       // amount, no share) is not: its recipe reads partial — but a dish
-      // served with it (v52, M51 Q8: rule SW and D7) is accounted, as water.
+      // served with it (v52, M51 Q8: rule SW and D7) is accounted, as water
+      // — and so is a line naming an own group, counted in its lines.
       if (row.status == 'confirmed' &&
           (row.description != subRecipeNote ||
               (lines[row.position].raw == row.raw &&
-                  resolveReference(
-                        db,
-                        now,
-                        lines[row.position],
-                        children,
-                      ).kind ==
-                      ReferenceKind.servedWith))) {
+                  const {
+                    ReferenceKind.servedWith,
+                    ReferenceKind.ownGroup,
+                  }.contains(
+                    resolveReference(
+                      db,
+                      now,
+                      lines[row.position],
+                      children,
+                    ).kind,
+                  )))) {
         accounted += 1;
         contributing += 1;
       }
@@ -22310,7 +22546,7 @@ bool recomputeTotals(
     // shape; a person's typed grams too). Energy and fat never part.
     // v94 (M92): the row's own line, for [_lineOrderGated]'s gate.
     if (braisedKeptOf(
-          lines[row.position].raw,
+          lines[row.position].read,
           row.fdcId,
           planned,
           position: row.position,
@@ -22979,6 +23215,7 @@ Future<List<RankedCandidate>> candidatesForLine(
     db,
     normalized,
     lineKeyOf(line),
+    line: line,
   );
   final List<FdcCandidate> candidates;
   if (cacheOnly) {
@@ -22999,18 +23236,18 @@ Future<List<RankedCandidate>> candidatesForLine(
     );
   }
   return trimDepthRecord(
-    line.raw,
+    line.read,
     leanAndFatSibling(
-      line.raw,
+      line.read,
       freshOverCured(
-        line.raw,
+        line.read,
         rankCandidates(
           search.query,
           candidates,
-          canned: namesCannedLegume(line.raw, normalized),
-          skinOn: impliesSkinOn(line.raw, normalized),
-          skinless: removesSkin(line.raw),
-          unbleached: namesUnbleached(line.raw),
+          canned: namesCannedLegume(line.read, normalized),
+          skinOn: impliesSkinOn(line.read, normalized),
+          skinless: removesSkin(line.read),
+          unbleached: namesUnbleached(line.read),
         ),
       ),
     ),
@@ -23102,7 +23339,7 @@ String? gramBasisFor(
   // A fresh herb on its dried record says its own suffix — only on the
   // engine's weighing, never on grams a person typed, nor on a sprig or
   // leaf counted as 0 g (Run 047 critic).
-  if (row.description != null && freshHerbLine(line.raw, row.description!)) {
+  if (row.description != null && freshHerbLine(line.read, row.description!)) {
     return row.gramSource == GramSource.override.name ||
             row.gramSource == GramSource.unmeasured.name ||
             // v50: nor on one a step discards (0 g, its own basis).
@@ -23115,7 +23352,7 @@ String? gramBasisFor(
   // Base, plus 2 ounces pancetta" on the bacon record lost its label).
   final approximation = isApproximation(
     item: normalizeItem(lineItemOf(weighed)),
-    raw: weighed.raw,
+    raw: weighed.read,
     fdcId: row.fdcId,
     description: row.description,
   );
@@ -23123,7 +23360,7 @@ String? gramBasisFor(
   // v70 (M72): the braised pair's gate reads the same recipe as the
   // deduction ([braisedKeptOf]).
   final standIn = trimStandInFlagOf(
-    weighed.raw,
+    weighed.read,
     row.fdcId,
     title: recipe?.title,
     recipe: recipe,
@@ -23457,7 +23694,7 @@ String? _gramBasis(
     if (m50 != null) {
       return m50;
     }
-    final plus = plusPartOf(line.raw);
+    final plus = plusPartOf(line.read);
     // An eaten FIRST part names itself (0114's "1 tablespoon").
     final eaten = plus == null || recipe == null
         ? null
@@ -23553,7 +23790,7 @@ String? _gramBasis(
   if (row.gramSource == GramSource.unmeasured.name &&
       row.fdcId == null &&
       (recipe == null
-          ? isSubRecipeReference(line.raw)
+          ? isSubRecipeReference(line.read)
           : isReferenceIn(recipe, line))) {
     return 'a sub-recipe — counted as 0 g';
   }
@@ -23777,7 +24014,7 @@ List<String>? pickOwnSections(
   IngredientLine line,
   ResolverMemo memo,
 ) {
-  if (!RegExp(r'\brecipes follow\b').hasMatch(line.raw.toLowerCase())) {
+  if (!RegExp(r'\brecipes follow\b').hasMatch(line.read.toLowerCase())) {
     return null;
   }
   final found = resolveReference(db, recipe, line, memo);
@@ -24159,12 +24396,66 @@ Future<List<FdcCandidate>> _cachedSearch(
 ({String query, String answer}) lineSearchFor(
   SaltDatabase db,
   String normalized,
-  String key,
-) {
+  String key, {
+  IngredientLine? line,
+}) {
   final rankAs = rankAsFor(normalized);
   if (rankAs != null) {
     return rankAs;
   }
+  final chosen = _wholeOrSplit(db, normalized, key);
+  // name-clean: a line its own words leave in doubt reads its core
+  // ([coreItemOf]) when the core's stored answer clears the gate and ranks
+  // above it. A line already counted never moves.
+  final core = line == null ? null : coreSearchOf(line);
+  if (core == null || core.answer == chosen.answer) {
+    return chosen;
+  }
+  final top = _topLineConfidence(db, chosen, line!);
+  if (top != null && top >= confidenceGateFloor) {
+    return chosen;
+  }
+  final ranked = _rankedLine(db, core, line);
+  final topCore = ranked?.firstOrNull?.confidence;
+  // name-judge: a core that ties foods its cut words would have told apart
+  // ("Castelvetrano" olives: black, green, stuffed; "shredded cheese":
+  // Monterey, Cheddar, paneer) has no winner: the records TIED at its top
+  // must agree on energy ([agreeOnEnergy]) or the line stays in doubt.
+  // A core whose top record files its head noun under another food
+  // ("Rice crackers" for 'rice') names no record of it ([namesHeadAsFood]).
+  return topCore != null &&
+          topCore >= confidenceGateFloor &&
+          agreeOnEnergy([
+            for (final r in ranked!)
+              if (r.confidence >= topCore - 1e-9) r.candidate,
+          ]) &&
+          namesHeadAsFood(core.query, ranked.first.candidate.description)
+      ? core
+      : chosen;
+}
+
+/// name-clean: the (rank words, answer) [line]'s core reads — the cut
+/// ([coreItemOf]) through the same rank-as and rewrite tables as any item;
+/// null when the cut changes nothing.
+({String query, String answer})? coreSearchOf(IngredientLine line) {
+  final core = coreItemOf(lineItemOf(line), raw: line.read);
+  // "pepper" alone is the pantry's black pepper; as what a cut leaves of a
+  // named kind ("1 small Anaheim pepper") it names no food.
+  if (core == null || core == 'pepper' || !asksFdc(core)) {
+    return null;
+  }
+  final query = searchQueryFor(core);
+  final search = rankAsFor(core) ?? (query: query, answer: query);
+  // A core that names no food ("with thyme") is never read
+  // ([namesHeadAsFood]): nothing is asked for it.
+  return headNounOf(search.query) == null ? null : search;
+}
+
+({String query, String answer}) _wholeOrSplit(
+  SaltDatabase db,
+  String normalized,
+  String key,
+) {
   // An EMPTY stored answer is FDC saying it has no food for A ("pancetta"):
   // not a known query — the whole phrase still gets searched. (A test that
   // A's answer names A was here too; with the relative guard below it
@@ -24203,6 +24494,73 @@ Future<List<FdcCandidate>> _cachedSearch(
   return topSplit >= (topWhole ?? confidenceGateFloor)
       ? (query: split, answer: split)
       : whole;
+}
+
+/// name-clean: [lineSearchFor] for the compute, which may ask: a line in
+/// doubt on its own stored answer has its core searched once, so the
+/// cache-only readers after it read the same answer. A failed ask fails the
+/// compute, as any search of a line does (a search's failure is every
+/// request's: the recipe stays stale and the next compute asks again).
+Future<({String query, String answer})> _coreSearched(
+  SaltDatabase db,
+  NutritionProvider provider,
+  IngredientLine line,
+  String normalized,
+) async {
+  final key = lineKeyOf(line);
+  final search = lineSearchFor(db, normalized, key);
+  final core = coreSearchOf(line);
+  if (core == null ||
+      search.answer == core.answer ||
+      noFdcRecordItems.contains(normalized)) {
+    return lineSearchFor(db, normalized, key, line: line);
+  }
+  // The line's own words are asked first, as the compute asks them, even
+  // when its core's answer is already stored: the core is asked, and read,
+  // only for a line they leave in doubt.
+  await _cachedSearch(db, provider, search.answer);
+  final top = _topLineConfidence(db, search, line);
+  if (top == null || top >= confidenceGateFloor) {
+    return search;
+  }
+  await _cachedSearch(db, provider, core.answer);
+  return lineSearchFor(db, normalized, key, line: line);
+}
+
+/// name-clean: [_topCachedConfidence] with [line]'s own ranking words (a
+/// can, the skin, unbleached), as its row is ranked: the doubt a core may
+/// lift is the row's own.
+double? _topLineConfidence(
+  SaltDatabase db,
+  ({String query, String answer}) search,
+  IngredientLine line,
+) {
+  final ranked = _rankedLine(db, search, line);
+  return ranked == null ? null : ranked.firstOrNull?.confidence ?? 0;
+}
+
+/// [_topLineConfidence]'s whole ranking; null when no answer is stored.
+List<RankedCandidate>? _rankedLine(
+  SaltDatabase db,
+  ({String query, String answer}) search,
+  IngredientLine line,
+) {
+  final stored = db.fdcSearchCacheGet(search.answer);
+  if (stored == null) {
+    return null;
+  }
+  final normalized = normalizeItem(lineItemOf(line));
+  return rankCandidates(
+    search.query,
+    [
+      for (final entry in jsonDecode(stored) as List<dynamic>)
+        FdcCandidate.fromJson(entry as Map<String, dynamic>),
+    ],
+    canned: namesCannedLegume(line.read, normalized),
+    skinOn: impliesSkinOn(line.read, normalized),
+    skinless: removesSkin(line.read),
+    unbleached: namesUnbleached(line.read),
+  );
 }
 
 /// The top confidence of the stored answer [answer] ranked under [query];
@@ -24275,6 +24633,7 @@ FdcFood? knownFood(SaltDatabase db, int fdcId, {IngredientLine? line}) {
             db,
             normalizeItem(lineItemOf(line)),
             lineKeyOf(line),
+            line: line,
           ).answer,
         );
   FdcFood? hitIn(String answer) {
@@ -24658,7 +25017,7 @@ List<IngredientMatchRow> decisionReach(
       for (final row in _reachRows(db, itemKey, excluding, fdcId))
         if (!reads._textOut.putIfAbsent(
               row.raw,
-              () => namesSecondFood(row.raw),
+              () => namesSecondFood(readPrint(row.raw)),
             ) &&
             // v104 U7: shellfish bought in the shell is reached when the
             // decided record moves it (the compute lands it, `in_shell`
@@ -24666,7 +25025,7 @@ List<IngredientMatchRow> decisionReach(
             // stays held as it is), or a weighed line the shell move puts
             // back on its own record (a decision on the bought record of
             // [_shellRecords]).
-            !(boughtInShell(row.raw) &&
+            !(boughtInShell(readPrint(row.raw)) &&
                 (fdcId == null ||
                     row.fdcId == fdcId ||
                     (_shellRecords[fdcId] == row.fdcId &&
@@ -24788,7 +25147,7 @@ bool _heldMediumNow(SaltDatabase db, IngredientMatchRow row, ReachMemo memo) {
   // rule's 0 g row ([subRecipeRowFor]; v18 W4 — the unmatched one stays
   // unreached, W2). (Read on the row's text: a line of another text is
   // not this row's, below.)
-  if (row.fdcId != null && isSubRecipeReference(row.raw)) {
+  if (row.fdcId != null && isSubRecipeReference(readPrint(row.raw))) {
     return false;
   }
   final version = memo._versions.putIfAbsent(
@@ -24893,7 +25252,7 @@ IngredientMatchRow? _lineRuleRow(
   final equipment = isNonFood(normalized);
   // v37 (Z14): a split line's tail is counted with the line above.
   final continuation = isContinuationFragment(
-    line.raw,
+    line.read,
     hasAmounts: line.amounts.isNotEmpty,
     normalizedItem: normalized,
   );
@@ -27224,6 +27583,32 @@ const List<String> _meatRecords = [
   'Mollusks,',
 ];
 
+/// The coated food [_m52Plan] and [_m52Key] read: the largest counted row
+/// on a [_meatRecords] record. v153 (amounts): none when a LARGER meat row
+/// is doubted (auto, below the gate) — the coat is held, never sized on a
+/// smaller meat elsewhere (a doubted "680 g chicken breast filets" beside
+/// a dressing's "15 g anchovy paste" sized a 250 g flour dredge at 1.1 g).
+IngredientMatchRow? _coatedMeat(Iterable<IngredientMatchRow> rows) {
+  IngredientMatchRow? coated;
+  var doubted = 0.0;
+  for (final r in rows) {
+    if (!_isMeatRow(r)) {
+      continue;
+    }
+    if (_m52Counted(r)) {
+      if (coated == null ||
+          r.grams! > coated.grams! ||
+          (r.grams == coated.grams && r.position < coated.position)) {
+        coated = r;
+      }
+    } else if (r.status == 'auto' &&
+        _m52Counted(r.copyWith(status: 'confirmed'))) {
+      doubted = max(doubted, r.grams!);
+    }
+  }
+  return coated != null && doubted > coated.grams! ? null : coated;
+}
+
 /// v67 (M69 R2, Q6 a): the vegetable records a coat may be sized from when
 /// no meat is coated ([_coatedVegetable]) — ONLY records [_coatFigure] has
 /// an arm for, and only at that arm's shape: its default arms are the
@@ -27349,7 +27734,7 @@ bool _thinPiece(Recipe recipe, IngredientLine line) =>
       #poundsThin,
       () => _stepIndexOf(recipe).allSentences.any(_poundsThin.hasMatch),
     ) ||
-    _thinLine.hasMatch(line.raw.toLowerCase());
+    _thinLine.hasMatch(line.read.toLowerCase());
 
 /// The food a meat record names, as the M52 flags print it: "chicken
 /// breast", "chicken wings", "chicken", "cod", "shrimp", "beef".
@@ -29284,18 +29669,10 @@ Map<int, _M52Row> _m52Plan(
       r.description != null &&
       r.childRecipeId == null;
   double round2(double v) => double.parse(v.toStringAsFixed(2));
-  IngredientMatchRow? coated;
-  if (heldCoats.isNotEmpty || batter.isNotEmpty || _shallowFries(recipe)) {
-    for (final r in at.values) {
-      if (counted(r) &&
-          _meatRecords.any(r.description!.startsWith) &&
-          (coated == null ||
-              r.grams! > coated.grams! ||
-              (r.grams == coated.grams && r.position < coated.position))) {
-        coated = r;
-      }
-    }
-  }
+  final coated =
+      heldCoats.isNotEmpty || batter.isNotEmpty || _shallowFries(recipe)
+      ? _coatedMeat(at.values)
+      : null;
   // v67 (M69 R2, Q6 a): no meat beside a held coat — the coat is sized
   // from a coated vegetable ([_coatedVegetable]); the frying-oil block's
   // `coated` stays the meat (a vegetable's shape is never C3, the one shape
@@ -29590,7 +29967,7 @@ Map<int, _M52Row> _m52Plan(
                     amounts: [part.amount],
                     food: record,
                     normalizedItem: normalized,
-                    kosherSalt: packsLikeKosherSalt(lines[i].raw),
+                    kosherSalt: packsLikeKosherSalt(lines[i].read),
                   )?.grams ??
                   0.0;
         dipped.add((
@@ -29604,7 +29981,7 @@ Map<int, _M52Row> _m52Plan(
     // tablespoon of the oil", 0114) is a line of the dip, sharing W.
     for (final i in dips.isEmpty ? const <int>[] : at.keys) {
       final r = at[i];
-      if (plusPartOf(lines[i].raw) == null ||
+      if (plusPartOf(lines[i].read) == null ||
           !(engine(r) || typed(r)) ||
           !_whiskedIntoDip(
             recipe,
@@ -30004,7 +30381,7 @@ Map<int, _M52Row> _m52Plan(
   _FriedClass? kindOf(IngredientMatchRow r) {
     final line = lines[r.position];
     final words =
-        '${normalizeItem(lineItemOf(line))} ${line.raw.toLowerCase()}';
+        '${normalizeItem(lineItemOf(line))} ${line.read.toLowerCase()}';
     return _friedClassOf(
       r.description!,
       words,
@@ -30057,7 +30434,12 @@ Map<int, _M52Row> _m52Plan(
   // (Q12 ii: water carries no record and drops out; a sauce or a glaze
   // group never joins).
   if (fried.isEmpty) {
-    final (start, _) = _groupOf(recipe, fryers.first);
+    var (start, _) = _groupOf(recipe, fryers.first);
+    // amounts: an oil that heads its group ("FRYING AND ASSEMBLY") fries
+    // the group before it ("DONUT DOUGH").
+    if (start == fryers.first && start > 0) {
+      (start, _) = _groupOf(recipe, start - 1);
+    }
     // v66 (M67 A2, Q9): a dough the steps roll to a sheet and cut counts
     // only the cut share ([_cutShareOf]) — each row the plan weighs at s ×
     // its WHOLE line, never its stored grams (the plan writes those: closer
@@ -30208,6 +30590,11 @@ Map<int, _M52Row> _m52Plan(
         ? null
         : lineGrams(db, lines[i], record, recipe: recipe);
     if (full == null) {
+      // amounts: an oil with no amount ("as needed, for frying") still
+      // gives the fried food its uptake.
+      if (record != null && lines[i].amounts.isEmpty) {
+        pans.add((at: i, full: 0, kept: 0, yielded: false));
+      }
       continue;
     }
     final kept =
@@ -30220,8 +30607,10 @@ Map<int, _M52Row> _m52Plan(
   }
   final oil = pans.fold<double>(0, (n, p) => n + p.full);
   for (final p in pans) {
-    final absorbed = oil <= 0 || p.yielded
+    final absorbed = p.yielded
         ? 0.0
+        : oil <= 0
+        ? uptake / pans.length
         : min(uptake * p.full / oil, max(p.full - p.kept, 0));
     final eaten = oilInDip[p.at] ?? p.kept;
     plan[p.at] = (
@@ -30287,7 +30676,7 @@ Map<int, _M52Row> _m52Plan(
       final lines = nutritionLines(recipe);
       final shared = <int>[];
       for (final (k, h) in heads.indexed) {
-        final raw = lines[k].raw.toLowerCase();
+        final raw = lines[k].read.toLowerCase();
         // v117 closer 1 (verify1 D1): the strain head serves the class
         // test AND the mentions, as in [_strainedOut] — a chile's mentions
         // are never another 'pepper' line's (black pepper's). [_headsOf]
@@ -30572,16 +30961,7 @@ String _m52Key(
   // each row's own line ([_m52RowKey]) keys the stored row — its skip and
   // grams — so a skip still keys apart.
   final at = stored.map((i, r) => MapEntry(i, _unskipped(r)!));
-  IngredientMatchRow? coated;
-  for (final r in at.values) {
-    if (_m52Counted(r) &&
-        _meatRecords.any(r.description!.startsWith) &&
-        (coated == null ||
-            r.grams! > coated.grams! ||
-            (r.grams == coated.grams && r.position < coated.position))) {
-      coated = r;
-    }
-  }
+  final coated = _coatedMeat(at.values);
   final c5 =
       coated != null &&
       _coatShapeOf(recipe, coated.description!) == _CoatShape.c5;
@@ -30589,7 +30969,7 @@ String _m52Key(
   final batter = _batterInBowl(recipe);
   final heads = _headsOf(recipe);
   String words(int i) =>
-      '${normalizeItem(lineItemOf(lines[i]))} ${lines[i].raw.toLowerCase()}';
+      '${normalizeItem(lineItemOf(lines[i]))} ${lines[i].read.toLowerCase()}';
   // M59 D's batter carbohydrate reads every counted row's grams of a
   // cauliflower's group.
   late final cauliflower = at.entries.any(

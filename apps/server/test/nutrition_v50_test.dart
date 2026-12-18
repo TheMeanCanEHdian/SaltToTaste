@@ -1327,7 +1327,9 @@ _rows = [
     4,
     '2 large green bell peppers, stemmed, seeded, and halved',
     2258588,
-    '178.50',
+    // RE-PIN (v152 lane w): two large peppers at SR 170427's large 164 g,
+    // 328 × 3/4 (was '178.50', the medium 238 × 3/4).
+    '246.00',
     null,
     'removed and discarded (step 2): 1 of 4 halves — only the rest counted',
   ),

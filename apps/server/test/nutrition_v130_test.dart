@@ -81,7 +81,10 @@ const _six = [
 /// reads 805.74, 850.25, 996.58, 10.0, 63.75, 474.94 on them; SNAPW2's G1
 /// 1194.25, 1141.58, 1385.19, 82.84, 500.74, 1057.6 — the fixtures hold
 /// older records of some other lines), and v128's basis keys, unchanged.
-const _sodium = [1194.18, 1141.58, 1385.02, 82.83, 500.74, 1057.6];
+/// RE-PIN (Matcher v152): 0301's "¼ teaspoon hot sauce" on SR 174527,
+/// (1.1875 g × 26.43 − 1.3333 g × 6.33) ÷ 4 = +5.73 mg (measured; was
+/// 1141.58).
+const _sodium = [1194.18, 1147.31, 1385.02, 82.83, 500.74, 1057.6];
 
 Future<(SaltDatabase, Recipe)> _computed(String file) async {
   // v149 (lane F4): carbonara's bacon is rule B1's, whose cooked part 168322
@@ -127,7 +130,8 @@ void main() {
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
-    expect(matcherVersion, 129);
+    // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
+    expect(matcherVersion, 130);
   });
   group(
     'v130 (M112: a divided salt counts its written share)',

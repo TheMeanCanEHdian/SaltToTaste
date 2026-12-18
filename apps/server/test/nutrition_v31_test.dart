@@ -1167,8 +1167,10 @@ const List<(String, int, String, int?, String?, String, String?)> _rowsB = [
     '0151-buffalo-wings.yaml',
     1,
     '½ cup Frank’s RedHot Original Sauce',
-    2710093,
-    '128.00',
+    // RE-PIN (Matcher v152): Frank's reads the 'hot sauce' answer's SR
+    // 174527 (the v152 replay's row): was 2710093, 128.00 g.
+    174527,
+    '114.00',
     'counted',
     '1/2 cup · USDA portion',
   ),

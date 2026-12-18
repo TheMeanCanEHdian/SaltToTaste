@@ -1452,7 +1452,9 @@ void persons() {
       // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
       // share"): the parts above at the flour's share on the un-skip
       // (measured): was 2727.2503.
-      '2680.6833',
+      // RE-PIN (Matcher v152): |2's dash of hot sauce on SR 174527, 0.30 g ×
+      // 0.11 − 0.3333 g × 0.12 kcal (measured): was 2680.6833.
+      '2680.6763',
     ),
   ]) {
     test(

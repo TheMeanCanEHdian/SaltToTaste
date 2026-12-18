@@ -426,7 +426,10 @@ void main() {
       // label is unchanged.)
       // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
       // share"): the freed rows above (measured): was 638.71 kcal, 444.87 mg.
-      expect(label(db, f), ('complete', '10/11', 624.67, 250.98));
+      // RE-PIN (Matcher v152): 0149|2's dash of hot sauce on SR 174527, (0.30 ×
+      // 26.43 − 0.33 × 6.33) ÷ 4 = +1.45 mg (measured):
+      // was 250.98.
+      expect(label(db, f), ('complete', '10/11', 624.67, 252.43));
       final c = rec(db, _cutlets);
       expect(at(db, c, 2), ('auto', 174924, '33.52', 'discarded', null));
       await put(db, c, 3, {'skipped': true});

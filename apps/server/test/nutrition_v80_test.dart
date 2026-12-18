@@ -361,7 +361,10 @@ const _negatives = [
     '0672-buffalo-cauliflower-bites.yaml',
     4,
     '1–2 quarts peanut or vegetable oil',
-    '65.74',
+    // RE-PIN (Matcher v152): the coat's "1 tablespoon hot sauce" (|9) on SR
+    // 174527 (1.75 g carbohydrate a 100 g, was 2710093's 0.8) makes C
+    // 109.69 g, the oil 14.51 % (the v152 replay's row): was 65.74 g.
+    '65.81',
     'discarded',
     null,
   ),

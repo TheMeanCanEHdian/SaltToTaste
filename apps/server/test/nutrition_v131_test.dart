@@ -69,7 +69,8 @@ void main() {
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
-    expect(matcherVersion, 129);
+    // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
+    expect(matcherVersion, 130);
   });
   synthesized();
   group(
@@ -420,7 +421,10 @@ const _recs = [
   // (measured; was 1346.0).
   ('complete', 13, 13, 1344.5, 1346.6),
   ('complete', 12, 12, 1479.4, 1480.9),
-  ('complete', 14, 14, 1849.1, 1850.6),
+  // RE-PIN (v152 lane w): grilled-shrimp-and-vegetable-kebabs|3's three
+  // large peppers at SR 170108's large 164 g, was 119 g: + 135 g (measured;
+  // was 1849.1, 1850.6).
+  ('complete', 14, 14, 1984.1, 1985.6),
   ('complete', 10, 10, 908.3, 909.1),
   // RE-PIN (v140 batch, 2026-12-11, lane K): orecchiette-with-broccoli-rabe-and-sausage|0's kept share
   // (measured; was 1314.8).
@@ -1321,7 +1325,9 @@ const _kcal = [
   492.49,
   723.43,
   418.8,
-  395.87,
+  // RE-PIN (v152 lane w): those peppers, 135 g × 0.26581 kcal (2258589,
+  // nutrient 958) ÷ 4 = +8.97 (measured; was 395.87).
+  404.84,
   480.34,
   678.99,
   727.33,

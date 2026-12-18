@@ -4,6 +4,7 @@ library;
 
 import 'package:meta/meta.dart';
 import 'package:salt_server/src/nutrition/provider.dart';
+import 'package:salt_shared/salt_shared.dart';
 
 /// Words that describe handling/quality, not identity — dropped from the
 /// search query so "unbleached all-purpose flour" still hits "Flour, wheat,
@@ -35,6 +36,12 @@ const Set<String> _stopWords = {
   'organic',
   // "1 dozen mussels" is mussels (Paella, 0105); the grams read the dozen.
   'dozen',
+  // name-clean: words that praise the food without naming it ("220 g nice,
+  // unsalted butter").
+  'nice',
+  'good',
+  'beautiful',
+  'lovely',
 };
 
 /// Preparation words — how the cook cuts/handles the food, never what it IS.
@@ -224,7 +231,7 @@ const Map<String, String> _synonyms = {
 /// stored rows move (the panzanella's second step-printed salt, the
 /// oil-packed tuna on the light-tuna record), so every computed recipe reads
 /// stale at the deploy.
-const int matcherVersion = 129;
+const int matcherVersion = 130;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).
@@ -295,6 +302,12 @@ String _withoutParens(String text) {
   return (out..write(text.substring(from))).toString();
 }
 
+/// A plural mark glued to its word: "chile(s)", "tomato(es)".
+final RegExp _pluralMark = RegExp(r'(?<=[a-z])\((e?s)\)');
+
+/// A square- or curly-bracketed aside on one line.
+final RegExp _otherBrackets = RegExp(r'\[[^\]\n]*\]|\{[^}\n]*\}');
+
 /// The steps [normalizeItem]'s one-pass forms took since reset — each
 /// "(" [_withoutParens] closes or skips, each number word
 /// [_withoutAmounts] reads — what the tests pin their linearity by beside
@@ -328,6 +341,12 @@ const Set<String> _formPhrases = {
 String normalizeItem(String item) {
   var text = item.toLowerCase();
   text = text.replaceAllMapped(_foldedChar, (m) => _folded[m[0]]!);
+  // name-clean: a "(s)" glued to a word is its plural, not an aside:
+  // "Sweet potatoe(s)" searched 'sweet potatoe' (leaves won). Square and
+  // curly brackets are asides as parentheses are ("[g 28]").
+  text = text
+      .replaceAllMapped(_pluralMark, (m) => m[1]!)
+      .replaceAll(_otherBrackets, ' ');
   text = _withoutParens(text);
   // The grade of a curing salt is not an amount: "pink curing salt #1"
   // searched and keyed 'pink curing salt 1' (audit 3, A11).
@@ -898,12 +917,10 @@ const Map<String, String> _queryRewrites = {
   'bacon': 'pork cured bacon unprepared',
   // Every bare 'shrimp' answer is a dish (cocktail, scampi, fried).
   'shrimp': 'shrimp raw',
-  'extra-large shrimp': 'shrimp raw',
   'jumbo shrimp': 'shrimp raw',
   'shell-on shrimp': 'shrimp raw',
   // The size words the list above missed (checkpoint 7): each answer was
   // dishes, and "Shrimp, NFS" held 4 lines under the gate.
-  'medium-large shrimp': 'shrimp raw',
   'colossal shrimp': 'shrimp raw',
   'shell-on jumbo shrimp': 'shrimp raw',
   // FDC files sherry under dessert wine and lager under beer.
@@ -1294,17 +1311,14 @@ const Map<String, String> _queryRewrites = {
   'green cardamom pods': 'cardamom pods',
   'inexpensive fruity medium-bodied red wine': 'red wine',
   'chinese sesame paste or tahini': 'tahini',
-  'coarse-ground cornmeal': 'cornmeal',
   'cold milk': 'milk',
   'ditalini pasta': 'pasta dry enriched',
   'dried shiitake mushroom caps': 'dried shiitake mushrooms',
   'fire-roasted diced tomatoes': 'diced tomatoes',
   'fire-roasted tomatoes': 'crushed tomatoes',
-  'firm mcintosh apples': 'mcintosh apples',
   'firm sweet apples': 'apples',
   'firm tart apples': 'apples',
   'sweet and tart apples': 'apples',
-  'flat-leaf parsley leaves': 'parsley',
   'globe or italian eggplants': 'eggplant',
   'green or brown lentils': 'lentils',
   'israeli couscous': 'couscous',
@@ -1321,7 +1335,6 @@ const Map<String, String> _queryRewrites = {
   'white miso paste': 'white miso',
   'red pepper fakes': 'spices pepper red cayenne',
   'red plums': 'plums',
-  'ripe but firm peaches': 'peaches',
   'skin-on haddock fillets': 'skinless haddock fillets',
   'strong coffee': 'brewed coffee',
   'tabasco or other hot sauce': 'hot pepper sauce',
@@ -1877,10 +1890,18 @@ const Map<String, (String, String)> _rankAs = {
   'cubanelle pepper': ('cubanelle peppers', 'pepper banana'),
   'dried pappardelle': ('pasta dry enriched', 'pasta dry enriched'),
   'dried red beans': ('red kidney beans', 'beans kidney red mature seeds raw'),
+  // v152 (lane h): Frank's and unnamed hot sauce on SR 174527 "Sauce,
+  // ready-to-serve, pepper or hot" (2,643 mg sodium a 100 g) in the cached
+  // 'hot sauce' answer — the book's salty cayenne sauces (0672: "We used
+  // Frank's RedHot … other hot sauces can be used"; 0286: Valentina,
+  // Cholula or Tapatío); they counted FNDDS 2710093 "Hot pepper sauce"
+  // (633 mg, Tabasco's), where "Tabasco or other hot sauce" and "hot
+  // pepper sauce" stay. Reach: 30 rows (29 'hot sauce', 1 Frank's).
   'frank s redhot original sauce': (
-    'tabasco or other hot sauce',
-    'hot pepper sauce',
+    'hot sauce',
+    'sauce ready-to-serve pepper or hot',
   ),
+  'hot sauce': ('hot sauce', 'sauce ready-to-serve pepper or hot'),
   'fresno chiles': ('serrano or jalapeno chiles', 'peppers hot raw'),
   'gai choy': ('dry mustard', 'mustard greens'),
   'habanero chiles': ('serrano or jalapeno chiles', 'peppers hot raw'),
@@ -1981,10 +2002,6 @@ const Map<String, (String, String)> _rankAs = {
   // C: lines already accounted at 0 g (no amount, or a frying fat), each
   // moved onto its right record — the count does not change.
   'table alt and pepper': ('table alt and pepper', 'salt table'),
-  'table salt for cooking broccoli rabe and pasta': (
-    'table salt for cooking broccoli rabe and pasta',
-    'salt table',
-  ),
   'table salt and cayenne pepper': (
     'table salt and cayenne pepper',
     'salt table',
@@ -2318,6 +2335,14 @@ const Map<String, (String, String)> _rankAs = {
   // sandwiches) → its own top, FNDDS 2705720 "Cheese, Monterey", flagged —
   // the v46 A2 mascarpone ruling; the one-word 'halloumi' too.
   'jarred hot cherry peppers': (
+    'pickled hot cherry peppers',
+    'pickled hot cherry peppers',
+  ),
+  // v152 (lane h): jarred (brined) banana peppers read the same pickled
+  // answer, FNDDS 2710095 "Peppers, hot, pickled" (1084|6; they counted raw
+  // SR 169394, 13 mg sodium), flagged as pepperoncini is
+  // ([approximationRecords]). Reach: 1 row.
+  'jarred banana peppers': (
     'pickled hot cherry peppers',
     'pickled hot cherry peppers',
   ),
@@ -2762,6 +2787,210 @@ String? leftAlternative(
   return rewrite || isCached(left) ? left : null;
 }
 
+/// name-clean: the words of a printed [item] that name the FOOD, cut by
+/// word class and grammar (never by product): a tail of examples, notes,
+/// a preference or purpose ("such as …", "see …", "for …"), a
+/// participle with its place or tool ("grated on large holes of …"); a
+/// run of Capitalized names inside a lowercase phrase ("Diamond Crystal",
+/// "Morton", "Pink Lady", "Noah's Mill", "Dijon", "Arborio or
+/// Carnaroli"); a count grade "21/25" (a lean/fat "85/15" reads "85
+/// percent lean", the corpus's own words); a hyphenated description
+/// ([_describes]); a qualifier of age, ripeness, texture or
+/// choice ([_qualifierWords]); a shape noun after the food ("peach
+/// chunks"). An item left with no food word reads on to the next comma
+/// segment of [raw] ("Pink Lady or any sweet-tart, firm baking apples").
+/// Alternatives the cut makes equal are one ("kosher salt or kosher
+/// salt"). Returns the normalized cut, or null when it changes nothing.
+/// Only `lineSearchFor` reads it, and only for a line its own words leave
+/// in doubt: the key, the grams and every rule keep [normalizeItem]'s.
+String? coreItemOf(String item, {String raw = ''}) {
+  String cut(String text) {
+    var t = _withoutParens(
+      text.replaceAllMapped(_pluralMark, (m) => m[1]!),
+    ).replaceFirst(_coreTail, ' ');
+    t = t.replaceAllMapped(_gradeMark, (m) {
+      final a = int.parse(m[1]!);
+      final b = int.parse(m[2]!);
+      // A kitchen fraction (1/4, 7/8) is an amount; a grade is never one.
+      if (a < b && a < 10) {
+        return m[0]!;
+      }
+      return a + b == 100 && a > b ? ' $a percent lean ' : ' ';
+    });
+    final words = t.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    // An all-capitals word is an abbreviation ("BBQ"), not a name.
+    bool capital(String w) =>
+        RegExp(r'^[^A-Za-z]*[A-Z]').hasMatch(w) && RegExp('[a-z]').hasMatch(w);
+    bool longWord(String w) => w.replaceAll(RegExp('[^A-Za-z]'), '').length > 3;
+    // A Title Case item says nothing by its capitals.
+    final titled = words.where(longWord).every(capital);
+    // A name run that reaches the last word is the food's own name ("All-
+    // Purpose Flaky Pastry Dough", "Grand Marnier"): kept. So is one that
+    // reaches a last word that only says its form ("Old Bay seasoning",
+    // "kimchi Bibimbap sauce").
+    var lastName = words.length;
+    final last = words.isEmpty ? '' : words.last.toLowerCase();
+    if (_identityTails.contains(last) ||
+        const {'seasoning', 'cereal'}.contains(last)) {
+      lastName--;
+    }
+    while (lastName > 0 && capital(words[lastName - 1])) {
+      lastName--;
+    }
+    final kept = <String>[];
+    for (var i = 0; i < words.length; i++) {
+      final w = words[i];
+      final lower = w.toLowerCase().replaceAll(RegExp(r'[^a-z%-]'), '');
+      if (!titled && capital(w) && i < lastName) {
+        // The first word is a name only beside another capital ("Diamond
+        // Crystal", "Arborio or Carnaroli"); alone it is sentence case.
+        var j = i + 1;
+        while (j < words.length && _cutConnectors.contains(words[j])) {
+          j++;
+        }
+        if (i > 0 || (j < words.length && capital(words[j]))) {
+          continue;
+        }
+      }
+      // A modifier is dropped wherever it stands: one left last ("or any
+      // sweet-tart") names no food, and the item reads on.
+      if (_qualifierWords.contains(lower) || _describes(lower)) {
+        continue;
+      }
+      // Last only: "strip steak", "filet mignon" are cuts, not shapes. In a
+      // Title Case name it is part of the name ("Ultimate Chicken Bouillon
+      // Cubes").
+      if (!titled &&
+          kept.isNotEmpty &&
+          i == words.length - 1 &&
+          _shapeNouns.contains(lower)) {
+        continue;
+      }
+      kept.add(w);
+    }
+    while (kept.isNotEmpty &&
+        RegExp(r'^(?:and|or|and/or)$').hasMatch(kept.last.toLowerCase())) {
+      kept.removeLast();
+    }
+    return kept.join(' ');
+  }
+
+  bool namesFood(String text) => normalizeItem(
+    text,
+  ).split(' ').any((w) => w.isNotEmpty && !_cutConnectors.contains(w));
+  // Two names before one food are its alternatives, and the first is the
+  // one cooked ("Arborio or Carnaroli rice" reads "Arborio rice").
+  var text = cut(item.replaceFirstMapped(_twoNames, (m) => m[1]!));
+  if (!namesFood(text)) {
+    final at = raw.indexOf(item);
+    if (at < 0) {
+      return null;
+    }
+    final rest = raw
+        .substring(at + item.length)
+        .replaceFirst(
+          RegExp(r'^\s*,\s*'),
+          '',
+        );
+    final next = rest.split(',').first;
+    text = cut('$item $next');
+    if (!namesFood(text)) {
+      return null;
+    }
+  }
+  var core = normalizeItem(text);
+  // Alternatives that end in the same food are that food: "kosher salt or
+  // kosher salt", "a pinch kosher salt or kosher salt".
+  final alternatives = core.split(' or ');
+  final shortest = alternatives.reduce((a, b) => a.length <= b.length ? a : b);
+  if (alternatives.every((a) => a == shortest || a.endsWith(' $shortest'))) {
+    core = shortest;
+  }
+  // Two foods joined by "and" are not one food ("Butter and sugar for the
+  // pan" is not "Cookie, butter or sugar").
+  if (core.split(' ').contains('and')) {
+    return null;
+  }
+  return core.isEmpty || core == normalizeItem(item) ? null : core;
+}
+
+/// A tail that names no part of the food: examples, notes, substitutes, a
+/// purpose, or a participle with its place or tool.
+final RegExp _coreTail = RegExp(
+  r'\b(?:such as|i like|see|preferably|for)\b.*$|'
+  r'\b[a-z]{2,}ed\s+(?:on|onto|into|over|at|to|until|by|under|through|'
+  r'with\s+(?:the|a|an))\b.*$',
+  caseSensitive: false,
+);
+
+/// Two capitalized names joined by "or" before the food they share.
+final RegExp _twoNames = RegExp(
+  r'^(\p{Lu}\p{Ll}+) or \p{Lu}\p{Ll}+(?= \p{Ll})',
+  unicode: true,
+);
+
+/// "21/25", "85/15": a printed grade, never an amount of the food.
+final RegExp _gradeMark = RegExp(r'\b(\d+)/(\d+)\b');
+
+/// Whether [word] is a hyphenated compound that describes the piece, not
+/// the food: one of its two parts a size, cut, texture, quality, taste or
+/// count word ("flat-leaf", "medium-large", "firm-ripe", "coarse-ground",
+/// "sweet-tart", "extra-virgin"). A compound of foods, fats, processes or
+/// parts stays: "whole-milk", "full-fat", "chocolate-hazelnut",
+/// "freeze-dried", "sun-dried", "bone-in", "all-purpose", "low-sodium".
+bool _describes(String word) {
+  final parts = word.split('-');
+  return parts.length == 2 &&
+      parts.every((p) => p.isNotEmpty) &&
+      parts.any(
+        (p) =>
+            (_prepWords.contains(p) && !p.endsWith('ed')) ||
+            _stopWords.contains(p) ||
+            _qualifierWords.contains(p) ||
+            _countNouns.contains(p) ||
+            _tasteWords.contains(p),
+      );
+}
+
+/// Taste words, which a hyphen pairs to describe a variety ("sweet-tart").
+const Set<String> _tasteWords = {'sweet', 'tart', 'sour', 'tangy'};
+
+/// Qualifiers of age, ripeness, texture and choice, and the articles: how
+/// good or how ready the food is, never which food.
+const Set<String> _qualifierWords = {
+  'aged',
+  'ripe',
+  'firm',
+  'grainy',
+  'any',
+  'other',
+  // Articles: "a pinch of …", "and a lemon wedge".
+  'a',
+  'an',
+  'the',
+  // The joint of two qualifiers: "ripe but firm".
+  'but',
+};
+
+/// Shape nouns: the piece a food is cut or sold in, after the food.
+const Set<String> _shapeNouns = {
+  'chunk',
+  'chunks',
+  'cube',
+  'cubes',
+  'piece',
+  'pieces',
+  'slice',
+  'slices',
+  'strip',
+  'strips',
+  'filet',
+  'filets',
+  'fillet',
+  'fillets',
+  'dice',
+};
+
 /// Rewrite keys that are also adjectives before a longer alternative.
 const Set<String> _adjectiveKeys = {'dill', 'dark'};
 
@@ -3066,7 +3295,9 @@ bool namesCannedLegume(String raw, String normalizedItem) =>
     normalizedItem
         .split(' or ')
         .any((item) => _legumes.contains(headNounOf(item))) &&
-    RegExp(r'\b(cans?|canned|jars?|jarred)\b').hasMatch(raw.toLowerCase());
+    RegExp(
+      r'\b(cans?|canned|jars?|jarred)\b',
+    ).hasMatch(canonicalPrint(raw).toLowerCase());
 
 /// Whether [raw] names the whole word `unbleached`: the unbleached record's
 /// word ([rankCandidates]), ranked but never searched — the word stays a
@@ -3392,6 +3623,30 @@ String? headNounOf(String query) {
   return _headSynonyms[head] ?? head;
 }
 
+/// name-clean: whether [description] names [query]'s head noun as its
+/// food: the last word of one of its comma segments ("Fish, anchovy",
+/// "Cheese, mozzarella"), a word before the query's own last word ("Soy
+/// sauce"), or the word FDC writes before its "seed", "root" or "nuts"
+/// ("Spices, cumin seed" for "ground cumin"), never a word that only
+/// qualifies another ("Rice crackers", "Balsam-pear (bitter gourd)").
+bool namesHeadAsFood(String query, String description) {
+  final head = headNounOf(query);
+  final tail = _keyWord(query.split(' ').last);
+  return head != null &&
+      _segments(description).any((segment) {
+        final keys = [
+          for (final w in segment.split(RegExp('[^a-z0-9%]+')))
+            if (w.isNotEmpty) _keyWord(w),
+        ];
+        final at = keys.lastIndexOf(head);
+        return at >= 0 &&
+            (at == keys.length - 1 ||
+                keys.last == tail ||
+                at == keys.length - 2 &&
+                    const {'seed', 'root', 'nut'}.contains(keys.last));
+      });
+}
+
 /// Whether any of [candidates] names the ingredient's head noun. False means
 /// the search answer holds no record of the food at all — a list that is
 /// hopeless, not mis-ranked (37 of 878 diagnostic lines): the sheet says so
@@ -3581,6 +3836,7 @@ const Map<String, int> approximationRecords = {
   'lime zest': 167749,
   'chen pi': 169103,
   'pepperoncini': 2710095,
+  'jarred banana peppers': 2710095,
   // v21 (J2/J5, approved as a group — each line is one veto): pinto, small
   // white and unnamed dried beans as navy beans, spicy greens as arugula
   // (the first green the line names), All-Bran as bran flakes, seven-grain
@@ -4385,3 +4641,33 @@ bool sameFoodAsTop(String query, String top, String candidate) {
 /// the line normalized to 'red pepper' and searched the vegetable.
 @visibleForTesting
 Iterable<String> get queryRewriteKeys => _queryRewrites.keys;
+
+/// Whether the records tied at the top of a core's answer (the engine's
+/// `lineSearchFor`) are one food as far as the label goes: their energy per
+/// 100 g within 15 % of each other
+/// (salt's two records, 0 and 0; not "Olives, black" 115 and "Olives,
+/// green" 145 for Castelvetrano olives). A spread within 15 % still lifts
+/// the first: Biscoff reads "Cookies, fortune" (378) beside gingersnaps
+/// (416) and molasses cookies (430).
+/// Energy as the totals count it: published (208, else 958, else 957), else
+/// 4/9/4 of protein (203), fat (204, else 298) and carbohydrate (205).
+bool agreeOnEnergy(List<FdcCandidate> records) {
+  if (records.length < 2) {
+    return true;
+  }
+  final kcal = [
+    for (final r in records)
+      if (r.nutrientsPer100g case final n?)
+        n['208'] ??
+            n['958'] ??
+            n['957'] ??
+            4 * (n['203'] ?? 0) +
+                9 * (n['204'] ?? n['298'] ?? 0) +
+                4 * (n['205'] ?? 0)
+      else
+        0.0,
+  ];
+  final high = kcal.reduce((a, b) => a > b ? a : b);
+  final low = kcal.reduce((a, b) => a < b ? a : b);
+  return high - low <= 0.15 * high;
+}

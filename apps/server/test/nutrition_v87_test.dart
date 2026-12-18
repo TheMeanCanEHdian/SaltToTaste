@@ -278,7 +278,8 @@ const Map<String, (String, String, String)> _totals = {
   // RE-PIN (M90 batch, v89): the replay 647.55 → 641.85: was 648.42, 1521.80.
   // RE-PIN (M86 batch, v90, 958: 2514747 turkey): was 642.72.
   // RE-PIN (M108 batch, v121): turkey-meatloaf-with-ketchupbrown-sugar-glaze|3 its step salt (6.01 g) — was '1515.90' total grams.
-  _meatloaf: ('complete', '654.06', '1521.90'), // replay 647.55; v86 649.60
+  // RE-PIN (Matcher v152): |17 "½ teaspoon hot sauce" on SR 174527, 2.38 g (was 2.67) — was '654.06', '1521.90'.
+  _meatloaf: ('complete', '654.05', '1521.60'), // replay 647.55; v86 649.60
   // RE-PIN (M86 batch, v90, 958: 2346392 nuts): was 704.76.
   // RE-PIN (P9b batch, v131): farfalle-with-pesto|5 its step salt (3.01 g on SR 173468, the 1 tablespoon the pasta water takes dropped) — was '658.70' total grams.
   // RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): farfalle-with-pesto|5's pasta-pot 1 tablespoon counts at the ½ cup of 4 quarts the steps keep (+0.56 g; 3.57 g on SR 173468) — was '661.70' total grams.
@@ -294,7 +295,9 @@ const Map<String, (String, String, String)> _totals = {
   // RE-PIN (M86 batch, v90, 958: 2644281 beans, 2346405 celery, 2258586
   // carrots, 2685568 squash +1 more): was 264.97.
   // RE-PIN (M108 batch, v121): hearty-minestrone|0 its step salt (3.01 g; 1½ tablespoons of soak not counted) — was '1833.60' total grams.
-  _minestrone: ('complete', '259.46', '1836.60'), // replay 265.05 both
+  // RE-PIN (v152 lane w): |6's carrot and |7's onions on their printed
+  // cups, + 96.75 g, + 6.49 kcal (was '259.46', '1836.60').
+  _minestrone: ('complete', '265.95', '1933.30'), // replay 265.05 both
   // The re-solved budgets add grams (v86 1,782.60 and 2,765.00 g).
   // RE-PIN (M88 batch, v88): was 298.40 / 1,785.10 (replay 298.43) — the
   // dredge split (the v88 replay 288.50).
@@ -374,7 +377,8 @@ void main() {
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
-    expect(matcherVersion, 129);
+    // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
+    expect(matcherVersion, 130);
   });
 
   test("the four rank-as reads: the cached 'parmesan cheese' answer under "

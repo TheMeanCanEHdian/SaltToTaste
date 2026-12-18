@@ -180,9 +180,30 @@ void main() {
       'the shrimp size words search the cached raw-shrimp answer: Banh Xeo '
       '(0560), Shrimp Tempura (0511), Garlicky Roasted Shrimp (0280)',
       () async {
+        // RE-PIN (v153 names): 'medium-large shrimp' left the rewrite table;
+        // its own recorded answer leaves Banh Xeo's line in doubt, so its
+        // core 'shrimp' reads the raw-shrimp answer (the library replay moved
+        // no row).
+        final dir = Directory.systemTemp.createTempSync('salt-v12');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final db = SaltDatabase.open('${dir.path}/salt.db');
+        addTearDown(db.dispose);
+        await searchCandidates(db, provider, 'medium-large shrimp');
+        await searchCandidates(db, provider, 'shrimp');
+        const raw0560 =
+            '6 ounces medium-large shrimp (31 to 40 per pound), peeled, '
+            'deveined, halved lengthwise, and halved crosswise';
+        final banhXeo = IngredientLine(
+          raw: raw0560,
+          item: parseIngredientLine(raw0560).item,
+        );
+        final item = normalizeItem(lineItemOf(banhXeo));
+        expect(searchQueryFor(item), 'medium-large shrimp');
+        expect(
+          lineSearchFor(db, item, lineKeyOf(banhXeo), line: banhXeo).answer,
+          'shrimp raw',
+        );
         for (final raw in [
-          '6 ounces medium-large shrimp (31 to 40 per pound), peeled, '
-              'deveined, halved lengthwise, and halved crosswise',
           '1½ pounds colossal shrimp (8 to 12 per pound), peeled and deveined '
               '(see this page), tails left on',
           '2 pounds shell-on jumbo shrimp (16 to 20 per pound)',

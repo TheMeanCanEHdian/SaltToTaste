@@ -209,7 +209,8 @@ void main() {
 
     test('O1: a second ¼-cup oil is never zeroed by a sentence that is not '
         "its own — 0357's sauce oil retyped ¼ cup beside \"Vegetable oil, "
-        'for pan-frying" and "discard the oil left in the skillet" is held; '
+        'for pan-frying" and "discard the oil left in the skillet" counts '
+        '(v153: that amount-less labelled line owns the sentence); '
         "0491's pork oil retyped ¼ cup counts (its tortilla oil's sentences "
         "name it); 1193's water retyped \"¼ cup toasted sesame oil\" holds "
         'both oils (no kept part counted twice)', () {
@@ -219,8 +220,10 @@ void main() {
         '¼ cup extra-virgin olive oil',
       );
       final sauce = _out(meatballs, '¼ cup extra-virgin olive oil', oil);
-      expect((sauce.grams, sauce.hold), (null, 'ambiguous_medium'));
-      expect(sauce.note, contains('discard the oil left in the skillet'));
+      // RE-PIN v153 (amounts): the one amount-less line labelled "for
+      // pan-frying" owns the frying sentences, so the sauce oil counts
+      // whole (¼ cup, 56 g) — was held ambiguous_medium.
+      expect((sauce.grams, sauce.hold), (56.0, null));
 
       final tostadas = _retyped(
         loadCorpusRecipe('0491-spicy-mexican-shredded-pork-tostadas.yaml'),

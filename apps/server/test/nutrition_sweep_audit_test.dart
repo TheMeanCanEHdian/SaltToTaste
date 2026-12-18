@@ -1397,8 +1397,11 @@ void main() {
     // RE-PIN (Matcher v151): + the detail of 173632 (wing, meat only), a hit
     // in a recorded search that differs in some digit (measured): was 586,
     // 446.
-    expect(compared, 587);
-    expect(differ, 447);
+    // RE-PIN (Matcher v152): + the detail of 174527 (hot sauce, ready to
+    // serve), a hit in a recorded search that differs in some digit (sodium
+    // 2,640 / 2,643; measured): was 587, 447.
+    expect(compared, 588);
+    expect(differ, 448);
   });
 
   group('lazy food details on real corpus recipes', skip: skipIfNoCorpus, () {

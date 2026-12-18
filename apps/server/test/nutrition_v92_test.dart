@@ -161,7 +161,8 @@ void main() {
     // RE-PIN (v149 gate, 2026-12-17): matcherVersion 127 (was 126).
     // RE-PIN (v150 gate, 2026-12-17): matcherVersion 128 (was 127).
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
-    expect(matcherVersion, 129);
+    // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
+    expect(matcherVersion, 130);
   });
 
   group('clause (1): the counted repeat on real sentences', skip: skipIfNoCorpus, () {
@@ -705,7 +706,9 @@ const List<(String, int, String, int?, String, String)> _negatives = [
     '0129-indoor-pulled-chicken.yaml',
     8,
     'Hot sauce',
-    2710093,
+    // RE-PIN (Matcher v152): on SR 174527 (the v152 replay's row): was
+    // 2710093.
+    174527,
     'auto',
     'no amount on the line — counted as 0 g',
   ),

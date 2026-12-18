@@ -61,7 +61,8 @@ const _almond = '0042-almond-crusted-chicken-with-wilted-spinach-salad.yaml';
 /// 122.16 / 229.20 — C at full precision; §2's 122.17 summed the rounded
 /// grams). RE-PIN (M90 batch, v89, cornstarch + cornmeal): the batter's
 /// cornstarch |5 and cornmeal |6 at their prints make C 109.56 g, the oil
-/// |4 14.49 % — 65.74 g (was 73.30).
+/// |4 14.49 % — 65.74 g (was 73.30); since Matcher v152 (|9's hot sauce on
+/// 174527) C 109.69 g, the oil 14.51 % — 65.81 g.
 const List<_Row> _reach = [
   // v57: 36.06 g, 324.54 kcal
   (
@@ -107,9 +108,13 @@ const List<_Row> _reach = [
     '1–2 quarts peanut or vegetable oil',
     2710187,
     '0.673333',
-    '65.74',
-    '591.66',
-    "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed — derived: 14.49 % of the raw cauliflower's weight — USDA FNDDS 2710042 recipe: 12 g oil per 39.58 g raw cauliflower, scaled to the recipe's batter (109.56 g of 229.20 g carbohydrate))",
+    // RE-PIN (Matcher v152): the coat's "1 tablespoon hot sauce" (|9) on SR
+    // 174527 (1.75 g carbohydrate a 100 g, was 2710093's 0.8) makes C
+    // 109.69 g, the oil 14.51 % (the v152 replay's row): was 65.74 g,
+    // 591.66 kcal.
+    '65.81',
+    '592.29',
+    "discarded in cooking — only the oil the fried food absorbs counted · approximation (frying oil absorbed — derived: 14.51 % of the raw cauliflower's weight — USDA FNDDS 2710042 recipe: 12 g oil per 39.58 g raw cauliflower, scaled to the recipe's batter (109.69 g of 229.20 g carbohydrate))",
   ),
 ];
 
@@ -253,14 +258,16 @@ const List<_Row> _kept = [
     '2/3 cup ≈ 158 mL',
   ),
 
+  // RE-PIN (Matcher v152): unnamed hot sauce on SR 174527 "Sauce,
+  // ready-to-serve, pepper or hot" (the v152 replay's row): was 2710093.
   (
     _cauliflower,
     9,
     '1 tablespoon hot sauce',
-    2710093,
-    '0.923333',
-    '16.00',
-    '1.92',
+    174527,
+    '1.000000',
+    '14.25',
+    '1.57',
     '1 tablespoon · USDA portion',
   ),
 ];
@@ -385,14 +392,15 @@ void main() {
       // RE-PIN (M95 batch, v97): was 170.78 (the chips at 2709458's 12.51 %).
       expect(g(_fishChips, 1), '242.53');
       // RE-PIN (M90 batch, v89, cornstarch + cornmeal): was 73.30.
-      expect(g(_cauliflower, 4), '65.74');
+      // RE-PIN (Matcher v152, |9 on 174527): was 65.74.
+      expect(g(_cauliflower, 4), '65.81');
       expect(basisOf(_fishChips, 1), contains('the steps rinse it off'));
       // F12: C_recipe, the group's batter carbohydrate, in the flag.
       expect(
         basisOf(_cauliflower, 4),
         contains(
-          // RE-PIN (M90 batch, v89): was 122.16 g.
-          "scaled to the recipe's batter (109.56 g of 229.20 g "
+          // RE-PIN (M90 batch, v89): was 122.16 g. (Matcher v152: 109.56.)
+          "scaled to the recipe's batter (109.69 g of 229.20 g "
           'carbohydrate))',
         ),
       );
@@ -596,7 +604,9 @@ void main() {
       // RE-PIN (M90 batch, v89, cornstarch + cornmeal): the batter's two
       // starches at their prints (|5 95.82 → 85.05 g, |6 39.04 → 35.44, the
       // v89 replay's rows): was 122.16.
-      expect(c.toStringAsFixed(2), '109.56');
+      // RE-PIN (Matcher v152): |9's hot sauce on 174527 (1.75 g a 100 g):
+      // was 109.56.
+      expect(c.toStringAsFixed(2), '109.69');
       expect(k.toStringAsFixed(2), '229.20');
       expect(
         grams(4).toStringAsFixed(2),
@@ -718,7 +728,10 @@ void main() {
       // and the oil |4 (the replay 616.15 → 584.34, the same +0.01): was
       // 616.16.
       // RE-PIN (M86 batch, v90, 958: 2685573 cauliflower): was 584.35.
-      expect(of(_cauliflower), ('complete', '579.02'));
+      // RE-PIN (Matcher v152): |1 and |9's hot sauce on SR 174527 and the
+      // oil |4 on the re-solved batter (the replay 578.97 → 578.33):
+      // was 579.02.
+      expect(of(_cauliflower), ('complete', '578.39'));
       // fish-and-chips (replay 855.40, v57 981.40): its oil |1 reads another
       // record in a fresh compute than in snapshot 23 — the status only.
       expect(of(_fishChips).$1, 'complete');
