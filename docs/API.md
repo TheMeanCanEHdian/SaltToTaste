@@ -5708,8 +5708,9 @@ invariant the dual-fleet review found broken on a non-corpus input:
 
 **Matcher v155 (2026-12-18; the frying-oil wording, one of three small
 changes that the owner's answers of 2026-12-18 started and the only one of
-the three that reaches more than one recipe — the other two are built,
-checked and held, see docs/IMPLEMENTATION.md. matcherVersion 131, unchanged:
+the three that reaches more than one recipe — the other two were built and
+checked and, by the owner's answers of 2026-12-22, are not shipped, see
+docs/IMPLEMENTATION.md. matcherVersion 131, unchanged:
 the words are written when a row is read, so no stored row and no label
 moves, and no label reads stale for it; the server's engine.dart only; one
 new sentence on screen, the one the owner approved; no app file, no
@@ -5846,7 +5847,8 @@ milk); a guard on the name cut's capitalized first word (no line of the four
 sets would read better); and percent-of-weight salt lines, left for the owner, who chose
 on 2026-12-18 to show them with the existing "Matched, but no amount found —
 not counted yet", the label incomplete (built in the next batch, Matcher
-v155, and held there for the owner).
+v155, and not shipped: the owner's answer of 2026-12-22,
+docs/IMPLEMENTATION.md).
 
 - **THE CHECKS.** THE GATE: the cache-only replay of the whole library, both orders, moves exactly those 2 rows against the v153 reference set (its label panel, line sums, buckets, calls and notes equal); the person path on the 2 rows gives the engine's figures; 46 changed Dart files format clean, the server and salt_shared analyze as before; server 4,901 passed and 4 skipped, salt_shared 390, app 778; the 41 changed server test files and the changed salt_shared test file load without the corpus (server 245 passed and 822 skipped, salt_shared 127 passed and 2 skipped).
 

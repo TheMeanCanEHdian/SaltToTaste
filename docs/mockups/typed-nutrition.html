@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typed nutrition: type in what a package prints</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;700&family=Open+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#faf8f7;--fg:#231c1b;--muted:#6b5f5d;--line:#e4dcda;--accent:#960000;--soft:#f6e9e8;--ok:#2f6b3a;--hl:#fff3c4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Open Sans',system-ui,sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:22px}
+h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:18px;margin:0}h3{font-size:15px;margin:0}
+p{margin:0;max-width:80ch}
+.ask{background:var(--soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:4px;display:flex;flex-direction:column;gap:8px}
+.ask b{color:var(--accent)}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0;border-top:1px solid var(--line);padding-top:14px}
+figcaption{font-size:13px;color:var(--muted);max-width:92ch}figcaption b{color:var(--fg)}
+.cols{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.cap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:8px}
+.cap.prop{color:var(--ok)}
+.rec{color:var(--ok);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;max-width:86ch}
+.foot{color:var(--muted);font-size:12px}
+.ex{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--hl);color:#5a4a00;padding:1px 6px;border-radius:3px}
+table{border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.gap{padding:9px 18px;font-size:11px;font-style:italic;color:#9a918d;background:#fbfaf9;box-shadow:inset 0 1px 0 #e7e2de;line-height:1.3}
+.gap.bare{box-shadow:none;background:none;padding:4px 0}
+/* app surfaces: line height 1.0 unless a widget sets one; borders drawn as inset shadows (take no room) */
+.app{color:#23201f;line-height:1;font-family:'Open Sans',sans-serif;font-size:14px}
+svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dlg{width:760px;max-width:100%;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #e7e2de,0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+.ph{width:375px;flex:none;background:#8f8a87;box-shadow:0 0 0 8px #2b2523;border-radius:6px;margin:8px;overflow:hidden;padding-top:40px}
+.ph .sheet{background:#fff;border-radius:18px 18px 0 0;overflow:hidden}
+.ph.pg{background:#faf7f4;padding:16px 20px 20px}
+.shd{display:flex;align-items:flex-start;gap:10px;padding:18px 20px 12px}
+.shd .t{font-size:17px;font-weight:700}.shd .s{font-size:12px;color:#6d6763;margin-top:6px;line-height:1.3}
+.shd .x{margin-left:auto;width:19px;height:19px}
+.basis{display:flex;align-items:center;gap:10px;padding:0 20px 10px;font-size:12.5px;font-weight:600}
+.basis .n{font-size:14px;font-weight:700}.basis .h{font-size:11.5px;color:#6d6763;font-weight:400}.basis svg{width:16px;height:16px}
+.tabs{margin:0 20px 8px;display:flex;background:#efecea;padding:4px}
+.tab{flex:1;min-height:32px;display:flex;align-items:center;justify-content:center;font:500 14px/1 Inter,sans-serif;color:#6d6763;border-radius:7px}
+.tab.on{background:#fff;color:#23201f;box-shadow:inset 0 0 0 1px #e7e2de}
+.gh{display:flex;align-items:center;gap:8px;padding:11px 18px;box-shadow:inset 0 1px 0 #e7e2de}
+.gh svg{width:18px;height:18px;color:#6d6763}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.gh .gt{font-size:13px;font-weight:700}.gh .gc{font-size:12px;color:#6d6763;font-weight:600}
+.row{padding:12px 18px;box-shadow:inset 0 1px 0 #e7e2de}.row.top{box-shadow:none}
+.l1{display:flex;align-items:flex-start;gap:10px}
+.raw{flex:1;font-size:13.5px;font-weight:700;line-height:1.25}
+.b{flex:none;font:700 11.5px/1 'Open Sans',sans-serif;padding:3px 9px;border-radius:6px;white-space:nowrap}
+.b.ok{background:#e8f3e4;color:#2c5a1e}.b.err{background:#fbe9e9;color:#8a1212}.b.info{background:#e2efec;color:#1f5c52}
+.why{font-size:12px;font-weight:600;margin-top:4px;line-height:1.3}.why.err{color:#8a1212}.why.info{color:#1f5c52}
+.cur{margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12.5px;line-height:1.3}
+.cur .m{color:#6d6763}.cur .f{font-weight:600}.cur .a{font-size:12px;color:#6d6763}
+.chip{font-size:11px;font-weight:600;color:#6d6763;padding:1px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px #e7e2de}
+.chip.pk{background:#f6e4e4;color:#7d1420;box-shadow:none}
+.basisn{margin-top:2px;font-size:11.5px;color:#6d6763;font-style:italic;line-height:1.3}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:8px;font:500 14px/1 Inter,sans-serif;white-space:nowrap}
+.btn.p{background:#960000;color:#fff}.btn.o{background:#fff;color:#23201f;box-shadow:inset 0 0 0 1px #e7e2de}.btn.g{color:#23201f}
+.btn.sm{min-height:30px;font-size:13px}.btn.dis{opacity:.5}
+.pnl{margin-top:10px;background:#fdfbf9;border-radius:10px;box-shadow:inset 0 0 0 1px #e7e2de;overflow:hidden}
+.pc{font-size:11.5px;font-weight:700;color:#6d6763;padding:9px 12px}
+.hr{box-shadow:inset 0 1px 0 #e7e2de}
+.srow{display:flex;gap:8px;padding:10px 12px}
+.fld{height:36px;background:#fff;border-radius:8px;box-shadow:inset 0 0 0 1px #d9d3cf;display:flex;align-items:center;padding:0 10px;font:400 14px/1 Inter,sans-serif;color:#23201f;min-width:0}
+.fld.h{color:#9a918d}.fld.grow{flex:1}.fld.w92{width:92px;flex:none}.fld.foc{box-shadow:inset 0 0 0 2px #960000}
+.seg{display:inline-flex;border-radius:8px;box-shadow:inset 0 0 0 1px #e7e2de;overflow:hidden}
+.seg span{padding:7px 10px;font-size:12.5px;font-weight:600;color:#6d6763;line-height:1}.seg span.on{background:#960000;color:#fff}
+.ed{padding:11px 12px 12px}
+.ar{display:flex;align-items:center;gap:8px;margin-top:7px}
+.fold{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;color:#6d6763;line-height:1.3}
+.fold b{color:#23201f}
+.new{background:var(--hl)}
+.say{font-size:12px;line-height:1.35;margin-top:6px}.say.w{color:#8a5a12;font-weight:600}
+.hint{font-size:11.5px;color:#6d6763;line-height:1.35}
+.nut{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:6px 24px;margin-top:8px}
+.nut.one{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
+.nr{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.nr .nm{flex:1;min-width:0}.nr.in .nm{padding-left:14px}.nr .u{width:22px;font-size:12px;color:#6d6763}
+.strip{margin-top:10px;border-radius:12px;box-shadow:inset 0 0 0 1.5px #e7e2de;background:#fff}
+.strip .sb{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;font-size:13px;line-height:1.35}
+.strip .sb>svg{width:17px;height:17px;color:#960000}
+.strip .sf{padding:8px 14px 10px;font-size:12px;color:#6d6763;line-height:1.35;box-shadow:inset 0 1px 0 #e7e2de}
+.dn{background:#fff;padding:12px;display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.35;box-shadow:inset 0 -1px 0 #e7e2de}
+.dn>svg{width:15px;height:15px;color:#6d6763;margin-top:1px}
+/* the FDA label: black on white, Arimo 12.5, line height 1.35 */
+.nf{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #000;padding:10px 12px 12px;font-family:Arimo,Arial,sans-serif;font-size:12.5px;line-height:1.35}
+.nf-t{font-size:26px;font-weight:900;line-height:1.05}
+.nf-s{display:flex;justify-content:space-between;font-weight:700}
+.r8{height:8px;background:#000;margin:4px 0}.r4{height:4px;background:#000;margin:4px 0}
+.nf-a{font-size:10.5px;font-weight:700}
+.nf-c{display:flex;justify-content:space-between;align-items:flex-end;font-weight:900}
+.nf-c span:first-child{font-size:21px}.nf-c span:last-child{font-size:30px;line-height:1}
+.nf-d{text-align:right;font-size:10.5px;font-weight:700}
+.lr{display:flex;gap:8px;box-shadow:inset 0 1px 0 #000;padding:2px 0}
+.lr .nm{flex:1}.lr .dv{width:44px;text-align:right;font-weight:700}.lr.i1{padding-left:14px}
+.nf-f{padding-top:4px;font-size:9.5px}
+.nf-bar{margin-top:8px;box-shadow:inset 0 1px 0 #000;padding:6px 0 0;display:flex;justify-content:center;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.nf-bar svg{width:15px;height:15px}
+/* tappable SaltBadge: padding 6/12, 11.5 w700, icon 13, border = fill and ink mixed at 0.22 */
+.bd{display:inline-flex;align-items:center;gap:5px;font:700 11.5px/1 'Open Sans',sans-serif;padding:6px 12px;border-radius:6px}
+.bd svg{width:13px;height:13px}.bd svg.c{width:14px;height:14px;margin-left:1px}
+.bd.w{background:#fdf1e2;color:#8a5a12;box-shadow:inset 0 0 0 1px #e4d0b4}.bd.ok{background:#e8f3e4;color:#2c5a1e;box-shadow:inset 0 0 0 1px #bfd1b8}
+.bd.full{display:flex}.bd.full span{flex:1}
+.src{font-size:11.5px;color:#6d6763;margin-top:8px;line-height:1.3}
+.sw{font-size:11px;color:#6d6763;margin-top:4px;line-height:1.3}
+.rail{width:464px;max-width:100%}
+.ttl{font-size:14px;font-weight:700;color:#960000;letter-spacing:1.4px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="cd" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="cu" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="cr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="sl" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+<symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+<symbol id="srch" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="pkg" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="M3.29 7 12 12l8.71-5"/><path d="m7.5 4.27 9 5.15"/></symbol>
+<symbol id="cc" viewBox="0 0 24 24"><path d="m12 15 2 2 4-4"/><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="tri" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="usr" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="mi" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="pl" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="u2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+<symbol id="ck" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+<div class="wrap">
+<div class="kicker">SaltToTaste · Nutrition · typed nutrition · mockup 2026-12-18 · for approval, nothing is built</div>
+<h1>Type in what a package prints, for a food USDA does not have</h1>
+<div class="ask">
+<p><b>What is missing today.</b> Maryland Crab Cakes asks for “1½ teaspoons Old Bay seasoning”; USDA has no Old Bay, so the line is left out and the label reads “10/11 ingredients matched — review” — and the app can only search USDA again or skip the line (18 lines in 16 library recipes are like this).</p>
+<p><b>What I propose (A).</b> One new row inside the fix panel you already open: “Not in USDA? Type it from the package…”; you copy the serving size and the lines off the package, the line counts at once, and today’s “Apply to 2 lines” offer puts the same food on Old Bay in every other recipe.</p>
+<p><b>What you are deciding.</b> A (the form inside the fix panel) or B (a list of typed foods on the Recipe review page, picked like a USDA food), and three questions at the end, each with a drawing to point at.</p>
+</div>
+<section><div class="kicker">Today</div><h2>What the app draws now for Maryland Crab Cakes</h2>
+<p>Redrawn from the app code that will be deployed next, with the library’s own figures for this recipe (serves 4; 11 lines, 10 counting). Grey italic strips stand for parts not drawn here; they are not in the app.</p>
+<figure><figcaption><b>T1 · The label.</b> The badge is amber and asks for a review; no line of the label names Old Bay. Sodium 519 mg leaves out the seasoning’s salt. On a desktop the badge sits under the label; on a phone it sits above it, full width. The recipe has no photo, so the details are open.</figcaption>
+<div class="cols">
+<div><div class="cap">Desktop · recipe page, label column</div><div class="app rail">
+<div class="nf"><div class="nf-t">Nutrition Facts</div><div>Per serving · serves 4</div>
+<div class="nf-s"><span>Serving size</span><span>176g</span></div><div class="r8"></div>
+<div class="nf-a">Amount per serving</div><div class="nf-c"><span>Calories</span><span>344</span></div>
+<div class="r4"></div><div class="nf-d">% Daily Value*</div>
+<div class="lr"><span class="nm"><b>Total Fat</b> 21.6g</span><span class="dv">28%</span></div>
+<div class="lr i1"><span class="nm">Saturated Fat 3.3g</span><span class="dv">16%</span></div>
+<div class="lr i1"><span class="nm"><i>Trans</i> Fat not known</span><span class="dv"></span></div>
+<div class="lr"><span class="nm"><b>Cholesterol</b> 186mg</span><span class="dv">62%</span></div>
+<div class="lr"><span class="nm"><b>Sodium</b> 519mg</span><span class="dv">23%</span></div>
+<div class="lr"><span class="nm"><b>Total Carbohydrate</b> 11.3g</span><span class="dv">4%</span></div>
+<div class="lr i1"><span class="nm">Dietary Fiber 0.8g</span><span class="dv">3%</span></div>
+<div class="lr i1"><span class="nm">Total Sugars 0.7g</span><span class="dv"></span></div>
+<div class="lr"><span class="nm"><b>Protein</b> 24.9g</span><span class="dv">50%</span></div>
+<div class="r8"></div>
+<div class="lr"><span class="nm">Vitamin D ≥0.3µg</span><span class="dv">2%</span></div>
+<div class="lr"><span class="nm">Calcium 154mg</span><span class="dv">12%</span></div>
+<div class="lr"><span class="nm">Iron 1.9mg</span><span class="dv">11%</span></div>
+<div class="lr"><span class="nm">Potassium 347mg</span><span class="dv">7%</span></div>
+<div class="r4"></div>
+<div class="nf-f">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+<div class="nf-f">≥ Some ingredients list no amount of this nutrient, so the real amount may be higher.</div>
+<div class="nf-f">not known: too many ingredients list no amount of this nutrient to give one.</div>
+<div class="nf-bar">Hide details<svg class="i"><use href="#cu"/></svg></div></div>
+<div style="margin-top:10px"><span class="bd w"><svg class="i"><use href="#tri"/></svg>10/11 ingredients matched — review<svg class="i c"><use href="#cr"/></svg></span></div>
+<div class="src">Computed from USDA FoodData Central. Some amounts use a similar food’s figures.</div>
+<div class="sw">Served with Sweet and Tangy Tartar Sauce — not counted.</div>
+</div></div>
+<div><div class="cap">Phone · 375 px · top of the label</div><div class="app ph pg"><div class="ttl">NUTRITION</div>
+<span class="bd w full"><svg class="i"><use href="#tri"/></svg><span>10/11 ingredients matched — review</span><svg class="i c"><use href="#cr"/></svg></span>
+<div class="nf" style="margin-top:10px"><div class="nf-t">Nutrition Facts</div><div>Per serving · serves 4</div>
+<div class="nf-s"><span>Serving size</span><span>176g</span></div><div class="r8"></div>
+<div class="nf-a">Amount per serving</div><div class="nf-c"><span>Calories</span><span>344</span></div><div class="r4"></div>
+<div class="lr"><span class="nm"><b>Total Fat</b> 21.6g</span><span class="dv">28%</span></div>
+<div class="lr"><span class="nm"><b>Sodium</b> 519mg</span><span class="dv">23%</span></div></div>
+<div class="gap bare">the rest of the label, the source line and the “Served with” line as on the left</div></div></div>
+</div>
+<p class="foot">Code: nutrition_label.dart:401–408 (badge), 562–726, 909–921, 969–981, 1036–1068, 356; salt_badge.dart:111, 159, 163. Figures: recipe_nutrition of atk-tv-2023-0288-maryland-crab-cakes (344.08 kcal, 10 of 11, 702.9 g ÷ 4). The “Served with” line: line 10 of the recipe (“Sweet and Tangy Tartar Sauce (this page), … or lemon wedges”) — read in the server code, not run.</p>
+</figure>
+<figure><figcaption><b>T2 · The review sheet the badge opens (admin), after pressing “Find a match” on the Old Bay line.</b> Before the press that first button reads “Find a match” in solid maroon (the phone, right); while the panel is open it reads “Close”. The panel can only search USDA and set grams: there is no way to give a food its own figures. Desktop: a centred dialog up to 760 px wide. Phone: a bottom sheet.</figcaption>
+<div class="cols"><div><div class="cap">Desktop · review dialog</div>
+<div class="app dlg">
+<div class="shd"><div><div class="t">Ingredient matches</div><div class="s">11 lines · 10 counting · computed 2026-12-18</div></div><svg class="i x"><use href="#x"/></svg></div>
+<div class="basis">Per-serving basis <svg class="i"><use href="#mi"/></svg><span class="n">4</span><svg class="i"><use href="#pl"/></svg><span class="h">Totals divide by this — no new lookups.</span></div>
+<div class="tabs"><span class="tab on">List</span><span class="tab">Guided (1)</span></div>
+<div class="gh"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#8a5a12"></span><span class="gt">Needs your attention</span><span class="gc">1</span></div>
+<div class="row">
+<div class="l1"><span class="raw">1½ teaspoons Old Bay seasoning</span><span class="b err">no match</span></div>
+<div class="why err">No USDA match found — not counted</div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#x"/></svg>Close</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl">
+<div class="pc">Change the match &amp; set the amount</div>
+<div class="gap">USDA’s candidates for this line, the “FDC asked for … · cached …” line and “Search live” — as today, not drawn</div>
+<div class="srow hr"><span class="fld grow h">Search USDA for a better match…</span><span class="btn o"><svg class="i"><use href="#srch"/></svg>Search</span></div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div>
+<div class="ar"><span class="fld w92 h">e.g. 250</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+<div class="acts" style="margin-top:11px"><span class="btn p dis">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div>
+</div></div>
+<div class="gh"><svg class="i"><use href="#cr"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">10</span></div>
+</div></div>
+<div><div class="cap">Phone · bottom sheet, before the press</div>
+<div class="app ph"><div class="sheet">
+<div class="shd"><div><div class="t">Ingredient matches</div><div class="s">11 lines · 10 counting · computed 2026-12-18</div></div><svg class="i x"><use href="#x"/></svg></div>
+<div class="basis">Per-serving basis <svg class="i"><use href="#mi"/></svg><span class="n">4</span><svg class="i"><use href="#pl"/></svg><span class="h">Totals divide by this — no new lookups.</span></div>
+<div class="tabs"><span class="tab on">List</span><span class="tab">Guided (1)</span></div>
+<div class="gh"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#8a5a12"></span><span class="gt">Needs your attention</span><span class="gc">1</span></div>
+<div class="row"><div class="l1"><span class="raw">1½ teaspoons Old Bay seasoning</span><span class="b err">no match</span></div>
+<div class="why err">No USDA match found — not counted</div>
+<div class="acts"><span class="btn p"><svg class="i"><use href="#sl"/></svg>Find a match</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div></div>
+<div class="gh"><svg class="i"><use href="#cr"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">10</span></div>
+</div></div></div>
+</div>
+<p class="foot">Code: review_sheet.dart:141–160 (tabs), 261, 278, 361–381, 723, 891–957, 1190–1208, 1229–1263; match_fix_panel.dart:436, 1588–1602, 1319, 1326, 1438, 1478, 1595, 2082, 2122, 2216–2263. A member sees the same rows with no buttons and no basis row.</p>
+</figure>
+</section>
+<section><div class="kicker">The proposal</div><h2>Option A <span class="rec">· recommended</span> — one new row in the fix panel you already use</h2>
+<p>Everything happens inside today’s fix panel, under today’s buttons. <span class="new">Yellow</span> marks what is new; every other word is on screen today. The package figures are <span class="ex">example figures</span>: no package label is stored in the repo.</p>
+<p><b>Per serving, as printed.</b> You copy the package as it is: its serving size and the amounts under it. The app does the arithmetic. A package that prints “per 100 g” is typed with “100 g” as its serving size — the same form. <b>Required:</b> a serving size with its weight, and Calories. Every other line may stay empty.</p>
+<p><b>How far it reaches.</b> The typed food becomes the ingredient’s decision, exactly as a USDA food you pick does today: every line of the same ingredient takes it — in other recipes, and in recipes imported later — each weighed from its own amount. A different spelling is a different ingredient to the app (the library has “red curry paste” on 3 lines and “Thai red curry paste” on 2): in A you would type that package twice. Option B removes that limit.</p>
+<figure><figcaption><b>A1 · The way in.</b> Left: “Find a match” on the Old Bay line opens today’s panel; one new row sits under the search box. Right: a line that counts on a food that is not quite it — Classic Green Bean Casserole’s fried onions, counted today on USDA’s restaurant “Fried onion rings” with no caution — opens the same panel with “Adjust…”, and the same row is there. The queue on the Recipe review page shows the same panel, so the row is there too.</figcaption>
+<div class="cols">
+<div><div class="cap prop">No match · Maryland Crab Cakes · desktop</div>
+<div class="app dlg" style="width:520px"><div class="row top">
+<div class="l1"><span class="raw">1½ teaspoons Old Bay seasoning</span><span class="b err">no match</span></div>
+<div class="why err">No USDA match found — not counted</div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#x"/></svg>Close</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="gap">USDA’s candidates and the cached-search line — as today</div>
+<div class="srow hr"><span class="fld grow h">Search USDA for a better match…</span><span class="btn o"><svg class="i"><use href="#srch"/></svg>Search</span></div>
+<div class="fold hr new"><svg class="i"><use href="#pkg"/></svg>Not in USDA? Type it from the package…</div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div><div class="ar"><span class="fld w92 h">e.g. 250</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+<div class="acts" style="margin-top:11px"><span class="btn p dis">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div>
+</div></div></div></div>
+<div><div class="cap prop">Counted · Classic Green Bean Casserole · desktop</div>
+<div class="app dlg" style="width:520px"><div class="row top">
+<div class="l1"><span class="raw">3 cups canned fried onions (about 6 ounces)</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Fried onion rings</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 170 g · from the weight you gave</span></div>
+<div class="basisn">amount: from 6 ounce</div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#x"/></svg>Close</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="gap">the current food first, USDA’s other candidates, the search box — as today</div>
+<div class="fold hr new"><svg class="i"><use href="#pkg"/></svg>Not in USDA? Type it from the package…</div>
+<div class="gap">the Amount box, “Save match &amp; amount”, “Cancel” — as today</div>
+</div></div></div>
+<p class="foot" style="max-width:520px;margin-top:6px">atk-tv-2023-0179-classic-green-bean-casserole, line 4: FDC 2710055 “Fried onion rings”, Survey (FNDDS), confidence 0.61, 170.10 g, “from 6 ounce”; label complete 18/18. The line prints its weight, so the form would use those 6 ounces: <span class="new">Counts 170 g for this line (from its 6 ounces).</span></p></div>
+</div>
+</figure>
+<figure><figcaption><b>A2 · The empty form (desktop).</b> The new row opens in place of the Amount box. The name starts as the ingredient’s own words and can be changed. The lines are the label’s own lines, in the label’s order and units, read down the left column, then the right. Save stays off until the two required boxes are filled, and says why.</figcaption>
+<div class="app dlg" style="width:640px"><div class="row top"><div class="pnl" style="margin-top:0">
+<div class="pc">Change the match &amp; set the amount</div>
+<div class="gap">candidates and search box — as today</div>
+<div class="fold hr new"><svg class="i"><use href="#pkg"/></svg><b>Not in USDA? Type the figures its package prints</b></div>
+<div class="ed" style="padding-top:2px">
+<div class="cols" style="gap:16px"><div style="flex:1;min-width:200px"><div class="pc new" style="padding:0 2px;display:inline-block">Name</div><div class="ar"><span class="fld grow">Old Bay seasoning</span></div></div>
+<div style="flex:1;min-width:200px"><div class="pc" style="padding:0">Serving size</div><div class="ar"><span class="fld grow h new">as printed, e.g. ¼ tsp (0.6 g), or 100 g</span></div></div></div>
+<div class="nut">
+<div class="nr"><span class="nm"><b>Calories</b></span><span class="fld w92"></span><span class="u"></span></div>
+<div class="nr"><span class="nm"><b>Total Fat</b></span><span class="fld w92"></span><span class="u">g</span></div>
+<div class="nr in"><span class="nm">Saturated Fat</span><span class="fld w92"></span><span class="u">g</span></div>
+<div class="nr in"><span class="nm"><i>Trans</i> Fat</span><span class="fld w92"></span><span class="u">g</span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b></span><span class="fld w92"></span><span class="u">mg</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b></span><span class="fld w92"></span><span class="u">mg</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b></span><span class="fld w92"></span><span class="u">g</span></div>
+<div class="nr in"><span class="nm">Dietary Fiber</span><span class="fld w92"></span><span class="u">g</span></div>
+<div class="nr in"><span class="nm">Total Sugars</span><span class="fld w92"></span><span class="u">g</span></div>
+<div class="nr"><span class="nm"><b>Protein</b></span><span class="fld w92"></span><span class="u">g</span></div>
+<div class="nr"><span class="nm">Vitamin D</span><span class="fld w92"></span><span class="u">µg</span></div>
+<div class="nr"><span class="nm">Calcium</span><span class="fld w92"></span><span class="u">mg</span></div>
+<div class="nr"><span class="nm">Iron</span><span class="fld w92"></span><span class="u">mg</span></div>
+<div class="nr"><span class="nm">Potassium</span><span class="fld w92"></span><span class="u">mg</span></div>
+</div>
+<div class="hint new" style="margin-top:9px">Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</div>
+<div class="acts" style="margin-top:11px"><span class="btn p dis">Save package figures</span><span class="btn g">Cancel</span><span class="hint new">Needs a serving size with its weight, and Calories.</span></div>
+</div></div></div></div>
+<p class="foot">“Name” and the 14 line names are the label’s own words (nutrition_label.dart:589, 629, 988–1000); Added Sugars is not asked — no label in the library carries it (0 of 1,342). Fields are Forui text fields, 92 px wide, as today’s Amount box (match_fix_panel.dart:1430–1438).</p>
+</figure>
+<figure><figcaption><b>A3 · Filled from the package (desktop).</b> Left: what a spice tin prints — <span class="ex">example figures</span>. Right: the form as you would fill it — the serving size copied as printed, Sodium 140, and 0 on every line the tin calls “not a significant source”. Under the serving size the panel says at once what the line will count: 1½ teaspoons is 6 servings of ¼ tsp, so 3.6 g.</figcaption>
+<div class="cols">
+<div><div class="cap">The package · example figures</div><div class="nf" style="width:230px;font-size:12px">
+<div class="nf-t" style="font-size:22px">Nutrition Facts</div>
+<div class="nf-s"><span>Serving size</span><span>1/4 tsp (0.6g)</span></div><div class="r8"></div>
+<div class="nf-c"><span style="font-size:17px">Calories</span><span style="font-size:24px">0</span></div><div class="r4"></div>
+<div class="nf-d">% Daily Value*</div>
+<div class="lr"><span class="nm"><b>Total Fat</b> 0g</span><span class="dv">0%</span></div>
+<div class="lr"><span class="nm"><b>Sodium</b> 140mg</span><span class="dv">6%</span></div>
+<div class="lr"><span class="nm"><b>Total Carb.</b> 0g</span><span class="dv">0%</span></div>
+<div class="lr"><span class="nm"><b>Protein</b> 0g</span><span class="dv"></span></div><div class="r4"></div>
+<div class="nf-f">Not a significant source of saturated fat, trans fat, cholesterol, dietary fiber, total sugars, added sugars, vitamin D, calcium, iron, and potassium.</div>
+</div></div>
+<div style="flex:1;min-width:300px"><div class="cap prop">The form · desktop</div>
+<div class="app dlg" style="width:640px"><div class="row top"><div class="pnl" style="margin-top:0">
+<div class="fold"><svg class="i"><use href="#pkg"/></svg><b>Not in USDA? Type the figures its package prints</b></div>
+<div class="ed" style="padding-top:2px">
+<div class="cols" style="gap:16px"><div style="flex:1;min-width:180px"><div class="pc" style="padding:0">Name</div><div class="ar"><span class="fld grow">Old Bay seasoning</span></div></div>
+<div style="flex:1;min-width:180px"><div class="pc" style="padding:0">Serving size</div><div class="ar"><span class="fld grow foc">¼ tsp (0.6 g)</span></div></div></div>
+<div class="say new">Counts <b>3.6 g</b> for this line (1½ teaspoons = 6 servings).</div>
+<div class="nut">
+<div class="nr"><span class="nm"><b>Calories</b></span><span class="fld w92">0</span><span class="u"></span></div>
+<div class="nr"><span class="nm"><b>Total Fat</b></span><span class="fld w92">0</span><span class="u">g</span></div>
+<div class="nr in"><span class="nm">Saturated Fat</span><span class="fld w92">0</span><span class="u">g</span></div>
+<div class="nr in"><span class="nm"><i>Trans</i> Fat</span><span class="fld w92">0</span><span class="u">g</span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b></span><span class="fld w92">0</span><span class="u">mg</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b></span><span class="fld w92">140</span><span class="u">mg</span></div>
+<div class="nr"><span class="nm"><b>Total Carbohydrate</b></span><span class="fld w92">0</span><span class="u">g</span></div>
+<div class="nr in"><span class="nm">Dietary Fiber</span><span class="fld w92">0</span><span class="u">g</span></div>
+<div class="nr in"><span class="nm">Total Sugars</span><span class="fld w92">0</span><span class="u">g</span></div>
+<div class="nr"><span class="nm"><b>Protein</b></span><span class="fld w92">0</span><span class="u">g</span></div>
+<div class="nr"><span class="nm">Vitamin D</span><span class="fld w92">0</span><span class="u">µg</span></div>
+<div class="nr"><span class="nm">Calcium</span><span class="fld w92">0</span><span class="u">mg</span></div>
+<div class="nr"><span class="nm">Iron</span><span class="fld w92">0</span><span class="u">mg</span></div>
+<div class="nr"><span class="nm">Potassium</span><span class="fld w92">0</span><span class="u">mg</span></div>
+</div>
+<div class="hint" style="margin-top:9px">Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</div>
+<div class="acts" style="margin-top:11px"><span class="btn p">Save package figures</span><span class="btn g">Cancel</span></div>
+</div></div></div></div></div>
+</div>
+<p class="foot">One limit to know: a package rounds small servings, so a ¼-teaspoon serving prints 0 calories even when the spice has a few; the line then counts 0 calories, as the package says. The serving can be read through any spoon or cup measure (tsp, Tbsp, cup, fl oz) or a count the line shares (“1 bar (40 g)” for “2 bars”); a line that prints its weight reads the weight.</p>
+</figure>
+<figure><figcaption><b>A4 · On a phone: half filled, and a serving the line can’t be read through.</b> The same panel in the bottom sheet, one column, the boxes the same 92 px. Left: Calories still empty, so Save is off and says why. Right: the serving size was typed as “0.6 g” alone, so teaspoons cannot be read through it — the panel says so before you save. Saved like that, the row waits for an amount with today’s words (“no amount”, “Add amount”).</figcaption>
+<div class="cols">
+<div class="app ph"><div class="sheet"><div class="row top">
+<div class="l1"><span class="raw">1½ teaspoons Old Bay seasoning</span><span class="b err">no match</span></div>
+<div class="pnl"><div class="fold"><svg class="i"><use href="#pkg"/></svg><b>Not in USDA? Type the figures its package prints</b></div>
+<div class="ed" style="padding-top:2px"><div class="pc" style="padding:0">Name</div><div class="ar"><span class="fld grow">Old Bay seasoning</span></div>
+<div class="pc" style="padding:10px 0 0">Serving size</div><div class="ar"><span class="fld grow">¼ tsp (0.6 g)</span></div>
+<div class="say">Counts <b>3.6 g</b> for this line (1½ teaspoons = 6 servings).</div>
+<div class="nut one">
+<div class="nr"><span class="nm"><b>Calories</b></span><span class="fld w92 foc"></span><span class="u"></span></div>
+<div class="nr"><span class="nm"><b>Total Fat</b></span><span class="fld w92">0</span><span class="u">g</span></div>
+<div class="nr in"><span class="nm">Saturated Fat</span><span class="fld w92"></span><span class="u">g</span></div>
+<div class="nr in"><span class="nm"><i>Trans</i> Fat</span><span class="fld w92"></span><span class="u">g</span></div>
+<div class="nr"><span class="nm"><b>Cholesterol</b></span><span class="fld w92"></span><span class="u">mg</span></div>
+<div class="nr"><span class="nm"><b>Sodium</b></span><span class="fld w92">140</span><span class="u">mg</span></div>
+</div>
+<div class="gap bare">… Total Carbohydrate to Potassium, one per row, in the label’s order</div>
+<div class="acts"><span class="btn p dis">Save package figures</span><span class="btn g">Cancel</span></div>
+<div class="hint" style="margin-top:6px">Needs a serving size with its weight, and Calories.</div>
+</div></div></div></div></div>
+<div class="app ph"><div class="sheet"><div class="row top">
+<div class="l1"><span class="raw">1½ teaspoons Old Bay seasoning</span><span class="b err">no match</span></div>
+<div class="pnl"><div class="fold"><svg class="i"><use href="#pkg"/></svg><b>Not in USDA? Type the figures its package prints</b></div>
+<div class="ed" style="padding-top:2px"><div class="pc" style="padding:0">Serving size</div><div class="ar"><span class="fld grow foc">0.6 g</span></div>
+<div class="say w new">The line’s 1½ teaspoons can’t be read through this serving size. Add the measure the package prints before the weight, e.g. ¼ tsp (0.6 g) — or save, and the line waits for an amount.</div>
+<div class="gap bare">the lines, filled as in A3</div>
+<div class="acts"><span class="btn p">Save package figures</span><span class="btn g">Cancel</span></div></div></div>
+<div style="margin-top:14px;font-size:11px;color:#9a918d;font-style:italic">saved like that, the row reads:</div>
+<div class="l1" style="margin-top:8px"><span class="raw">1½ teaspoons Old Bay seasoning</span><span class="b info">no amount</span></div>
+<div class="why info">Matched, but no amount found — not counted yet</div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Old Bay seasoning</span></span><span class="chip pk new">Typed from a package</span><span class="a">· 0 kcal per 100 g</span></div>
+<div class="acts"><span class="btn p"><svg class="i"><use href="#sl"/></svg>Add amount</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+</div></div></div>
+</div>
+</figure>
+<figure><figcaption><b>A5 · Saved: the row, and today’s offer to use it in every recipe.</b> The row moves to “Counted — looks good” and reads like any counted line, with one chip where “Foundation” or “SR Legacy” sits — in the brand tint, like today’s “Recipe” chip: <i>Typed from a package</i>. Under it, today’s apply-to-all offer, unchanged: Old Bay is on 2 more lines, in Best Crab Cakes and in Grilled Corn with Flavored Butter’s Spicy Old Bay Butter; each counts its own amount (½ teaspoon is 1.2 g). If you press “Not now”, those lines still take the figures at their next compute, as a picked food does today.</figcaption>
+<div class="app dlg">
+<div class="shd"><div><div class="t">Ingredient matches</div><div class="s">11 lines · 11 counting · computed 2026-12-18</div></div><svg class="i x"><use href="#x"/></svg></div>
+<div class="basis">Per-serving basis <svg class="i"><use href="#mi"/></svg><span class="n">4</span><svg class="i"><use href="#pl"/></svg><span class="h">Totals divide by this — no new lookups.</span></div>
+<div class="gh"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">11</span></div>
+<div class="gap">the three lines above it, in the recipe’s order — as today</div>
+<div class="row">
+<div class="l1"><span class="raw">1½ teaspoons Old Bay seasoning</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Old Bay seasoning</span></span><span class="chip pk new">Typed from a package</span><span class="a">· 3.6 g · <span class="new">package serving size</span></span></div>
+<div class="basisn">amount: <span class="new">1 1/2 teaspoon = 6 servings of ¼ tsp (0.6 g)</span></div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#sl"/></svg>Adjust…</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+<div class="strip"><div class="sb"><svg class="i"><use href="#cc"/></svg><span style="flex:1"><b>2 other lines</b> of <b>Old Bay seasoning</b>, in 2 recipes, are still waiting on this decision.</span><span class="btn p"><svg class="i"><use href="#cc"/></svg>Apply to 2 lines</span><span class="btn g">Not now</span></div>
+<div class="sf">Sets this food on their unreviewed Old Bay seasoning lines, each with its own amount, and recomputes their labels. Lines someone already decided are left alone. Reversible: pick a different food here and apply again.</div></div>
+</div>
+<div class="gap">the seven lines below it — as today</div>
+</div>
+<div class="strip" style="max-width:724px"><div class="sb"><svg class="i"><use href="#ok"/></svg><span style="flex:1">Applied to <b>2 recipes</b> (2 lines). Their labels are recomputed.</span><span class="btn o"><svg class="i"><use href="#u2"/></svg>Undo</span><span class="btn g"><svg class="i"><use href="#x"/></svg>Dismiss</span></div></div>
+<p class="foot">After “Apply to 2 lines”: today’s receipt (apply_to_all_strip.dart:238–303). Both other labels miss only this line (Best Crab Cakes 14/15, Spicy Old Bay Butter 4/5), so the receipt may also add today’s green “2 recipes are now complete” — not checked against the server’s count.</p>
+</figure>
+<figure><figcaption><b>A6 · Saved: the label, and what a member sees.</b> The badge turns green and loses “review”. Sodium rises by the seasoning’s salt (6 servings × 140 mg ÷ 4 servings = 210 mg more each), the serving weighs 177 g instead of 176 g, and the line under the label says where the figures came from. Every other line is the same — the tin prints 0 for them. Changed figures come from the <span class="ex">example figures</span>. Admin and member see the same label; a member who taps the badge sees the row with no buttons.</figcaption>
+<div class="cols">
+<div><div class="cap prop">Desktop · admin and member alike</div><div class="app rail">
+<div class="nf"><div class="nf-t">Nutrition Facts</div><div>Per serving · serves 4</div>
+<div class="nf-s"><span>Serving size</span><span class="new">177g</span></div><div class="r8"></div>
+<div class="nf-a">Amount per serving</div><div class="nf-c"><span>Calories</span><span>344</span></div>
+<div class="r4"></div><div class="nf-d">% Daily Value*</div>
+<div class="lr"><span class="nm"><b>Total Fat</b> 21.6g</span><span class="dv">28%</span></div>
+<div class="lr i1"><span class="nm">Saturated Fat 3.3g</span><span class="dv">16%</span></div>
+<div class="lr i1"><span class="nm"><i>Trans</i> Fat not known</span><span class="dv"></span></div>
+<div class="lr"><span class="nm"><b>Cholesterol</b> 186mg</span><span class="dv">62%</span></div>
+<div class="lr new"><span class="nm"><b>Sodium</b> 729mg</span><span class="dv">32%</span></div>
+<div class="lr"><span class="nm"><b>Total Carbohydrate</b> 11.3g</span><span class="dv">4%</span></div>
+<div class="gap bare">Fiber to Potassium, both footnotes and “Hide details” — as today</div></div>
+<div style="margin-top:10px"><span class="bd ok"><svg class="i"><use href="#ok"/></svg>11/11 ingredients matched<svg class="i c"><use href="#cr"/></svg></span></div>
+<div class="src"><span class="new">Computed from USDA FoodData Central and figures typed from package labels</span>. Some amounts use a similar food’s figures.</div>
+<div class="sw">Served with Sweet and Tangy Tartar Sauce — not counted.</div>
+</div></div>
+<div><div class="cap prop">Phone · member · after tapping the badge</div><div class="app ph"><div class="sheet">
+<div class="shd"><div><div class="t">Ingredient matches</div><div class="s">11 lines · 11 counting · computed 2026-12-18</div></div><svg class="i x"><use href="#x"/></svg></div>
+<div class="gh"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">11</span></div>
+<div class="row">
+<div class="l1"><span class="raw">1½ teaspoons Old Bay seasoning</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Old Bay seasoning</span></span><span class="chip pk">Typed from a package</span><span class="a">· 3.6 g · package serving size</span></div>
+<div class="basisn">amount: 1 1/2 teaspoon = 6 servings of ¼ tsp (0.6 g)</div>
+</div>
+<div class="gap">the other rows — as today; a member sees no buttons and no basis row</div>
+</div></div></div>
+</div>
+<p class="foot">Sodium: 519.06 mg today + 840 mg ÷ 4 = 729.06 mg; 729.06 ÷ 2,300 mg = 32 %. Serving: (702.9 g + 3.6 g) ÷ 4 = 176.6 g. Trans Fat stays “not known” and Vitamin D keeps its “≥”: the tin adds no fat, and 3.6 g against a base of about 700 g.</p>
+</figure>
+<figure><figcaption><b>A7 · Editing it, and taking it back.</b> “Adjust…” on the row opens the same panel. Its first row is today’s note about a person’s decision (it counts the 2 lines that follow the decision, not the line it was typed on). The form opens filled; one new sentence under Save says a change reaches every line that uses it. To take it back everywhere, today’s “Stop using it for every line…” question does it: the 2 other lines go back to “no match”. This line keeps the typed food until you pick a USDA food or press Skip, as today.</figcaption>
+<div class="cols">
+<div><div class="cap prop">Desktop · edit</div><div class="app dlg" style="width:560px"><div class="row top"><div class="pnl" style="margin-top:0">
+<div class="dn"><svg class="i"><use href="#usr"/></svg><span style="flex:1">A person's decision: 2 <b>Old Bay seasoning</b> lines in 2 recipes use <b>Old Bay seasoning</b>.</span><span class="btn o sm">Stop using it for every line…</span></div>
+<div class="pc">Change the match &amp; set the amount</div>
+<div class="gap">candidates and search box — as today</div>
+<div class="fold hr"><svg class="i"><use href="#pkg"/></svg><b>Not in USDA? Type the figures its package prints</b></div>
+<div class="ed" style="padding-top:2px"><div class="pc" style="padding:0">Serving size</div><div class="ar"><span class="fld grow">¼ tsp (0.6 g)</span></div>
+<div class="say">Counts <b>3.6 g</b> for this line (1½ teaspoons = 6 servings).</div>
+<div class="gap bare">Name and the 14 lines, filled with what was saved</div>
+<div class="acts"><span class="btn p">Save package figures</span><span class="btn g">Cancel</span></div>
+<div class="hint new" style="margin-top:6px">Saving changes these figures on every line that uses them.</div></div></div></div></div></div>
+<div><div class="cap prop">Desktop · take it back everywhere (today’s question)</div><div class="app dlg" style="width:420px"><div class="row top"><div class="pnl" style="margin-top:0"><div style="background:#fff;padding:12px">
+<div style="font-size:13.5px;font-weight:700;line-height:1.3">Stop using Old Bay seasoning for Old Bay seasoning lines?</div>
+<div style="font-size:12.5px;line-height:1.35;margin-top:6px"><b>2 lines in 2 recipes</b> go back to the engine's own match, and their labels are recomputed. Lines a person decided themselves keep their food.</div>
+<div class="acts" style="margin-top:11px"><span class="btn p">Stop using it on 2 lines</span><span class="btn g">Cancel</span></div>
+</div></div></div></div></div>
+</div>
+<p class="foot">The question reads “Old Bay seasoning … Old Bay seasoning” because the typed name and the ingredient are the same words; that is today’s sentence (apply_to_all_strip.dart:486–518, 579–597).</p>
+</figure>
+<h3>New words on screen (Option A)</h3>
+<table><tr><th>Where</th><th>Exactly</th></tr>
+<tr><td>Fix panel, new row (closed / open)</td><td>Not in USDA? Type it from the package… · Not in USDA? Type the figures its package prints</td></tr>
+<tr><td>Form captions</td><td>Name · Serving size (the label’s word, new in the panel; the 14 line names and g, mg, µg are the label’s own)</td></tr>
+<tr><td>Serving size hint</td><td>as printed, e.g. ¼ tsp (0.6 g), or 100 g</td></tr>
+<tr><td>Under the serving size</td><td>Counts {n} g for this line ({line amount} = {k} servings). · Counts {n} g for this line (from its {weight}). · The line’s {line amount} can’t be read through this serving size. Add the measure the package prints before the weight, e.g. ¼ tsp (0.6 g) — or save, and the line waits for an amount.</td></tr>
+<tr><td>Under the lines</td><td>Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</td></tr>
+<tr><td>Buttons and notes</td><td>Save package figures (primary) · Needs a serving size with its weight, and Calories. · Saving changes these figures on every line that uses them.</td></tr>
+<tr><td>Review row</td><td>chip: Typed from a package · amount source: package serving size · amount note: {line amount} = {k} servings of {serving}</td></tr>
+<tr><td>Under the label</td><td>Computed from USDA FoodData Central and figures typed from package labels (then “. Some amounts use a similar food’s figures.” when that applies, as today)</td></tr>
+</table>
+<p><b>What it costs.</b> A migration (one new table of typed foods, which a line and the ingredient’s decision can point to) and new keys on today’s line save; the app’s fix panel, row chip and label line. No new screen, no new route.</p>
+<p><b>What stays as today.</b> The sheet, its groups and buttons; “Find a match”, “Adjust…”, “Skip”; the USDA search; the Amount box and its g / oz / lb switch; the apply-to-all offer, its receipt and Undo; the decision note and “Stop using it…”; the label’s lines, marks and footnotes; the queue (a counted line leaves it, as any counted line does); what a member can do (read only).</p>
+</section>
+<section><div class="kicker">The proposal</div><h2>Option B — a list of typed foods, picked like a USDA food</h2>
+<p>The same form and the same saved row as A, but the form lives on its own tab of the Recipe review page. You type the package there once; then, on any line, the fix panel offers typed foods first, above USDA’s. One place lists every typed food, and one typed food can serve lines spelled differently — “red curry paste” and “Thai red curry paste” are two ingredients to the app. It costs a new tab, new server routes, and one more step: from a line you leave the sheet, type, come back and pick.</p>
+<figure><figcaption><b>B1 · The new tab, and the pick.</b> Left: Recipe review gains a third tab (the two existing tabs show their counts; not drawn). Right: on Panang Beef Curry’s “2–4 tablespoons Thai red curry paste”, the panel offers a red curry paste typed earlier on Gado Gado’s line — <span class="ex">example</span>: no such food is typed today.</figcaption>
+<div class="cols">
+<div><div class="cap prop">Recipe review · desktop</div>
+<div class="app" style="width:520px;padding:14px;background:#faf7f4;box-shadow:0 0 0 1px #cfc6c3">
+<div style="font-size:22px;font-weight:800;margin-bottom:12px">Recipe review</div>
+<div class="tabs" style="margin:0"><span class="tab">Recipes · {n}</span><span class="tab">Nutrition matches · {n}</span><span class="tab on new">Typed foods · 1</span></div>
+<div style="display:flex;justify-content:flex-end;margin:12px 0"><span class="btn p new"><svg class="i"><use href="#pkg"/></svg>Add a food</span></div>
+<div style="background:#fff;border-radius:10px;box-shadow:inset 0 0 0 1px #e7e2de;padding:13px 15px;display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:13.5px;font-weight:700">Red curry paste</div><div class="new" style="font-size:12px;color:#6d6763;margin-top:5px;line-height:1.3">1 tbsp (15 g) · used on 3 lines in 3 recipes</div></div><svg class="i" style="color:#6d6763"><use href="#cr"/></svg></div></div></div>
+<div><div class="cap prop">The fix panel · Panang Beef Curry, line 2</div>
+<div class="app pnl" style="width:420px;margin:0"><div class="pc">Change the match &amp; set the amount</div>
+<div class="fold hr" style="color:#23201f"><span style="width:20px;display:flex;justify-content:center"><svg class="i" style="color:#960000;width:15px;height:15px"><use href="#ck"/></svg></span><span style="flex:1;font-weight:600;background:#f6e4e4;padding:1px 4px;border-radius:4px">Red curry paste</span><span class="chip pk">Typed from a package</span></div>
+<div class="gap">then USDA’s candidates, the search box and the Amount box — as today</div>
+<div class="ed hr"><div class="acts" style="margin-top:0"><span class="btn p">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div></div></div>
+</div>
+<p class="foot">“Thai red curry paste”: 2 library lines (Thai-Style Chicken Soup; Panang Beef Curry); “red curry paste”: 3 (Gado Gado; two glazes) — ingredient_matches, status unmatched, by item key.</p>
+</figure>
+<p><b>New words:</b> all of A’s but the new panel row, plus “Typed foods · {n}”, “Add a food” and “{serving} · used on {n} lines in {r} recipes”. <b>What it costs:</b> A’s migration, plus new server routes (list, add and edit typed foods), typed foods inside today’s USDA search answer, and a new tab with its own page in the app. <b>What stays as today:</b> as in A; the fix panel gains no new row.</p>
+</section>
+<section><div class="kicker">What does not change</div>
+<ul>
+<li>No line is typed for you. The 18 library lines with no USDA food (Old Bay ×3, red curry paste ×5 under two spellings, harissa, kecap manis, za’atar and 7 more) stay left out until a person types a package — your ruling of 2026-12-17, “leave it alone for now”.</li>
+<li>Every other line keeps its USDA food and its figures. No matcher rule changes; no suggestion of similar foods is added here.</li>
+<li>Typed figures live in the app’s database, like every nutrition figure — never in the recipe files.</li>
+<li>A member still only reads: the chip, the amount note and the line under the label are what a member sees of it.</li>
+</ul>
+<p class="foot">Lines with no USDA food: ingredient_matches status “unmatched”, 18 lines in 16 recipes.</p>
+</section>
+<section><div class="kicker">Three questions</div>
+<h3>1 · A line the package does not print — unknown, or zero? <span class="foot">(point at the hint under the lines in A2)</span></h3>
+<p><b>Recommended: unknown.</b> An empty box counts like a USDA food that lists no figure: when such foods make up a quarter or more of a line, the label puts “≥” before the amount or says “not known”, with today’s footnotes (T1 shows both). A spice is too small to tip any line; a bigger food can. A “not a significant source” line is typed as 0. <i>Or:</i> an empty box counts as 0 — no mark ever, and the hint’s middle part goes.</p>
+<h3>2 · Should the line under the label say figures were typed? <span class="foot">(point at A6)</span></h3>
+<p><b>Recommended: yes</b>, as drawn: “Computed from USDA FoodData Central and figures typed from package labels”. <i>Or:</i> keep today’s “Computed from USDA FoodData Central”, and only the chip in the review sheet says it — one sentence fewer, but the label then credits USDA for a figure USDA never gave.</p>
+<h3>3 · A package that prints its serving in mL only — accept it? <span class="foot">(point at the drawing below)</span></h3>
+<div class="cols" style="align-items:center"><div class="app pnl" style="width:339px;margin:0"><div class="ed">
+<div style="font-size:12.5px;font-weight:700;line-height:1.25;margin-bottom:8px">2 tablespoons kecap manis</div>
+<div class="pc" style="padding:0">Serving size</div><div class="ar"><span class="fld grow">1 Tbsp (15 mL)</span></div>
+<div class="say new">Counts <b>30 g</b> for this line (2 tablespoons = 2 servings; mL read as grams).</div></div></div>
+<p style="flex:1;min-width:280px"><b>Recommended: accept it, reading 1 mL as 1 g, and say so.</b> A spoon line against a spoon serving counts its servings exactly (2 tablespoons = 2 servings), so the nutrients are the package’s own; only the serving’s weight on the label, and a line given by weight, lean on the mL reading. <i>Or:</i> refuse a serving with no grams — the line stays “no match” until someone finds the grams. Crispy Tempeh with Sambal Sauce, line 8; the serving drawn is an <span class="ex">example</span>.</p></div>
+<p class="foot">Drawn from apps/app at e979091 (nutrition_label.dart, review_sheet.dart, match_fix_panel.dart, apply_to_all_strip.dart, salt_badge.dart) and the library as the next deploy computes it (.claude/diag/2026-12-18/v154/merge/r2). Notes: typed-nutrition_notes.md.</p>
+</section>
+</div>
+</body>
+</html>

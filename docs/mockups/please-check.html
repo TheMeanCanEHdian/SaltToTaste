@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Please check: counted lines that deserve a look</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap">
+<style>
+  :root { --bg:#faf8f7; --surface:#fff; --fg:#231c1b; --muted:#6b5f5d; --line:#e4dcda; --accent:#960000; --accent-soft:#f6e9e8; --ok:#2f6b3a; --chip:#efe9e7; --hl:#fff3c4; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:'Open Sans',system-ui,sans-serif; font-size:15px; line-height:1.55; }
+  .wrap { max-width:1120px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:22px; }
+  h1 { font-size:26px; line-height:1.2; margin:0; } h2 { font-size:18px; margin:0; } h3 { font-size:15px; margin:0; }
+  p { margin:0; max-width:78ch; }
+  .lede { color:var(--muted); }
+  .kicker { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .ask { background:var(--accent-soft); border-left:4px solid var(--accent); padding:14px 16px; border-radius:4px; display:flex; flex-direction:column; gap:8px; }
+  .ask b { color:var(--accent); }
+  section { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:18px; display:flex; flex-direction:column; gap:14px; min-width:0; }
+  figure { margin:0; display:flex; flex-direction:column; gap:10px; min-width:0; border-top:1px solid var(--line); padding-top:14px; }
+  figcaption { font-size:13px; color:var(--muted); max-width:92ch; } figcaption b { color:var(--fg); }
+  .cols { display:flex; flex-wrap:wrap; gap:26px; align-items:flex-start; }
+  .cap { font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:8px; }
+  .cap.prop { color:var(--ok); }
+  ul, ol { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:5px; max-width:86ch; }
+  .new { background:var(--hl); color:#000; }
+  .foot { color:var(--muted); font-size:12px; }
+  .opt { border:1px solid var(--line); border-radius:6px; padding:10px 12px; font-size:14px; display:flex; flex-direction:column; gap:4px; }
+  .opt.rec { border:2px solid var(--ok); }
+  .opt .tag { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .opt.rec .tag { color:var(--ok); }
+  table { border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:6px 12px 6px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+  td.n { text-align:right; white-space:nowrap; }
+  tr.rec td { background:var(--accent-soft); font-weight:600; }
+  .scroll { overflow-x:auto; max-width:100%; }
+  /* ---- App surfaces: Open Sans, text line height 1.0 unless the widget sets one ---- */
+  .app { color:#23201f; line-height:1; font-family:'Open Sans',sans-serif; font-size:14px; }
+  svg.i { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .rail { width:420px; max-width:100%; display:flex; flex-direction:column; gap:10px; }
+  .phone { width:375px; flex:none; box-shadow:0 0 0 8px #2b2523; border-radius:6px; margin:8px; overflow:hidden; background:#faf7f4; }
+  .phone .pg { padding:16px 20px 20px; display:flex; flex-direction:column; gap:10px; }
+  .sect { font-size:14px; font-weight:700; color:#960000; letter-spacing:1.4px; }
+  /* SaltBadge: padding 3/9, radius 6, 11.5 w700, line height 1.0; tappable gets chevronRight 14 */
+  .b { display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:11.5px; padding:3px 9px; border-radius:6px; white-space:nowrap; flex:none; }
+  .b svg.i { width:12px; height:12px; } .b svg.cr { width:14px; height:14px; }
+  .b.ok { background:#E8F3E4; color:#2C5A1E; } .b.w { background:#FDF1E2; color:#8A5A12; } .b.e { background:#FBE9E9; color:#8A1212; }
+  .b.inf { background:#E2EFEC; color:#1F5C52; } .b.n { background:#EFECEA; color:#6D6763; }
+  .b.full { display:flex; white-space:normal; } .b.full .sp { flex:1; }
+  .src { font-size:11.5px; color:#6D6763; }
+  .b.tap { padding:6px 12px; } .b.tap svg.i { width:13px; height:13px; }
+  .b.tap.ok { box-shadow:inset 0 0 0 1px #BFD1B8; } .b.tap.w { box-shadow:inset 0 0 0 1px #E4D0B4; }
+  /* The FDA label: black on white, Arimo 12.5, line height 1.35 (the widget sets it) */
+  .nf { background:#fff; color:#000; border:1.5px solid #000; padding:10px 12px 12px; font-family:'Arimo',Arial,sans-serif; font-size:12.5px; line-height:1.35; }
+  .nf-title { font-size:26px; font-weight:900; line-height:1.05; -webkit-text-stroke:.6px #000; }
+  .nf-size { display:flex; justify-content:space-between; gap:8px; font-weight:700; }
+  .r8 { height:8px; background:#000; margin:4px 0; } .r4 { height:4px; background:#000; margin:4px 0; }
+  .nf-amount { font-size:10.5px; font-weight:700; }
+  .nf-cal { display:flex; justify-content:space-between; align-items:flex-end; font-weight:700; }
+  .nf-cal span:first-child { font-size:21px; -webkit-text-stroke:.4px #000; }
+  .nf-cal span:last-child { font-size:30px; line-height:1; -webkit-text-stroke:.5px #000; }
+  .nf-part { border-top:1px solid #000; padding-top:3px; margin-top:4px; font-size:11px; }
+  .nf-part.new { background:var(--hl); }
+  .nf-dvh { text-align:right; font-size:10.5px; font-weight:700; }
+  .nr { display:flex; gap:8px; border-top:1px solid #000; padding:2px 0; } .nr .nm { flex:1; } .nr .dv { width:44px; text-align:right; font-weight:700; }
+  .nr.i1 { padding-left:14px; }
+  .nf-fn { padding-top:4px; font-size:9.5px; }
+  .nf-bar { margin-top:8px; border-top:1px solid #000; padding-top:6px; display:flex; justify-content:center; align-items:center; gap:4px; font-size:11px; font-weight:700; }
+  .nf-bar svg.i { width:15px; height:15px; }
+  /* Review sheet: FDialog ≥ 720 (≤ 760 wide), bottom sheet below 720 (92 % high, radius 18 on top) */
+  .dlg { width:760px; max-width:100%; background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e7e2de, 0 12px 32px rgba(0,0,0,.12); overflow:hidden; }
+  .sheet { background:#fff; border-radius:18px 18px 0 0; box-shadow:0 -1px 0 #e7e2de; margin-top:24px; }
+  .sh-top { display:flex; align-items:flex-start; gap:10px; padding:18px 18px 10px; }
+  .sh-top .t { flex:1; display:flex; flex-direction:column; gap:4px; }
+  .sh-top .t b { font-size:17px; font-weight:700; } .sh-top .t span { font-size:12px; color:#6D6763; }
+  .xbtn { width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; color:#23201f; } .xbtn svg.i { width:19px; height:19px; }
+  .basis { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:0 18px 12px; font-size:13px; }
+  .basis .st { display:inline-flex; align-items:center; gap:8px; font-weight:700; } .basis .st svg.i { width:16px; height:16px; color:#6D6763; }
+  .basis .h { font-size:12px; color:#6D6763; }
+  .tabs { display:flex; background:#efecea; border-radius:9px; padding:4px; margin:0 18px 10px; }
+  .tab { flex:1; min-height:36px; display:flex; align-items:center; justify-content:center; font-size:14px; color:#6d6763; border-radius:7px; }
+  .tab.on { background:#fff; color:#23201f; box-shadow:inset 0 0 0 1px #e7e2de; }
+  .hr { height:1px; background:#E7E2DE; }
+  .gh { display:flex; align-items:center; gap:8px; padding:11px 18px; } .gh svg.i { width:18px; height:18px; color:#6D6763; }
+  .gh .dot { width:8px; height:8px; border-radius:50%; flex:none; } .gh b { font-size:13px; font-weight:700; } .gh span { font-size:12px; font-weight:600; color:#6D6763; }
+  .gh.new b, .gh.new span { background:var(--hl); }
+  .grp { border-bottom:1px solid #E7E2DE; }
+  .row { border-top:1px solid #E7E2DE; padding:12px 18px; display:flex; flex-direction:column; gap:6px; }
+  .row .l1 { display:flex; align-items:flex-start; gap:10px; } .row .l1 .raw { flex:1; font-size:13.5px; font-weight:700; line-height:1.2; }
+  .why { font-size:12px; font-weight:600; line-height:1.25; } .why.w { color:#8A5A12; } .why.inf { color:#1F5C52; } .why.new { background:var(--hl); }
+  .cm { font-size:12.5px; color:#6D6763; line-height:1.35; } .cm b { color:#23201f; font-weight:600; }
+  .chipo { display:inline-block; font-size:11px; font-weight:600; color:#6D6763; padding:1px 6px; border-radius:6px; box-shadow:inset 0 0 0 1px #E7E2DE; vertical-align:1px; }
+  .cm .am { font-size:12px; }
+  .basisn { font-size:11.5px; color:#6D6763; font-style:italic; line-height:1.3; }
+  .acts { display:flex; flex-wrap:wrap; gap:6px; padding-top:4px; }
+  /* Forui md button, touch off: min height 36, padding h10 v11, text 14; outline / primary / ghost by variant */
+  .btn { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 10px; border-radius:8px; font-size:14px; font-weight:600; white-space:nowrap; }
+  .btn.o { background:#fff; color:#23201f; box-shadow:inset 0 0 0 1px #E7E2DE; } .btn.p { background:#960000; color:#fff; } .btn.g { background:transparent; color:#23201f; }
+  .btn.new { outline:2px dashed #d8b400; outline-offset:1px; }
+  .more { padding:10px 18px; font-size:11px; font-style:italic; color:#9a918d; background:#fbfaf9; border-top:1px solid #E7E2DE; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ck" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="cc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="ta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="cr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="cd" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="sl" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+  <symbol id="sc" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+  <symbol id="mi" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="pl" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+</svg>
+<div class="wrap">
+<div class="kicker">SaltToTaste · Nutrition mockup · 2026-12-18 · for approval, nothing is built</div>
+<h1>“Please check”: a mark for a line that is counted but deserves a look</h1>
+<p class="lede">Every recipe, line and figure below is real: the library as the next deploy computes it (1,342 labels). <span class="new">&nbsp;Yellow&nbsp;</span> only shows what is new; the app would not highlight it.</p>
+
+<div class="ask">
+  <h2>1 · The ask</h2>
+  <p><b>Today:</b> Pasta alla Gricia shows a complete, green label, yet 30 % of its calories come from “8 ounces pancetta”, which the matcher counted with a substitute, USDA’s uncooked bacon. Nothing on the label says so. The only sign is a small grey note inside a group of the review sheet called “Counted — looks good”.</p>
+  <p><b>Proposal:</b> when a line is counted with a <i>substitute</i> food and makes up a tenth or more of a label’s calories, the label says so in one plain line. The line stays in the totals. The review sheet puts it in its own open group, where you can confirm it (the mark goes, for that ingredient in every recipe) or fix it with the panel you already have. Today that is 77 lines on 75 of the 1,342 labels.</p>
+  <p><b>You decide:</b> where the label says it — inside the label under Calories (A, recommended), under the label in grey (B), or not at all, only in the review sheet and the queue (C) — and three questions at the end: which lines get the mark, names or a count, and how far a Confirm reaches.</p>
+</div>
+
+<section>
+  <div class="kicker">2 · Today</div>
+  <h2>What the app draws now</h2>
+  <figure>
+    <figcaption><b>The label, Pasta alla Gricia</b> (serves 6; it has a photo, so the label opens folded). It is complete: 5 of 5 lines counted, green badge. The pancetta line is 850 of the recipe’s 2,874 calories (30 %), counted as “Pork, cured, bacon, unprepared”. Desktop rail on the left; phone (375 px) on the right, where the badge sits above the label.</figcaption>
+    <div class="cols app">
+      <div class="rail">
+        <div class="nf">
+          <div class="nf-title">Nutrition Facts</div>
+          <div>Per serving · serves 6</div>
+          <div class="nf-size"><span>Serving size</span><span>109g</span></div>
+          <div class="r8"></div>
+          <div class="nf-amount">Amount per serving</div>
+          <div class="nf-cal"><span>Calories</span><span>479</span></div>
+          <div class="nf-bar">Full nutrition facts <svg class="i"><use href="#cd"/></svg></div>
+        </div>
+        <div><span class="b tap ok"><svg class="i"><use href="#cc"/></svg>5/5 ingredients matched<svg class="i cr"><use href="#cr"/></svg></span></div>
+        <div class="src">Computed from USDA FoodData Central</div>
+      </div>
+      <div class="phone"><div class="pg">
+        <div class="sect">NUTRITION</div>
+        <span class="b tap ok full"><svg class="i"><use href="#cc"/></svg><span class="sp">5/5 ingredients matched</span><svg class="i cr"><use href="#cr"/></svg></span>
+        <div class="nf">
+          <div class="nf-title">Nutrition Facts</div>
+          <div>Per serving · serves 6</div>
+          <div class="nf-size"><span>Serving size</span><span>109g</span></div>
+          <div class="r8"></div>
+          <div class="nf-amount">Amount per serving</div>
+          <div class="nf-cal"><span>Calories</span><span>479</span></div>
+          <div class="nf-bar">Full nutrition facts <svg class="i"><use href="#cd"/></svg></div>
+        </div>
+        <div class="src">Computed from USDA FoodData Central</div>
+      </div></div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption><b>The review sheet, Better Chicken Marsala, as you (admin) see it</b> — opened from the badge. Nothing needs attention, so there are no tabs and the one group, “Counted — looks good”, opens. Two of its 17 lines are counted with a substitute food and carry a quarter and a tenth of the calories (dry Marsala 24 %, pancetta 10 %). Like the dried porcini (3 %), they say so only in the grey italic “amount:” note, and their badge is the same green “counted”. A counted line has no Confirm button. A member sees the same sheet without the basis row or buttons.</figcaption>
+    <div class="dlg app">
+      <div class="sh-top"><div class="t"><b>Ingredient matches</b><span>17 lines · 17 counting · computed 2026-12-18</span></div><span class="xbtn"><svg class="i"><use href="#x"/></svg></span></div>
+      <div class="basis"><span>Per-serving basis</span><span class="st"><svg class="i"><use href="#mi"/></svg>4<svg class="i"><use href="#pl"/></svg></span><span class="h">Totals divide by this — no new lookups.</span></div>
+      <div class="hr"></div>
+      <div class="grp">
+        <div class="gh"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#2C5A1E"></span><b>Counted — looks good</b><span>17</span></div>
+        <div class="row">
+          <div class="l1"><span class="raw">2¼ cups dry Marsala</span><span class="b ok">counted</span></div>
+          <div class="cm">matched to <b>Alcoholic beverage, wine, dessert, dry</b> <span class="chipo">SR Legacy</span> <span class="am">· 531 g · USDA household portion</span></div>
+          <div class="basisn">amount: 2 1/4 cup · USDA portion · approximation (counted as Alcoholic beverage, wine, dessert, dry)</div>
+          <div class="acts"><span class="btn o"><svg class="i"><use href="#sl"/></svg>Adjust…</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+        </div>
+        <div class="more">line 2 of 17 (gelatin) as today</div>
+        <div class="row">
+          <div class="l1"><span class="raw">1 ounce dried porcini mushrooms, rinsed</span><span class="b ok">counted</span></div>
+          <div class="cm">matched to <b>Mushrooms, shiitake, dried</b> <span class="chipo">SR Legacy</span> <span class="am">· 28 g · from the weight you gave</span></div>
+          <div class="basisn">amount: from 1 ounce · approximate (FDC holds no porcini — counted as dried shiitake)</div>
+          <div class="acts"><span class="btn o"><svg class="i"><use href="#sl"/></svg>Adjust…</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+        </div>
+        <div class="more">lines 4 to 8 as today</div>
+        <div class="row">
+          <div class="l1"><span class="raw">3 ounces pancetta, cut into ½-inch pieces</span><span class="b ok">counted</span></div>
+          <div class="cm">matched to <b>Pork, cured, bacon, unprepared</b> <span class="chipo">SR Legacy</span> <span class="am">· 85 g · from the weight you gave</span></div>
+          <div class="basisn">amount: from 3 ounce · approximation (counted as Pork, cured, bacon, unprepared)</div>
+          <div class="acts"><span class="btn o"><svg class="i"><use href="#sl"/></svg>Adjust…</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+        </div>
+        <div class="more">lines 10 to 17 as today</div>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption><b>The Recipe review page</b> (“Nutrition matches” tab) lists only lines that are left out of the totals. Its chips are “Need attention”, “No match”, “No grams”, “Low confidence”, “Choose recipe” and “Skipped”. A counted line never appears there, so none of these lines can be found from it. The label never mentions a single food line. A doubted or held line only lowers the “m/n” in the badge. <span class="q">n</span> = a count the app shows; not redrawn here.</figcaption>
+    <div class="pgq app" style="width:760px">
+      <div style="font-size:22px;font-weight:800">Recipe review</div>
+      <div class="tabs" style="margin:0;max-width:520px"><span class="tab">Recipes · <span class="q">n</span></span><span class="tab on">Nutrition matches · <span class="q">n</span></span></div>
+      <div class="flt"><span class="scq on"><b class="q">n</b><i>Need attention</i></span><span class="scq"><b class="q">n</b><i>No match</i></span><span class="scq"><b class="q">n</b><i>No grams</i></span><span class="scq"><b class="q">n</b><i>Low confidence</i></span><span class="scq"><b class="q">n</b><i>Choose recipe</i></span><span class="scq"><b class="q">n</b><i>Skipped</i></span></div>
+      <div class="qh">Showing <b style="color:#23201f">all flagged</b> · <span class="q">n</span> lines · <b style="color:#23201f">most recipes finished first</b></div>
+    </div>
+  </figure>
+</section>
+<section>
+  <div class="kicker">3 · The proposal</div>
+  <h2>Option A (recommended): one line inside the label, under Calories; an open group in the sheet; a chip in the queue</h2>
+  <figure>
+    <figcaption><b>A · The label in each state.</b> The new line sits inside the label under Calories, drawn the way the existing “Partial: …” lines are (11 px, black, thin rule above), so a folded label still shows it. It names the ingredients by the same name the apply-to-all strip uses, largest share first. It is not a button: the badge opens the sheet, as today. Admins and members see the same label. <b>None</b>: exactly as today (above): Pasta alla Gricia after you confirm its pancetta. <b>One</b>: Pasta alla Gricia now. <b>Several</b>: Better Chicken Marsala (no photo, so the label opens unfolded). <b>With an incomplete label</b>: Duck Fat–Roasted Potatoes, where the baking soda is held out, so the badge already asks for a review.</figcaption>
+    <div class="cols app">
+      <div class="rail" style="width:300px">
+        <div class="cap prop">One · Pasta alla Gricia</div>
+        <div class="nf">
+          <div class="nf-title">Nutrition Facts</div>
+          <div>Per serving · serves 6</div>
+          <div class="nf-size"><span>Serving size</span><span>109g</span></div>
+          <div class="r8"></div>
+          <div class="nf-amount">Amount per serving</div>
+          <div class="nf-cal"><span>Calories</span><span>479</span></div>
+          <div class="nf-part new">Approximate: pancetta is counted as a substitute.</div>
+          <div class="nf-bar">Full nutrition facts <svg class="i"><use href="#cd"/></svg></div>
+        </div>
+        <div><span class="b tap ok"><svg class="i"><use href="#cc"/></svg>5/5 ingredients matched<svg class="i cr"><use href="#cr"/></svg></span></div>
+        <div class="src">Computed from USDA FoodData Central</div>
+        <div class="cap prop" style="margin-top:18px">With an incomplete label · Duck Fat–Roasted Potatoes</div>
+        <div class="nf">
+          <div class="nf-title">Nutrition Facts</div>
+          <div>Per serving · serves 6</div>
+          <div class="nf-size"><span>Serving size</span><span>228g</span></div>
+          <div class="r8"></div>
+          <div class="nf-amount">Amount per serving</div>
+          <div class="nf-cal"><span>Calories</span><span>269</span></div>
+          <div class="nf-part new">Approximate: duck fat is counted as a substitute.</div>
+          <div class="nf-bar">Full nutrition facts <svg class="i"><use href="#cd"/></svg></div>
+        </div>
+        <div><span class="b tap w"><svg class="i"><use href="#ta"/></svg>4/5 ingredients matched — review<svg class="i cr"><use href="#cr"/></svg></span></div>
+        <div class="src">Computed from USDA FoodData Central. Some amounts use a similar food’s figures.</div>
+      </div>
+      <div class="rail" style="width:340px">
+        <div class="cap prop">Several · Better Chicken Marsala</div>
+        <div class="nf">
+          <div class="nf-title">Nutrition Facts</div>
+          <div>Per serving · serves 4</div>
+          <div class="nf-size"><span>Serving size</span><span>642g</span></div>
+          <div class="r8"></div>
+          <div class="nf-amount">Amount per serving</div>
+          <div class="nf-cal"><span>Calories</span><span>749</span></div>
+          <div class="nf-part new">Approximate: dry Marsala and pancetta are counted as substitutes.</div>
+          <div class="r4"></div>
+          <div class="nf-dvh">% Daily Value*</div>
+          <div class="nr"><span class="nm"><b>Total Fat</b> 36.1g</span><span class="dv">46%</span></div>
+          <div class="nr i1"><span class="nm">Saturated Fat 10.8g</span><span class="dv">54%</span></div>
+          <div class="nr i1"><span class="nm"><i>Trans</i> Fat ≥0.4g</span><span class="dv"></span></div>
+          <div class="nr"><span class="nm"><b>Cholesterol</b> 184mg</span><span class="dv">61%</span></div>
+          <div class="nr"><span class="nm"><b>Sodium</b> 1342mg</span><span class="dv">58%</span></div>
+          <div class="nr"><span class="nm"><b>Total Carbohydrate</b> 35.0g</span><span class="dv">13%</span></div>
+          <div class="nr i1"><span class="nm">Dietary Fiber 2.2g</span><span class="dv">8%</span></div>
+          <div class="nr i1"><span class="nm">Total Sugars 5.3g</span><span class="dv"></span></div>
+          <div class="nr"><span class="nm"><b>Protein</b> 56.5g</span><span class="dv">113%</span></div>
+          <div class="nr"><span class="nm">Vitamin D 0.5µg</span><span class="dv">2%</span></div>
+          <div class="nr"><span class="nm">Calcium 59mg</span><span class="dv">5%</span></div>
+          <div class="nr"><span class="nm">Iron 2.6mg</span><span class="dv">14%</span></div>
+          <div class="nr"><span class="nm">Potassium 1532mg</span><span class="dv">33%</span></div>
+          <div class="nf-fn">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+          <div class="nf-fn">≥ Some ingredients list no amount of this nutrient, so the real amount may be higher.</div>
+          <div class="nf-bar">Hide details <svg class="i"><use href="#cd" transform="rotate(180 12 12)"/></svg></div>
+        </div>
+        <div><span class="b tap ok"><svg class="i"><use href="#cc"/></svg>17/17 ingredients matched<svg class="i cr"><use href="#cr"/></svg></span></div>
+        <div class="src">Computed from USDA FoodData Central. Some amounts use a similar food’s figures.</div>
+      </div>
+      <div class="phone"><div class="pg">
+        <div class="sect">NUTRITION</div>
+        <span class="b tap ok full"><svg class="i"><use href="#cc"/></svg><span class="sp">5/5 ingredients matched</span><svg class="i cr"><use href="#cr"/></svg></span>
+        <div class="nf">
+          <div class="nf-title">Nutrition Facts</div>
+          <div>Per serving · serves 6</div>
+          <div class="nf-size"><span>Serving size</span><span>109g</span></div>
+          <div class="r8"></div>
+          <div class="nf-amount">Amount per serving</div>
+          <div class="nf-cal"><span>Calories</span><span>479</span></div>
+          <div class="nf-part new">Approximate: pancetta is counted as a substitute.</div>
+          <div class="nf-bar">Full nutrition facts <svg class="i"><use href="#cd"/></svg></div>
+        </div>
+        <div class="src">Computed from USDA FoodData Central</div>
+      </div></div>
+    </div>
+    <p class="foot">Names are the ingredient’s name as the app already prints it in the apply-to-all strip. Some read awkwardly, from any source: the Champagne Cocktail would read “Approximate: fluid ounces champagne is counted as a substitute.”, and a cherry line “jarred Morello cherries from 4 jars” (question 2 offers a count instead). The badge does not change: these lines are counted, so the label is still complete. Past three names the line ends “… and {n} more are counted as substitutes.” Today no label has more than two.</p>
+  </figure>
+  <figure>
+    <figcaption><b>A · The review sheet, Better Chicken Marsala, admin (desktop).</b> A new group, “Counted — please check”, sits between “Needs your attention” and “Counted — looks good”. It always opens. Its rows keep their green “counted” badge, because they are in the totals. Each row says why in one line, with the line’s share of the label’s calories. “Counted — looks good” now opens folded whenever either group above it has rows. The dried porcini stays there with its note, because it is 3 % of the calories.</figcaption>
+    <div class="dlg app">
+      <div class="sh-top"><div class="t"><b>Ingredient matches</b><span>17 lines · 17 counting · computed 2026-12-18</span></div><span class="xbtn"><svg class="i"><use href="#x"/></svg></span></div>
+      <div class="basis"><span>Per-serving basis</span><span class="st"><svg class="i"><use href="#mi"/></svg>4<svg class="i"><use href="#pl"/></svg></span><span class="h">Totals divide by this — no new lookups.</span></div>
+      <div class="hr"></div>
+      <div class="grp">
+        <div class="gh new"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#1F5C52"></span><b>Counted — please check</b><span>2</span></div>
+        <div class="row">
+          <div class="l1"><span class="raw">2¼ cups dry Marsala</span><span class="b ok">counted</span></div>
+          <div class="why inf new">Counted as a substitute — 24% of this label’s calories</div>
+          <div class="cm">matched to <b>Alcoholic beverage, wine, dessert, dry</b> <span class="chipo">SR Legacy</span> <span class="am">· 531 g · USDA household portion</span></div>
+          <div class="basisn">amount: 2 1/4 cup · USDA portion · approximation (counted as Alcoholic beverage, wine, dessert, dry)</div>
+          <div class="acts"><span class="btn o"><svg class="i"><use href="#sl"/></svg>Adjust…</span><span class="btn o new"><svg class="i"><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+        </div>
+        <div class="row">
+          <div class="l1"><span class="raw">3 ounces pancetta, cut into ½-inch pieces</span><span class="b ok">counted</span></div>
+          <div class="why inf new">Counted as a substitute — 10% of this label’s calories</div>
+          <div class="cm">matched to <b>Pork, cured, bacon, unprepared</b> <span class="chipo">SR Legacy</span> <span class="am">· 85 g · from the weight you gave</span></div>
+          <div class="basisn">amount: from 3 ounce · approximation (counted as Pork, cured, bacon, unprepared)</div>
+          <div class="acts"><span class="btn o"><svg class="i"><use href="#sl"/></svg>Adjust…</span><span class="btn o new"><svg class="i"><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="gh"><svg class="i"><use href="#cr"/></svg><span class="dot" style="background:#2C5A1E"></span><b>Counted — looks good</b><span>15</span></div>
+      </div>
+    </div>
+    <p class="foot">Dashed outline = a button that exists today on doubted lines (“Confirm as-is”), now also on these rows. It is an outline button like the others, so no option is pushed on you. Its order follows the doubted rows: Adjust/Fix first, Confirm second, Skip last.</p>
+  </figure>
+  <figure>
+    <figcaption><b>A · The same sheet on a phone, Duck Fat–Roasted Potatoes, admin</b> — an incomplete label with a line to check. The held baking soda stays where it is today, open at the top. The “Guided” tab still walks only the lines that are left out of the totals.</figcaption>
+    <div class="phone app" style="background:#7a7472">
+      <div class="sheet">
+        <div class="sh-top"><div class="t"><b>Ingredient matches</b><span>5 lines · 4 counting (1 to review) · computed 2026-12-18</span></div><span class="xbtn"><svg class="i"><use href="#x"/></svg></span></div>
+        <div class="basis"><span>Per-serving basis</span><span class="st"><svg class="i"><use href="#mi"/></svg>6<svg class="i"><use href="#pl"/></svg></span><span class="h">Totals divide by this — no new lookups.</span></div>
+        <div class="tabs"><span class="tab on">List</span><span class="tab">Guided (1)</span></div>
+        <div class="hr"></div>
+        <div class="grp">
+          <div class="gh"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#8A5A12"></span><b>Needs your attention</b><span>1</span></div>
+          <div class="row">
+            <div class="l1"><span class="raw">½ teaspoon baking soda</span><span class="b w">check match</span></div>
+            <div class="why w">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+            <div class="cm">matched to <b>Leavening agents, baking soda</b> <span class="chipo">SR Legacy</span> …</div>
+            <div class="acts"><span class="btn p"><svg class="i"><use href="#sc"/></svg>Enter edible grams</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip, poured away</span></div>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="gh new"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#1F5C52"></span><b>Counted — please check</b><span>1</span></div>
+          <div class="row">
+            <div class="l1"><span class="raw">6 tablespoons duck fat</span><span class="b ok">counted</span></div>
+            <div class="why inf new">Counted as a substitute — 43% of this label’s calories</div>
+            <div class="cm">matched to <b>Fat, goose</b> <span class="chipo">SR Legacy</span> <span class="am">· 77 g · USDA household portion</span></div>
+            <div class="basisn">amount: 6 tablespoon · USDA portion · approximation (counted as Fat, goose)</div>
+            <div class="acts"><span class="btn o"><svg class="i"><use href="#sl"/></svg>Adjust…</span><span class="btn o new"><svg class="i"><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+          </div>
+        </div>
+        <div class="grp"><div class="gh"><svg class="i"><use href="#cr"/></svg><span class="dot" style="background:#2C5A1E"></span><b>Counted — looks good</b><span>3</span></div></div>
+        <div style="height:16px"></div>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption><b>A · What you can do from a “please check” row</b> (the pancetta of Better Chicken Marsala). Nothing below is a new kind of decision. Each button saves what it saves today.</figcaption>
+    <div class="cols app">
+      <div style="flex:1 1 300px;max-width:360px">
+        <div class="cap prop">1 · It is right: Confirm as-is</div>
+        <p style="font-size:13px;line-height:1.45;margin-bottom:10px">It saves what Confirm saves today: this food, for the ingredient, in every recipe. The row leaves “Counted — please check” for “Counted — looks good” (which stays folded, as it was) and keeps its grey note. The label’s line now names only dry Marsala. Because it is the ingredient’s decision, the mark also leaves the marked pancetta line of the 8 other recipes, at once (Pasta alla Gricia, Hearty Minestrone, Salade Lyonnaise, …). No apply-to-all offer appears: every other pancetta line is already on this food. Changed your mind? The food panel already offers “Stop using it for every line…”, and the marks come back.</p>
+        <div class="dlg" style="width:100%">
+          <div class="grp"><div class="gh"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#1F5C52"></span><b>Counted — please check</b><span>1</span></div>
+            <div class="row"><div class="l1"><span class="raw">2¼ cups dry Marsala</span><span class="b ok">counted</span></div><div class="why inf new">Counted as a substitute — 24% of this label’s calories</div><div class="more" style="border:0;padding:0;background:none">… as above</div></div></div>
+          <div class="grp"><div class="gh"><svg class="i"><use href="#cr"/></svg><span class="dot" style="background:#2C5A1E"></span><b>Counted — looks good</b><span>16</span></div></div>
+        </div>
+        <div class="nf" style="margin-top:10px"><div class="nf-cal"><span>Calories</span><span>749</span></div><div class="nf-part new">Approximate: dry Marsala is counted as a substitute.</div><div class="more" style="background:#fff;border:0;padding:4px 0">the label, same moment</div></div>
+</div>
+      </div>
+      <div style="flex:1 1 300px;max-width:360px">
+        <div class="cap prop">2 · It is wrong: Adjust…</div>
+        <p style="font-size:13px;line-height:1.45;margin-bottom:10px">Opens the food panel you already use, unchanged: pick another food, type an amount, then “Save match &amp; amount”. A food you pick is your decision, so the mark goes from this line and from every line that takes it.</p>
+        <div style="background:#FDFBF9;border-radius:10px;box-shadow:inset 0 0 0 1px #E7E2DE;padding:12px;display:flex;flex-direction:column;gap:9px">
+          <div style="font-size:11.5px;font-weight:700;color:#6D6763">Change the match &amp; set the amount</div>
+          <div style="display:flex;gap:6px;align-items:center;font-size:12.5px"><svg class="i" style="width:15px;height:15px;color:#960000"><use href="#ck"/></svg><span style="flex:1;font-weight:600;background:#F6E4E4;padding:2px 4px;border-radius:4px">Pork, cured, bacon, unprepared</span><span style="font-size:11px;color:#6D6763">current · 100%</span></div>
+          <div class="more" style="border:0;padding:4px 0">other USDA foods, the search field and the amount editor as today</div>
+          <div class="acts"><span class="btn p">Save match &amp; amount</span><span class="btn g">Cancel</span></div>
+        </div>
+      </div>
+      <div style="flex:1 1 220px;max-width:300px">
+        <div class="cap prop">3 · Leave it</div>
+        <p style="font-size:13px;line-height:1.45">No button. Close the sheet. The line stays counted, the label keeps its “Approximate:” line, and the line stays in the queue’s “Please check” list. Skip still works as today: it takes the line out of the totals and puts it under “Skipped”.</p>
+      </div>
+    </div>
+  </figure>
+<style>
+  .pgq { background:#faf7f4; padding:20px; display:flex; flex-direction:column; gap:12px; width:1024px; max-width:100%; box-shadow:0 0 0 1px #cfc6c3; }
+  .flt { display:flex; flex-wrap:wrap; gap:10px; }
+  .scq { display:inline-flex; flex-direction:column; gap:2px; min-width:104px; padding:10px 14px; background:#fff; box-shadow:inset 0 0 0 1px #e7e2de; border-radius:10px; }
+  .scq b { font-size:20px; font-weight:800; } .scq i { font-style:normal; font-size:12px; color:#6d6763; }
+  .scq.on { background:#f7ecec; box-shadow:inset 0 0 0 1.5px #960000; } .scq.on b { color:#960000; }
+  .scq .q, .q { color:#b9b0ac; }
+  .qh { font-size:12px; color:#6D6763; }
+  .qcols { display:flex; gap:16px; align-items:flex-start; }
+  .ql { flex:23; background:#fff; border-radius:10px; box-shadow:inset 0 0 0 1px #e7e2de; overflow:hidden; }
+  .qp { flex:20; background:#FDFBF9; border-radius:10px; box-shadow:inset 0 0 0 1px #e7e2de; padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .qr { display:flex; gap:10px; padding:13px 12px 14px 12px; border-top:1px solid #E7E2DE; box-shadow:inset 3px 0 0 #1F5C52; }
+  .qr:first-child { border-top:0; } .qr.sel { background:#F7ECEC; }
+  .qr .c { flex:1; display:flex; flex-direction:column; gap:5px; } .qr .r { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+  .qr .rl { font-size:11px; color:#6D6763; } .qr .ln { font-size:13.5px; font-weight:700; line-height:1.2; } .qr .fd { font-size:12px; } .qr .pc { font-size:11.5px; color:#6D6763; }
+</style>
+  <figure>
+    <figcaption><b>A · The queue: Recipe review → “Nutrition matches”, a new chip “Please check”</b> (desktop, lines view). These lines are already in the totals, so they stay out of “Need attention” and its count. The list is ordered by what each line weighs on its label, largest first. The pane offers the same three things as the sheet; fixing a line moves to the next one, as today. <span class="q">n</span> = today’s counts, unchanged and not redrawn here.</figcaption>
+    <div class="pgq app">
+      <div style="font-size:22px;font-weight:800">Recipe review</div>
+      <div class="tabs" style="margin:0;max-width:520px"><span class="tab">Recipes · <span class="q">n</span></span><span class="tab on">Nutrition matches · <span class="q">n</span></span></div>
+      <div class="flt">
+        <span class="scq"><b class="q">n</b><i>Need attention</i></span><span class="scq"><b class="q">n</b><i>No match</i></span><span class="scq"><b class="q">n</b><i>No grams</i></span><span class="scq"><b class="q">n</b><i>Low confidence</i></span><span class="scq"><b class="q">n</b><i>Choose recipe</i></span><span class="scq"><b class="q">n</b><i>Skipped</i></span>
+        <span class="scq on new"><b>77</b><i>Please check</i></span>
+      </div>
+      <div class="qh new">Showing <b style="color:#23201f">please check</b> · 77 lines · <b style="color:#23201f">largest share of calories first</b></div>
+      <div class="qcols">
+        <div class="ql">
+          <div class="qr"><div class="c"><span class="rl">Simple Farro · line 0</span><span class="ln">1½ cups whole farro, rinsed</span><span class="fd">→ Farro, pearled, dry, raw</span></div><div class="r"><span class="b inf new">please check</span><span class="pc new">100% of calories</span></div></div>
+          <div class="qr sel"><div class="c"><span class="rl">Frico · line 0</span><span class="ln">1 pound Montasio or aged Asiago cheese, grated fine (about 8 cups)</span><span class="fd">→ Cheese, parmesan, hard</span></div><div class="r"><span class="b inf new">please check</span><span class="pc new">100% of calories</span></div></div>
+          <div class="qr"><div class="c"><span class="rl">Champagne Cocktail · line 2</span><span class="ln">5½ fluid ounces (½ cup plus 3 tablespoons) champagne, chilled</span><span class="fd">→ Wine, white</span></div><div class="r"><span class="b inf new">please check</span><span class="pc new">94% of calories</span></div></div>
+          <div class="qr"><div class="c"><span class="rl">Pan-Roasted Thick-Cut Fish Fillets · line 0</span><span class="ln">4 (6 to 8-ounce) skinless white fish fillets, 1 to 1½ inches thick</span><span class="fd">→ Fish, cod, Atlantic, wild caught, raw</span></div><div class="r"><span class="b inf new">please check</span><span class="pc new">81% of calories</span></div></div>
+          <div class="more">73 more lines</div>
+        </div>
+        <div class="qp">
+          <span style="font-size:11.5px;color:#6D6763">Frico · ingredient line 0</span>
+          <span style="font-size:15px;font-weight:700;line-height:1.2">1 pound Montasio or aged Asiago cheese, grated fine (about 8 cups)</span>
+          <div class="why inf new">Counted as a substitute — 100% of this label’s calories</div>
+          <div class="cm">matched to <b>Cheese, parmesan, hard</b> <span class="chipo">SR Legacy</span> <span class="am">· 454 g · from the weight you gave</span></div>
+          <div class="basisn">amount: from 1 pound · approximation (counted as Cheese, parmesan, hard)</div>
+          <div class="acts"><span class="btn o new"><svg class="i"><use href="#ck"/></svg>Confirm as-is</span><span class="btn g">Skip</span></div>
+          <div class="more" style="border:1px solid #E7E2DE;border-radius:10px">the food panel, as today (no Cancel in the queue)</div>
+        </div>
+      </div>
+    </div>
+    <p class="foot">The “Finishes recipes / Worst match” order toggle is not shown for this chip: these lines are already counted, so confirming one finishes no recipe. The “Ingredients | Lines” toggle stays. In the ingredients view, pancetta is one row (“9 lines · 9 recipes”), and one Confirm clears all nine.</p>
+  </figure>
+  <figure>
+    <figcaption><b>A · A member</b> sees the same label line (top of this option) and, after tapping the badge, the same group with no buttons. This is how members see “Needs your attention” today.</figcaption>
+    <div class="dlg app" style="width:620px">
+      <div class="sh-top"><div class="t"><b>Ingredient matches</b><span>17 lines · 17 counting · computed 2026-12-18</span></div><span class="xbtn"><svg class="i"><use href="#x"/></svg></span></div>
+      <div class="hr"></div>
+      <div class="grp">
+        <div class="gh new"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#1F5C52"></span><b>Counted — please check</b><span>2</span></div>
+        <div class="row"><div class="l1"><span class="raw">2¼ cups dry Marsala</span><span class="b ok">counted</span></div><div class="why inf new">Counted as a substitute — 24% of this label’s calories</div><div class="cm">matched to <b>Alcoholic beverage, wine, dessert, dry</b> <span class="chipo">SR Legacy</span> <span class="am">· 531 g · USDA household portion</span></div><div class="basisn">amount: 2 1/4 cup · USDA portion · approximation (counted as Alcoholic beverage, wine, dessert, dry)</div></div>
+        <div class="row"><div class="l1"><span class="raw">3 ounces pancetta, cut into ½-inch pieces</span><span class="b ok">counted</span></div><div class="why inf new">Counted as a substitute — 10% of this label’s calories</div><div class="cm">matched to <b>Pork, cured, bacon, unprepared</b> <span class="chipo">SR Legacy</span> <span class="am">· 85 g · from the weight you gave</span></div><div class="basisn">amount: from 3 ounce · approximation (counted as Pork, cured, bacon, unprepared)</div></div>
+      </div>
+      <div class="grp"><div class="gh"><svg class="i"><use href="#cr"/></svg><span class="dot" style="background:#2C5A1E"></span><b>Counted — looks good</b><span>15</span></div></div>
+    </div>
+  </figure>
+  <div class="opt rec"><span class="tag">A — recommended</span>
+    <b>New words on screen</b>
+    <ul>
+      <li>Label: “Approximate: {names} is counted as a substitute.” / “Approximate: {names} are counted as substitutes.”, where {names} is “a”, “a and b”, “a, b and c” or “a, b, c and {n} more”. Example: “Approximate: dry Marsala and pancetta are counted as substitutes.”</li>
+      <li>Sheet group: “Counted — please check”. Row reason: “Counted as a substitute — {p}% of this label’s calories”</li>
+      <li>Existing words in a new place: the button “Confirm as-is” on these rows and in the queue pane</li>
+      <li>Queue: chip “Please check” (the header then reads “Showing please check · …”); row badge “please check”; beside it “{p}% of calories”; header order “largest share of calories first”</li>
+    </ul>
+    <b>What it costs</b>
+    <span>App and server, no migration, no new route. Server: (1) each line of the sheet’s answer says whether it is marked and its share of calories (the engine writes “substitute” as data, not only in the note); (2) the label’s answer lists the marked names; (3) the existing queue request gets a “please check” bucket and a “share” order. All worked out when a page is read, from what is stored. App: the label line, the sheet group and its reason, “Confirm as-is” on these rows, the queue chip and order words. Confirm and Adjust save as today. docs/API.md and the shared models change, so the deploy builds the server and the app.</span>
+    <b>What stays as today</b>
+    <span>The totals, the badge and its colour, every other label line, “Needs your attention”, the Guided tab, the food panel, Skip, apply-to-all, and the grey “amount:” notes, which stay on every line.</span>
+  </div>
+</section>
+
+<section>
+  <h2>Option B: the same line, under the label in grey</h2>
+  <p style="font-size:14px">Everything as in A, except where the label’s line sits: under the label, in the small grey type of “Includes …” and “Served with … — not counted.”, after the source line. The black label stays exactly as today. It is quieter, and on a phone it sits below the label, further from the calories.</p>
+  <div class="cols app">
+    <div class="rail" style="width:300px"><div class="cap prop">One · Pasta alla Gricia, desktop</div>
+      <div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 6</div><div class="nf-size"><span>Serving size</span><span>109g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>479</span></div><div class="nf-bar">Full nutrition facts <svg class="i"><use href="#cd"/></svg></div></div>
+      <div><span class="b tap ok"><svg class="i"><use href="#cc"/></svg>5/5 ingredients matched<svg class="i cr"><use href="#cr"/></svg></span></div>
+      <div class="src">Computed from USDA FoodData Central</div>
+      <div class="src new" style="font-size:11px">Approximate: pancetta is counted as a substitute.</div>
+    </div>
+    <div class="phone"><div class="pg">
+      <div class="sect">NUTRITION</div>
+      <span class="b tap ok full"><svg class="i"><use href="#cc"/></svg><span class="sp">5/5 ingredients matched</span><svg class="i cr"><use href="#cr"/></svg></span>
+      <div class="nf"><div class="nf-title">Nutrition Facts</div><div>Per serving · serves 6</div><div class="nf-size"><span>Serving size</span><span>109g</span></div><div class="r8"></div><div class="nf-amount">Amount per serving</div><div class="nf-cal"><span>Calories</span><span>479</span></div><div class="nf-bar">Full nutrition facts <svg class="i"><use href="#cd"/></svg></div></div>
+      <div class="src">Computed from USDA FoodData Central</div>
+      <div class="src new" style="font-size:11px">Approximate: pancetta is counted as a substitute.</div>
+    </div></div>
+  </div>
+  <div class="opt"><span class="tag">B</span>
+    <b>New words on screen</b><span>The same words as A, in a new place.</span>
+    <b>What it costs</b><span>As A.</span>
+    <b>What stays as today</b><span>As A, and the black label itself.</span>
+  </div>
+</section>
+
+<section>
+  <h2>Option C: the label says nothing new</h2>
+  <p style="font-size:14px">The label is exactly as in “Today” for everyone. The review sheet’s group “Counted — please check” and the queue’s chip are as in A; a member sees the group without buttons, as in A. You can find and settle these lines, but a reader of the label learns nothing. It does not meet the plan’s goal that the label “say plainly what we are not sure of”.</p>
+  <div class="opt"><span class="tag">C</span>
+    <b>New words on screen</b><span>A’s sheet and queue words only. No label words.</span>
+    <b>What it costs</b><span>App and server, no migration, no new route: A’s (1) and (3); the label’s data does not change.</span>
+    <b>What stays as today</b><span>The whole label and recipe page.</span>
+  </div>
+</section>
+
+<section>
+  <h2>Which lines get the mark (the same for A, B and C)</h2>
+  <p style="font-size:14px">A mark that sits on most labels tells you nothing: 915 of the 1,340 labels with lines already hold a counted line whose note says “approximate” or “approximation”. The mark goes on one kind of line only, sized by what it weighs on its label. The test reads the kind of note the matcher writes and the line’s share of calories — never a recipe’s wording — so it works for a recipe from any source.</p>
+  <div class="scroll"><table>
+    <tr><th>Kind of counted line (more than 0 g; the matcher’s own choice, no person has decided it)</th><th>Lines</th><th>Labels</th><th>Gets</th></tr>
+    <tr class="rec"><td>Counted as a substitute (its note says “approximation (counted as …)” or “approximate (FDC holds no …”) and 10 % or more of the label’s calories</td><td class="n">77</td><td class="n">75</td><td>the mark</td></tr>
+    <tr><td>The same, under 10 % of the calories (the dried porcini in Better Chicken Marsala, 3 %)</td><td class="n">281</td><td class="n">244</td><td>today’s quiet note</td></tr>
+    <tr><td>A half-sure food match (score 0.50–0.69). Mostly the right food</td><td class="n">943</td><td class="n">660</td><td>nothing, as today</td></tr>
+    <tr><td>The book’s cup weights (“approximate (ATK: …”)</td><td class="n">599</td><td class="n">474</td><td>today’s quiet note</td></tr>
+    <tr><td>The eaten share of produce or meat (“× 0.NN edible”, USDA AH-102)</td><td class="n">332</td><td class="n">292</td><td>today’s quiet note</td></tr>
+    <tr><td>Frying oil absorbed, coats, dips, browning fat</td><td class="n">228</td><td class="n">79</td><td>today’s quiet note</td></tr>
+    <tr><td>A printed range read at its middle (“the midpoint”)</td><td class="n">201</td><td class="n">198</td><td>today’s quiet note</td></tr>
+  </table></div>
+  <p class="foot">Why substitutes: when the food itself is a stand-in, the whole line can be off, and only a person can say “close enough”. The amount notes follow a published figure and err by degrees, so they keep their note. A line can be in several kinds. Limits: the canned fried onions of the two green bean casseroles (half-sure, 15 % and 18 % of the calories) get no mark; neither does a confidently wrong record (the exam’s raw pork belly), because nothing tells the matcher it is unsure. Calorie share = the line’s calories ÷ the sum of its label’s lines.</p>
+</section>
+
+<section>
+  <h2>4 · What does not change</h2>
+  <ul>
+    <li>No line moves in or out of the totals. No label figure changes. Lines that are left out still go to “Needs your attention”, and the badge still counts them.</li>
+    <li>“Partial: …”, “Served with … — not counted.”, “Includes … (approximation)”, the “≥” and “not known” marks and “Some amounts use a similar food’s figures” stay as they are. A marked line inside a recipe used by another recipe marks only its own label.</li>
+    <li>The grey “amount: …” note stays on every line, marked or not, and after a Confirm (your ruling of 2026-12-17: Confirm keeps the note).</li>
+    <li>No matcher rule, no recount, no USDA request, no new screen. Members still cannot change anything.</li>
+  </ul>
+  <h2>Three questions</h2>
+  <div class="opt"><b>1 · Which lines get the mark?</b> (the table above)
+    <span><b>Recommended: a substitute that is 10 % or more of its label’s calories</b> — 77 lines on 75 labels. Or: every substitute, at any share — 358 lines on 302 labels, 168 of them under 1 % (a half teaspoon of Dijon mustard).</span></div>
+  <div class="opt"><b>2 · Does the label name the ingredients, or count them?</b> (the labels of option A)
+    <span><b>Recommended: name them</b> (“Approximate: dry Marsala and pancetta are counted as substitutes.”). Or count them, which never shows an awkward name but does not say which food: “Approximate: 1 ingredient is counted as a substitute.” / “Approximate: 2 ingredients are counted as substitutes.”</span></div>
+  <div class="opt"><b>3 · How far does “Confirm as-is” reach?</b> (option A, “What you can do”, button 1)
+    <span><b>Recommended: the ingredient in every recipe</b>, as Confirm works today — one press clears pancetta’s nine marked lines. Or: this line only. That needs no migration (the mark would read the line’s own state), but Confirm still sets the food for the ingredient in every recipe as today, so the other lines keep their mark while already following your answer.</span></div>
+  <p class="foot">Sources: the library as the next deploy computes it (v154, read from a copy; its per-line table). App strings from apps/app/lib/features/nutrition/{nutrition_label,review_sheet,match_fix_panel,apply_to_all_strip}.dart and features/admin/{nutrition_review_queue,recipe_review_page}.dart at e979091. The file:line list and every query: please-check_notes.md.</p>
+</section>
+</div>
+</body>
+</html>
