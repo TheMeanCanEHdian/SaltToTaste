@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typed nutrition: a serving size the form cannot read</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;700&family=Open+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#faf8f7;--fg:#231c1b;--muted:#6b5f5d;--line:#e4dcda;--accent:#960000;--soft:#f6e9e8;--ok:#2f6b3a;--hl:#fff3c4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Open Sans',system-ui,sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:22px}
+h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:18px;margin:0}h3{font-size:15px;margin:0}
+p{margin:0;max-width:80ch}
+.ask{background:var(--soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:4px;display:flex;flex-direction:column;gap:8px}
+.ask b{color:var(--accent)}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0;border-top:1px solid var(--line);padding-top:14px}
+figcaption{font-size:13px;color:var(--muted);max-width:92ch}figcaption b{color:var(--fg)}
+.cols{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.cap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:8px}
+.cap.prop{color:var(--ok)}
+.rec{color:var(--ok);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;max-width:86ch}
+.foot{color:var(--muted);font-size:12px}
+.ex{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--hl);color:#5a4a00;padding:1px 6px;border-radius:3px}
+table{border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.gap{padding:9px 18px;font-size:11px;font-style:italic;color:#9a918d;background:#fbfaf9;box-shadow:inset 0 1px 0 #e7e2de;line-height:1.3}
+.gap.bare{box-shadow:none;background:none;padding:4px 0}
+/* app surfaces: line height 1.0 unless a widget sets one; borders drawn as inset shadows (take no room) */
+.app{color:#23201f;line-height:1;font-family:'Open Sans',sans-serif;font-size:14px}
+svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dlg{width:760px;max-width:100%;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #e7e2de,0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+.ph{width:375px;flex:none;background:#8f8a87;box-shadow:0 0 0 8px #2b2523;border-radius:6px;margin:8px;overflow:hidden;padding-top:40px}
+.ph .sheet{background:#fff;border-radius:18px 18px 0 0;overflow:hidden}
+.ph.pg{background:#faf7f4;padding:16px 20px 20px}
+.shd{display:flex;align-items:flex-start;gap:10px;padding:18px 20px 12px}
+.shd .t{font-size:17px;font-weight:700}.shd .s{font-size:12px;color:#6d6763;margin-top:6px;line-height:1.3}
+.shd .x{margin-left:auto;width:19px;height:19px}
+.basis{display:flex;align-items:center;gap:10px;padding:0 20px 10px;font-size:12.5px;font-weight:600}
+.basis .n{font-size:14px;font-weight:700}.basis .h{font-size:11.5px;color:#6d6763;font-weight:400}.basis svg{width:16px;height:16px}
+.tabs{margin:0 20px 8px;display:flex;background:#efecea;padding:4px}
+.tab{flex:1;min-height:32px;display:flex;align-items:center;justify-content:center;font:500 14px/1 Inter,sans-serif;color:#6d6763;border-radius:7px}
+.tab.on{background:#fff;color:#23201f;box-shadow:inset 0 0 0 1px #e7e2de}
+.gh{display:flex;align-items:center;gap:8px;padding:11px 18px;box-shadow:inset 0 1px 0 #e7e2de}
+.gh svg{width:18px;height:18px;color:#6d6763}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.gh .gt{font-size:13px;font-weight:700}.gh .gc{font-size:12px;color:#6d6763;font-weight:600}
+.row{padding:12px 18px;box-shadow:inset 0 1px 0 #e7e2de}.row.top{box-shadow:none}
+.l1{display:flex;align-items:flex-start;gap:10px}
+.raw{flex:1;font-size:13.5px;font-weight:700;line-height:1.25}
+.b{flex:none;font:700 11.5px/1 'Open Sans',sans-serif;padding:3px 9px;border-radius:6px;white-space:nowrap}
+.b.ok{background:#e8f3e4;color:#2c5a1e}.b.err{background:#fbe9e9;color:#8a1212}.b.info{background:#e2efec;color:#1f5c52}
+.why{font-size:12px;font-weight:600;margin-top:4px;line-height:1.3}.why.err{color:#8a1212}.why.info{color:#1f5c52}
+.cur{margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12.5px;line-height:1.3}
+.cur .m{color:#6d6763}.cur .f{font-weight:600}.cur .a{font-size:12px;color:#6d6763}
+.chip{font-size:11px;font-weight:600;color:#6d6763;padding:1px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px #e7e2de}
+.chip.pk{background:#f6e4e4;color:#7d1420;box-shadow:none}
+.basisn{margin-top:2px;font-size:11.5px;color:#6d6763;font-style:italic;line-height:1.3}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:8px;font:500 14px/1 Inter,sans-serif;white-space:nowrap}
+.btn.p{background:#960000;color:#fff}.btn.o{background:#fff;color:#23201f;box-shadow:inset 0 0 0 1px #e7e2de}.btn.g{color:#23201f}
+.btn.sm{min-height:30px;font-size:13px}.btn.dis{opacity:.5}
+.pnl{margin-top:10px;background:#fdfbf9;border-radius:10px;box-shadow:inset 0 0 0 1px #e7e2de;overflow:hidden}
+.pc{font-size:11.5px;font-weight:700;color:#6d6763;padding:9px 12px}
+.hr{box-shadow:inset 0 1px 0 #e7e2de}
+.srow{display:flex;gap:8px;padding:10px 12px}
+.fld{height:36px;background:#fff;border-radius:8px;box-shadow:inset 0 0 0 1px #d9d3cf;display:flex;align-items:center;padding:0 10px;font:400 14px/1 Inter,sans-serif;color:#23201f;min-width:0}
+.fld.h{color:#9a918d}.fld.grow{flex:1}.fld.w92{width:92px;flex:none}.fld.foc{box-shadow:inset 0 0 0 2px #960000}
+.seg{display:inline-flex;border-radius:8px;box-shadow:inset 0 0 0 1px #e7e2de;overflow:hidden}
+.seg span{padding:7px 10px;font-size:12.5px;font-weight:600;color:#6d6763;line-height:1}.seg span.on{background:#960000;color:#fff}
+.ed{padding:11px 12px 12px}
+.ar{display:flex;align-items:center;gap:8px;margin-top:7px}
+.fold{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;color:#6d6763;line-height:1.3}
+.fold b{color:#23201f}
+.new{background:var(--hl)}
+.say{font-size:12px;line-height:1.35;margin-top:6px}.say.w{color:#8a5a12;font-weight:600}
+.hint{font-size:11.5px;color:#6d6763;line-height:1.35}
+.nut{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:6px 24px;margin-top:8px}
+.nut.one{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
+.nr{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.nr .nm{flex:1;min-width:0}.nr.in .nm{padding-left:14px}.nr .u{width:22px;font-size:12px;color:#6d6763}
+.strip{margin-top:10px;border-radius:12px;box-shadow:inset 0 0 0 1.5px #e7e2de;background:#fff}
+.strip .sb{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;font-size:13px;line-height:1.35}
+.strip .sb>svg{width:17px;height:17px;color:#960000}
+.strip .sf{padding:8px 14px 10px;font-size:12px;color:#6d6763;line-height:1.35;box-shadow:inset 0 1px 0 #e7e2de}
+.dn{background:#fff;padding:12px;display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.35;box-shadow:inset 0 -1px 0 #e7e2de}
+.dn>svg{width:15px;height:15px;color:#6d6763;margin-top:1px}
+/* the FDA label: black on white, Arimo 12.5, line height 1.35 */
+.nf{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #000;padding:10px 12px 12px;font-family:Arimo,Arial,sans-serif;font-size:12.5px;line-height:1.35}
+.nf-t{font-size:26px;font-weight:900;line-height:1.05}
+.nf-s{display:flex;justify-content:space-between;font-weight:700}
+.r8{height:8px;background:#000;margin:4px 0}.r4{height:4px;background:#000;margin:4px 0}
+.nf-a{font-size:10.5px;font-weight:700}
+.nf-c{display:flex;justify-content:space-between;align-items:flex-end;font-weight:900}
+.nf-c span:first-child{font-size:21px}.nf-c span:last-child{font-size:30px;line-height:1}
+.nf-d{text-align:right;font-size:10.5px;font-weight:700}
+.lr{display:flex;gap:8px;box-shadow:inset 0 1px 0 #000;padding:2px 0}
+.lr .nm{flex:1}.lr .dv{width:44px;text-align:right;font-weight:700}.lr.i1{padding-left:14px}
+.nf-f{padding-top:4px;font-size:9.5px}
+.nf-bar{margin-top:8px;box-shadow:inset 0 1px 0 #000;padding:6px 0 0;display:flex;justify-content:center;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.nf-bar svg{width:15px;height:15px}
+/* tappable SaltBadge: padding 6/12, 11.5 w700, icon 13, border = fill and ink mixed at 0.22 */
+.bd{display:inline-flex;align-items:center;gap:5px;font:700 11.5px/1 'Open Sans',sans-serif;padding:6px 12px;border-radius:6px}
+.bd svg{width:13px;height:13px}.bd svg.c{width:14px;height:14px;margin-left:1px}
+.bd.w{background:#fdf1e2;color:#8a5a12;box-shadow:inset 0 0 0 1px #e4d0b4}.bd.ok{background:#e8f3e4;color:#2c5a1e;box-shadow:inset 0 0 0 1px #bfd1b8}
+.bd.full{display:flex}.bd.full span{flex:1}
+.src{font-size:11.5px;color:#6d6763;margin-top:8px;line-height:1.3}
+.sw{font-size:11px;color:#6d6763;margin-top:4px;line-height:1.3}
+.rail{width:464px;max-width:100%}
+.ttl{font-size:14px;font-weight:700;color:#960000;letter-spacing:1.4px;margin-bottom:10px}
+</style>
+</head>
+<body><div class="wrap">
+<div><div class="kicker">Typed-in nutrition · two wording choices · 2026-12-23</div><h1>When the form cannot read a serving size</h1></div>
+<div class="ask"><p><b>The two choices.</b> The Serving size box reads only plain amounts — “¼ tsp (0.6 g)”, “1 egg (50 g)”, “100 g” — and refuses a text with anything more rather than guess. The grey hint in the empty box says “as printed”, and when a text is refused nothing on screen says so: the Save button just stays off. Two changes of words are drawn below; each is yours to take or leave. New words are marked <span class="new">like this</span>.</p>
+<p><b>About the figures.</b> They come from a test with AI stand-ins for a person, two per wording, typing 275 serving sizes that an AI checker wrote the way packages print them. No real packages and no real people; a gap of a few texts means nothing; and every stand-in was made to read the hint, which a person may not.</p></div>
+<section><div class="kicker">1 · The grey hint in the empty box</div>
+<div class="cols"><div style="min-width:0;max-width:100%"><div class="cap">Today</div><div class="app"><div class="pnl" style="width:343px;max-width:100%;margin-top:0"><div class="fold"><b>Not in USDA? Type the figures its package prints</b></div><div class="ed" style="padding-top:2px"><div class="pc" style="padding:0">Name</div><div class="ar"><span class="fld grow">Rolled oats</span></div><div class="pc" style="padding:10px 0 0">Serving size</div><div class="ar"><span class="fld grow h">as printed, e.g. ¼ tsp (0.6 g), or 100 g</span></div><div class="gap bare" style="margin-top:8px">Calories 130 and the thirteen other label lines — as today</div><div class="hint" style="margin-top:6px">Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</div><div class="acts" style="margin-top:10px"><span class="btn p dis">Save package figures</span><span class="btn g">Cancel</span></div><div class="hint" style="margin-top:6px">Needs a serving size with its weight, and Calories.</div></div></div></div></div><div style="min-width:0;max-width:100%"><div class="cap prop">Proposed <span class="rec">· recommended</span></div><div class="app"><div class="pnl" style="width:343px;max-width:100%;margin-top:0"><div class="fold"><b>Not in USDA? Type the figures its package prints</b></div><div class="ed" style="padding-top:2px"><div class="pc" style="padding:0">Name</div><div class="ar"><span class="fld grow">Rolled oats</span></div><div class="pc" style="padding:10px 0 0">Serving size</div><div class="ar"><span class="fld grow h new">no extra words, e.g. ¼ tsp (0.6 g)</span></div><div class="gap bare" style="margin-top:8px">Calories 130 and the thirteen other label lines — as today</div><div class="hint" style="margin-top:6px">Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</div><div class="acts" style="margin-top:10px"><span class="btn p dis">Save package figures</span><span class="btn g">Cancel</span></div><div class="hint" style="margin-top:6px">Needs a serving size with its weight, and Calories.</div></div></div></div></div><div style="min-width:0;max-width:100%"><div class="cap prop">Also tested — with “or 100 g”</div><div class="app"><div class="pnl" style="width:343px;max-width:100%;margin-top:0"><div class="fold"><b>Not in USDA? Type the figures its package prints</b></div><div class="ed" style="padding-top:2px"><div class="pc" style="padding:0">Name</div><div class="ar"><span class="fld grow">Rolled oats</span></div><div class="pc" style="padding:10px 0 0">Serving size</div><div class="ar"><span class="fld grow h new">no extra words: ¼ tsp (0.6 g), or 100 g</span></div><div class="gap bare" style="margin-top:8px">Calories 130 and the thirteen other label lines — as today</div><div class="hint" style="margin-top:6px">Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</div><div class="acts" style="margin-top:10px"><span class="btn p dis">Save package figures</span><span class="btn g">Cancel</span></div><div class="hint" style="margin-top:6px">Needs a serving size with its weight, and Calories.</div></div></div></div></div></div>
+<table><tr><th>Hint</th><th>First text typed is read right, of 275</th><th>…and keeps a cup, spoon or piece</th><th>Refused</th></tr>
+<tr><td>as printed, e.g. ¼ tsp (0.6 g), or 100 g</td><td>200 and 195</td><td>187 and 184</td><td>73 and 78</td></tr>
+<tr><td><b>no extra words, e.g. ¼ tsp (0.6 g)</b></td><td><b>254 and 253</b></td><td>223 and 223</td><td>19 and 20</td></tr>
+<tr><td>no extra words: ¼ tsp (0.6 g), or 100 g</td><td>260 and 262</td><td>219 and 221</td><td>13 and 13</td></tr></table>
+<p class="foot"><b>The two new hints are level</b>: one refuses a few texts fewer, the other keeps a measure a little more often, and they come from two separate runs. The shorter one is recommended because it changes least: it fits the box as it is, while the longer one is a few pixels wider than today’s hint, so the width at which the form goes to two columns would be measured again. What the longer one keeps is the only words on screen that show a weight alone is enough; a check of twelve packages printed per 100 g could not tell whether anyone needs them (the stand-ins typed “100 g” under every hint, but the check told them which column to copy). <b>What “no extra words” costs:</b> on 7 texts that print a second measure, such as “1 oz (28 g/about 23 almonds)”, both stand-ins left it out (with the longer hint a measure was left out on 12: the same 7, four “1 portion” or “1 serving”, one “12 chips”) — the weight is right, but a recipe line that counts almonds then waits for an amount. It also leads a person to leave out words like “dry”, “cooked” or “drained”, which the form refuses in any case. <b>Still refused under the proposed hint</b> (19 and 20 texts): names of two words typed as printed (“1 English muffin (57 g)”, “1 hamburger bun (52 g)”, “1 tea bag (2 g)”), drinks printed in fluid ounces with no mL, sprays, “2-3 dates (40 g)”.</p>
+</section>
+<section><div class="kicker">2 · A sentence when the Serving size text is not read</div>
+<div class="cap" style="margin-bottom:0">On a computer — the form in two columns</div>
+<div class="cols"><div style="min-width:0;max-width:100%"><div class="cap">Today, as built — nothing says which box is the trouble</div><div style="overflow-x:auto"><div class="app"><div class="pnl" style="width:600px;margin-top:0"><div class="fold"><b>Not in USDA? Type the figures its package prints</b></div><div class="ed" style="padding-top:2px"><div style="display:flex;gap:16px;align-items:flex-start"><div style="flex:1;min-width:0"><div class="pc" style="padding:0">Name</div><div class="ar"><span class="fld grow">English muffins</span></div></div><div style="flex:1;min-width:0"><div class="pc" style="padding:0">Serving size</div><div class="ar"><span class="fld grow">1 English muffin (57 g)</span></div></div></div><div class="gap bare" style="margin-top:8px">Calories 130 and the thirteen other label lines — as today</div><div class="hint" style="margin-top:6px">Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</div><div class="acts" style="margin-top:10px"><span class="btn p dis">Save package figures</span><span class="btn g">Cancel</span><span class="hint">Needs a serving size with its weight, and Calories.</span></div></div></div></div></div></div><div style="min-width:0;max-width:100%"><div class="cap prop">Proposed A <span class="rec">· recommended</span></div><div style="overflow-x:auto"><div class="app"><div class="pnl" style="width:600px;margin-top:0"><div class="fold"><b>Not in USDA? Type the figures its package prints</b></div><div class="ed" style="padding-top:2px"><div style="display:flex;gap:16px;align-items:flex-start"><div style="flex:1;min-width:0"><div class="pc" style="padding:0">Name</div><div class="ar"><span class="fld grow">English muffins</span></div></div><div style="flex:1;min-width:0"><div class="pc" style="padding:0">Serving size</div><div class="ar"><span class="fld grow">1 English muffin (57 g)</span></div></div></div><div class="say w new">Can’t read this serving size. Type it like ¼ tsp (0.6 g), 1 egg (50 g) or 1 can (355 mL).</div><div class="gap bare" style="margin-top:8px">Calories 130 and the thirteen other label lines — as today</div><div class="hint" style="margin-top:6px">Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</div><div class="acts" style="margin-top:10px"><span class="btn p dis">Save package figures</span><span class="btn g">Cancel</span><span class="hint">Needs a serving size with its weight, and Calories.</span></div></div></div></div></div></div></div>
+<div class="cap" style="margin-bottom:0">On a phone — one column</div>
+<div class="cols"><div style="min-width:0;max-width:100%"><div class="cap prop">Proposed A <span class="rec">· recommended</span></div><div class="app"><div class="pnl" style="width:343px;max-width:100%;margin-top:0"><div class="fold"><b>Not in USDA? Type the figures its package prints</b></div><div class="ed" style="padding-top:2px"><div class="pc" style="padding:0">Name</div><div class="ar"><span class="fld grow">English muffins</span></div><div class="pc" style="padding:10px 0 0">Serving size</div><div class="ar"><span class="fld grow">1 English muffin (57 g)</span></div><div class="say w new">Can’t read this serving size. Type it like ¼ tsp (0.6 g), 1 egg (50 g) or 1 can (355 mL).</div><div class="gap bare" style="margin-top:8px">Calories 130 and the thirteen other label lines — as today</div><div class="hint" style="margin-top:6px">Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</div><div class="acts" style="margin-top:10px"><span class="btn p dis">Save package figures</span><span class="btn g">Cancel</span></div><div class="hint" style="margin-top:6px">Needs a serving size with its weight, and Calories.</div></div></div></div></div><div style="min-width:0;max-width:100%"><div class="cap prop">Proposed B</div><div class="app"><div class="pnl" style="width:343px;max-width:100%;margin-top:0"><div class="fold"><b>Not in USDA? Type the figures its package prints</b></div><div class="ed" style="padding-top:2px"><div class="pc" style="padding:0">Name</div><div class="ar"><span class="fld grow">English muffins</span></div><div class="pc" style="padding:10px 0 0">Serving size</div><div class="ar"><span class="fld grow">1 English muffin (57 g)</span></div><div class="say w new">Can’t read this serving size. Keep one amount and one weight, like 1 bagel (95 g) or ¼ tsp (0.6 g), and no other words.</div><div class="gap bare" style="margin-top:8px">Calories 130 and the thirteen other label lines — as today</div><div class="hint" style="margin-top:6px">Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</div><div class="acts" style="margin-top:10px"><span class="btn p dis">Save package figures</span><span class="btn g">Cancel</span></div><div class="hint" style="margin-top:6px">Needs a serving size with its weight, and Calories.</div></div></div></div></div></div>
+<p>The sentence stands where the form already says what it makes of a serving size (“Counts 3.6 g for this line …”): in the row under the Name and Serving size boxes on a computer, straight under the Serving size box on a phone, in the amber of the form’s other cautions. It appears when you leave the Serving size box — or reopen the form — with a text the form cannot read; it stays while you correct the text, and goes when the text reads or the box is emptied. If the serving size is the last thing you fill in, it appears when you click or tap anywhere else, the faded Save button included. The grey line by the buttons stays as it is, on purpose: it is right for an empty box. In these drawings the fourteen figure boxes are folded into one line: on a phone the grey line by the buttons is a screen further down than the Serving size box.</p>
+<table><tr><th>Under the box, in the test</th><th>Second text typed is read right, of the 78 refused</th><th>Keeps a cup, spoon or piece (of them one the package does not print)</th><th>Grams typed where the package prints mL or fl oz</th></tr>
+<tr><td>Nothing (today)</td><td>78 and 78</td><td>50 and 57 (0 and 1)</td><td>11 and 11</td></tr>
+<tr><td>A · Can’t read this. Type it like ¼ tsp (0.6 g), 1 egg (50 g) or 1 can (355 mL).</td><td>77 and 77</td><td>65 and 67 (7 and 7)</td><td>0 and 0</td></tr>
+<tr><td>B · Can’t read this. Keep one amount and one weight, like 1 bagel (95 g) or ¼ tsp (0.6 g), and no other words.</td><td>77 and 78</td><td>65 and 70 (7 and 7)</td><td>1 and 9</td></tr></table>
+<p class="foot"><b>Read this table with care.</b> The stand-ins were told “the app did not take it” — the very thing today’s screen does not say — and saw all 78 refused texts in one list, so the test cannot show the main thing a sentence does. Told so, they retyped all 78 readably with no sentence at all (77 or 78 with A or B), and A and B came out level. A sentence kept a cup, spoon or piece more often, but 7 of those were a measure the package does not print: “1 dipping cup (28 g)” typed “1 cup (28 g)”, which the form then takes for a measuring cup (one stand-in did that with no sentence too). Typing grams for a package’s mL does not change the label, since the app counts 1 mL as 1 g; on 6 of the 11 the volume was lost as well, so a recipe line in cups would wait for an amount. A’s examples mislead for two rare texts: “5 sprays (1 mL)” already looks like “1 can (355 mL)” and is refused again, and a slipped decimal point (“¼ tsp (6 g)”) looks like the first example. The test’s sentences began “Can’t read this.”; “serving size” is added because on a computer the sentence starts under the Name box. With the hint of part 1 a sentence has 19 or 20 first texts of 275 to speak to, not 78, and the hint and the sentence were never tested together. Two more wordings were tested and are not drawn; one of them, “Type only amounts, one number and one word each, with the grams or mL: ¼ cup (45 g), 1 can (355 mL).”, did as well as A and B and is left out because it does not say that the text was not read.</p>
+</section>
+<p class="foot">Drawn from apps/app at c8734c4 on the side branch (typed_food_form.dart) with the styles of typed-nutrition.html. Today’s state was seen on the built app in a browser, in two columns; the proposed words are not built. Figures and their limits: .claude/diag/2026-12-22/typed/docs/sentence/RESULT.md. Every example in a proposed wording is read by today’s reader. To build either change: the app only, no server change.</p>
+</div></body></html>

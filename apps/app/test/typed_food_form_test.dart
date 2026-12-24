@@ -10,6 +10,8 @@
 // connection, rows moved by a save, a row put in another state.
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:dio/dio.dart';
@@ -29,6 +31,7 @@ import 'package:salt_app/features/nutrition/nutrition_cubit.dart';
 import 'package:salt_app/features/nutrition/nutrition_label.dart';
 import 'package:salt_app/features/nutrition/review_sheet.dart';
 import 'package:salt_app/features/nutrition/typed_food_form.dart';
+import 'package:salt_shared/salt_shared.dart' show parsePackageServing;
 
 import 'nutrition_u30_test.dart'
     show openU30Editor, tapU30, u30Dialog, u30Phone, u30TallPhone;
@@ -49,7 +52,10 @@ const _curry = '2–4 tablespoons Thai red curry paste';
 // The closed list of the form's words.
 const _closed = 'Not in USDA? Type it from the package…';
 const _open = 'Not in USDA? Type the figures its package prints';
-const _hintServing = 'as printed, e.g. ¼ tsp (0.6 g), or 100 g';
+const _hintServing = 'no extra words, e.g. ¼ tsp (0.6 g)';
+const _cantRead =
+    'Can’t read this serving size. Type it like ¼ tsp (0.6 g), 1 egg (50 g) or '
+    '1 can (355 mL).';
 const _unreadable =
     'The line’s 1 tablespoon can’t be read through this serving size. Add the '
     'measure the package prints before the weight, e.g. ¼ tsp (0.6 g) — or '
@@ -139,6 +145,47 @@ bool _on(WidgetTester tester, String button) =>
 
 /// The live sentence, when it promises grams.
 final _countsLine = find.textContaining(RegExp('^Counts '));
+
+/// Where the cursor is: a box by its spoken name, one of the form's buttons, or
+/// "outside" the form.
+String _stop(WidgetTester tester) {
+  for (final box in ['Name', 'Serving size', ..._boxes]) {
+    if (tester.widget<EditableText>(_field(box)).focusNode.hasFocus) {
+      return box;
+    }
+  }
+  for (final button in [_save, 'Cancel']) {
+    final text = find.descendant(
+      of: find.byType(TypedFoodForm),
+      matching: find.text(button),
+    );
+    if (Focus.of(tester.element(text)).hasPrimaryFocus) {
+      return button;
+    }
+  }
+  return 'outside';
+}
+
+/// The stops of [times] presses of Tab, with Shift when [back].
+Future<List<String>> _tab(
+  WidgetTester tester,
+  int times, {
+  bool back = false,
+}) async {
+  final stops = <String>[];
+  if (back) {
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  }
+  for (var i = 0; i < times; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    stops.add(_stop(tester));
+  }
+  if (back) {
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  }
+  return stops;
+}
 
 Widget _app(Widget home, {double scale = 1}) => MaterialApp(
   theme: buildMaterialTheme(buildForuiTheme()),
@@ -345,12 +392,13 @@ void main() {
   }
 
   /// The admin queue, on the paste's line; [tabs]: beside another tab, as on
-  /// its page.
+  /// its page; [head]: under a button, as under the page's tab bar.
   Future<void> openQueue(
     WidgetTester tester, {
     Size view = const Size(1400, 1800),
     double scale = 1,
     PageController? tabs,
+    bool head = false,
   }) async {
     _view(tester, view);
     await tester.pumpWidget(
@@ -366,7 +414,14 @@ void main() {
             create: (context) =>
                 NutritionReviewCubit(context.read<RecipeRepository>())..load(),
             child: Scaffold(
-              body: tabs == null
+              body: head
+                  ? Column(
+                      children: [
+                        FButton(onPress: () {}, child: const Text('head')),
+                        const Expanded(child: NutritionReviewQueue()),
+                      ],
+                    )
+                  : tabs == null
                   ? const NutritionReviewQueue()
                   : PageView(
                       controller: tabs,
@@ -577,6 +632,52 @@ void main() {
     });
   });
 
+  group('Tab and "Next" stay in the form', () {
+    /// From the Name to the form's last stop and out, back to the first and
+    /// out, and in again.
+    Future<void> walk(WidgetTester tester) async {
+      await fill(tester);
+      final inside = ['Name', 'Serving size', ..._boxes, _save, 'Cancel'];
+      await tapU30(tester, _field('Name'));
+      expect(_stop(tester), inside.first);
+      expect(await _tab(tester, inside.length), [...inside.skip(1), 'outside']);
+      expect(await _tab(tester, inside.length + 1, back: true), [
+        ...inside.reversed,
+        'outside',
+      ]);
+      expect(await _tab(tester, 1), [inside.first]);
+      await tapU30(tester, _field('Serving size'));
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+      expect(_stop(tester), 'Calories');
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    for (final view in const [
+      Size(900, 700),
+      Size(1024, 768),
+      Size(1440, 780),
+    ]) {
+      testWidgets('in the admin queue beside its list, ${view.width.toInt()} '
+          'px', (tester) async {
+        server.matches = _untyped();
+        await openQueue(tester, view: view);
+        await tapU30(tester, find.text(_closed));
+        await walk(tester);
+      });
+    }
+
+    // One column, then two: 390 px overflows other rows in the test font.
+    for (final width in [600.0, 900.0]) {
+      testWidgets('in the review sheet, ${width.toInt()} px', (tester) async {
+        await openSheet(tester, view: Size(width, 700));
+        await openU30Editor(tester, _ginger);
+        await tapU30(tester, find.text(_closed));
+        await walk(tester);
+      });
+    }
+  });
+
   group('what the line counts', () {
     testWidgets('each answer as drawn', (tester) async {
       await openForm(tester, _paste);
@@ -702,6 +803,233 @@ void main() {
       expect(_countsLine, findsNothing);
       expect(cubit.state.error, isNull);
       expect(_on(tester, _save), isTrue);
+    });
+  });
+
+  group('a serving size the form can’t read', () {
+    // EXAMPLE INPUT, as a person types it; not a real package's.
+    const refused = '1 English muffin (57 g)';
+    const reads = '1 muffin (57 g)';
+
+    final sentence = find.text(_cantRead);
+
+    Future<void> leave(WidgetTester tester) =>
+        tapU30(tester, _field('Calories'));
+
+    bool cursorIn(WidgetTester tester) =>
+        tester.widget<EditableText>(_field('Serving size')).focusNode.hasFocus;
+
+    for (final (way, go) in <(String, Future<void> Function(WidgetTester))>[
+      ('a tap in another box', leave),
+      ('Tab', (t) => t.sendKeyEvent(LogicalKeyboardKey.tab)),
+      (
+        'a click on the faded Save',
+        (t) => t.tap(find.text(_save), kind: PointerDeviceKind.mouse),
+      ),
+    ]) {
+      testWidgets('is said once the box is left, by $way, not while it is '
+          'typed; the line by the buttons stays', (tester) async {
+        await openForm(tester);
+        await _serving(tester, refused);
+        expect(cursorIn(tester), isTrue);
+        expect(sentence, findsNothing);
+        await go(tester);
+        await tester.pumpAndSettle();
+        expect(cursorIn(tester), isFalse);
+        expect(sentence, findsOneWidget);
+        expect(find.text(_needs), findsOneWidget);
+        expect(_on(tester, _save), isFalse);
+        final said = tester.widget<Text>(sentence).style!;
+        expect(
+          (said.color, said.fontWeight),
+          (SaltColors.warnInk, FontWeight.w600),
+        );
+        expect(
+          find.ancestor(
+            of: sentence,
+            matching: find.byWidgetPredicate(
+              (w) => w is Semantics && w.properties.liveRegion == true,
+            ),
+          ),
+          findsOneWidget,
+          reason: 'read out as it comes up',
+        );
+      });
+    }
+
+    testWidgets('stays while it is corrected, goes when it reads, and comes '
+        'back only when the box is left again', (tester) async {
+      await openForm(tester);
+      await _serving(tester, refused);
+      await leave(tester);
+      await tapU30(tester, _field('Serving size'));
+      expect(cursorIn(tester), isTrue);
+      expect(sentence, findsOneWidget, reason: 'the cursor back');
+      await _type(tester, 'Serving size', '1 muffin (57 g');
+      expect(sentence, findsOneWidget, reason: 'another refused text');
+      await _type(tester, 'Serving size', reads);
+      expect(sentence, findsNothing, reason: 'it reads');
+      await _serving(tester, refused);
+      expect(cursorIn(tester), isTrue);
+      expect(sentence, findsNothing, reason: 'refused again, not left');
+      await leave(tester);
+      expect(sentence, findsOneWidget, reason: 'left again');
+    });
+
+    for (final (name, empty) in [('emptied', ''), ('left blank', '  ')]) {
+      testWidgets('goes when the box is $name, which is never said to be '
+          'unread', (tester) async {
+        await openForm(tester);
+        await _serving(tester, empty);
+        await leave(tester);
+        expect(sentence, findsNothing, reason: 'never typed in');
+        await _serving(tester, refused);
+        await leave(tester);
+        expect(sentence, findsOneWidget);
+        await _type(tester, 'Serving size', empty);
+        expect(sentence, findsNothing);
+        await _serving(tester, refused);
+        expect(sentence, findsNothing, reason: 'refused again, not left');
+        await _serving(tester, empty);
+        await leave(tester);
+        expect(sentence, findsNothing);
+      });
+    }
+
+    testWidgets(
+      'is said at once in a form that opens on one kept from before',
+      (tester) async {
+        await openForm(tester);
+        await _serving(tester, refused);
+        expect(sentence, findsNothing);
+        // The form's heading closes it, and the package row opens a new one.
+        await tapU30(tester, find.text(_open));
+        expect(find.byType(TypedFoodForm), findsNothing);
+        await tester.tap(find.text(_closed));
+        await tester.pump();
+        expect(_text(tester, 'Serving size'), refused);
+        expect(cursorIn(tester), isFalse);
+        expect(sentence, findsOneWidget);
+        await _serving(tester, reads);
+        expect(sentence, findsNothing);
+      },
+    );
+
+    testWidgets('never stands beside what the line counts', (tester) async {
+      await openForm(tester, _paste);
+      for (final (serving, counts) in [
+        ('1 Tbsp (15 g)', _countsLine),
+        ('100 g', find.text(_unreadable)),
+      ]) {
+        await _serving(tester, serving);
+        await leave(tester);
+        expect(counts, findsOneWidget, reason: serving);
+        expect(sentence, findsNothing, reason: serving);
+        await _serving(tester, refused);
+        await leave(tester);
+        expect(counts, findsNothing, reason: 'after $serving');
+        expect(sentence, findsOneWidget, reason: 'after $serving');
+      }
+    });
+
+    testWidgets('never comes up while a text that reads is typed', (
+      tester,
+    ) async {
+      await openForm(tester);
+      for (var end = 1; end <= reads.length; end++) {
+        await _type(tester, 'Serving size', reads.substring(0, end));
+        expect(sentence, findsNothing, reason: reads.substring(0, end));
+      }
+      await leave(tester);
+      expect(sentence, findsNothing);
+      await tester.pump(const Duration(milliseconds: 300));
+    });
+
+    testWidgets('is a spoken piece of its own in the sheet’s list, as "Counts '
+        '…" is', (tester) async {
+      final handle = tester.ensureSemantics();
+      await openForm(tester, _paste);
+      for (final (serving, said) in [
+        (refused, _cantRead),
+        (
+          '1 Tbsp (15 g)',
+          'Counts 15 g for this line (1 tablespoon = 1 serving).',
+        ),
+      ]) {
+        await _serving(tester, serving);
+        await leave(tester);
+        final piece = tester.getSemantics(find.text(said));
+        expect(piece.label, said);
+        expect(piece.flagsCollection.isLiveRegion, isTrue);
+      }
+      handle.dispose();
+    });
+
+    testWidgets('stands with the name’s, which is above it', (tester) async {
+      await openForm(tester);
+      await fill(tester);
+      server
+        ..put = golden('nutrition_typed_food_name_taken')
+        ..putStatus = 422;
+      await tapU30(tester, find.text(_save));
+      expect(find.text(_taken), findsOneWidget);
+      await _serving(tester, refused);
+      await leave(tester);
+      expect(sentence, findsOneWidget);
+      expect(find.text(_taken), findsOneWidget);
+      expect(
+        tester.getRect(find.text(_taken)).bottom,
+        lessThan(tester.getRect(sentence).top),
+      );
+    });
+
+    testWidgets('stays while the line is being saved', (tester) async {
+      await openForm(tester);
+      await _serving(tester, refused);
+      await leave(tester);
+      final gate = server.putGate = Completer();
+      server.putDrops = true;
+      unawaited(cubit.override(3, raw: _ginger, skipped: true));
+      await tester.pump();
+      await tester.pump();
+      bool saving() =>
+          tester.widget<TypedFoodForm>(find.byType(TypedFoodForm)).saving;
+      expect(saving(), isTrue);
+      expect(sentence, findsOneWidget);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(saving(), isFalse);
+      expect(sentence, findsOneWidget);
+    });
+
+    testWidgets('its box’s focus node goes with the form', (tester) async {
+      await openForm(tester);
+      final box = tester.widget<EditableText>(_field('Serving size'));
+      await cancel(tester);
+      expect(find.byType(TypedFoodForm), findsNothing);
+      // A disposed node takes no listener.
+      expect(() => box.focusNode.addListener(() {}), throwsFlutterError);
+    });
+
+    test('the hint and the sentence show only what the form reads', () {
+      List<String> examples(String text) => [
+        for (final example in RegExp(
+          r'\S+ \w+ \([\d.]+ \w+\)',
+        ).allMatches(text))
+          example[0]!,
+      ];
+      expect(examples(_hintServing), ['¼ tsp (0.6 g)']);
+      expect(examples(_cantRead), [
+        '¼ tsp (0.6 g)',
+        '1 egg (50 g)',
+        '1 can (355 mL)',
+      ]);
+      for (final example in [
+        ...examples(_hintServing),
+        ...examples(_cantRead),
+      ]) {
+        expect(parsePackageServing(example), isNotNull, reason: example);
+      }
     });
   });
 
@@ -2009,6 +2337,32 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     });
 
+    testWidgets('of a serving size the form can’t read takes that sentence '
+        'away, and one to such a text brings it', (tester) async {
+      final sentence = find.text(_cantRead);
+      // SYNTHESIZED: a stored serving size this app's reader refuses, which
+      // the server would not have taken.
+      final refused = _onGinger(serving: '1 heaping tsp (4 g)');
+      server.matches = refused;
+      await openForm(tester);
+      expect(sentence, findsOneWidget);
+      await reread(tester, _onGinger(serving: '1 tsp (8 g)'));
+      expect(_text(tester, 'Serving size'), '1 tsp (8 g)');
+      expect(sentence, findsNothing);
+      await reread(tester, refused);
+      expect(_text(tester, 'Serving size'), '1 heaping tsp (4 g)');
+      expect(sentence, findsOneWidget);
+      // With the cursor in the box it waits until the box is left.
+      await reread(tester, _onGinger());
+      await tapU30(tester, _field('Serving size'));
+      await reread(tester, refused);
+      expect(_text(tester, 'Serving size'), '1 heaping tsp (4 g)');
+      expect(sentence, findsNothing);
+      await tapU30(tester, _field('Calories'));
+      expect(sentence, findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 300));
+    });
+
     testWidgets('closed without Save comes back over the food as it reads '
         'now, and a save from it is made on that', (tester) async {
       server.matches = _onGinger();
@@ -3245,32 +3599,42 @@ void main() {
       expect(tab.position.pixels, greaterThan(0));
     });
 
-    testWidgets('two columns come where the serving size’s hint is whole in '
-        'its box, and not before', (tester) async {
-      _view(tester, const Size(700, 1600));
-      for (final (width, columns) in [(595.0, 1), (596.0, 2)]) {
-        final match = [
-          for (final item in server.matches['items'] as List)
-            IngredientMatch.fromJson(item as Map<String, dynamic>),
-        ].singleWhere((m) => m.raw == _ginger);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpWidget(
-          _app(
-            Scaffold(
-              body: SingleChildScrollView(
-                child: BlocProvider.value(
-                  value: cubit,
-                  child: Center(
-                    child: SizedBox(
-                      width: width,
-                      child: FixPanel(match: match, busy: false, onDone: () {}),
-                    ),
+    /// The ginger's panel alone, [width] wide.
+    Future<void> pumpPanel(
+      WidgetTester tester,
+      double width, {
+      double scale = 1,
+    }) async {
+      final match = [
+        for (final item in server.matches['items'] as List)
+          IngredientMatch.fromJson(item as Map<String, dynamic>),
+      ].singleWhere((m) => m.raw == _ginger);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: BlocProvider.value(
+                value: cubit,
+                child: Center(
+                  child: SizedBox(
+                    width: width,
+                    child: FixPanel(match: match, busy: false, onDone: () {}),
                   ),
                 ),
               ),
             ),
           ),
-        );
+          scale: scale,
+        ),
+      );
+    }
+
+    testWidgets('two columns come at 596 px, and the serving size’s hint is '
+        'whole in its box on both sides of it', (tester) async {
+      _view(tester, const Size(700, 1600));
+      for (final (width, columns) in [(595.0, 1), (596.0, 2)]) {
+        await pumpPanel(tester, width);
         await tapU30(tester, find.text(_closed));
         expect(
           await expectWhole(tester, find.text(_hintServing)),
@@ -3291,6 +3655,47 @@ void main() {
         expect(tester.takeException(), isNull);
       }
     });
+
+    for (final (width, scale, columns, lines) in [
+      (320.0, 1.0, 1, 2),
+      (320.0, 1.5, 1, 3),
+      (320.0, 2.0, 1, 4),
+      (596.0, 1.0, 2, 1),
+      (596.0, 1.5, 1, 2),
+      (596.0, 2.0, 1, 2),
+      // The narrowest with two columns at these scales.
+      (881.0, 1.5, 2, 1),
+      (1166.0, 2.0, 2, 1),
+    ]) {
+      testWidgets('${width.toInt()} px, text × $scale: a serving size the form '
+          'can’t read is said whole, under its box and above the figures', (
+        tester,
+      ) async {
+        _view(tester, const Size(1200, 3000));
+        // Let pass: the row "Save match & amount", as in the sweeps below.
+        await letting(
+          width == 320 && scale > 1
+              ? const {'nutrition/match_fix_panel.dart'}
+              : const {},
+          () => pumpPanel(tester, width, scale: scale),
+        );
+        await tapU30(tester, find.text(_closed));
+        await _serving(tester, '1 English muffin (57 g)');
+        await tapU30(tester, _field('Calories'));
+        expect(await expectWhole(tester, find.text(_cantRead)), lines);
+        Rect box(String label) => tester.getRect(
+          find.ancestor(of: _field(label), matching: find.byType(FTextField)),
+        );
+        final said = tester.getRect(find.text(_cantRead));
+        final serving = box('Serving size');
+        expect(said.top, moreOrLessEquals(serving.bottom + 6, epsilon: 0.5));
+        expect(said.bottom, lessThan(box('Calories').top));
+        // From the left edge of the form: under the Name in two columns.
+        expect(said.left, box('Name').left);
+        expect(serving.left == said.left, columns == 1);
+        expect(serving.top == box('Name').top, columns == 2);
+      });
+    }
 
     // The rows let pass: as in the sweeps below.
     for (final (view, keys, scale) in [
@@ -3372,6 +3777,245 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
       });
     }
+
+    /// Types over the open line to the keyboard, as a person does: `enterText`
+    /// on the box would put the cursor in it first.
+    Future<void> keys(WidgetTester tester, String text) async {
+      tester.testTextInput.enterText(text);
+      await tester.pump();
+    }
+
+    for (final (from, to) in [(900.0, 390.0), (390.0, 900.0)]) {
+      // EXAMPLE INPUT, as a person types it; not a real package's.
+      const refused = '1 English muffin (57 g)';
+      const reads = '1 muffin (57 g)';
+      testWidgets(
+        'the sheet: a window that goes from ${from.toInt()} to ${to.toInt()} px '
+        'and back leaves the cursor in the box, which takes what is typed: '
+        'that is not leaving it',
+        (tester) async {
+          double column() => tester.getTopLeft(_field('Protein, grams')).dx;
+          Future<void> across(double width) async {
+            final wide = column() > tester.getTopLeft(_field('Calories')).dx;
+            expect(wide, width < 900);
+            tester.view.physicalSize = Size(width, 1600);
+            await tester.pumpAndSettle();
+            expect(_stop(tester), 'Serving size', reason: '$width');
+          }
+
+          await openSheet(tester, view: Size(from, 1600));
+          await openU30Editor(tester, _ginger);
+          await tapU30(tester, find.text(_closed));
+          await tapU30(tester, _field('Serving size'));
+          await keys(tester, '1 English muf');
+          await across(to);
+          expect(find.text(_cantRead), findsNothing, reason: 'not left');
+          await keys(tester, refused);
+          expect(_text(tester, 'Serving size'), refused);
+          expect(find.text(_cantRead), findsNothing, reason: 'still typed');
+          await tapU30(tester, _field('Calories'));
+          expect(find.text(_cantRead), findsOneWidget);
+          // Back, with the sentence on.
+          await tapU30(tester, _field('Serving size'));
+          await across(from);
+          expect(find.text(_cantRead), findsOneWidget, reason: 'still refused');
+          await keys(tester, reads);
+          expect(_text(tester, 'Serving size'), reads);
+          expect(find.text(_cantRead), findsNothing);
+          await tester.pump(const Duration(milliseconds: 300));
+        },
+      );
+    }
+
+    // The box that had the cursor before the figure's takes no digit of it.
+    for (final (from, to) in [(900.0, 390.0), (390.0, 900.0)]) {
+      for (final before in [
+        ['Serving size', 'Name'],
+        ['Name', 'Serving size'],
+      ]) {
+        testWidgets('the sheet: a window that goes from ${from.toInt()} to '
+            '${to.toInt()} px and back leaves the cursor in a figure’s box, '
+            'which takes what is typed, with the ${before.last} used before '
+            'it', (tester) async {
+          // EXAMPLE INPUT, as a person types it; not a real package's.
+          const typed = {'Name': 'Ginger', 'Serving size': '1 muffin (57 g)'};
+          await openSheet(tester, view: Size(from, 1600));
+          await openU30Editor(tester, _ginger);
+          await tapU30(tester, find.text(_closed));
+          for (final box in before) {
+            await tapU30(tester, _field(box));
+            await keys(tester, typed[box]!);
+          }
+          // One of each column, and the last of all.
+          for (final box in ['Calories', 'Protein, grams', _boxes.last]) {
+            await tapU30(tester, _field(box));
+            await keys(tester, '1');
+            for (final (width, figure) in [(to, '13'), (from, '133')]) {
+              tester.view.physicalSize = Size(width, 1600);
+              await tester.pumpAndSettle();
+              expect(_stop(tester), box, reason: '$width');
+              await keys(tester, figure);
+              expect(_text(tester, box), figure, reason: '$width');
+            }
+          }
+          await tapU30(tester, _field('Calories'));
+          tester.view.physicalSize = Size(to, 1600);
+          await tester.pumpAndSettle();
+          expect(await _tab(tester, 1), ['Total Fat, grams']);
+          for (final MapEntry(key: box, value: text) in typed.entries) {
+            expect(_text(tester, box), text);
+          }
+          await tester.pump(const Duration(milliseconds: 300));
+        });
+      }
+    }
+
+    testWidgets('two lines’ forms open at once each keep their own cursor '
+        'where the columns change', (tester) async {
+      server.matches = _untyped();
+      await openSheet(tester, view: const Size(390, 3000));
+      for (final line in [_paste, _ginger]) {
+        await openU30Editor(tester, line);
+        await tapU30(tester, find.text(_closed));
+      }
+      expect(find.byType(TypedFoodForm), findsNWidgets(2));
+      final calories = [
+        for (final box in tester.widgetList<EditableText>(_field('Calories')))
+          (cursor: box.focusNode, text: box.controller),
+      ];
+      for (final (mine, other) in [(0, 1), (1, 0)]) {
+        calories[mine].cursor.requestFocus();
+        await tester.pumpAndSettle();
+        final before = calories[other].text.text;
+        for (final (width, figure) in [(900.0, '13'), (390.0, '133')]) {
+          tester.view.physicalSize = Size(width, 3000);
+          await tester.pumpAndSettle();
+          expect(calories[mine].cursor.hasPrimaryFocus, isTrue);
+          await keys(tester, figure);
+          expect(calories[mine].text.text, figure);
+          expect(calories[other].text.text, before);
+        }
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+    });
+
+    /// Opens the line's form and walks it with Tab: each stop beside it is one
+    /// press away, in and out, at its head and at its foot ([under]: what
+    /// stands there).
+    Future<void> oneHop(WidgetTester tester, {String? under}) async {
+      // Save is off, and no stop.
+      const inside = ['Name', 'Serving size', ..._boxes, 'Cancel'];
+      await tapU30(tester, find.text(_closed, skipOffstage: false));
+      FocusNode at(String text) =>
+          Focus.of(tester.element(find.text(text, skipOffstage: false)));
+      at(_open).requestFocus();
+      await tester.pumpAndSettle();
+      expect(await _tab(tester, inside.length), inside);
+      expect(await _tab(tester, 1), ['outside']);
+      expect(under == null || at(under).hasPrimaryFocus, isTrue);
+      expect(await _tab(tester, inside.length + 1, back: true), [
+        ...inside.reversed,
+        'outside',
+      ]);
+      expect(at(_open).hasPrimaryFocus, isTrue);
+      // The same at the foot from where a tap, or the stop below it, stands.
+      await tapU30(tester, _field(_boxes.last));
+      expect(await _tab(tester, 2), ['Cancel', 'outside']);
+      if (under != null) {
+        expect(at(under).hasPrimaryFocus, isTrue);
+        await tester.ensureVisible(find.text(under));
+        await tester.pumpAndSettle();
+      }
+      expect(await _tab(tester, 1, back: true), ['Cancel']);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    for (final (view, head) in [
+      (const Size(900, 700), false),
+      (const Size(1024, 768), false),
+      (const Size(1440, 780), false),
+      // The queue over the pane.
+      (const Size(390, 844), false),
+      (const Size(390, 844), true),
+    ]) {
+      for (final long in [false, true]) {
+        testWidgets('the admin queue, ${view.width.toInt()} px, '
+            '${long ? 55 : 5} rows${head ? ', under its page’s head' : ''}: '
+            'Tab goes into the form and out of it in one press', (
+          tester,
+        ) async {
+          server.matches = _untyped();
+          if (long) {
+            // The real queue's first page, after the golden's five rows.
+            final pages = jsonDecode(
+              File(
+                'test/fixtures/nutrition_review_worst_pages.json',
+              ).readAsStringSync(),
+            );
+            server.queue = {
+              ...server.queue,
+              'items': [
+                ...server.queue['items'] as List,
+                ...pages['page1']['items'] as List,
+              ],
+            };
+          }
+          await openQueue(tester, view: view, head: head);
+          await oneHop(tester, under: head ? 'head' : null);
+        });
+      }
+    }
+
+    for (final view in const [
+      Size(390, 844),
+      Size(900, 700),
+      Size(1280, 600),
+    ]) {
+      for (final (tab, under) in [
+        ('List', 'Counted — looks good'),
+        ('Guided (1)', 'Skip line'),
+      ]) {
+        testWidgets('the sheet, $tab, ${view.width.toInt()} × '
+            '${view.height.toInt()}: Tab goes into the form and out of it in '
+            'one press', (tester) async {
+          server.matches = _untyped();
+          await openSheet(tester, view: view);
+          if (tab == 'List') {
+            await openU30Editor(tester, _paste);
+          } else {
+            await tapU30(tester, find.text(tab));
+          }
+          await oneHop(tester, under: under);
+        });
+      }
+    }
+
+    // A person fills the whole form with "Next", also where the list has room
+    // for little more than a line.
+    testWidgets('a phone of 320 × 568, text × 2: "Next" runs through the form '
+        'under the sentence of a serving size it can’t read', (tester) async {
+      server.matches = _untyped();
+      await letting(
+        const {'nutrition/review_sheet.dart', 'nutrition/match_fix_panel.dart'},
+        () async {
+          await openSheet(tester, view: const Size(320, 568), scale: 2);
+          await openU30Editor(tester, _paste);
+          await tapU30(tester, find.text(_closed));
+          await tapU30(tester, _field('Serving size'));
+          tester.view.viewInsets = const FakeViewPadding(bottom: 253);
+          await tester.pumpAndSettle();
+          // EXAMPLE INPUT, as a person types it; not a real package's.
+          await keys(tester, '1 English muffin (57 g)');
+          await tester.pumpAndSettle();
+          for (final box in _boxes) {
+            await tester.testTextInput.receiveAction(TextInputAction.next);
+            await tester.pumpAndSettle();
+            expect(_stop(tester), box);
+          }
+          expect(find.text(_cantRead), findsOneWidget);
+        },
+      );
+    });
 
     // A recipe's own sheet has its serving basis above the list; a section's,
     // as above, has none.

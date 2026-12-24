@@ -718,10 +718,11 @@ class NutritionCubit extends Cubit<NutritionState> {
   /// the form to say while it is filled. Called on every change of the text:
   /// it asks once the typing has paused for [wait], and only about a serving
   /// size that can be read. Null when there is nothing to say — a later call
-  /// for the line, an unreadable text, a line the server promises nothing
-  /// for, a request that failed (which says nothing and blocks nothing): the
-  /// form clears its sentence at the change and leaves it alone on a null,
-  /// so an answer for an older text never shows.
+  /// for the line, an unreadable text (the form speaks of that one by
+  /// itself), a line the server promises nothing for, a request that failed
+  /// (which says nothing and blocks nothing): the form clears this answer's
+  /// sentence at the change and leaves it alone on a null, so an answer for
+  /// an older text never shows.
   Future<ServingPreview?> servingPreview(
     int position, {
     required String raw,

@@ -61,8 +61,8 @@ const _units = {
 const _bold = {'energy', 'fat', 'cholesterol', 'sodium', 'carbs', 'protein'};
 const _indented = {'saturated', 'trans', 'fiber', 'sugars'};
 
-/// The narrowest form that holds two columns at text scale 1: the serving
-/// size's hint (247 px as drawn) whole in a box of half the width.
+/// The narrowest form that holds two columns at text scale 1. The serving
+/// size's hint (218 px as drawn) has 249 px in its box there.
 const _twoColumns = 570.0;
 
 class _TypedFoodFormState extends State<TypedFoodForm> {
@@ -95,9 +95,17 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
   /// The Name with what is said under it.
   final GlobalKey _nameBox = GlobalKey();
 
+  /// As the Name's, it moves the box with its cursor and its line to the
+  /// keyboard where the form goes from one column to two, and back.
+  final GlobalKey _servingBox = GlobalKey();
+
   /// The serving size last asked about, and what the line counts on it.
   String _asked = '';
   ServingPreview? _counts;
+
+  /// Whether the form says it can't read the serving size ([_judgeServing]).
+  bool _cantRead = false;
+  final FocusNode _servingFocus = FocusNode();
 
   // The server's limits, so no text of this form is ever refused for them.
   static const _nameLimit = 200;
@@ -122,6 +130,8 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
       box.addListener(_changed);
     }
     _serving.addListener(_servingChanged);
+    _servingFocus.addListener(() => setState(_judgeServing));
+    _judgeServing();
     _ask();
   }
 
@@ -223,6 +233,7 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
     for (final box in _all.values) {
       box.dispose();
     }
+    _servingFocus.dispose();
     super.dispose();
   }
 
@@ -235,10 +246,23 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
     // The caret moving is no change of the text.
     if (_serving.text != _asked) {
       _keep();
-      setState(() => _counts = null);
+      setState(() {
+        _counts = null;
+        _judgeServing();
+      });
       _ask();
     }
   }
+
+  /// "Can't read this serving size" comes up when a text that
+  /// [parsePackageServing] refuses stands in a box without the cursor: as the
+  /// box is left, or at once in a form that opens on one. It stays while the
+  /// text is refused, also with the cursor back in the box, and goes when the
+  /// text reads or the box is emptied: then not again before the box is left.
+  void _judgeServing() => _cantRead =
+      _serving.text.trim().isNotEmpty &&
+      parsePackageServing(_serving.text) == null &&
+      (_cantRead || !_servingFocus.hasFocus);
 
   /// Asks what the line counts on this serving size. A null answer has
   /// nothing to say ([NutritionCubit.servingPreview]).
@@ -361,8 +385,10 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
             final serving = _captioned(
               'Serving size',
               _serving,
+              key: _servingBox,
+              focusNode: _servingFocus,
               limit: _servingLimit,
-              hint: 'as printed, e.g. ¼ tsp (0.6 g), or 100 g',
+              hint: 'no extra words, e.g. ¼ tsp (0.6 g)',
             );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -382,6 +408,15 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
                   serving,
                 ],
                 if (counts != null) _sentence(counts),
+                if (_cantRead)
+                  _say(
+                    const TextSpan(
+                      text:
+                          'Can’t read this serving size. Type it like ¼ tsp '
+                          '(0.6 g), 1 egg (50 g) or 1 can (355 mL).',
+                    ),
+                    warn: true,
+                  ),
                 const SizedBox(height: 8),
                 if (wide)
                   Row(
@@ -462,6 +497,7 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
     String caption,
     TextEditingController controller, {
     Key? key,
+    FocusNode? focusNode,
     required int limit,
     String? hint,
     Widget? below,
@@ -484,6 +520,7 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
         label: caption,
         child: FTextField(
           control: FTextFieldControl.managed(controller: controller),
+          focusNode: focusNode,
           readOnly: widget.saving,
           hint: hint,
           // One line of text, wrapped where it is too long for the box: a
@@ -504,10 +541,12 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
     ],
   );
 
-  /// One line of news under a box, read out when it comes up.
+  /// One line of news under a box, read out when it comes up: a piece of its
+  /// own, or all the text round it is read with it.
   Widget _say(InlineSpan text, {bool warn = false}) => Padding(
     padding: const EdgeInsets.only(top: 6),
     child: Semantics(
+      container: true,
       liveRegion: true,
       child: Text.rich(
         text,
@@ -579,6 +618,9 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
     final (:key, :name, :unit) = line;
     final scaler = MediaQuery.textScalerOf(context);
     return Padding(
+      // As [_servingBox]: a box built anew where the columns change loses the
+      // cursor, and the box that had it before takes it and the next digits.
+      key: GlobalObjectKey(_boxes[key]!),
       padding: EdgeInsets.only(left: _indented.contains(key) ? 14 : 0),
       // The box goes under a name too wide to stand beside it.
       child: Wrap(

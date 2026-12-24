@@ -80,24 +80,27 @@ class _Loaded extends StatelessWidget {
         final keysUp = View.of(context).viewInsets.bottom > 0;
         final filters = _BucketFilters(state: state, onSelect: cubit.filter);
         if (!wide) {
-          // Stacked: the whole tab scrolls, queue over fix panel.
+          // Stacked: the whole tab scrolls, queue over fix panel. A group, or
+          // Tab goes to the page's head from what is scrolled behind it.
           return _FixPane(
             line: state.selected,
             keysUp: keysUp,
             // Its place is kept when the selected line, and with it the pane
             // around it, changes.
-            around: (pane) => SingleChildScrollView(
-              key: GlobalObjectKey(cubit),
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  filters,
-                  const SizedBox(height: 16),
-                  _card(child: _QueueList(state: state, bounded: false)),
-                  const SizedBox(height: 14),
-                  _card(fill: SaltColors.panel, child: pane),
-                ],
+            around: (pane) => FocusTraversalGroup(
+              child: SingleChildScrollView(
+                key: GlobalObjectKey(cubit),
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    filters,
+                    const SizedBox(height: 16),
+                    _card(child: _QueueList(state: state, bounded: false)),
+                    const SizedBox(height: 14),
+                    _card(fill: SaltColors.panel, child: pane),
+                  ],
+                ),
               ),
             ),
           );
@@ -113,10 +116,13 @@ class _Loaded extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // ~1.15 : 1, queue slightly wider than the fix panel.
+                    // ~1.15 : 1, queue slightly wider than the fix panel. Each
+                    // a group: Tab runs down the one, then the other.
                     Expanded(
                       flex: 23,
-                      child: _QueueList(state: state, bounded: true),
+                      child: FocusTraversalGroup(
+                        child: _QueueList(state: state, bounded: true),
+                      ),
                     ),
                     const VerticalDivider(
                       width: 1,
@@ -125,9 +131,11 @@ class _Loaded extends StatelessWidget {
                     ),
                     Expanded(
                       flex: 20,
-                      child: ColoredBox(
-                        color: SaltColors.panel,
-                        child: _FixPane(line: state.selected, keysUp: keysUp),
+                      child: FocusTraversalGroup(
+                        child: ColoredBox(
+                          color: SaltColors.panel,
+                          child: _FixPane(line: state.selected, keysUp: keysUp),
+                        ),
                       ),
                     ),
                   ],

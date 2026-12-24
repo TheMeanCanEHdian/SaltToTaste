@@ -133,14 +133,18 @@ class _ReviewSheetState extends State<_ReviewSheet>
       attention.sort((a, b) => a.confidence.compareTo(b.confidence));
     }
 
-    final listView = _ListView(
-      isAdmin: widget.isAdmin,
-      parent: widget.parent,
-      busy: busy,
-      spotlight: spotlight,
-      attention: attention,
-      counted: counted,
-      skipped: skipped,
+    // What scrolls is a group, here and in Guided: what is scrolled behind the
+    // header stands beside it, and Tab would go there.
+    final listView = FocusTraversalGroup(
+      child: _ListView(
+        isAdmin: widget.isAdmin,
+        parent: widget.parent,
+        busy: busy,
+        spotlight: spotlight,
+        attention: attention,
+        counted: counted,
+        skipped: skipped,
+      ),
     );
     // With flagged lines, offer the Guided tab; otherwise the List stands
     // alone (no point in a "Guided (0)" tab).
@@ -164,12 +168,14 @@ class _ReviewSheetState extends State<_ReviewSheet>
             label: SelectionContainer.disabled(
               child: Text('Guided (${attention.length})'),
             ),
-            child: _GuidedFlow(
-              isAdmin: widget.isAdmin,
-              parent: widget.parent,
-              busy: busy,
-              attention: attention,
-              onExit: () => _tabs.animateTo(0),
+            child: FocusTraversalGroup(
+              child: _GuidedFlow(
+                isAdmin: widget.isAdmin,
+                parent: widget.parent,
+                busy: busy,
+                attention: attention,
+                onExit: () => _tabs.animateTo(0),
+              ),
             ),
           ),
         ],

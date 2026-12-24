@@ -222,7 +222,7 @@ svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </section>
 <section><div class="kicker">The proposal</div><h2>Option A <span class="rec">· recommended</span> — one new row in the fix panel you already use</h2>
 <p>Everything happens inside today’s fix panel, under today’s buttons. <span class="new">Yellow</span> marks what is new; every other word is on screen today. The package figures are <span class="ex">example figures</span>: no package label is stored in the repo.</p>
-<p><b>Per serving, as printed.</b> You copy the package as it is: its serving size and the amounts under it. The app does the arithmetic. A package that prints “per 100 g” is typed with “100 g” as its serving size — the same form. <b>Required:</b> a serving size with its weight, and Calories. Every other line may stay empty.</p>
+<p><b>Per serving.</b> You copy the package’s serving size, without any extra words, and the amounts under it as printed. The app does the arithmetic. A package that prints “per 100 g” is typed with “100 g” as its serving size — the same form. <b>Required:</b> a serving size with its weight, and Calories. Every other line may stay empty.</p>
 <p><b>How far it reaches.</b> The typed food becomes the ingredient’s decision, exactly as a USDA food you pick does today: every line of the same ingredient takes it — in other recipes, and in recipes imported later — each weighed from its own amount. A different spelling is a different ingredient to the app (the library has “red curry paste” on 3 lines and “Thai red curry paste” on 2): in A you would type that package twice. Option B removes that limit.</p>
 <figure><figcaption><b>A1 · The way in.</b> Left: “Find a match” on the Old Bay line opens today’s panel; one new row sits under the search box. Right: a line that counts on a food that is not quite it — Classic Green Bean Casserole’s fried onions, counted today on USDA’s restaurant “Fried onion rings” with no caution — opens the same panel with “Adjust…”, and the same row is there. The queue on the Recipe review page shows the same panel, so the row is there too.</figcaption>
 <div class="cols">
@@ -259,7 +259,7 @@ svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="fold hr new"><svg class="i"><use href="#pkg"/></svg><b>Not in USDA? Type the figures its package prints</b></div>
 <div class="ed" style="padding-top:2px">
 <div class="cols" style="gap:16px"><div style="flex:1;min-width:200px"><div class="pc new" style="padding:0 2px;display:inline-block">Name</div><div class="ar"><span class="fld grow">Old Bay seasoning</span></div></div>
-<div style="flex:1;min-width:200px"><div class="pc" style="padding:0">Serving size</div><div class="ar"><span class="fld grow h new">as printed, e.g. ¼ tsp (0.6 g), or 100 g</span></div></div></div>
+<div style="flex:1;min-width:200px"><div class="pc" style="padding:0">Serving size</div><div class="ar"><span class="fld grow h new">no extra words, e.g. ¼ tsp (0.6 g)</span></div></div></div>
 <div class="nut">
 <div class="nr"><span class="nm"><b>Calories</b></span><span class="fld w92"></span><span class="u"></span></div>
 <div class="nr"><span class="nm"><b>Total Fat</b></span><span class="fld w92"></span><span class="u">g</span></div>
@@ -281,7 +281,7 @@ svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </div></div></div></div>
 <p class="foot">“Name” and the 14 line names are the label’s own words (nutrition_label.dart:589, 629, 988–1000); Added Sugars is not asked — no label in the library carries it (0 of 1,342). Fields are Forui text fields, 92 px wide, as today’s Amount box (match_fix_panel.dart:1430–1438).</p>
 </figure>
-<figure><figcaption><b>A3 · Filled from the package (desktop).</b> Left: what a spice tin prints — <span class="ex">example figures</span>. Right: the form as you would fill it — the serving size copied as printed, Sodium 140, and 0 on every line the tin calls “not a significant source”. Under the serving size the panel says at once what the line will count: 1½ teaspoons is 6 servings of ¼ tsp, so 3.6 g.</figcaption>
+<figure><figcaption><b>A3 · Filled from the package (desktop).</b> Left: what a spice tin prints — <span class="ex">example figures</span>. Right: the form as you would fill it — the serving size copied, Sodium 140, and 0 on every line the tin calls “not a significant source”. Under the serving size the panel says at once what the line will count: 1½ teaspoons is 6 servings of ¼ tsp, so 3.6 g.</figcaption>
 <div class="cols">
 <div><div class="cap">The package · example figures</div><div class="nf" style="width:230px;font-size:12px">
 <div class="nf-t" style="font-size:22px">Nutrition Facts</div>
@@ -432,8 +432,9 @@ svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <table><tr><th>Where</th><th>Exactly</th></tr>
 <tr><td>Fix panel, new row (closed / open)</td><td>Not in USDA? Type it from the package… · Not in USDA? Type the figures its package prints</td></tr>
 <tr><td>Form captions</td><td>Name · Serving size (the label’s word, new in the panel; the 14 line names and g, mg, µg are the label’s own)</td></tr>
-<tr><td>Serving size hint</td><td>as printed, e.g. ¼ tsp (0.6 g), or 100 g</td></tr>
+<tr><td>Serving size hint</td><td>no extra words, e.g. ¼ tsp (0.6 g)</td></tr>
 <tr><td>Under the serving size</td><td>Counts {n} g for this line ({line amount} = {k} servings). · Counts {n} g for this line (from its {weight}). · The line’s {line amount} can’t be read through this serving size. Add the measure the package prints before the weight, e.g. ¼ tsp (0.6 g) — or save, and the line waits for an amount.</td></tr>
+<tr><td>There too, when the text can’t be read</td><td>Can’t read this serving size. Type it like ¼ tsp (0.6 g), 1 egg (50 g) or 1 can (355 mL). (once the box is left, or at once when the form opens on such a text; it stays while the text can’t be read and goes when it reads or the box is emptied)</td></tr>
 <tr><td>Under the lines</td><td>Type the amounts, not the % Daily Value. Leave a line empty if the package does not print it; type 0 if it says “Not a significant source”.</td></tr>
 <tr><td>Buttons and notes</td><td>Save package figures (primary) · Needs a serving size with its weight, and Calories. · Saving changes these figures on every line that uses them.</td></tr>
 <tr><td>Review row</td><td>chip: Typed from a package · amount source: package serving size · amount note: {line amount} = {k} servings of {serving}</td></tr>
