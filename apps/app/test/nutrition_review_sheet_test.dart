@@ -139,6 +139,7 @@ class _SearchRepo extends NutritionRepository {
       cachedAt: fresh
           ? DateTime.now()
           : DateTime.now().subtract(const Duration(days: 40)),
+      usdaError: null,
     );
   }
 }
@@ -163,6 +164,7 @@ class _NoAskRepo extends _SearchRepo {
       query: query,
       cached: true,
       cachedAt: storedAt,
+      usdaError: null,
     );
   }
 }

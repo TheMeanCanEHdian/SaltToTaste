@@ -132,7 +132,9 @@ const HoldActions _lineFood = HoldActions(
 );
 
 /// A medium a part of whose line is eaten: a pick alone keeps the hold
-/// unless the engine knows the eaten part (so it is no promise).
+/// unless the engine knows the eaten part (so it is no promise), and so does
+/// a confirm on a typed food that cannot read the line (docs/API.md, the PUT's
+/// `typed_food`, W1).
 const HoldActions _eatenInPart = HoldActions(
   kind: HoldKind.medium,
   finishes: {HoldDecision.skip, HoldDecision.confirm, HoldDecision.typed},

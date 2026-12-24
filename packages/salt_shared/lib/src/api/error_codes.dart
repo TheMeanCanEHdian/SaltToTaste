@@ -56,6 +56,17 @@ abstract final class ApiErrorCodes {
   /// a food, or skip the line.
   static const String zeroRow = 'zero_row';
 
+  /// A food typed from its package that the server refuses: a missing or
+  /// unreadable serving size, no Calories, a figure that is no amount
+  /// (HTTP 422). Apart from [validation], whose message the app prints: the
+  /// app answers this one with its own general sentence.
+  static const String typedFood = 'typed_food';
+
+  /// A food typed from its package under a name another typed food has,
+  /// capitals and spaces aside, on a new food or a rename (HTTP 422). Apart
+  /// from [typedFood]: the app says this one under the form's Name box.
+  static const String typedFoodNameTaken = 'typed_food_name_taken';
+
   /// A nutrition match write naming (`raw`) a line that is no longer at its
   /// position: the recipe was saved since the client read it (HTTP 409).
   /// The envelope carries `position`, where that line is now (or null).

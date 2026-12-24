@@ -84,6 +84,14 @@ void main() {
     expect(queueShouldAdvance(inFlight, idle.copyWith(error: 'no')), isFalse);
   });
 
+  test('a typed food refused for its name does not advance, its form still '
+      'open; saved, it does', () {
+    final refused = idle.copyWith(nameTaken: true);
+    expect(queueShouldAdvance(inFlight, refused), isFalse);
+    expect(queueShouldAdvance(refused, idle), isFalse);
+    expect(queueShouldAdvance(inFlight, idle), isTrue);
+  });
+
   test('an unrelated emit does not advance', () {
     expect(queueShouldAdvance(idle, idle), isFalse);
     expect(queueShouldAdvance(idle, idle.copyWith(loading: true)), isFalse);

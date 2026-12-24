@@ -76,23 +76,29 @@ class _Loaded extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= Breakpoints.detailTwoColumn;
+        // A Scaffold's body is told of the keyboard by its height alone.
+        final keysUp = View.of(context).viewInsets.bottom > 0;
         final filters = _BucketFilters(state: state, onSelect: cubit.filter);
         if (!wide) {
           // Stacked: the whole tab scrolls, queue over fix panel.
-          return SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                filters,
-                const SizedBox(height: 16),
-                _card(child: _QueueList(state: state, bounded: false)),
-                const SizedBox(height: 14),
-                _card(
-                  fill: SaltColors.panel,
-                  child: _FixPane(line: state.selected),
-                ),
-              ],
+          return _FixPane(
+            line: state.selected,
+            keysUp: keysUp,
+            // Its place is kept when the selected line, and with it the pane
+            // around it, changes.
+            around: (pane) => SingleChildScrollView(
+              key: GlobalObjectKey(cubit),
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  filters,
+                  const SizedBox(height: 16),
+                  _card(child: _QueueList(state: state, bounded: false)),
+                  const SizedBox(height: 14),
+                  _card(fill: SaltColors.panel, child: pane),
+                ],
+              ),
             ),
           );
         }
@@ -121,7 +127,7 @@ class _Loaded extends StatelessWidget {
                       flex: 20,
                       child: ColoredBox(
                         color: SaltColors.panel,
-                        child: _FixPane(line: state.selected),
+                        child: _FixPane(line: state.selected, keysUp: keysUp),
                       ),
                     ),
                   ],
@@ -896,15 +902,23 @@ String _rowBadgeLabel(String bucket) => switch (bucket) {
 /// finds the [IngredientMatch] at the line's position, and renders the shared
 /// [FixPanel]. When a fix completes it refreshes the queue and advances.
 class _FixPane extends StatelessWidget {
-  const _FixPane({required this.line});
+  const _FixPane({required this.line, required this.keysUp, this.around});
 
   final NutritionReviewLine? line;
 
+  /// A phone's keyboard is up: what is left of the screen is the form's, and
+  /// the pane's message scrolls with it.
+  final bool keysUp;
+
+  /// What scrolls, when that is more than the pane.
+  final Widget Function(Widget pane)? around;
+
   @override
   Widget build(BuildContext context) {
+    final around = this.around ?? (pane) => pane;
     final selected = line;
     if (selected == null) {
-      return const _Placeholder();
+      return around(const _Placeholder());
     }
     return BlocProvider<NutritionCubit>(
       // Keyed by the exact line: selecting another row rebuilds a fresh cubit
@@ -915,8 +929,43 @@ class _FixPane extends StatelessWidget {
         selected.recipe.slug,
         section: selected.section,
       )..loadMatches(),
-      child: _FixPaneBody(line: selected),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Outside what scrolls: Save is at the end of a form higher than the
+          // pane.
+          if (!keysUp) _PaneError(line: selected),
+          Expanded(
+            child: around(
+              _FixPaneBody(
+                key: ValueKey(selected.key),
+                line: selected,
+                keysUp: keysUp,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
+  }
+}
+
+/// A failed Skip/Confirm/Save must say so — without this the button
+/// re-enabled silently and the admin believed the fix landed (review B5).
+class _PaneError extends StatelessWidget {
+  const _PaneError({required this.line});
+
+  final NutritionReviewLine line;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<NutritionCubit>().state;
+    final error = state.error;
+    // With no row of the line to act on, [_FixPaneBody] says what there is.
+    return error == null ||
+            queueMatchOf(state.matches ?? const [], line) == null
+        ? const SizedBox.shrink()
+        : ErrorStrip(error);
   }
 }
 
@@ -947,9 +996,10 @@ IngredientMatch? queueMatchOf(
 /// and the queue should drop it and move on: a fix landed with no
 /// apply-to-all offer pending, or the offer (or its receipt) was just
 /// closed — and never while an error is showing (a failed override, or a
-/// failed apply until it is dismissed, which clears the error too).
+/// failed apply until it is dismissed, which clears the error too), nor while
+/// the typed-food form is refused for its name (it says so itself).
 bool queueShouldAdvance(NutritionState previous, NutritionState current) {
-  if (current.error != null) {
+  if (current.error != null || current.nameTaken) {
     return false;
   }
   final settled = current.offer == null && current.applied == null;
@@ -1003,9 +1053,10 @@ bool paneAdvances(
     !leftWaitingOnAmount(current, position);
 
 class _FixPaneBody extends StatelessWidget {
-  const _FixPaneBody({required this.line});
+  const _FixPaneBody({super.key, required this.line, required this.keysUp});
 
   final NutritionReviewLine line;
+  final bool keysUp;
 
   @override
   Widget build(BuildContext context) {
@@ -1077,7 +1128,12 @@ class _FixPaneBody extends StatelessWidget {
               ],
             );
           }
-          return _FixContent(line: line, match: match, state: state);
+          return _FixContent(
+            line: line,
+            match: match,
+            state: state,
+            keysUp: keysUp,
+          );
         },
       ),
     );
@@ -1089,11 +1145,13 @@ class _FixContent extends StatefulWidget {
     required this.line,
     required this.match,
     required this.state,
+    required this.keysUp,
   });
 
   final NutritionReviewLine line;
   final IngredientMatch match;
   final NutritionState state;
+  final bool keysUp;
 
   @override
   State<_FixContent> createState() => _FixContentState();
@@ -1103,8 +1161,61 @@ class _FixContentState extends State<_FixContent> {
   /// The fix panel's amount field — where "Enter edible grams" lands.
   final FocusNode _amountFocus = FocusNode();
 
+  /// Counts up to give the pane a fresh panel ([_enterGrams]).
+  int _panel = 0;
+
+  /// To the amount field. The open typed-food form stands in its place: that
+  /// panel goes, its text kept, and the new one's field takes the focus when
+  /// it comes up.
+  void _enterGrams() {
+    if (_amountFocus.parent == null) {
+      context.read<NutritionCubit>().typedFormClosed();
+      setState(() => _panel++);
+    }
+    _amountFocus.requestFocus();
+  }
+
+  final ScrollController _scroll = ScrollController();
+
+  /// The message above ([_PaneError]) comes and goes at the top: a pane that
+  /// is scrolled keeps its place under it, or a Save pressed at the end of the
+  /// form would go out below as its message comes in.
+  @override
+  void didUpdateWidget(_FixContent old) {
+    super.didUpdateWidget(old);
+    if (old.state.error == widget.state.error) {
+      return;
+    }
+    // Of what scrolls: with the message gone the layout itself may have moved
+    // it, stopped at its end.
+    double top() =>
+        (context.findRenderObject()! as RenderBox)
+            .localToGlobal(Offset.zero)
+            .dy -
+        _scroll.offset;
+    final was = top();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final moved = top() - was;
+      // The pane's own scroll view, or (under the queue) the tab's.
+      for (final scroll in [
+        _scroll.position,
+        ?Scrollable.maybeOf(context, axis: Axis.vertical)?.position,
+      ]) {
+        if (scroll.pixels > 0) {
+          scroll.jumpTo(
+            (scroll.pixels + moved).clamp(0, scroll.maxScrollExtent),
+          );
+        }
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _scroll.dispose();
     _amountFocus.dispose();
     super.dispose();
   }
@@ -1145,6 +1256,7 @@ class _FixContentState extends State<_FixContent> {
           MatchBucket.noMatch,
         }.contains(bucket);
     return SingleChildScrollView(
+      controller: _scroll,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1161,10 +1273,7 @@ class _FixContentState extends State<_FixContent> {
           const SizedBox(height: 8),
           WhyLine(match: match, bucket: bucket, recipeTitle: line.recipe.title),
           CurrentMatch(match: match, bucket: bucket),
-          // A failed Skip/Confirm/Save must say so — without this the
-          // button re-enabled silently and the admin believed the fix
-          // landed (review B5).
-          if (state.error != null) ...[
+          if (state.error != null && widget.keysUp) ...[
             const SizedBox(height: 10),
             Text(
               state.error!,
@@ -1192,7 +1301,7 @@ class _FixContentState extends State<_FixContent> {
                 if (held)
                   FButton(
                     mainAxisSize: MainAxisSize.min,
-                    onPress: busy ? null : _amountFocus.requestFocus,
+                    onPress: busy ? null : _enterGrams,
                     prefix: const Icon(FLucideIcons.scale, size: 14),
                     child: const Text('Enter edible grams'),
                   ),
@@ -1291,6 +1400,7 @@ class _FixContentState extends State<_FixContent> {
             )
           else
             FixPanel(
+              key: ValueKey(_panel),
               match: match,
               busy: busy,
               onDone: () {},

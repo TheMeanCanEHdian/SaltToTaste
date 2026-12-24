@@ -32,6 +32,10 @@ Future<void> showReviewSheet(
       side: FLayout.btt,
       useSafeArea: true,
       mainAxisMaxRatio: null,
+      // Above a phone's keyboard the sheet gets shorter. Forui moves it up
+      // whole, and it is nearly as high as the screen: the end of its list
+      // stayed under the keys, where "Next" walked into boxes nobody saw.
+      resizeToAvoidBottomInset: false,
       builder: (context) => BlocProvider.value(
         value: sheetCubit,
         child: FractionallySizedBox(
@@ -41,7 +45,12 @@ Future<void> showReviewSheet(
               color: Colors.white,
               borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
             ),
-            child: _ReviewSheet(isAdmin: isAdmin, parent: parent),
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: _ReviewSheet(isAdmin: isAdmin, parent: parent),
+            ),
           ),
         ),
       ),
@@ -167,6 +176,11 @@ class _ReviewSheetState extends State<_ReviewSheet>
       );
     }
 
+    // Over a phone's keyboard the serving basis gives its room to the list: at
+    // large text it is most of what is left there.
+    final keysUp =
+        widget.animation == null && MediaQuery.viewInsetsOf(context).bottom > 0;
+
     // Let people select and copy the text here — ingredient lines and USDA
     // food names are exactly what you want to paste into a search. Controls
     // opt out individually via SelectionContainer.disabled.
@@ -179,7 +193,8 @@ class _ReviewSheetState extends State<_ReviewSheet>
             _Header(state: state),
             // A section has no serving basis of its own: the basis PUT
             // takes no section and would set its HOST's (v44).
-            if (widget.isAdmin &&
+            if (!keysUp &&
+                widget.isAdmin &&
                 context.read<NutritionCubit>().section == null &&
                 state.nutrition != null &&
                 state.nutrition!.servingBasis != null)
@@ -190,22 +205,7 @@ class _ReviewSheetState extends State<_ReviewSheet>
             // loaded, _LoadingOrError never shows, so without this strip
             // the admin believes the fix was applied (review B5).
             if (matches != null && state.error != null)
-              Container(
-                width: double.infinity,
-                color: SaltColors.errBg,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 8,
-                ),
-                child: Text(
-                  state.error!,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: SaltColors.errInk,
-                  ),
-                ),
-              ),
+              ErrorStrip(state.error!),
             // A receipt whose line a save has since edited or removed stands
             // under no row; it is shown here, above the list, until
             // dismissed — never dropped (Run 053 O17).
@@ -353,6 +353,9 @@ class _ListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A group shut, by itself or by hand, opens for these.
+    bool shows(IngredientMatch m) =>
+        m.position == spotlight || _justRefused(context, m);
     return ListView(
       padding: EdgeInsets.zero,
       children: [
@@ -362,7 +365,7 @@ class _ListView extends StatelessWidget {
             dot: SaltColors.warnInk,
             count: attention.length,
             initiallyExpanded: true,
-            expandOn: attention.any((m) => m.position == spotlight),
+            expandOn: attention.any(shows),
             children: [
               for (final m in attention)
                 _MatchRow(
@@ -379,7 +382,7 @@ class _ListView extends StatelessWidget {
           dot: SaltColors.okInk,
           count: counted.length,
           initiallyExpanded: attention.isEmpty,
-          expandOn: counted.any((m) => m.position == spotlight),
+          expandOn: counted.any(shows),
           children: [
             for (final m in counted)
               _MatchRow(
@@ -397,7 +400,7 @@ class _ListView extends StatelessWidget {
             dot: SaltColors.muted,
             count: skipped.length,
             initiallyExpanded: false,
-            expandOn: skipped.any((m) => m.position == spotlight),
+            expandOn: skipped.any(shows),
             children: [
               for (final m in skipped)
                 _MatchRow(
@@ -432,7 +435,8 @@ class _CollapsibleGroup extends StatefulWidget {
 
   /// Opens the group (once, when this turns true) because a child needs to
   /// be seen — the row a just-made decision moved here along with its
-  /// apply-to-all offer. The person can still collapse it afterwards.
+  /// apply-to-all offer, or a just-refused correction along with its form.
+  /// The person can still collapse it afterwards.
   final bool expandOn;
 
   @override
@@ -520,6 +524,12 @@ String? notRoutedNote(String? reason) => switch (reason) {
   _ => null,
 };
 
+/// Whether a correction typed on row [m] was just refused as stale. The food
+/// as it reads now may have moved the line to another group, its row with it:
+/// the form stays up all the same.
+bool _justRefused(BuildContext context, IngredientMatch m) =>
+    context.read<NutritionCubit>().typedDraft(m)?.stale == true;
+
 class _MatchRow extends StatefulWidget {
   const _MatchRow({
     super.key,
@@ -539,7 +549,8 @@ class _MatchRow extends StatefulWidget {
 }
 
 class _MatchRowState extends State<_MatchRow> {
-  bool _fixOpen = false;
+  /// The fix panel is open.
+  late bool _fixOpen = _justRefused(context, widget.match);
 
   /// The fix panel's amount field — where "Enter edible grams" lands.
   final FocusNode _amountFocus = FocusNode();
@@ -678,7 +689,9 @@ class _MatchRowState extends State<_MatchRow> {
                   listenWhen: (previous, current) =>
                       (previous.overridingPosition == m.position &&
                           current.overridingPosition == null &&
-                          current.error == null) ||
+                          current.error == null &&
+                          // Its form says a taken name itself.
+                          !current.nameTaken) ||
                       // Its note's "Stop using it on …" (Run 095 U30 A4):
                       // the strip under the row takes over.
                       (withdrawingFrom(previous, m) == null &&
@@ -741,23 +754,32 @@ class _MatchRowState extends State<_MatchRow> {
 
   /// "Open the recipe's matches" (v41): the child recipe's own review
   /// sheet, on a cubit of its own that closes with the sheet — the child's
-  /// lines are where its numbers come from.
+  /// lines are where its numbers come from. What an admin changed there
+  /// changed this recipe too: its label and rows are read again once the last
+  /// write there has its answer.
   Widget _openChild(BuildContext context, RecipeRef child) => FButton(
     variant: FButtonVariant.ghost,
     mainAxisSize: MainAxisSize.min,
-    onPress: () {
+    onPress: () async {
+      final behind = context.read<NutritionCubit>();
       final cubit = NutritionCubit(
         context.read<NutritionRepository>(),
         child.slug!,
         // A section's sheet reads its own lines and totals (v44).
         section: child.section,
       )..load();
-      showReviewSheet(
+      await showReviewSheet(
         context,
         isAdmin: widget.isAdmin,
         cubit: cubit,
         parent: (title: child.title ?? child.slug!, hasSections: null),
       ).whenComplete(cubit.close);
+      if (widget.isAdmin) {
+        await cubit.written;
+        if (!behind.isClosed) {
+          await behind.reread();
+        }
+      }
     },
     prefix: const Icon(FLucideIcons.book, size: 14),
     suffix: const Icon(FLucideIcons.chevronRight, size: 14),
@@ -985,6 +1007,12 @@ class _GuidedFlowState extends State<_GuidedFlow> {
     final i = _i.clamp(0, total - 1);
     final m = widget.attention[i];
     final cubit = context.read<NutritionCubit>();
+    // Back and "Keep → next" are off while a line is being saved, and then
+    // alone: the typed-food form says a taken name itself, and gone from it
+    // nobody would read that.
+    final saving = context.select<NutritionCubit, bool>(
+      (cubit) => cubit.state.overridingPosition != null,
+    );
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -1049,7 +1077,9 @@ class _GuidedFlowState extends State<_GuidedFlow> {
               FButton(
                 variant: FButtonVariant.ghost,
                 mainAxisSize: MainAxisSize.min,
-                onPress: i == 0 ? null : () => setState(() => _i = i - 1),
+                onPress: i == 0 || saving
+                    ? null
+                    : () => setState(() => _i = i - 1),
                 prefix: const Icon(FLucideIcons.arrowLeft, size: 15),
                 child: const Text('Back'),
               ),
@@ -1075,7 +1105,7 @@ class _GuidedFlowState extends State<_GuidedFlow> {
               FButton(
                 variant: FButtonVariant.outline,
                 mainAxisSize: MainAxisSize.min,
-                onPress: _next,
+                onPress: saving ? null : _next,
                 child: Text(i == total - 1 ? 'Finish' : 'Keep → next'),
               ),
             ],

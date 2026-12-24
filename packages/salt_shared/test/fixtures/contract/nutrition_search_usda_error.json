@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "fdc_id": 2000000001,
+      "description": "Red curry paste",
+      "data_type": "Typed from a package",
+      "confidence": 1.0
+    }
+  ],
+  "usda_error": {
+    "code": "validation",
+    "message": "No FoodData Central API key is configured. Add one in Settings → Nutrition first (free at api.data.gov/signup)."
+  }
+}

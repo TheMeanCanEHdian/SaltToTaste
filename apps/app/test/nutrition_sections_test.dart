@@ -1007,9 +1007,11 @@ void main() {
       await pumpEventQueue();
       expect(routes.puts.single.path, '${_matches(_dough)}/1$_sectionQuery');
       expect(cubit.state.error, contains('moved'));
+      // The rows, then the SECTION's label: the refusal says both are old.
       expect(routes.gets, [
         '${_matches(_dough)}$_sectionQuery',
         '${_matches(_dough)}$_sectionQuery',
+        '${_label(_dough)}$_sectionQuery',
       ]);
       await cubit.close();
     });

@@ -902,14 +902,19 @@ void main() {
       db.dispose();
       sqlite3.open(config.dbPath)
         ..execute('ALTER TABLE recipe_nutrition DROP COLUMN line_sums')
+        // RE-PIN (typed-in nutrition, 2026-12-22): 025's table dropped too
+        // (else its CREATE TABLE meets it at the reopen).
+        ..execute('DROP TABLE typed_foods')
         ..execute('PRAGMA user_version = 23')
         ..dispose();
       final again = SaltDatabase.open(config.dbPath);
       addTearDown(again.dispose);
       final raw = sqlite3.open(config.dbPath);
       addTearDown(raw.dispose);
-      expect(migrations, hasLength(24));
-      expect(raw.select('PRAGMA user_version').first.columnAt(0), 24);
+      // RE-PIN (typed-in nutrition, 2026-12-22): migration 025 (typed_foods) —
+      // was 24.
+      expect(migrations, hasLength(25));
+      expect(raw.select('PRAGMA user_version').first.columnAt(0), 25);
       final cols = {
         for (final c in raw.select('PRAGMA table_info(recipe_nutrition)'))
           c['name']: (c['type'], c['notnull'], c['dflt_value']),

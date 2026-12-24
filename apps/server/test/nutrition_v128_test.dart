@@ -842,6 +842,8 @@ void main() {
       // RE-PIN (PB3 batch, v132): the downgrade drops 024's line_sums too
       // (else 024's ADD COLUMN meets it: "duplicate column name").
       ..execute('ALTER TABLE recipe_nutrition DROP COLUMN line_sums')
+      // RE-PIN (typed-in nutrition, 2026-12-22): and 025's table.
+      ..execute('DROP TABLE typed_foods')
       ..execute('PRAGMA user_version = 22')
       ..dispose();
     final again = SaltDatabase.open(config.dbPath);
@@ -849,8 +851,10 @@ void main() {
     final raw = sqlite3.open(config.dbPath);
     addTearDown(raw.dispose);
     // RE-PIN (PB3 batch, v132): migration 024 (line_sums) — was 23.
-    expect(migrations, hasLength(24));
-    expect(raw.select('PRAGMA user_version').first.columnAt(0), 24);
+    // RE-PIN (typed-in nutrition, 2026-12-22): migration 025 (typed_foods) —
+    // was 24.
+    expect(migrations, hasLength(25));
+    expect(raw.select('PRAGMA user_version').first.columnAt(0), 25);
     final cols = {
       for (final c in raw.select('PRAGMA table_info(recipe_nutrition)'))
         c['name']: (c['type'], c['notnull'], c['dflt_value']),

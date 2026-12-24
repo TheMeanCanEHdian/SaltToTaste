@@ -1006,8 +1006,8 @@ const labelLines = <({String key, String name, int decimals})>[
 const labelMarkCutoff = 0.25;
 
 /// The spoken unit word of a marked line (4A's "at least 4.1 grams"; mg and
-/// µg as ruled, Q1).
-const _spokenUnits = {'g': 'grams', 'mg': 'milligrams', 'µg': 'micrograms'};
+/// µg as ruled, Q1), and of the typed-food form's boxes.
+const spokenUnits = {'g': 'grams', 'mg': 'milligrams', 'µg': 'micrograms'};
 
 /// The label-line marks the owner approved on 2026-11-23 (v132, batch PB3;
 /// docs/mockups/label-line-marks.html), from the nutrition body alone: per
@@ -1017,7 +1017,8 @@ const _spokenUnits = {'g': 'grams', 'mg': 'milligrams', 'µg': 'micrograms'};
 /// the source line under the label (2A: one sentence when any line borrows a
 /// similar food's figure; since v140, 2026-12-11, the owner's ruling: only a
 /// line that prints a number counts — a "not known" line that borrowed one
-/// does not).
+/// does not; since 2026-12-22 it names the package labels too when the
+/// figures hold an amount typed from one).
 ({
   Map<String, ({String amount, String dv, String? spoken})> lines,
   List<String> footnotes,
@@ -1048,10 +1049,14 @@ labelMarkStrings(RecipeNutrition nutrition) {
       lines[key] = (
         amount: '≥$printed$unit',
         dv: dv,
-        spoken: '$name, at least $printed ${_spokenUnits[value.unit] ?? unit}',
+        spoken: '$name, at least $printed ${spokenUnits[value.unit] ?? unit}',
       );
     }
   }
+  final source = nutrition.typedFigures
+      ? 'Computed from USDA FoodData Central and figures typed from package '
+            'labels'
+      : 'Computed from USDA FoodData Central';
   return (
     lines: lines,
     footnotes: [
@@ -1063,8 +1068,7 @@ labelMarkStrings(RecipeNutrition nutrition) {
             'to give one.',
     ],
     source: filled
-        ? 'Computed from USDA FoodData Central. Some amounts use a similar '
-              'food’s figures.'
-        : 'Computed from USDA FoodData Central',
+        ? '$source. Some amounts use a similar food’s figures.'
+        : source,
   );
 }

@@ -90,6 +90,33 @@ const List<String> corpusFreeContractGoldenNames = [
   // Matcher v130 (M112): a held liquid with an eaten part — Shrimp Salad's
   // lemon juice, held `discarded_medium` at its plus part (Q10, RULED (a)).
   'nutrition_matches_held_liquid',
+  // Typed-in nutrition: a line on a food typed from its package, and the
+  // label it counts in (`typed_figures`).
+  'nutrition_matches_typed_food',
+  'nutrition_typed_food',
+  // Typed-in nutrition: what the form is told while it is filled, the food
+  // search with no USDA, the save's two refusals, and a typed food's offer
+  // before and after its serving size is corrected.
+  'nutrition_serving_counts',
+  'nutrition_serving_ml',
+  'nutrition_serving_weight',
+  'nutrition_serving_can',
+  'nutrition_serving_unreadable',
+  'nutrition_serving_no_amount',
+  'nutrition_serving_silent',
+  'nutrition_search_usda_error',
+  'nutrition_typed_food_name_taken',
+  'nutrition_typed_food_refused',
+  'nutrition_typed_food_offer',
+  'nutrition_typed_food_edited',
+  // … and to one its line cannot be read through: no amount.
+  'nutrition_typed_food_no_amount',
+  // … and a correction saved from a form filled before the last one (409),
+  // then from the food as it is.
+  'nutrition_typed_food_stale',
+  'nutrition_typed_food_saved_on_was',
+  // What the form is told on a line that names two foods.
+  'nutrition_serving_two_foods',
 ];
 
 /// Goldens that genuinely need the ATK corpus: a real v1 import source (with
@@ -106,6 +133,11 @@ const List<String> corpusBackedContractGoldenNames = [
   'nutrition_review',
   'nutrition_review_grouped',
   'nutrition_bulk_counts',
+  // Typed-in nutrition: the library's 18 lines with no USDA food, each with
+  // what the form is told on a serving size that fits it; and one of them
+  // offered a food typed on another recipe's line.
+  'nutrition_serving_no_usda_food',
+  'nutrition_matches_typed_offered',
 ];
 
 /// Every golden this contract covers. The server test writes/compares all of
@@ -144,6 +176,7 @@ String encodeContractGolden(Object? body) => '${_encoder.convert(body)}\n';
 /// are left alone: `"finished_at": null` is a real state the app parses.
 const Map<String, Object> contractVolatileFields = {
   'token': '<token>',
+  'request_id': '<request id>',
   'started_at': '<timestamp>',
   'finished_at': '<timestamp>',
   'computed_at': '<timestamp>',

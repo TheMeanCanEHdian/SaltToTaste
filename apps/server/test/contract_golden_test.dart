@@ -25,6 +25,7 @@ import '../routes/api/v1/library/index.dart' as library_route;
 import '../routes/api/v1/library/rescan.dart' as rescan_route;
 import '../routes/api/v1/nutrition/bulk/counts.dart' as bulk_counts_route;
 import '../routes/api/v1/nutrition/jobs/[id].dart' as nutrition_job_route;
+import '../routes/api/v1/nutrition/search.dart' as food_search_route;
 import '../routes/api/v1/recipes/[id]/favorite.dart' as favorite_route;
 import '../routes/api/v1/recipes/[id]/index.dart' as recipe_route;
 import '../routes/api/v1/recipes/[id]/note.dart' as note_route;
@@ -73,6 +74,65 @@ const String _bundtSlug = 'rich-chocolate-bundt-cake';
 // `skipped` entries, both of which the Flutter app parses.
 const String _malformedName = 'zzzz-malformed-document.yaml';
 const String _malformedYaml = 'title: "unterminated\n';
+
+/// The library's lines with no USDA food (`ingredient_matches` status
+/// `unmatched`, 18 lines in 16 recipes): recipe, section, position, and a
+/// serving size a package could print for it.
+const List<(String, String?, int, String)> _noUsdaLines = [
+  (
+    '0076-skillet-roasted-chicken-breasts-with-harissa-mint-carrots',
+    null,
+    4,
+    '1 tsp (5 g)',
+  ),
+  ('0288-maryland-crab-cakes', null, 3, '¼ tsp (0.6 g)'),
+  ('0289-best-crab-cakes', null, 13, '¼ tsp (0.6 g)'),
+  ('0517-thai-style-chicken-soup', null, 11, '1 Tbsp (15 g)'),
+  ('0551-panang-beef-curry', null, 2, '1 Tbsp (15 g)'),
+  (
+    '0601-grilled-glazed-pork-tenderloin-roast',
+    'Satay Glaze',
+    1,
+    '1 Tbsp (15 g)',
+  ),
+  (
+    '0626-grilled-glazed-boneless-skinless-chicken-breasts',
+    'Coconut-Curry Glaze',
+    5,
+    '1 Tbsp (15 g)',
+  ),
+  (
+    '0657-grilled-corn-with-flavored-butter',
+    'Spicy Old Bay Butter',
+    3,
+    '¼ tsp (0.6 g)',
+  ),
+  (
+    '0905-chocolate-volcano-cakes-with-espresso-ice-cream',
+    null,
+    1,
+    '1 Tbsp (5 g)',
+  ),
+  ('1070-vospov-kofte-red-lentil-kofte', null, 17, '1 tsp (3 g)'),
+  ('1111-lahmajun-armenian-flatbread', null, 9, '1 Tbsp (17 g)'),
+  (
+    '1139-alu-parathas-punjabi-potato-stuffed-griddle-breads',
+    null,
+    3,
+    '1 tsp (2 g)',
+  ),
+  (
+    '1139-alu-parathas-punjabi-potato-stuffed-griddle-breads',
+    null,
+    7,
+    '1 tsp (3 g)',
+  ),
+  ('1163-struffoli-neapolitan-honey-balls', null, 12, '1 cherry (5 g)'),
+  ('1192-gado-gado', null, 0, '1 Tbsp (15 g)'),
+  ('1193-crispy-tempeh-with-sambal-sauce', null, 3, '1 tsp (6 g)'),
+  ('1193-crispy-tempeh-with-sambal-sauce', null, 8, '1 Tbsp (15 mL)'),
+  ('1197-zaatar-finger-bread', null, 6, '1 Tbsp (8 g)'),
+];
 
 /// Real corpus lines, parsed amounts and items exactly as the corpus stores
 /// them: Italian-Style Grilled Chicken (0423), Duchess Potato Casserole
@@ -1231,6 +1291,196 @@ void main() {
         '/api/v1/recipes/$shrimp/nutrition/matches',
         headers: harness.auth(adminSession),
       );
+
+      // --- typed-in nutrition: a food typed from its package ---
+      // Satay Glaze's red curry paste (above: no USDA record), typed as a
+      // person types a package (EXAMPLE INPUT, not a real package's): the
+      // line's `typed` block, its candidate and `package` grams, and the
+      // glaze's label with `typed_figures`. Last, so the food is offered in
+      // no other golden.
+      const satayGlaze = 'section=Satay%20Glaze';
+      final (typed, typedBody) = await harness.send(
+        'PUT',
+        '/api/v1/recipes/$roast/nutrition/matches/1?$satayGlaze',
+        headers: harness.auth(adminSession, csrf: true),
+        jsonBody: {
+          'raw': '1 tablespoon red curry paste',
+          'typed_food': {
+            'name': 'Red curry paste',
+            'serving': '1 Tbsp (15 g)',
+            'figures': {'energy': 20, 'fat': 0.5, 'carbs': 4, 'sodium': 570},
+          },
+        },
+      );
+      expect(typed, HttpStatus.ok, reason: typedBody);
+      await harness.capture(
+        'nutrition_matches_typed_food',
+        'GET',
+        '/api/v1/recipes/$roast/nutrition/matches?$satayGlaze',
+        headers: harness.auth(adminSession),
+      );
+      await harness.capture(
+        'nutrition_typed_food',
+        'GET',
+        '/api/v1/recipes/$roast/nutrition?$satayGlaze',
+        headers: harness.auth(adminSession),
+      );
+
+      // What the form asks while it is filled: the line on a serving size
+      // (EXAMPLE INPUT too), one body for each thing the server can say (of a
+      // line of two foods: at the end).
+      // Chraime's tomatoes print their weight, Pumpkin Pie's can prints it
+      // as a package size, and "Lemon wedges" gives no amount.
+      for (final (name, recipe, position, raw, serving) in [
+        ('counts', roast, 1, '1 tablespoon red curry paste', '1 Tbsp (15 g)'),
+        ('ml', roast, 1, '1 tablespoon red curry paste', '1 tsp (5 mL)'),
+        ('weight', chraime, 13, '10 ounces cherry tomatoes', '5 pieces (85 g)'),
+        ('can', pumpkin, 5, '1 (15-ounce) can pumpkin puree', '½ cup (122 g)'),
+        ('unreadable', roast, 1, '1 tablespoon red curry paste', '100 g'),
+        ('no_amount', chraime, 15, 'Lemon wedges', '1 wedge (7 g)'),
+        ('silent', roast, 1, '1 tablespoon red curry paste', '1 Tbsp'),
+      ]) {
+        final query = Uri(
+          queryParameters: {
+            'recipe': recipe,
+            'position': '$position',
+            if (recipe == roast) 'section': 'Satay Glaze',
+            'raw': raw,
+            'serving': serving,
+          },
+        ).query;
+        await harness.capture(
+          'nutrition_serving_$name',
+          'GET',
+          '/api/v1/nutrition/search?$query',
+          headers: harness.auth(adminSession),
+        );
+      }
+      // No USDA key is set here: the typed food is found all the same.
+      await harness.capture(
+        'nutrition_search_usda_error',
+        'GET',
+        '/api/v1/nutrition/search?q=curry%20paste',
+        headers: harness.auth(adminSession),
+      );
+      // The two refusals: a second food under the name, and a serving size
+      // with no weight.
+      for (final (name, serving) in [
+        ('name_taken', '1 Tbsp (18 g)'),
+        ('refused', '1 Tbsp'),
+      ]) {
+        await harness.capture(
+          'nutrition_typed_food_$name',
+          'PUT',
+          '/api/v1/recipes/$roast/nutrition/matches/1?$satayGlaze',
+          headers: harness.auth(adminSession, csrf: true),
+          jsonBody: {
+            'raw': '1 tablespoon red curry paste',
+            'typed_food': {
+              'name': 'red  curry PASTE',
+              'serving': serving,
+              'figures': {'energy': 20},
+            },
+          },
+          expected: HttpStatus.unprocessableEntity,
+        );
+      }
+      // The same glaze's ginger, which other lines hold too: typed (the
+      // offer to apply it to them), then its serving size corrected (they
+      // took the decision in that request: nothing is left to offer).
+      final ginger = await harness.capture(
+        'nutrition_typed_food_offer',
+        'PUT',
+        '/api/v1/recipes/$roast/nutrition/matches/3?$satayGlaze',
+        headers: harness.auth(adminSession, csrf: true),
+        jsonBody: {
+          'raw': '½ teaspoon grated fresh ginger',
+          'typed_food': {
+            'name': 'Ginger',
+            'serving': '1 tsp (4 g)',
+            'figures': {'energy': 2, 'sodium': 100},
+          },
+        },
+      );
+      final onGinger = (ginger['items']! as List<dynamic>)[3] as Map;
+      await harness.capture(
+        'nutrition_typed_food_edited',
+        'PUT',
+        '/api/v1/recipes/$roast/nutrition/matches/3?$satayGlaze',
+        headers: harness.auth(adminSession, csrf: true),
+        jsonBody: {
+          'raw': '½ teaspoon grated fresh ginger',
+          'typed_food': {
+            'id': (onGinger['match'] as Map)['fdc_id'],
+            'name': 'Ginger',
+            'serving': '1 tsp (6 g)',
+            'figures': {'energy': 2, 'sodium': 100},
+          },
+        },
+      );
+      // The paste's serving size changed to one a spoon cannot be read
+      // through: the line waits for an amount on its typed food.
+      await harness.capture(
+        'nutrition_typed_food_no_amount',
+        'PUT',
+        '/api/v1/recipes/$roast/nutrition/matches/1?$satayGlaze',
+        headers: harness.auth(adminSession, csrf: true),
+        jsonBody: {
+          'raw': '1 tablespoon red curry paste',
+          'typed_food': {
+            'id': 2000000001,
+            'name': 'Red curry paste',
+            'serving': '100 g',
+            'figures': {'energy': 133, 'sodium': 3800},
+          },
+        },
+      );
+      // An edit says what its form was filled from (`was`). Filled before the
+      // ginger's serving size was corrected above, it is refused as stale;
+      // filled from the food as corrected, it lands.
+      for (final (name, serving, expected) in [
+        ('stale', '1 tsp (4 g)', HttpStatus.conflict),
+        ('saved_on_was', '1 tsp (6 g)', HttpStatus.ok),
+      ]) {
+        await harness.capture(
+          'nutrition_typed_food_$name',
+          'PUT',
+          '/api/v1/recipes/$roast/nutrition/matches/3?$satayGlaze',
+          headers: harness.auth(adminSession, csrf: true),
+          jsonBody: {
+            'raw': '½ teaspoon grated fresh ginger',
+            'typed_food': {
+              'id': (onGinger['match'] as Map)['fdc_id'],
+              'was': {
+                'name': 'Ginger',
+                'serving': serving,
+                'figures': {'energy': 2, 'sodium': 100},
+              },
+              'name': 'Ginger',
+              'serving': serving,
+              'figures': {'energy': 2, 'sodium': 180},
+            },
+          },
+          expected: expected,
+        );
+      }
+
+      // A serving size asked on a line that names two foods (Pumpkin Pie's
+      // eggs): the save leaves it waiting. EXAMPLE INPUT too.
+      final eggs = Uri(
+        queryParameters: {
+          'recipe': pumpkin,
+          'position': '3',
+          'raw': '3 large whole eggs plus 2 large egg yolks',
+          'serving': '1 egg (50 g)',
+        },
+      ).query;
+      await harness.capture(
+        'nutrition_serving_two_foods',
+        'GET',
+        '/api/v1/nutrition/search?$eggs',
+        headers: harness.auth(adminSession),
+      );
     });
 
     tearDownAll(harness.stop);
@@ -1449,6 +1699,74 @@ void main() {
           '/api/v1/nutrition/bulk/counts',
           headers: harness.auth(adminSession),
         );
+
+        // --- typed-in nutrition: every library line with no USDA food ------
+        // Last, so nothing above sees these recipes. Each line's row, and
+        // what the form is told on a serving size that fits it (EXAMPLE
+        // INPUT, as a person types it; not a real package's).
+        const source = 'atk-tv-2023';
+        harness.db.upsertSource(slug: source, name: 'ATK', type: 'epub');
+        final lines = <Map<String, Object?>>[];
+        for (final file in {for (final (file, _, _, _) in _noUsdaLines) file}) {
+          harness.db.upsertRecipe(
+            loadCorpusRecipe('$file.yaml'),
+            sourceSlug: source,
+            contentHash: contentHashOf(loadCorpusRecipe('$file.yaml')),
+          );
+          await harness.compute('$source-$file', adminSession);
+        }
+        for (final (file, section, position, serving) in _noUsdaLines) {
+          final query = {'section': ?section};
+          final rows = await harness.read(
+            Uri(
+              path: '/api/v1/recipes/$source-$file/nutrition/matches',
+              queryParameters: query.isEmpty ? null : query,
+            ),
+            adminSession,
+          );
+          final item = (rows['items']! as List)[position] as Map;
+          lines.add({
+            'serving': serving,
+            'item': item,
+            'answer': await harness.read(
+              Uri(
+                path: '/api/v1/nutrition/search',
+                queryParameters: {
+                  'recipe': '$source-$file',
+                  'position': '$position',
+                  ...query,
+                  'raw': item['raw'] as String,
+                  'serving': serving,
+                },
+              ),
+              adminSession,
+            ),
+          });
+        }
+        harness.captured['nutrition_serving_no_usda_food'] =
+            redactContractVolatiles({'lines': lines});
+
+        // A paste typed on Gado Gado's line, offered on Panang Beef Curry's
+        // "Thai red curry paste", which USDA's answer does not name.
+        await harness.expectOk(
+          'PUT',
+          '/api/v1/recipes/$source-1192-gado-gado/nutrition/matches/0',
+          headers: harness.auth(adminSession, csrf: true),
+          jsonBody: {
+            'raw': '2 tablespoons red curry paste',
+            'typed_food': {
+              'name': 'Red curry paste',
+              'serving': '1 Tbsp (15 g)',
+              'figures': {'energy': 20, 'fat': 0.5, 'carbs': 4, 'sodium': 570},
+            },
+          },
+        );
+        await harness.capture(
+          'nutrition_matches_typed_offered',
+          'GET',
+          '/api/v1/recipes/$source-0551-panang-beef-curry/nutrition/matches',
+          headers: harness.auth(adminSession),
+        );
       });
 
       tearDownAll(harness.stop);
@@ -1609,14 +1927,35 @@ class _Harness {
     expect(status, HttpStatus.ok, reason: '$method $path -> $body');
   }
 
-  /// Sends the request, asserts it succeeded, and records the response body
-  /// under [golden] with volatile values redacted.
+  /// The body of a GET that is part of a golden.
+  Future<Map<String, dynamic>> read(Uri uri, String session) async {
+    final (status, body) = await send('GET', '$uri', headers: auth(session));
+    expect(status, HttpStatus.ok, reason: '$uri -> $body');
+    return jsonDecode(body) as Map<String, dynamic>;
+  }
+
+  /// Computes the recipe [id] (its sections with it) and waits for it.
+  Future<void> compute(String id, String session) async {
+    final (status, body) = await send(
+      'POST',
+      '/api/v1/recipes/$id/nutrition/compute',
+      headers: auth(session, csrf: true),
+    );
+    expect(status, HttpStatus.accepted, reason: body);
+    final job = (jsonDecode(body) as Map<String, dynamic>)['job_id'];
+    await awaitJob('/api/v1/nutrition/jobs/$job', auth(session));
+  }
+
+  /// Sends the request, asserts it succeeded (or was answered [expected]),
+  /// and records the response body under [golden] with volatile values
+  /// redacted.
   Future<Map<String, dynamic>> capture(
     String golden,
     String method,
     String path, {
     Map<String, String> headers = const {},
     Object? jsonBody,
+    int expected = HttpStatus.ok,
   }) async {
     final (status, body) = await send(
       method,
@@ -1624,7 +1963,7 @@ class _Harness {
       headers: headers,
       jsonBody: jsonBody,
     );
-    expect(status, HttpStatus.ok, reason: '$method $path -> $body');
+    expect(status, expected, reason: '$method $path -> $body');
     final decoded = jsonDecode(body) as Map<String, dynamic>;
     captured[golden] = redactContractVolatiles(decoded);
     return decoded;
@@ -1768,6 +2107,8 @@ FutureOr<Response> _dispatch(RequestContext context) {
       return candidates_route.onRequest(context);
     case '/api/v1/nutrition/bulk/counts':
       return bulk_counts_route.onRequest(context);
+    case '/api/v1/nutrition/search':
+      return food_search_route.onRequest(context);
   }
   // The one two-parameter route: a reviewer's decision on one line.
   final linePick = RegExp(

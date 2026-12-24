@@ -12,6 +12,7 @@ import 'package:salt_shared/salt_shared.dart'
         matchBucketFor,
         mediumHolds,
         noRecordHolds,
+        typedFoodDataType,
         vulgarFractionChars;
 
 import 'package:salt_app/core/api/nutrition_repository.dart';
@@ -22,6 +23,7 @@ import 'package:salt_app/core/util/relative_age.dart';
 import 'package:salt_app/features/nutrition/apply_to_all_strip.dart'
     show DecisionNote;
 import 'package:salt_app/features/nutrition/nutrition_cubit.dart';
+import 'package:salt_app/features/nutrition/typed_food_form.dart';
 import 'package:salt_app/features/settings/nutrition_tab.dart' show thousands;
 
 export 'package:salt_shared/salt_shared.dart' show MatchBucket;
@@ -243,6 +245,7 @@ String gramSourceLabel(String? source) => switch (source) {
   'portion' => 'USDA household portion',
   'density' => 'volume estimate',
   'piece' => 'typical size',
+  'package' => 'package serving size',
   'override' => 'set by hand',
   'discarded' => 'discarded in cooking',
   'unmeasured' => 'no amount on the line',
@@ -253,17 +256,18 @@ Widget sourceChip(String? dataType) {
   if (dataType == null || dataType.isEmpty) {
     return const SizedBox.shrink();
   }
-  // A row counted from a child recipe (v41): no USDA record, the brand tint.
-  if (dataType == 'Recipe') {
+  // A row counted from a child recipe (v41) or from a food a person typed: no
+  // USDA record, the brand tint.
+  if (dataType == 'Recipe' || dataType == typedFoodDataType) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
         color: SaltColors.chip,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: const Text(
-        'Recipe',
-        style: TextStyle(
+      child: Text(
+        dataType,
+        style: const TextStyle(
           fontSize: 11,
           color: SaltColors.chipInk,
           fontWeight: FontWeight.w600,
@@ -960,6 +964,29 @@ Widget? _flagLine(String? flag) => flag == null
         ),
       );
 
+/// What a failed action says, across the top of its host and outside what
+/// scrolls there.
+class ErrorStrip extends StatelessWidget {
+  const ErrorStrip(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    color: SaltColors.errBg,
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+    child: Text(
+      message,
+      style: const TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w600,
+        color: SaltColors.errInk,
+      ),
+    ),
+  );
+}
+
 /// The combined "change the match AND set the amount" panel. Picking a
 /// candidate recomputes grams on the server (showing the real recommended
 /// amount); the amount field converts g / oz / lb.
@@ -1031,6 +1058,80 @@ class _FixPanelState extends State<FixPanel> {
   /// The amount-first block's "Wrong food? Change the match…" is open.
   bool _changeOpen = false;
 
+  /// The typed-food form is open, in place of the amount and its Save: one
+  /// thing to save at a time.
+  bool _formOpen = false;
+
+  /// The typed food the open form corrects; null while it types a new one.
+  int? _formFood;
+
+  /// The form's save has not come back. It ends after the row it answers with
+  /// ([FixPanel.busy]), and the form is up until then.
+  bool _saving = false;
+
+  /// Opens the form on a line with something typed and not saved, and on a
+  /// typed food: its figures are what "Adjust…" is for. Not where the line
+  /// waits for an amount, which then leads: a typed food's without grams, and
+  /// any held line's.
+  void _startForm() {
+    final m = widget.match;
+    final draft = _aimForm();
+    _formOpen =
+        !isHeldLine(m) &&
+        (draft != null || (m.typed != null && !confirmsWithAmount(m)));
+    // On a USDA food that waits for an amount the form is in the fold; and a
+    // name refused as taken is to be picked from the list or the search there.
+    _changeOpen =
+        _changeOpen ||
+        (draft != null && (m.typed == null || draft.refused != null));
+  }
+
+  /// Points the form that opens now at its food: what was typed for the line,
+  /// if anything, else the food it stands on.
+  TypedDraft? _aimForm() {
+    final draft = context.read<NutritionCubit>().typedDraft(widget.match);
+    _formFood = (draft == null ? widget.match.typed : draft.editing)?.id;
+    return draft;
+  }
+
+  void _toggleForm() {
+    if (_formOpen) {
+      context.read<NutritionCubit>().typedFormClosed();
+    } else {
+      _aimForm();
+    }
+    setState(() {
+      _formOpen = !_formOpen;
+      // The form saves its own food: no other stays picked beside it, nor the
+      // amount typed for that one.
+      if (_stagedFdcId != null) {
+        _stagedFdcId = null;
+        _amountDirty = false;
+        _resetAmount();
+      }
+    });
+  }
+
+  Future<void> _saveTyped(TypedFood food) async {
+    setState(() => _saving = true);
+    final saved = await context.read<NutritionCubit>().saveTypedFood(
+      widget.match.position,
+      raw: widget.match.raw,
+      food: food,
+    );
+    if (mounted) {
+      if (saved) {
+        // The answer's row may hold a correction made elsewhere since, and
+        // the form its own figures over it: those are saved, not typed anew.
+        context.read<NutritionCubit>().dropTypedDraft(widget.match);
+      }
+      setState(() {
+        _saving = false;
+        _formOpen = _formOpen && !saved;
+      });
+    }
+  }
+
   /// The text last seen in the field. A [TextEditingController] notifies its
   /// listeners on caret/selection moves too, so [_onChanged] compares against
   /// this to tell a real text edit from merely clicking into the box — only the
@@ -1049,6 +1150,10 @@ class _FixPanelState extends State<FixPanel> {
   final TextEditingController _term = TextEditingController();
   List<MatchCandidate>? _results;
 
+  /// The words [_results] answer: not the box's, which may say others by now,
+  /// nor the answer's own [FoodSearch.query], which the server rewrites.
+  String _searched = '';
+
   /// The last hand search's answer as a whole (its cache state and age).
   FoodSearch? _search;
 
@@ -1057,7 +1162,10 @@ class _FixPanelState extends State<FixPanel> {
   FoodSearch? get _lineSearch {
     final search = _search;
     final query = widget.match.candidatesQuery;
-    return search != null && query != null && search.query == query
+    return search != null &&
+            search.usdaError == null &&
+            query != null &&
+            search.query == query
         ? search
         : null;
   }
@@ -1093,6 +1201,10 @@ class _FixPanelState extends State<FixPanel> {
     setState(() {
       _searching = true;
       _searchError = null;
+      // "No USDA foods matched that term." is not said of the next term.
+      if (_results?.isEmpty ?? false) {
+        _results = null;
+      }
     });
     try {
       final cubit = context.read<NutritionCubit>();
@@ -1117,6 +1229,9 @@ class _FixPanelState extends State<FixPanel> {
             ? null
             : found.items;
         _search = found;
+        _searched = query;
+        // USDA could not be asked: what the answer lists is typed foods.
+        _searchError = found.usdaError;
         _searching = false;
       });
     } on RepositoryException catch (exception) {
@@ -1134,6 +1249,7 @@ class _FixPanelState extends State<FixPanel> {
   void initState() {
     super.initState();
     _resetAmount();
+    _startForm();
     // Rebuild on every keystroke so the "≈ N g" readout and the Save-enabled
     // state track the field live (FTextField has no onChange callback).
     _amt.addListener(_onChanged);
@@ -1157,6 +1273,15 @@ class _FixPanelState extends State<FixPanel> {
   @override
   void didUpdateWidget(FixPanel old) {
     super.didUpdateWidget(old);
+    // The panel stands on another line, or its line on another food than the
+    // open form corrects (one that types a new food stays, whatever the line
+    // stands on): what was typed for the old one is not the new one's.
+    if (old.match.raw != widget.match.raw ||
+        (_formOpen &&
+            _formFood != null &&
+            _formFood != widget.match.typed?.id)) {
+      _startForm();
+    }
     // A save landed and the server sent back the recomputed line — show its
     // amount and drop the staged pick, which is now the stored match. Or
     // the panel now stands on ANOTHER line (a reload after a save moved the
@@ -1210,7 +1335,11 @@ class _FixPanelState extends State<FixPanel> {
   /// cleared on a new pick (and comes back on a re-pick of the stored one),
   /// so a Save without a typed amount lets the server recompute (A2).
   void _stage(int fdcId) {
-    setState(() => _stagedFdcId = fdcId);
+    context.read<NutritionCubit>().typedFormClosed();
+    setState(() {
+      _stagedFdcId = fdcId;
+      _formOpen = false;
+    });
     if (!_amountDirty && confirmsWithAmount(widget.match)) {
       if (fdcId == widget.match.fdcId) {
         _resetAmount();
@@ -1254,15 +1383,16 @@ class _FixPanelState extends State<FixPanel> {
   Widget build(BuildContext context) {
     final cubit = context.read<NutritionCubit>();
     final m = widget.match;
-    final busy = widget.busy;
+    final busy = widget.busy || _saving;
     // Ruling 9: a zero below the gate offers its guess struck through and
     // unselected — only a food AND an amount count it.
     final zero = zeroGuessOf(m);
     // C: a plausible food with no grams leads with its amount.
     final confirmMode = confirmsWithAmount(m);
 
-    // Current match first, then the API's ranked alternatives (deduped).
-    final candidates = <MatchCandidate>[
+    // Current match first, then the API's ranked alternatives (deduped); the
+    // foods typed by hand before USDA's.
+    final listed = <MatchCandidate>[
       if (m.fdcId != null)
         MatchCandidate(
           fdcId: m.fdcId!,
@@ -1271,6 +1401,10 @@ class _FixPanelState extends State<FixPanel> {
           confidence: m.confidence,
         ),
       ...m.candidates.where((c) => c.fdcId != m.fdcId),
+    ];
+    final candidates = [
+      ...listed.where((c) => c.isTyped),
+      ...listed.where((c) => !c.isTyped),
     ];
 
     final grams = _gramsFromField();
@@ -1328,7 +1462,8 @@ class _FixPanelState extends State<FixPanel> {
         : null;
 
     final change = <Widget>[
-      if (m.candidatesNameIngredient == false)
+      if (m.candidatesNameIngredient == false &&
+          !candidates.any((c) => c.isTyped))
         const Padding(
           padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Text(
@@ -1390,7 +1525,7 @@ class _FixPanelState extends State<FixPanel> {
           child: Text(
             _results!.isEmpty
                 ? 'No USDA foods matched that term.'
-                : 'Results for "${_term.text.trim()}"',
+                : 'Results for "$_searched"',
             style: const TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
@@ -1528,45 +1663,62 @@ class _FixPanelState extends State<FixPanel> {
       ),
     );
 
+    // The way to the typed-food form, and the form under it.
+    final package = <Widget>[
+      _foldRow(
+        icon: FLucideIcons.package,
+        text: _formOpen
+            ? 'Not in USDA? Type the figures its package prints'
+            : 'Not in USDA? Type it from the package…',
+        open: _formOpen,
+        onPress: busy ? null : _toggleForm,
+      ),
+      if (_formOpen)
+        TypedFoodForm(
+          key: ValueKey((m.raw, _formFood)),
+          match: m,
+          busy: busy,
+          // Asked of the cubit too: a form Guided opens during the save is
+          // not the one that sent it.
+          saving: _saving || cubit.state.overridingPosition == m.position,
+          onSave: _saveTyped,
+          onCancel: () {
+            cubit.dropTypedDraft(m);
+            _toggleForm();
+          },
+        ),
+    ];
+
     final List<Widget> body;
     if (confirmMode) {
+      // On a typed food the form is what mends the amount: it does not wait
+      // in the fold with the other foods. It stands under them all the same,
+      // as everywhere: a name refused there is to be picked from above.
+      final typed = m.onTypedFood;
       body = [
-        _amountFirst(cubit, amountRow, caption),
-        SelectionContainer.disabled(
-          child: FTappable(
-            onPress: () => setState(() => _changeOpen = !_changeOpen),
-            child: Container(
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: SaltColors.hairline)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              child: Row(
-                children: [
-                  const Icon(
-                    FLucideIcons.search,
-                    size: 14,
-                    color: SaltColors.muted,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _changeOpen
-                          ? 'Wrong food? Pick one, then save it with the '
-                                'amount above'
-                          : 'Wrong food? Change the match…',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: SaltColors.muted,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        if (!_formOpen) _amountFirst(cubit, amountRow, caption),
+        _foldRow(
+          icon: FLucideIcons.search,
+          // With the form open there is no amount above to save it with.
+          text: _changeOpen && !_formOpen
+              ? 'Wrong food? Pick one, then save it with the '
+                    'amount above'
+              : 'Wrong food? Change the match…',
+          onPress: busy && _formOpen
+              ? null
+              : () {
+                  // The form in the fold closes with it.
+                  if (_changeOpen && _formOpen && !typed) {
+                    _toggleForm();
+                  }
+                  setState(() => _changeOpen = !_changeOpen);
+                },
         ),
-        if (_changeOpen) ...[
-          ...change,
+        if (_changeOpen) ...change,
+        // Also a form that was open before the line came to wait: nothing else
+        // stands in the amount's place.
+        if (_changeOpen || typed || _formOpen) ...package,
+        if (_changeOpen && !_formOpen)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
             child: Row(
@@ -1578,8 +1730,8 @@ class _FixPanelState extends State<FixPanel> {
                 ],
               ],
             ),
-          ),
-        ] else if (cancelButton != null)
+          )
+        else if (cancelButton != null && !_formOpen)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             child: cancelButton,
@@ -1596,11 +1748,12 @@ class _FixPanelState extends State<FixPanel> {
           ),
         ),
         ...change,
-        editor,
+        ...package,
+        if (!_formOpen) editor,
       ];
     }
     final decision = m.decision;
-    return Container(
+    final panel = Container(
       decoration: BoxDecoration(
         color: SaltColors.panel,
         border: Border.all(color: SaltColors.hairline),
@@ -1628,7 +1781,56 @@ class _FixPanelState extends State<FixPanel> {
         ],
       ),
     );
+    // The name in this line's form is taken: the sentence under it says to
+    // pick the food from the list or the search above, so they open. Heard
+    // from the cubit, not where the form saved: Guided may have opened another
+    // panel of the line meanwhile.
+    return BlocListener<NutritionCubit, NutritionState>(
+      listenWhen: (previous, current) =>
+          !previous.nameTaken && current.nameTaken,
+      listener: (context, _) {
+        if (cubit.typedDraft(m)?.refused != null) {
+          setState(() => _changeOpen = true);
+        }
+      },
+      child: panel,
+    );
   }
+
+  /// A line of the panel that opens what stands under it. [open]: the typed-
+  /// food form's reads as its heading then.
+  Widget _foldRow({
+    required IconData icon,
+    required String text,
+    required VoidCallback? onPress,
+    bool open = false,
+  }) => SelectionContainer.disabled(
+    child: FTappable(
+      onPress: onPress,
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: SaltColors.hairline)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        child: Row(
+          children: [
+            Icon(icon, size: 14, color: SaltColors.muted),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: open ? SaltColors.ink : SaltColors.muted,
+                  fontWeight: open ? FontWeight.w700 : null,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   /// Confirms the food WITH the typed amount (C); nothing without one. A
   /// staged pick of another food is what the person chose: it is written
@@ -1725,6 +1927,8 @@ class _FixPanelState extends State<FixPanel> {
                   style: TextStyle(fontSize: 11.5, color: SaltColors.muted),
                 ),
               )
+            else if (m.onTypedFood)
+              const SizedBox.shrink()
             else if (m.portions.isEmpty)
               const Padding(
                 padding: EdgeInsets.only(top: 3),
@@ -1757,10 +1961,13 @@ class _FixPanelState extends State<FixPanel> {
                       ? null
                       : () => _confirm(cubit),
                   prefix: const Icon(FLucideIcons.check, size: 14),
-                  child: Text(
-                    grams != null
-                        ? 'Confirm · ${portionGrams(grams)} g'
-                        : 'Confirm with amount',
+                  // Wraps on a phone at text scale 2.
+                  child: Flexible(
+                    child: Text(
+                      grams != null
+                          ? 'Confirm · ${portionGrams(grams)} g'
+                          : 'Confirm with amount',
+                    ),
                   ),
                 ),
                 if (widget.onSkip != null)
@@ -2156,6 +2363,15 @@ class CandidateRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final name = Text(
+      candidate.description,
+      style: TextStyle(
+        fontSize: 12.5,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+        color: guess && !selected ? SaltColors.muted : SaltColors.ink,
+        decoration: guess && !selected ? TextDecoration.lineThrough : null,
+      ),
+    );
     // A pick control, not prose — tapping it selects the food, so keep the
     // sheet's SelectionArea from swallowing the tap or showing an I-beam.
     return SelectionContainer.disabled(
@@ -2179,32 +2395,32 @@ class CandidateRow extends StatelessWidget {
                       )
                     : null,
               ),
-              Expanded(
-                child: Text(
-                  candidate.description,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: guess && !selected
-                        ? SaltColors.muted
-                        : SaltColors.ink,
-                    decoration: guess && !selected
-                        ? TextDecoration.lineThrough
-                        : null,
+              // A typed food is no USDA answer: its chip stands where the
+              // source and the rank do, under a name too long to share a line.
+              if (candidate.isTyped)
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [name, sourceChip(candidate.dataType)],
                   ),
+                )
+              else ...[
+                Expanded(child: name),
+                const SizedBox(width: 8),
+                Text(
+                  guess
+                      ? 'engine guess · '
+                            '${(candidate.confidence * 100).round()}% · not used'
+                      : isCurrent
+                      ? 'current · ${(candidate.confidence * 100).round()}%'
+                      : '${candidate.dataType} · '
+                            '${(candidate.confidence * 100).round()}%',
+                  style: const TextStyle(fontSize: 11, color: SaltColors.muted),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                guess
-                    ? 'engine guess · '
-                          '${(candidate.confidence * 100).round()}% · not used'
-                    : isCurrent
-                    ? 'current · ${(candidate.confidence * 100).round()}%'
-                    : '${candidate.dataType} · '
-                          '${(candidate.confidence * 100).round()}%',
-                style: const TextStyle(fontSize: 11, color: SaltColors.muted),
-              ),
+              ],
             ],
           ),
         ),

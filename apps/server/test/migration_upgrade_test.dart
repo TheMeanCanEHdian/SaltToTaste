@@ -120,6 +120,10 @@ const Map<int, String> _capabilityByVersion = {
       "recipe_nutrition.line_sums: the compute's six batch sums per label "
       'line (v132, batch PB3, the label-line marks) — NULL on every existing '
       'row',
+  // RE-PIN (typed-in nutrition, 2026-12-22): the map ended at 24.
+  25:
+      'typed_foods: foods a person typed from their packages (human-only, '
+      'not seeded; empty at open)',
 };
 
 /// Mirror of migration 009: rows captured from the current engine carry
@@ -844,6 +848,55 @@ void main() {
           reason: '$columns = $values must be refused',
         );
       }
+      raw.dispose();
+    } finally {
+      dir.deleteSync(recursive: true);
+    }
+  });
+
+  test('migration 025 refuses a malformed typed food', () {
+    // SYNTHESIZED negative inputs: each write breaks one CHECK or
+    // the unique name of `typed_foods`; the well-formed ones prove it.
+    final dir = Directory.systemTemp.createTempSync('salt_migr_025');
+    try {
+      SaltDatabase.open('${dir.path}/salt.db').dispose();
+      final raw = sqlite3.open('${dir.path}/salt.db');
+      void write(Object? id, Object? name, Object? serving, Object? figures) =>
+          raw.execute(
+            'INSERT INTO typed_foods (id, name, serving, figures) '
+            'VALUES (?, ?, ?, ?)',
+            [id, name, serving, figures],
+          );
+      const ok = '{"energy":0.0}';
+      write(2000000001, 'a', '1 g', ok);
+      write(0x7fffffff, 'b', '1 g', '{"energy":10,"fat":0.5}');
+      for (final (id, name, serving, figures) in [
+        (5, 'c', '1 g', ok),
+        (2000000000, 'c', '1 g', ok),
+        (0x80000000, 'c', '1 g', ok),
+        (2000000002, '', '1 g', ok),
+        (2000000002, null, '1 g', ok),
+        (2000000002, 'c', '', ok),
+        (2000000002, 'c', null, ok),
+        (2000000002, 'c', '1 g', null),
+        (2000000002, 'c', '1 g', 'not json'),
+        // SQLite's relaxed JSON, which `jsonDecode` cannot read back.
+        (2000000002, 'c', '1 g', '{energy:10}'),
+        // No Calories: json_type is NULL there, which a bare IN lets pass.
+        (2000000002, 'c', '1 g', '{"fat":0.5}'),
+        (2000000002, 'c', '1 g', '{"energy":"10"}'),
+        (2000000002, 'c', '1 g', '{"energy":null}'),
+        // A name taken, capitals and outer spaces aside (`typed_foods_name`).
+        (2000000002, 'a', '2 g', ok),
+        (2000000002, ' A ', '2 g', ok),
+      ]) {
+        expect(
+          () => write(id, name, serving, figures),
+          throwsA(isA<SqliteException>()),
+          reason: '$id, $name, $serving, $figures must be refused',
+        );
+      }
+      write(2000000002, 'c', '1 g', ok);
       raw.dispose();
     } finally {
       dir.deleteSync(recursive: true);

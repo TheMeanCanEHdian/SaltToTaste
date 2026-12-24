@@ -6,6 +6,8 @@ import 'dart:math' as math;
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 import 'package:salt_server/src/db/migrations.dart';
+import 'package:salt_server/src/nutrition/nutrients.dart';
+import 'package:salt_server/src/nutrition/provider.dart';
 import 'package:salt_server/src/search/fts_compiler.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:sqlite3/open.dart' as sqlite_library;
@@ -1133,6 +1135,7 @@ class SaltDatabase {
   /// The FDC cache writes on this connection (both caches): what the
   /// compute's M52 plan memo checks its records against (engine
   /// `_m52OnConfirm`, verify1 D1 — a plan read before a fetch is stale).
+  /// A write of a typed food counts too: it is read as those records are.
   int fdcCacheWrites = 0;
 
   /// Stores a search response in the cache.
@@ -1153,8 +1156,10 @@ class SaltDatabase {
     return rows.isEmpty ? null : rows.first['response'] as String;
   }
 
-  /// Stores a food detail in the cache.
+  /// Stores a food detail in the cache; never a typed food, which lives in
+  /// `typed_foods` alone.
   void fdcFoodCachePut(int fdcId, String responseJson) {
+    if (isTypedFoodId(fdcId)) return;
     fdcCacheWrites++;
     _prepared(
       'INSERT INTO fdc_food_cache (fdc_id, response) VALUES (?, ?) '
@@ -1162,6 +1167,137 @@ class SaltDatabase {
       "fetched_at = datetime('now')",
     ).execute([fdcId, responseJson]);
   }
+
+  // Typed-in nutrition (migration 025): foods typed from their packages.
+
+  /// The edits of typed foods made by this process ([updateTypedFood]). A
+  /// writer that weighed a line before an edit must not store its grams
+  /// after it: it compares this with what it read at its start. Not stored:
+  /// a stop ends the writers too.
+  int typedFoodEdits = 0;
+
+  /// The food typed under [id], or null.
+  TypedFoodRow? typedFood(int id) {
+    final rows = _prepared(
+      'SELECT id, name, serving, figures FROM typed_foods WHERE id = ?',
+    ).select([id]);
+    return rows.isEmpty ? null : TypedFoodRow.fromRow(rows.first);
+  }
+
+  /// Every typed food, by name.
+  List<TypedFoodRow> typedFoods() => [
+    for (final row in _prepared(
+      'SELECT id, name, serving, figures FROM typed_foods ORDER BY name, id',
+    ).select())
+      TypedFoodRow.fromRow(row),
+  ];
+
+  /// Stores a food typed from its package; its id.
+  int insertTypedFood(
+    String name,
+    String serving,
+    Map<String, double> figures,
+  ) {
+    fdcCacheWrites++;
+    _prepared(
+      'INSERT INTO typed_foods (id, name, serving, figures) '
+      'SELECT COALESCE(MAX(id), ?) + 1, ?, ?, ? FROM typed_foods',
+    ).execute([typedFoodIdBase, name, serving, _figuresJson(figures)]);
+    return _db.lastInsertRowId;
+  }
+
+  /// The food typed under [name], capitals and extra spaces aside, or null.
+  TypedFoodRow? typedFoodNamed(String name) {
+    String folded(String name) => normalizeLineWhitespace(name.toLowerCase());
+    final asked = folded(name);
+    return typedFoods().where((food) => folded(food.name) == asked).firstOrNull;
+  }
+
+  /// The id of the food typed with this name ([typedFoodNamed]) and this very
+  /// serving and figures, or null: a second save of one form makes no second
+  /// food. Comparing the text is enough, [_figuresJson] writes equal figures
+  /// alike.
+  int? twinTypedFood(
+    String name,
+    String serving,
+    Map<String, double> figures,
+  ) {
+    final food = typedFoodNamed(name);
+    return food != null &&
+            food.serving == serving &&
+            _figuresJson(food.figures) == _figuresJson(figures)
+        ? food.id
+        : null;
+  }
+
+  /// Whether the typed food [id] holds this very name, serving and figures,
+  /// the figures compared as [twinTypedFood] compares them.
+  bool typedFoodReads(
+    int id,
+    String name,
+    String serving,
+    Map<String, double> figures,
+  ) {
+    final food = typedFood(id);
+    return food != null &&
+        food.name == name &&
+        food.serving == serving &&
+        _figuresJson(food.figures) == _figuresJson(figures);
+  }
+
+  /// Rewrites the typed food [id], and its name where a match row or a
+  /// decision holds a copy. The caller's transaction also marks the labels
+  /// of [recipesToRecomputeFor]. False, nothing written and no edit counted,
+  /// when the food reads so already (or there is none).
+  bool updateTypedFood(
+    int id,
+    String name,
+    String serving,
+    Map<String, double> figures,
+  ) {
+    _prepared(
+      'UPDATE typed_foods SET name = ?1, serving = ?2, figures = ?3 '
+      'WHERE id = ?4 AND NOT (name = ?1 AND serving = ?2 AND figures = ?3)',
+    ).execute([name, serving, _figuresJson(figures), id]);
+    if (_db.updatedRows == 0) {
+      return false;
+    }
+    fdcCacheWrites++;
+    typedFoodEdits++;
+    _prepared(
+      'UPDATE ingredient_matches SET description = ? WHERE fdc_id = ?',
+    ).execute([name, id]);
+    _prepared(
+      'UPDATE ingredient_decisions SET description = ? WHERE fdc_id = ?',
+    ).execute([name, id]);
+    return true;
+  }
+
+  /// The recipes and section keys whose label a changed typed food [id] can
+  /// move: each with a row on it, and each with an undecided row whose
+  /// ingredient is decided on it. The second kind may stand on its own USDA
+  /// match, or a marked count ("3 hard-cooked eggs (recipe follows)") on the
+  /// 0 g sub-recipe row, only because the old serving could not weigh its
+  /// line. Every other rule row stands ahead of a decision.
+  List<String> recipesToRecomputeFor(int id) => [
+    for (final row in _prepared(
+      'SELECT recipe_id FROM ingredient_matches WHERE fdc_id = ?1 '
+      'UNION '
+      'SELECT m.recipe_id FROM ingredient_matches m '
+      'JOIN ingredient_decisions d ON d.item_key = m.item_key '
+      "WHERE d.fdc_id = ?1 AND (m.status IN ('auto', 'unmatched') "
+      "OR (m.status = 'confirmed' AND m.fdc_id IS NULL "
+      'AND m.description = ?2)) '
+      'ORDER BY recipe_id',
+    ).select([id, engineRuleNotes[0]]))
+      row['recipe_id'] as String,
+  ];
+
+  /// [figures] in the label's order: equal figures, equal text.
+  static String _figuresJson(Map<String, double> figures) => jsonEncode({
+    for (final def in nutrientDefs)
+      if (figures[def.key] case final value?) def.key: value,
+  });
 
   /// The ingredient's own decision: the food a person last picked or
   /// confirmed for [itemKey] in any recipe, or null when nobody has.
@@ -3545,6 +3681,34 @@ typedef NutritionReviewGroupRow = ({
 String fixedWidthUtcIso(DateTime time) {
   final iso = time.toUtc().toIso8601String(); // ...SS.mmmZ or ...SS.mmmuuuZ
   return iso.length == 24 ? '${iso.substring(0, 23)}000Z' : iso;
+}
+
+/// One row of `typed_foods` (migration 025): a food typed from its package.
+class TypedFoodRow {
+  /// Decodes a selected row.
+  TypedFoodRow.fromRow(Row row)
+    : id = row['id'] as int,
+      name = row['name'] as String,
+      serving = row['serving'] as String,
+      figures = {
+        for (final MapEntry(:key, :value)
+            in (jsonDecode(row['figures'] as String) as Map<String, dynamic>)
+                .entries)
+          key: (value as num).toDouble(),
+      };
+
+  /// Above `typedFoodIdBase`: what a row's or a decision's `fdc_id` holds.
+  final int id;
+
+  /// The food's name, as the person typed it.
+  final String name;
+
+  /// The serving size as the package prints it (`parsePackageServing`).
+  final String serving;
+
+  /// Label key (`nutrientDefs`) → the amount per serving. An absent key was
+  /// left empty: not known, never 0.
+  final Map<String, double> figures;
 }
 
 /// One tag with its usage count and optional chip style.

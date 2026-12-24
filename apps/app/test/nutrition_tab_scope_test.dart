@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -13,6 +13,7 @@ import 'package:salt_app/core/theme/salt_theme.dart';
 import 'package:salt_app/features/settings/nutrition_tab.dart';
 
 import 'support/contract_goldens.dart';
+import 'support/drawn_whole.dart';
 
 /// Serves the four endpoints the tab touches, driven by the committed
 /// `nutrition_bulk_counts` golden: the counts preview, the FDC key status,
@@ -385,5 +386,51 @@ void main() {
     expect(adapter.jobFetches, 0);
     expect(adapter.countFetches, 2);
     expect(find.text(nothingStale), findsOneWidget);
+  });
+
+  testWidgets('the top says where the figures come from, whole at every '
+      'width and text size', (tester) async {
+    // The app's real fonts: the last test here, as they stay loaded.
+    Future<void> load(String family, List<String> assets) async {
+      final loader = FontLoader(family);
+      for (final asset in assets) {
+        loader.addFont(rootBundle.load(asset));
+      }
+      await loader.load();
+    }
+
+    await tester.runAsync(() async {
+      await load('OpenSans', [
+        'assets/fonts/OpenSans-Regular.ttf',
+        'assets/fonts/OpenSans-SemiBold.ttf',
+        'assets/fonts/OpenSans-Bold.ttf',
+      ]);
+      await load('packages/forui/Inter', [
+        'packages/forui/assets/fonts/inter/Inter.ttf',
+      ]);
+    });
+    await open(tester);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final width in [760.0, 375.0]) {
+      for (final scale in [1.0, 1.5, 2.0]) {
+        tester.view.physicalSize = Size(width, 3000);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pumpAndSettle();
+        final below = tester.takeException();
+        // The key's row under it ran 21 px past a phone at text scale 2
+        // before this text changed.
+        if (width != 375 || scale != 2) {
+          expect(below, isNull);
+        }
+        await expectWhole(
+          tester,
+          find.text(
+            'Nutrition facts are computed per serving from USDA FoodData '
+            'Central and figures typed from package labels. They live in the '
+            'database only — never in the exported YAML.',
+          ),
+        );
+      }
+    }
   });
 }

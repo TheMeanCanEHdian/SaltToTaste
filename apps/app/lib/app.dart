@@ -19,6 +19,8 @@ import 'package:salt_app/core/widgets/document_title.dart';
 import 'package:salt_app/features/auth/auth_cubit.dart';
 import 'package:salt_app/features/auth/splash_view.dart';
 import 'package:salt_app/features/editor/editor_exit_guard.dart';
+import 'package:salt_app/features/editor/unload_guard_io.dart'
+    if (dart.library.js_interop) 'package:salt_app/features/editor/unload_guard_web.dart';
 import 'package:salt_app/features/recipes/list/recipe_layout_cubit.dart';
 import 'package:salt_app/features/tags/tag_styles_cubit.dart';
 import 'package:salt_app/router/app_router.dart';
@@ -65,6 +67,10 @@ class _SaltAppState extends State<SaltApp> {
     _tagsRepository = TagsRepository(dio);
     _libraryRepository = LibraryRepository(dio);
     _nutritionRepository = NutritionRepository(dio);
+    // A reload or a closed tab is the one way out that drops what stands in a
+    // typed-food form: the browser asks first, in its own words. Never
+    // removed: the repository lives as long as the tab.
+    UnloadGuard().install(() => _nutritionRepository.typedDrafts.isNotEmpty);
     _importRepository = ImportRepository(dio);
     _logsRepository = LogsRepository(dio);
     _tagStylesCubit = TagStylesCubit(_tagsRepository);

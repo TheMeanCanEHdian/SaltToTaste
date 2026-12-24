@@ -1,0 +1,667 @@
+{
+  "lines": [
+    {
+      "serving": "1 tsp (5 g)",
+      "item": {
+        "position": 4,
+        "raw": "2 teaspoons harissa",
+        "item": "harissa",
+        "line_amount": "2 teaspoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 0,
+        "others_lines": 0,
+        "candidates_query": "harissa",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": null,
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 10.0,
+        "line_amount": "2 teaspoons",
+        "servings": "2",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "¼ tsp (0.6 g)",
+      "item": {
+        "position": 3,
+        "raw": "1½ teaspoons Old Bay seasoning",
+        "item": "Old Bay seasoning",
+        "line_amount": "1 1/2 teaspoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 2,
+        "others_lines": 2,
+        "candidates_query": "old bay seasoning",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 3.6,
+        "line_amount": "1½ teaspoons",
+        "servings": "6",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "¼ tsp (0.6 g)",
+      "item": {
+        "position": 13,
+        "raw": "½ teaspoon Old Bay seasoning",
+        "item": "Old Bay seasoning",
+        "line_amount": "1/2 teaspoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 2,
+        "others_lines": 2,
+        "candidates_query": "old bay seasoning",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 1.2,
+        "line_amount": "½ teaspoon",
+        "servings": "2",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 Tbsp (15 g)",
+      "item": {
+        "position": 11,
+        "raw": "2 teaspoons Thai red curry paste",
+        "item": "Thai red curry paste",
+        "line_amount": "2 teaspoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 1,
+        "others_lines": 1,
+        "candidates_query": "thai red curry paste",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 10.0,
+        "line_amount": "2 teaspoons",
+        "servings": "⅔",
+        "one": true,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 Tbsp (15 g)",
+      "item": {
+        "position": 2,
+        "raw": "2–4 tablespoons Thai red curry paste",
+        "item": "Thai red curry paste",
+        "line_amount": "2–4 tablespoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 1,
+        "others_lines": 1,
+        "candidates_query": "thai red curry paste",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 45.0,
+        "line_amount": "2–4 tablespoons (the midpoint)",
+        "servings": "3",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 Tbsp (15 g)",
+      "item": {
+        "position": 1,
+        "raw": "1 tablespoon red curry paste",
+        "item": "red curry paste",
+        "line_amount": "1 tablespoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 2,
+        "others_lines": 2,
+        "candidates_query": "red curry paste",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 15.0,
+        "line_amount": "1 tablespoon",
+        "servings": "1",
+        "one": true,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 Tbsp (15 g)",
+      "item": {
+        "position": 5,
+        "raw": "1 tablespoon red curry paste",
+        "item": "red curry paste",
+        "line_amount": "1 tablespoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 2,
+        "others_lines": 2,
+        "candidates_query": "red curry paste",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 15.0,
+        "line_amount": "1 tablespoon",
+        "servings": "1",
+        "one": true,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "¼ tsp (0.6 g)",
+      "item": {
+        "position": 3,
+        "raw": "1½ teaspoons Old Bay seasoning",
+        "item": "Old Bay seasoning",
+        "line_amount": "1 1/2 teaspoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 2,
+        "others_lines": 2,
+        "candidates_query": "old bay seasoning",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 3.6,
+        "line_amount": "1½ teaspoons",
+        "servings": "6",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 Tbsp (5 g)",
+      "item": {
+        "position": 1,
+        "raw": "1½ tablespoons finely ground espresso beans",
+        "item": "finely ground espresso beans",
+        "line_amount": "1 1/2 tablespoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 0,
+        "others_lines": 0,
+        "candidates_query": "ground espresso beans",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 7.5,
+        "line_amount": "1½ tablespoons",
+        "servings": "1½",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 tsp (3 g)",
+      "item": {
+        "position": 17,
+        "raw": "1 teaspoon ground sumac",
+        "item": "ground sumac",
+        "line_amount": "1 teaspoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 0,
+        "others_lines": 0,
+        "candidates_query": "ground sumac",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 3.0,
+        "line_amount": "1 teaspoon",
+        "servings": "1",
+        "one": true,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 Tbsp (17 g)",
+      "item": {
+        "position": 9,
+        "raw": "2 tablespoons mild biber salçası",
+        "item": "mild biber salçası",
+        "line_amount": "2 tablespoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 0,
+        "others_lines": 0,
+        "candidates_query": "mild biber salcas",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": null,
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 34.0,
+        "line_amount": "2 tablespoons",
+        "servings": "2",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 tsp (2 g)",
+      "item": {
+        "position": 3,
+        "raw": "1½ teaspoons amchoor",
+        "item": "amchoor",
+        "line_amount": "1 1/2 teaspoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 0,
+        "others_lines": 0,
+        "candidates_query": "amchoor",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": null,
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 3.0,
+        "line_amount": "1½ teaspoons",
+        "servings": "1½",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 tsp (3 g)",
+      "item": {
+        "position": 7,
+        "raw": "¼ teaspoon kalonji",
+        "item": "kalonji",
+        "line_amount": "1/4 teaspoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 0,
+        "others_lines": 0,
+        "candidates_query": "kalonji",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": null,
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 0.75,
+        "line_amount": "¼ teaspoon",
+        "servings": "¼",
+        "one": true,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 cherry (5 g)",
+      "item": {
+        "position": 12,
+        "raw": "8 candied cherries (optional)",
+        "item": "candied cherries (optional)",
+        "line_amount": "8",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 0,
+        "others_lines": 0,
+        "candidates_query": "candied cherries",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 40.0,
+        "line_amount": "8",
+        "servings": "8",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 Tbsp (15 g)",
+      "item": {
+        "position": 0,
+        "raw": "2 tablespoons red curry paste",
+        "item": "red curry paste",
+        "line_amount": "2 tablespoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 2,
+        "others_lines": 2,
+        "candidates_query": "red curry paste",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 30.0,
+        "line_amount": "2 tablespoons",
+        "servings": "2",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 tsp (6 g)",
+      "item": {
+        "position": 3,
+        "raw": "2 teaspoons shrimp paste",
+        "item": "shrimp paste",
+        "line_amount": "2 teaspoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 0,
+        "others_lines": 0,
+        "candidates_query": "shrimp paste",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 12.0,
+        "line_amount": "2 teaspoons",
+        "servings": "2",
+        "one": false,
+        "ml_as_grams": false
+      }
+    },
+    {
+      "serving": "1 Tbsp (15 mL)",
+      "item": {
+        "position": 8,
+        "raw": "2 tablespoons kecap manis",
+        "item": "kecap manis",
+        "line_amount": "2 tablespoon",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 0,
+        "others_lines": 0,
+        "candidates_query": "kecap manis",
+        "candidates_name_ingredient": false,
+        "candidates_cached_at": "<timestamp>",
+        "match": {
+          "fdc_id": null,
+          "description": "No FoodData Central match",
+          "data_type": null,
+          "confidence": 0.0,
+          "grams": null,
+          "gram_source": null,
+          "gram_basis": null,
+          "status": "unmatched",
+          "hold": null,
+          "hold_note": null,
+          "carried_from": null,
+          "child": null,
+          "parts": [],
+          "flag": null
+        },
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 30.0,
+        "line_amount": "2 tablespoons",
+        "servings": "2",
+        "one": false,
+        "ml_as_grams": true
+      }
+    },
+    {
+      "serving": "1 Tbsp (8 g)",
+      "item": {
+        "position": 6,
+        "raw": "⅓ cup za’atar",
+        "item": "za’atar",
+        "line_amount": "1/3 cup",
+        "kcal_per_100g": null,
+        "portions": [],
+        "others": 0,
+        "others_lines": 0,
+        "candidates_query": "za atar",
+        "candidates_name_ingredient": null,
+        "candidates_cached_at": null,
+        "match": null,
+        "candidates": []
+      },
+      "answer": {
+        "state": "counts",
+        "grams": 42.67,
+        "line_amount": "⅓ cup",
+        "servings": "5⅓",
+        "one": false,
+        "ml_as_grams": false
+      }
+    }
+  ]
+}

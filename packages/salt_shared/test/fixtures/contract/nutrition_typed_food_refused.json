@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "typed_food",
+    "message": "'serving' must be a serving size with its weight, such as '¼ tsp (0.6 g)' (120 characters, 100 kg at most).",
+    "request_id": "<request id>"
+  }
+}

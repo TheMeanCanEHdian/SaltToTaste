@@ -52,6 +52,27 @@ final class ZeroRowException extends AppException {
     : super(422, ApiErrorCodes.zeroRow, message);
 }
 
+/// A typed food that cannot be saved or picked (HTTP 422, code
+/// `typed_food`). Its own code: the app prints a `validation` message word
+/// for word, and no sentence of the server's belongs on the form.
+final class TypedFoodException extends AppException {
+  /// Creates the exception; [message] names the field, for API clients.
+  const TypedFoodException(String message)
+    : super(422, ApiErrorCodes.typedFood, message);
+}
+
+/// A typed food saved under the name of another (HTTP 422, code
+/// `typed_food_name_taken`): the app says so on the form, in its own words.
+final class TypedFoodNameTakenException extends AppException {
+  /// Creates the exception.
+  const TypedFoodNameTakenException()
+    : super(
+        422,
+        ApiErrorCodes.typedFoodNameTaken,
+        'Another typed food has that name.',
+      );
+}
+
 /// A match write whose `raw` names a line no longer at its position (HTTP
 /// 409, code `line_moved`): the recipe was saved since the client read it.
 /// [position] is where that line is now, or null when it is gone.

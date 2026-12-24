@@ -322,6 +322,8 @@ class UsdaFdcProvider implements NutritionProvider {
 
   @override
   Future<FdcFood?> food(int fdcId) async {
+    // A typed food is never asked of FDC, whoever asks.
+    if (isTypedFoodId(fdcId)) return null;
     final Map<String, dynamic> json;
     try {
       json = await _get('/fdc/v1/food/$fdcId', const {});

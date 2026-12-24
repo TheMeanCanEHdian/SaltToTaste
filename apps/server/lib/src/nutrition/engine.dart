@@ -11,6 +11,7 @@ import 'package:salt_server/src/nutrition/matcher.dart';
 import 'package:salt_server/src/nutrition/nutrients.dart';
 import 'package:salt_server/src/nutrition/panel_fills.g.dart';
 import 'package:salt_server/src/nutrition/provider.dart';
+import 'package:salt_server/src/nutrition/typed_food.dart';
 import 'package:salt_shared/salt_shared.dart';
 
 final Logger _log = Logger('nutrition');
@@ -2860,17 +2861,23 @@ final RegExp _crumbWord = RegExp(
   r'\b(?:bread crumbs|panko|crumbs|crackers)\b',
 );
 
-/// The coat's parts outside [_dredgeHeads] ([_coatLayer]).
-const Set<String> _coatLayerHeads = {
+/// The heads of a line whose food USDA files under `Nuts,` (peanuts are
+/// `Peanuts,`).
+const Set<String> _nutHeads = {
   'almond',
   'pecan',
   'walnut',
   'pistachio',
   'hazelnut',
   'cashew',
-  'peanut',
   'macadamia',
   'nut',
+};
+
+/// The coat's parts outside [_dredgeHeads] ([_coatLayer]).
+const Set<String> _coatLayerHeads = {
+  ..._nutHeads,
+  'peanut',
   'cheese',
   'cracker',
   'chip',
@@ -6027,14 +6034,18 @@ typedef _PartialUse = ({
 /// The grams [partial] keeps of a line [resolved] weighs on [food] (Q20):
 /// the line less the remainder saved; a potato's kept cooked weight at the
 /// raw record's grams by FDC carbohydrate (its `cookedRecord`'s over
-/// [food]'s, never more than the line); none (0 g) for a food
-/// reserved or discarded whole.
+/// [food]'s, never more than the line; the cooked weight itself where a typed
+/// food says no carbohydrate, which is not known to be 0); none (0 g) for a
+/// food reserved or discarded whole.
 GramResolution? _partialKept(
   _PartialUse partial,
   GramResolution resolved,
   FdcFood food,
 ) {
-  final carbs = food.nutrientsPer100g['205'] ?? 0;
+  final carbs =
+      food.nutrientsPer100g['205'] ??
+      (food.serving == null ? null : partial.cookedRecord?.carbs) ??
+      0;
   final grams = switch (partial.kind) {
     'remainder' || 'used' => resolved.grams * (1 - partial.share!),
     'cooked' =>
@@ -8893,6 +8904,14 @@ String _ownSalt(String normalized) {
   return words.skip(words.length > 2 ? words.length - 2 : 0).join(' ');
 }
 
+/// Whether the steps print an amount for the amount-less [line] that is
+/// eaten: a salt's may all go to pasta water, a brine or a soak
+/// ([stepAmountGrams] drops those).
+bool _stepsPrintEaten(Recipe recipe, IngredientLine line, String normalized) =>
+    stepAmountsOf(recipe, line).isNotEmpty &&
+    (seasoningSaltOf(normalized) == null ||
+        stepAmountGrams(recipe, line, null, normalized) != null);
+
 /// What an ENGINE write stores for [line] of [recipe] on [food]: the grams
 /// and their source, and why the row is held out of the totals (null when
 /// nothing holds it). [picked] is true when the engine chose the food from a
@@ -9020,6 +9039,32 @@ String _ownSalt(String normalized) {
       : partial != null && resolved != null
       ? _partialKept(partial, resolved, food)
       : null;
+  // A typed food that cannot read what the line counts — a frying oil, the
+  // steps' own amount, the part the recipe keeps — waits (docs/API.md, the
+  // PUT's `typed_food`, W1): 0 g would read as an answer, under a complete
+  // label. Salt whose every printed amount is poured away stays 0 g; a coat
+  // keeps its hold, which the plan reads and a pick waits on. So does any
+  // other line held as eaten in part, where the food reads nothing of it: the
+  // hold says that only a part is. (Where it reads the line and not the part,
+  // a kept hold would let a Confirm count 0 g: [derivedFor]'s `unread`. A
+  // `discarded_medium` hold is one a pick finishes at 0 g.)
+  if (food.serving != null &&
+      (resolved == null &&
+              (medium == DiscardedMedium.fryingOil ||
+                  _stepsPrintEaten(recipe, line, normalized)) ||
+          medium != null &&
+              medium != DiscardedMedium.coating &&
+              kept == null &&
+              (eatenPart != null ||
+                  share != null ||
+                  // A food reserved or discarded whole is 0 g on any food.
+                  !const {null, 'reserved', 'rest'}.contains(partial?.kind)))) {
+    final holds =
+        resolved == null &&
+        medium != null &&
+        !holdActionsOf(medium.hold).finishes.contains(HoldDecision.pick);
+    return (grams: null, source: null, hold: holds ? medium.hold : null);
+  }
   // v130 (M112, the owner's ruling of 2026-11-21): a salt line divided
   // between cooking water, a salt bed or an ice bath and the dish counts
   // the dish's written share, unheld ([_dividedSaltPrint]).
@@ -9083,6 +9128,18 @@ String _ownSalt(String normalized) {
   // A LINE hold too: no food decision says how much of a shell is eaten —
   // unless the grams already are what is eaten ([shellCounted], v39 Y2).
   final inShell = boughtInShell(line.read) && !shellCounted(recipe, resolution);
+  // A typed food has no grams on a line of two foods (docs/API.md, the PUT's
+  // `typed_food`, W3) nor on one bought in the shell, where `in_shell`'s
+  // words are about a USDA record: a person's own pick loses a LINE hold and
+  // would count the first food alone, or the shells.
+  if (food.serving != null &&
+      (secondFood || boughtInShell(line.read) && !shellEatenIn(recipe))) {
+    return (
+      grams: null,
+      source: null,
+      hold: secondFood ? 'second_food' : null,
+    );
+  }
   // An amount-less line counts as 0 g — never one bought in the shell: 0 g
   // would read resolved (`counted`) and leave the queue, hold or no hold.
   // No corpus line buys shellfish without an amount, so the guard is pinned
@@ -10053,7 +10110,9 @@ IngredientLine weighedLine(Recipe recipe, IngredientLine line) =>
 /// false): a reference with no eaten "plus" part that is no bare count of
 /// its food. On a food: any reference its food gives no [grams] — unless
 /// those grams say nothing about the food ([sized] false: a pick below the
-/// gate whose detail was never fetched stays that held pick, in `check`).
+/// gate whose detail was never fetched stays that held pick, in `check`; a
+/// typed food, whose package not reading the count is no sign that the food
+/// is the recipe's own batch: it waits, docs/API.md, W1).
 /// Written by the compute's every path, a person's confirm, pick and
 /// un-skip, and an apply-to-all (Run 047: an apply-to-all landed a marked
 /// count as a no-grams row the compute zeroes).
@@ -15504,9 +15563,16 @@ GramResolution? stepAmountGrams(
   // Run 095 U21: a seasoning line's prints are its SALT's — they weigh a
   // salt record ("Salt, …", as [publishesNothing] reads one), never the
   // pepper or any other food a person or a decision put on the line.
+  // A typed food's name is a shopper's ("Morton Coarse"): the line says it
+  // is the salt, and the name is asked only where the line names the pepper
+  // too (docs/API.md, the PUT's `typed_food`, W2).
   if (salt != null &&
       food != null &&
-      !food.description.toLowerCase().startsWith('salt,')) {
+      !(food.serving != null
+          // The " and " of what a salt is for names no second food (1132|5).
+          ? !_seasoningPair(normalized.split(' for ').first) ||
+                _namesSalt.hasMatch(food.description.toLowerCase())
+          : food.description.toLowerCase().startsWith('salt,'))) {
     return null;
   }
   // v140 (ruling 1): each print's fate read once — its medium, or the
@@ -15615,7 +15681,7 @@ GramResolution? _weighPrints(
               for (final d in lost)
                 if (_tailOf(d.medium) == tail) d.amount,
             ], tail),
-        ].join()}',
+        ].join()}${mlNoteOf(food?.serving)}',
   );
   _amountlessWeighed[read] = true;
   return read;
@@ -15965,7 +16031,7 @@ double _dipSaltGrams(
 /// the counted prints of seasoning salt line [position] of [recipe] that a
 /// coat station takes ([_saltPrintRead]'s arm (c), no medium of their own);
 /// the line is [_m52Plan]'s station-salt arm's (and, text only, the gate of
-/// [_m52RowOf], [_m52LineAt] and a decision's plan read) when any is.
+/// [_m52RowOf], [m52LineAt] and a decision's plan read) when any is.
 List<_StepRead> _stationPrintsOf(Recipe recipe, int position) {
   final seasoning = _seasoningSaltAt(recipe);
   if (position >= seasoning.length || !seasoning[position]) {
@@ -19063,6 +19129,10 @@ Future<NutritionProviderException?> _computePass(
   // lays the rows on other lines bumps); one that did trips the gate as a
   // save does.
   final seq = db.layoutSeqOf(recipe.id);
+  // Nor after an edit of a typed food, which moves neither: a line weighed
+  // on the old serving would land on the new one, stamped fresh. Any edit: a
+  // first compute holds a decision ([unweighedDecision]) no row tells of.
+  final edits = db.typedFoodEdits;
   // The library's titles and sections, read at most once in this compute
   // and only for a reference line (v41, F14) — the hash's too (v47, F2).
   final references = ResolverMemo(db);
@@ -19072,7 +19142,8 @@ Future<NutritionProviderException?> _computePass(
   var version = db.contentHashOf(hostOf(recipe.id));
   var current = true;
   bool fresh() {
-    if (current && db.layoutSeqOf(recipe.id) != seq) {
+    if (current &&
+        (db.layoutSeqOf(recipe.id) != seq || db.typedFoodEdits != edits)) {
       current = false;
     }
     final now = db.contentHashOf(hostOf(recipe.id));
@@ -19096,7 +19167,9 @@ Future<NutritionProviderException?> _computePass(
     unweighedDecision = null;
     return fresh() &&
         db.upsertIngredientMatchIfUndecided(
-          decision != null && !_weighs(row) ? decision : row,
+          decision != null && !_keepsOwnMatch(row, decision.fdcId!)
+              ? decision
+              : row,
           layoutSeq: seq,
         );
   }
@@ -21229,6 +21302,11 @@ int _carriedIdOf(
   int decided, {
   FdcCandidate? known,
 }) {
+  // A person's typed food stays theirs, whatever its name: the moves are
+  // between USDA's records.
+  if (isTypedFoodId(decided)) {
+    return decided;
+  }
   // Key: the line's text and item (its moves and its cached answer) and
   // the record decided.
   final (:moved, :arm, :flat) = _carriedMemoOf(db).ids.putIfAbsent(
@@ -21434,18 +21512,30 @@ bool _weighsNothingOn(
     return false;
   }
   final parsed = parseIngredientLine(row.raw);
-  if (lineGrams(
-        db,
-        IngredientLine(
-          raw: row.raw,
-          item: parsed.item,
-          prep: parsed.prep,
-          amounts: parsed.amounts,
-        ),
-        food,
-      ) !=
-      null) {
+  final text = IngredientLine(
+    raw: row.raw,
+    item: parsed.item,
+    prep: parsed.prep,
+    amounts: parsed.amounts,
+  );
+  final byText = lineGrams(db, text, food) != null;
+  // On a typed food the recipe is read only where it can change the text's
+  // answer (one on a common key decoded hundreds, on every matches GET): a
+  // line of which it counts a part, or one bought in the shell — and, where
+  // the text gives no grams, one with no amount or made from a recipe
+  // ([weighedLine]).
+  final typed = food.serving != null;
+  final plain =
+      !typed ||
+      row.gramSource != GramSource.discarded.name && !boughtInShell(text.read);
+  if (byText && plain) {
     return false;
+  }
+  if (typed &&
+      plain &&
+      text.amounts.isNotEmpty &&
+      !isSubRecipeReference(text.read)) {
+    return true;
   }
   final recipe = memo._recipes.putIfAbsent(row.recipeId, () {
     reachDecodes++;
@@ -21463,25 +21553,25 @@ bool _weighsNothingOn(
     return false;
   }
   // A reference line the decided food weighs nothing of is written as its
-  // 0 g sub-recipe row ([subRecipeRowFor]): a weight, reached as before.
-  if (isReferenceIn(recipe!, lines[row.position])) {
+  // 0 g sub-recipe row ([subRecipeRowFor]): a weight, reached as before. (A
+  // typed food never makes that row.)
+  if (!typed && isReferenceIn(recipe!, lines[row.position])) {
     return false;
   }
-  final eaten = weighedLine(recipe, lines[row.position]);
+  final eaten = weighedLine(recipe!, lines[row.position]);
   final on = carriedFoodOf(db, recipe, eaten, food, asPicked: asPicked);
-  final outcome = engineOutcome(
-    recipe,
-    eaten,
+  final weighed = lineGrams(db, eaten, on, recipe: recipe);
+  return _givesNoWeight(
     on,
-    lineGrams(db, eaten, on, recipe: recipe),
-    decided: true,
+    weighed,
+    engineOutcome(recipe, eaten, on, weighed, decided: true),
   );
-  return outcome.grams == null && outcome.hold == null;
 }
 
 /// Run 095 U24 (N1): whether [line]'s stored row (position [position] of
 /// [recipe]) is the engine's own match with a weight — the line's automatic
-/// match weighs it, unheld — so [decidedKeyRowFor]
+/// match weighs it, unheld ([_keepsOwnMatch] against the [decided] food) —
+/// so [decidedKeyRowFor]
 /// leaves it to the compute, which matches the line first. A skipped row
 /// is the engine row an un-skip returns it to (closer D1: an un-skip wrote
 /// the decision with no grams, the next compute moved it back).
@@ -21490,6 +21580,7 @@ bool _ownMatchWeighs(
   Recipe recipe,
   int position,
   IngredientLine line,
+  int decided,
 ) => db
     .ingredientMatchesFor(recipe.id)
     .any(
@@ -21498,8 +21589,26 @@ bool _ownMatchWeighs(
           (row.status == 'auto' || row.status == 'skipped') &&
           row.fdcId != null &&
           row.raw == line.raw &&
-          _weighs(row),
+          _keepsOwnMatch(row, decided),
     );
+
+/// Whether the engine's own [row] stands before a decision on [decided] that
+/// gives the line no weight: it weighs the line or, before a typed food, the
+/// recipe's plan does — a coat is held until the totals share it out
+/// (docs/API.md, the PUT's `typed_food`, W1).
+bool _keepsOwnMatch(IngredientMatchRow row, int decided) =>
+    _weighs(row) || isTypedFoodId(decided) && mediumHolds.contains(row.hold);
+
+/// Whether a decision's [food] gives its line no weight, by [weighed] (its
+/// own weighing of the line) and the [outcome] of it. A held line is its
+/// hold's to weigh, unless a typed food cannot read it at all.
+bool _givesNoWeight(
+  FdcFood food,
+  GramResolution? weighed,
+  ({double? grams, String? source, String? hold}) outcome,
+) =>
+    outcome.grams == null &&
+    (outcome.hold == null || food.serving != null && weighed == null);
 
 /// Run 095 U24 (N1): whether [row] weighs its line — grams, unheld. A
 /// plan's share (`discarded`: a coat, a frying oil) weighs it too (owner
@@ -21532,6 +21641,102 @@ List<RankedCandidate> _rankedCached(SaltDatabase db, IngredientLine line) {
     skinless: removesSkin(line.read),
     unbleached: namesUnbleached(line.read),
   );
+}
+
+/// The USDA record a typed food stands for in the kitchen (docs/API.md, the
+/// PUT's `typed_food`: it is cooked as the line's own USDA match is): the top
+/// of [line]'s cached answer, ranked as the compute ranks it with [recipe].
+/// Not always the row's record: what the compute does after the ranking (a
+/// top food with incomplete macros passed over, [_skinOffFood]) is not done
+/// here. Null when [fdcId] is USDA's own — nothing that asks this moves a
+/// row on a USDA record — and when no cache holds an answer, its top is
+/// below the gate or its record is not at hand: then no rule cooks the food.
+///
+/// The one door of the plan ([_m52Plan], [_m52Key]), the totals
+/// ([recomputeTotals]) and the note ([compositeFlagOf]), so they never read
+/// two records for one line. Once per line of a recipe, void on an FDC cache
+/// write.
+FdcFood? _ownMatchOf(
+  SaltDatabase db,
+  Recipe recipe,
+  IngredientLine line,
+  int? fdcId,
+) {
+  if (!isTypedFoodId(fdcId)) {
+    return null;
+  }
+  var seen = _ownMatches[recipe];
+  if (seen == null ||
+      !identical(seen.db, db) ||
+      seen.writes != db.fdcCacheWrites) {
+    _ownMatches[recipe] = seen = (
+      db: db,
+      writes: db.fdcCacheWrites,
+      foods: Map.identity(),
+    );
+  }
+  return seen.foods.putIfAbsent(line, () {
+    final eaten = weighedLine(recipe, line);
+    final top = trimDepthRecord(
+      eaten.read,
+      leanAndFatSibling(
+        eaten.read,
+        freshOverCured(eaten.read, _rankedCached(db, eaten)),
+      ),
+      recipe: recipe,
+    ).firstOrNull;
+    return top == null || belowConfidenceGate(top.confidence)
+        ? null
+        : knownFood(db, top.candidate.fdcId, line: eaten);
+  });
+}
+
+final Expando<
+  ({SaltDatabase db, int writes, Map<IngredientLine, FdcFood?> foods})
+>
+_ownMatches = Expando();
+
+/// The typed [food] as a cooking rule reads it: a protein, fat or
+/// carbohydrate its package does not print is its line's USDA match's
+/// ([own], [_ownMatchOf]; a fat USDA prints as 298 alone too, as
+/// [kcalPer100g] reads it). It sizes the rule only: the totals add the food as
+/// typed, so the label line stays unread. A typed 0 is zero.
+FdcFood _blanksFrom(FdcFood? own, FdcFood food) {
+  if (own == null) {
+    return food;
+  }
+  final match = own.nutrientsPer100g;
+  return FdcFood(
+    fdcId: food.fdcId,
+    description: food.description,
+    dataType: food.dataType,
+    portions: food.portions,
+    serving: food.serving,
+    nutrientsPer100g: {
+      '203': ?match['203'],
+      '204': ?(match['204'] ?? match['298']),
+      '205': ?match['205'],
+      ...food.nutrientsPer100g,
+    },
+  );
+}
+
+/// How much of its [match]'s fat the typed [food] holds (1: as much): what a
+/// skim takes of the match's Calories is its fat's, so a leaner package loses
+/// less, and never the Calories of its protein. An empty Total Fat box reads
+/// the match's ([_blanksFrom]); no fat is more than the food's Calories leave
+/// beside its protein and carbohydrate.
+double _fatOfMatch(FdcFood match, FdcFood food) {
+  final whole = _blanksFrom(match, match).nutrientsPer100g['204'] ?? 0;
+  if (whole <= 0) {
+    return 0;
+  }
+  final n = _blanksFrom(match, food).nutrientsPer100g;
+  double room(FdcFood of, Map<String, double> n) =>
+      kcalPer100g(of) - 4 * ((n['203'] ?? 0) + (n['205'] ?? 0));
+  // The match's own figures are 1, also where they leave less than 9 a gram.
+  final full = min(9 * whole, room(match, match.nutrientsPer100g));
+  return max(0, min((n['204'] ?? 0) / whole, room(food, n) / full));
 }
 
 /// [_rankedCached] for the tests (v115, M102: its `unbleached` flag reaches
@@ -21755,6 +21960,8 @@ Future<(FdcFood, GramResolution?)> gramsFor(
     resolution,
   );
   if (!fetch ||
+      // A typed food has no detail to ask for, a draft not even an id.
+      food.serving != null ||
       (!portions &&
           !_weightReadsPortions(line.read, food, resolution, line.amounts))) {
     return (food, resolution);
@@ -21804,6 +22011,25 @@ Future<(FdcFood, GramResolution?)> gramsFor(
   return (detail, withDetail);
 }
 
+/// The amount of [line] that the typed [food] cannot read, in a person's
+/// words: its "plus" part where the first amount alone is read, else the
+/// line's own; null when the line gives none.
+String? unreadAmountOf(SaltDatabase db, IngredientLine line, FdcFood food) {
+  final plus = plusPartOf(line.read);
+  final first = plus == null
+      ? null
+      : lineGrams(
+          db,
+          IngredientLine(
+            raw: _beforePlus(line.read),
+            item: line.item,
+            amounts: line.amounts,
+          ),
+          food,
+        );
+  return spokenLineAmount(first == null ? line.amounts : [plus!.amount]);
+}
+
 /// [line]'s grams on [food] ([resolveGrams] on the line's own words) — and,
 /// when that finds none for a volume line on a record in [volumeSiblings],
 /// or finds a counted piece where the line prints its volume
@@ -21827,6 +22053,15 @@ GramResolution? lineGrams(
     if (stepAmountGrams(recipe, line, food, normalized) case final g?) {
       return g;
     }
+  }
+  // The readers below are about USDA's records, by id or by name.
+  if (food?.serving != null) {
+    return resolveGrams(
+      amounts: line.amounts,
+      food: food,
+      normalizedItem: normalized,
+      raw: line.raw,
+    );
   }
   // v86 (M84 E2b): bones on a marrow record weigh nothing of its food.
   if (_bonesNotMarrow(normalized, food?.description)) {
@@ -22228,8 +22463,11 @@ bool recomputeTotals(
       // v60 (M62 H): the engine's dip of a coat held with no budget takes
       // the coat's hold; a person's confirm, 0 g poured away (below).
       // (since v138, 2026-12-09: a pick takes the coat's hold as the
-      // engine's row does — U22 — now that the plan weighs a pick.)
-      if (plan.held && row.status != 'confirmed') {
+      // engine's row does — U22 — now that the plan weighs a pick.) So does
+      // a confirm left waiting on a typed food ([_byHoldKind]'s `unread`).
+      if (plan.held &&
+          (row.status != 'confirmed' ||
+              isTypedFoodId(row.fdcId) && row.hold == 'coating')) {
         if (row.hold != 'coating' ||
             row.grams != null ||
             row.gramSource != null) {
@@ -22300,7 +22538,11 @@ bool recomputeTotals(
     for (final key in labelLineKeys) key: List<double>.filled(6, 0),
   };
   var sumsKnown = true;
+  // Whether a typed food's figures are in these totals, a counted child's
+  // included: kept with them, it describes the numbers printed.
+  var typedIn = false;
   void add(FdcFood record, double grams, {required FdcFood unfilled}) {
+    typedIn = typedIn || record.serving != null;
     for (final def in nutrientDefs) {
       for (final number in def.fdcNumbers) {
         final per100 = record.nutrientsPer100g[number];
@@ -22397,6 +22639,7 @@ bool recomputeTotals(
       // v132 (PB3): the child's six sums × the share, every label line.
       if (child.lineSumsJson case final json?) {
         final childSums = jsonDecode(json) as Map<String, dynamic>;
+        typedIn = typedIn || childSums['typed'] == true;
         for (final key in labelLineKeys) {
           final c = childSums[key] as Map<String, dynamic>;
           final s = sums[key]!;
@@ -22532,43 +22775,53 @@ bool recomputeTotals(
     contributing += 1;
     totalGrams += grams;
     add(record, grams, unfilled: unfilled!);
+    // A typed food loses what its line's own USDA match loses, on the figures
+    // of its package ([_ownMatchOf]).
+    final match = _ownMatchOf(db, planned, lines[row.position], row.fdcId);
+    final cooked = match == null ? row : row.copyWith(fdcId: match.fdcId);
     // Q25 (v54): an alcohol line keeps the share of its ethanol energy its
     // cooking keeps (USDA R6, [alcoholRetentionOf]); its grams, its record
     // and every other nutrient count as they are (design_q25_v2 §1.2).
-    if (alcoholRetentionOf(
-          recipe == now ? recipe : now,
-          lines[row.position],
-          row,
-        )
+    if (alcoholRetentionOf(planned, lines[row.position], cooked)
         case final kept?) {
       totals['energy'] =
           (totals['energy'] ?? 0) -
-          ethanolKcalPer100g(record) * grams / 100 * (1 - kept.kept / 100);
+          ethanolKcalPer100g(_blanksFrom(match, record)) *
+              grams /
+              100 *
+              (1 - kept.kept / 100);
     }
     // v68 (M70, Q1 flat (b′)) / v70 (M72): a braised cut keeps its braised
     // pair's share of the energy and of each fat column ([braisedKept]) —
     // only where the steps print that the fat is not served
     // ([braisedKeptOf], the gate its flag reads with the same recipe); its
     // grams, its record and every other nutrient count as they are (Q25's
-    // shape; a person's typed grams too). Energy and fat never part.
+    // shape; a person's typed grams too). Energy and fat never part: a typed
+    // cut loses its match's Calories by the fat it holds ([_fatOfMatch]).
     // v94 (M92): the row's own line, for [_lineOrderGated]'s gate.
     if (braisedKeptOf(
           lines[row.position].read,
-          row.fdcId,
+          cooked.fdcId,
           planned,
           position: row.position,
         )
         case final kept?) {
       for (final MapEntry(:key, value: share) in kept.entries) {
         final per100 = key == 'energy'
-            ? kcalPer100g(record)
+            ? match == null
+                  ? kcalPer100g(record)
+                  : kcalPer100g(match) * _fatOfMatch(match, record)
             : nutrientDefs
-                      .firstWhere((def) => def.key == key)
-                      .fdcNumbers
-                      .map((n) => record.nutrientsPer100g[n])
-                      .nonNulls
-                      .firstOrNull ??
-                  0;
+                  .firstWhere((def) => def.key == key)
+                  .fdcNumbers
+                  .map((n) => record.nutrientsPer100g[n])
+                  .nonNulls
+                  .firstOrNull;
+        // A column the record does not print has nothing to lose: taking a
+        // share of 0 would write the unknown amount down as 0.
+        if (per100 == null) {
+          continue;
+        }
         totals[key] = (totals[key] ?? 0) - per100 * grams / 100 * (1 - share);
       }
     }
@@ -22704,6 +22957,8 @@ bool recomputeTotals(
                   'fg': s[4],
                   'hg': s[5],
                 },
+              // Only when true: a label without one keeps its bytes.
+              if (typedIn) 'typed': true,
             })
           : null,
       underived: underived,
@@ -22770,7 +23025,7 @@ bool recomputeTotals(
 /// the plan weighs a pick with no grams typed, so this arm reads a pick
 /// only where the plan has no entry for it — the held form, or `freed`: a
 /// pick in the plan's form whose fried food is gone, re-read on any line
-/// the plan weighs ([_m52LineAt]).)
+/// the plan weighs ([m52LineAt]).)
 /// v82 closer 5 (verify5 D1, F7's Confirm): a coat's part confirmed while
 /// H held it is stored resolved (0 g `discarded`, no hold); once the coated
 /// food is back the plan has no entry for it, and only a `coating`-held
@@ -22804,7 +23059,7 @@ IngredientMatchRow? _unplannedOf(
         row.hold == null &&
         row.gramSource == GramSource.discarded.name &&
         row.grams != null &&
-        _m52LineAt(recipe, line, row.position);
+        m52LineAt(recipe, line, row.position);
     if (!freed && (held == heldForm || !_readsCoatHold(recipe, row))) {
       return null;
     }
@@ -22857,7 +23112,7 @@ IngredientMatchRow? _unplannedOf(
               row.gramSource == null)) {
     return null;
   }
-  if (!_m52LineAt(recipe, line, row.position)) {
+  if (!m52LineAt(recipe, line, row.position)) {
     return null;
   }
   final eaten = weighedLine(recipe, line);
@@ -22866,11 +23121,16 @@ IngredientMatchRow? _unplannedOf(
     return null;
   }
   if (confirm) {
+    final weighed = lineGrams(db, eaten, record, recipe: recipe);
+    // A coat its typed food cannot read waits, as [_byHoldKind] left it.
+    if (record.serving != null && weighed == null) {
+      return null;
+    }
     final outcome = engineOutcome(
       recipe,
       eaten,
       record,
-      lineGrams(db, eaten, record, recipe: recipe),
+      weighed,
       decided: true,
     );
     final held = mediumHolds.contains(outcome.hold);
@@ -23032,6 +23292,13 @@ Map<String, Object?> withLineShares(
       },
   };
 }
+
+/// Whether the stored `line_sums` say a typed food's figures are in the
+/// totals; false on null sums (stored before migration 024, or over a child
+/// with none).
+bool typedFiguresIn(String? lineSumsJson) =>
+    lineSumsJson != null &&
+    (jsonDecode(lineSumsJson) as Map<String, dynamic>)['typed'] == true;
 
 /// The per-serving label of the per-recipe [totals] (nutrient key -> total)
 /// divided by [basis]: each amount to 2 places, its %DV to a whole number
@@ -23309,7 +23576,9 @@ String? gramBasisFor(
   ResolverMemo? memo,
 }) {
   // v86 (M84 E2b): bones on a marrow record say why they have no grams.
+  final typedFood = isTypedFoodId(row.fdcId);
   if (row.grams == null &&
+      !typedFood &&
       _bonesNotMarrow(normalizeItem(lineItemOf(line)), row.description)) {
     return _bonesNotMarrowBasis;
   }
@@ -23343,6 +23612,15 @@ String? gramBasisFor(
       ? null
       : m50FlagOf(recipe, line);
   final flagged = flag == null ? '' : ' · $flag';
+  // The suffixes below are about USDA's records, by id or by name. A rule that
+  // words its own basis (a share kept, a coat) says the milliliters here; one
+  // that counts nothing has none to say.
+  if (typedFood) {
+    final ml = mlNoteOf(knownFood(db, row.fdcId!)?.serving);
+    final counts = row.grams! > 0 && row.gramSource != GramSource.override.name;
+    return '$basis${counts && !basis.contains(ml) ? ml : ''}'
+        '$flagged$m52Flag';
+  }
   // A fresh herb on its dried record says its own suffix — only on the
   // engine's weighing, never on grams a person typed, nor on a sprig or
   // leaf counted as 0 g (Run 047 critic).
@@ -23872,6 +24150,16 @@ String? _gramBasis(
   }
 
   final now = on(food);
+  // A typed food's serving may have been edited since the grams were stored:
+  // no note, never the old grams beside the new serving. A line counted at
+  // its kept share stores that share of its weight, and the note's flag
+  // ([m50FlagOf]) says so.
+  if (isTypedFoodId(fdcId)) {
+    final share = recipe == null ? null : lineKeptShareOf(recipe, line)?.share;
+    return now != null && (now.grams * (share ?? 1) - row.grams!).abs() <= 0.05
+        ? now.basis
+        : null;
+  }
   // Stored grams resolved on a search hit (no portions) before the detail
   // was cached: the basis is the hit's, never a yield or a portion the
   // stored grams never had.
@@ -23966,7 +24254,14 @@ String? compositeFlagOf(
   }
   // Q25 (v54): the share of an alcohol line's ethanol its cooking keeps —
   // a fact about the row, kept on a Confirm, as B1's (design §5).
-  if (alcoholRetentionOf(recipe, line, row)?.flag case final retention?) {
+  // A typed food's is its line's own USDA match's ([_ownMatchOf]).
+  final own = _ownMatchOf(db, recipe, line, row.fdcId);
+  if (alcoholRetentionOf(
+        recipe,
+        line,
+        own == null ? row : row.copyWith(fdcId: own.fdcId),
+      )?.flag
+      case final retention?) {
     flags.add(retention);
   }
   return flags.isEmpty ? null : flags.join(' · ');
@@ -24610,8 +24905,13 @@ double? _topCachedConfidence(SaltDatabase db, String query, String answer) {
   return ranked.isEmpty ? 0 : ranked.first.confidence;
 }
 
-/// Food detail from the cache alone; null when it holds none.
+/// Food detail from the cache alone; null when it holds none. A typed food
+/// is read here from its own table, so everything below that works on a food
+/// id works on one.
 FdcFood? _foodFromCache(SaltDatabase db, int fdcId) {
+  if (isTypedFoodId(fdcId)) {
+    return typedFoodOf(db.typedFood(fdcId));
+  }
   final cached = db.fdcFoodCacheGet(fdcId);
   return cached == null
       ? null
@@ -24938,7 +25238,8 @@ Future<FdcFood?> _cachedFood(
   int fdcId,
 ) async {
   final cached = _foodFromCache(db, fdcId);
-  if (cached != null) {
+  // A typed food the table does not hold is no food: FDC is never asked.
+  if (cached != null || isTypedFoodId(fdcId)) {
     return cached;
   }
   final food = await provider.food(fdcId);
@@ -25426,6 +25727,7 @@ _decidedLineRow(
     line,
     onFood: true,
     grams: outcome.grams,
+    sized: food.serving == null,
   );
   if (sub != null) {
     return (row: sub, food: food, unweighed: false);
@@ -25460,8 +25762,7 @@ _decidedLineRow(
     row: carriedRow,
     food: food,
     unweighed:
-        outcome.grams == null &&
-        outcome.hold == null &&
+        _givesNoWeight(food, resolution, outcome) &&
         subRecipeRowFor(recipe, position, line) == null,
   );
 }
@@ -25525,7 +25826,8 @@ Future<IngredientMatchRow?> decidedKeyRowFor(
       case final decided?) {
     // Run 095 U24 (N1 rule 2): the compute keeps a stored engine row that
     // weighs the line; null leaves it to the compute.
-    return decided.unweighed && _ownMatchWeighs(db, recipe, position, line)
+    return decided.unweighed &&
+            _ownMatchWeighs(db, recipe, position, line, prior.fdcId!)
         ? null
         : decided.row;
   }
@@ -25666,6 +25968,15 @@ Future<IngredientMatchRow> unskippedRow(
     return row.copyWith(status: 'overridden', clearHold: true);
   }
   final line = nutritionLines(recipe)[position];
+  final key = lineKeyOf(line);
+  // A typed seasoning on "Salt and pepper" is the line's own pick: no
+  // decision keeps it ([saltKeyTakes]), so an `auto` row would lose it at the
+  // next compute (docs/API.md, the PUT's `typed_food`, W4).
+  if (isTypedFoodId(row.fdcId) &&
+      !saltKeyTakes(key, row.description) &&
+      db.decisionFor(key)?.fdcId != row.fdcId) {
+    return row.copyWith(status: 'overridden', clearHold: true);
+  }
   final memo = ResolverMemo(db);
   try {
     if (await decidedKeyRowFor(db, provider, recipe, position, line, memo: memo)
@@ -25731,6 +26042,9 @@ Future<IngredientMatchRow> unskippedRow(
     return out.fdcId != null ? unavailable() : out;
   }
   final medium = heldMediumLine(recipe, eaten);
+  // A skip keeps its grams: a typed food's serving may have been edited
+  // since, so its line is weighed again.
+  final reweighed = medium || onRow.serving != null;
   final source = GramSource.values.asNameMap()[out.gramSource];
   final derived = lineGrams(db, eaten, onRow, recipe: recipe);
   // …and the same row when the food is known only as a search hit whose
@@ -25761,12 +26075,12 @@ Future<IngredientMatchRow> unskippedRow(
     recipe,
     eaten,
     onRow,
-    medium ? derived : stored,
+    reweighed ? derived : stored,
     picked: !personal,
     decided: personal,
     confidence: out.confidence,
   );
-  out = medium
+  out = reweighed
       ? out.copyWith(
           grams: outcome.grams,
           clearGrams: outcome.grams == null,
@@ -25819,9 +26133,10 @@ Future<IngredientMatchRow> unskippedRow(
         onFood: true,
         grams: out.grams,
         sized:
-            personal ||
-            !belowConfidenceGate(out.confidence) ||
-            _foodFromCache(db, onRow.fdcId) != null,
+            onRow.serving == null &&
+            (personal ||
+                !belowConfidenceGate(out.confidence) ||
+                _foodFromCache(db, onRow.fdcId) != null),
       ) ??
       out;
 }
@@ -26150,7 +26465,12 @@ derivedFor(
                     pass: references,
                   )
                 : null);
-  final m52 = edited.status == 'overridden' && (m52Read?.held ?? false)
+  // A typed food that cannot read the line: a hold a pick keeps stands under
+  // a Confirm too ([_byHoldKind]). Never under a skip an amount edit carried
+  // here: a skip stores no hold.
+  final unread = !skipped && food.serving != null && resolution == null;
+  final m52 =
+      (edited.status == 'overridden' || unread) && (m52Read?.held ?? false)
       ? null
       : m52Read;
   // RULE A — what a person's decision resolves, by hold kind (API.md):
@@ -26159,7 +26479,8 @@ derivedFor(
   // - a confirm — "this food, the engine's CURRENT weight": a held medium's
   //   eaten part when the engine knows one (a divided line, an eaten
   //   "plus" part, the rest of a written share), else 0 g poured away; no
-  //   hold;
+  //   hold (a typed food that cannot read the line keeps the hold a pick
+  //   keeps: `unread`);
   // - a pick: a DIVIDED line (an eaten part the engine knows) counts it and
   //   resolves the hold; a wholly poured-away line (`discarded_medium`, no
   //   eaten part) is 0 g and resolved; any other line held as a medium
@@ -26181,6 +26502,7 @@ derivedFor(
     outcome,
     keepTyped: keepTyped,
     m52: m52,
+    unread: unread,
   );
   // Rule B1 (v41, D12): a Confirm keeps a rendered row's two parts; a pick
   // (`overridden`) is one record at the line's raw grams — how a person
@@ -26213,7 +26535,14 @@ derivedFor(
   final gated = skipped || typed || foodAlternativeOf(line) != null
       ? null
       : subRecipeRowFor(recipe, position, line) ??
-            subRecipeRowFor(recipe, position, line, onFood: true, grams: grams);
+            subRecipeRowFor(
+              recipe,
+              position,
+              line,
+              onFood: true,
+              grams: grams,
+              sized: food.serving == null,
+            );
   // The words for what the decision did (`hold_note`): a resolved medium
   // says so, a kept hold says what holds it.
   final note = gated != null || skipped
@@ -26336,8 +26665,10 @@ bool _recipeWeighs(
 /// decision [edited] on its line [eaten] resolves from the engine's
 /// [outcome] — the grams, their source, whether the hold is kept or
 /// resolved. [keepTyped]: grams a person typed stand; [m52]: a confirm's
-/// plan row ([_m52OnConfirm]). v82 closer 4 (verify4 D1): the one block
-/// [derivedFor] and [_unplannedOf]'s pick read.
+/// plan row ([_m52OnConfirm]); [unread]: a typed food cannot read the line,
+/// so a confirm keeps the holds a pick does (docs/API.md, the PUT's
+/// `typed_food`, W1). v82 closer 4 (verify4 D1): the one block [derivedFor]
+/// and [_unplannedOf]'s pick read.
 ({double? grams, String? source, bool keepsHold, bool resolves}) _byHoldKind(
   Recipe recipe,
   IngredientMatchRow edited,
@@ -26345,6 +26676,7 @@ bool _recipeWeighs(
   ({double? grams, String? source, String? hold}) outcome, {
   bool keepTyped = false,
   _M52Row? m52,
+  bool unread = false,
 }) {
   final held = mediumHolds.contains(outcome.hold);
   final weight = m52 != null
@@ -26357,7 +26689,7 @@ bool _recipeWeighs(
   final keepsHold =
       held &&
       !keepTyped &&
-      edited.status == 'overridden' &&
+      (edited.status == 'overridden' || unread) &&
       weight == null &&
       // The holds a pick alone keeps: the table's ([holdActions]) whose
       // finishes leave out a pick (the v28 closer's D2: one table).
@@ -26722,6 +27054,12 @@ applyDecisionToOthers(
       };
       final paired = layoutMatchRows(db, found.recipe);
       final seq = db.layoutSeqOf(found.recipe.id);
+      // A typed food as it reads now: it may have been edited since the
+      // decision, or since the last recipe's turn.
+      final edits = db.typedFoodEdits;
+      if (food.serving != null) {
+        food = knownFood(db, food.fdcId) ?? food;
+      }
       // Where the layout put each row: its old position -> its line's
       // (Run 052 O14: a sibling a save only shifted is found where it went,
       // not looked up at its stored position).
@@ -26881,6 +27219,7 @@ applyDecisionToOthers(
                 line,
                 onFood: true,
                 grams: outcome.grams,
+                sized: onFood.serving == null,
               ) ??
               // Rule B1 (v41, D12): a carried bacon decision re-runs the
               // rule on the target's own steps.
@@ -26940,8 +27279,10 @@ applyDecisionToOthers(
           moved += 1;
           continue;
         }
-        if (db.layoutSeqOf(found.recipe.id) != seq) {
-          // Laid out anew during an await: left for its compute — or the
+        if (db.layoutSeqOf(found.recipe.id) != seq ||
+            (food.serving != null && db.typedFoodEdits != edits)) {
+          // Laid out anew during an await, or weighed on a typed food edited
+          // since: left for its compute (the edit's own) — or the
           // recipe was deleted meanwhile (its layout cascaded away: Run 052
           // O6), or deleted and re-created without the line (Run 054 S3),
           // and the line is gone: the same reading as a row not found at
@@ -28517,13 +28858,14 @@ Set<int> _panFatLines(Recipe recipe) =>
 Set<int> panFatLinesOf(Recipe recipe) => _panFatLines(recipe);
 
 /// [_m52Key] of [rows], for the v78 pins (closer 1, verify1 D4); v148: its
-/// [fryer] form too.
+/// [fryer] form too; with a [db], a typed food read as its line's USDA match.
 @visibleForTesting
 String m52KeyOf(
   Recipe recipe,
   Iterable<IngredientMatchRow> rows, {
   bool fryer = false,
-}) => _m52Key(recipe, rows, fryer: fryer);
+  SaltDatabase? db,
+}) => _m52Key(db, recipe, rows, fryer: fryer);
 
 /// Whether line [i] of [recipe] is one [_panFatLines] names.
 bool _panFatAt(Recipe recipe, int i) => _panFatLines(recipe).contains(i);
@@ -29528,7 +29870,7 @@ final RegExp _gratedOrShredded = RegExp(r'\b(?:grated|shredded)\b');
 /// What M52 counts on the rows of [recipe] the engine weighs ([_m52Weighs]:
 /// `auto`, or a person's confirm with no typed grams — a pick or typed grams
 /// stand), read from [rows] as stored — a pure function of the recipe's
-/// text, its other rows and their records ([food]), never of the rows it
+/// text, its other rows and their records ([foodOf]), never of the rows it
 /// rewrites, so [recomputeTotals] writes it on every path that totals a
 /// recipe and [gramBasisFor] re-reads the same answer:
 /// - THE COAT (Q2 a, P3-A): a line the engine holds `coating` counts f =
@@ -29602,10 +29944,17 @@ Map<int, _M52Row> _m52Plan(
   SaltDatabase db,
   Recipe recipe,
   List<IngredientMatchRow> rows,
-  FdcFood? Function(int fdcId, IngredientLine line) food,
+  FdcFood? Function(int fdcId, IngredientLine line) foodOf,
 ) {
   m52PlanRuns++;
   final lines = nutritionLines(recipe);
+  // Every reader below sizes a typed food by its line's own USDA match where
+  // the package says nothing ([_blanksFrom]).
+  FdcFood? food(int fdcId, IngredientLine line) =>
+      switch (foodOf(fdcId, line)) {
+        final read? => _blanksFrom(_ownMatchOf(db, recipe, line, fdcId), read),
+        null => null,
+      };
   final stored = <int, IngredientMatchRow>{
     for (final r in rows)
       if (_m52Laid(lines, r)) r.position: r,
@@ -29614,9 +29963,16 @@ Map<int, _M52Row> _m52Plan(
   // and the browning, shallow-fry and kept-solids plans' — reads a skipped
   // row as the row it was ([_unskipped]); a skip is still asked where a
   // skipped COAT must be known as one, for the exception ([heldCoats], the
-  // coat loop, [shared], the add-in arm, [coatHeld]).
-  final at = stored.map((i, r) => MapEntry(i, _unskipped(r)!));
+  // coat loop, [shared], the add-in arm, [coatHeld]). A typed food is known by
+  // its line's own USDA match ([_readAs]).
+  final at = stored.map(
+    (i, r) => MapEntry(i, _readAs(db, recipe, lines[i], _unskipped(r)!)),
+  );
   bool skipped(int i) => stored[i]?.status == 'skipped';
+  // A line its typed food cannot read keeps its place as the USDA match's
+  // ([_readAs]) and waits: only a hold is written on it.
+  Map<int, _M52Row> answer(Map<int, _M52Row> plan) =>
+      plan..removeWhere((i, e) => !e.held && at[i]!.fdcId != stored[i]!.fdcId);
   // The candidates are read from the ROWS (RULE C: never every line's
   // detectors, so a recompute of a reached recipe reads only these lines):
   // an engine row held `coating`, or one it counted `discarded` — a frying
@@ -29696,7 +30052,7 @@ Map<int, _M52Row> _m52Plan(
   // keeps them (a later spread wins).
   final shallow = _shallowFryPlan(db, recipe, at, food);
   if (heldCoats.isEmpty && batter.isEmpty && oils.isEmpty) {
-    return {...shallow, ...browning, ...solids};
+    return answer({...shallow, ...browning, ...solids});
   }
   bool counted(IngredientMatchRow r) => _m52Counted(r);
   bool engine(IngredientMatchRow? r) => _m52Engine(r);
@@ -29764,6 +30120,22 @@ Map<int, _M52Row> _m52Plan(
   // steps name it by), whatever record a person picks for it: USDA names
   // other flours otherwise, e.g. "Wheat flours, bread, unenriched".
   bool isFlour(int i) => _headsOf(recipe)[i] == 'flour';
+  // The coat's other parts are known by their record's family. A person
+  // types no family ("Gluten-free panko"), so a typed food's is its line's.
+  String familyOf(int i) {
+    final said = at[i]!.description!;
+    final head = _headsOf(recipe)[i];
+    return !isTypedFoodId(at[i]!.fdcId)
+        ? said
+        : head == 'crumb' || head == 'panko' || head == 'bread'
+        ? 'Bread,'
+        : head == 'cheese'
+        ? 'Cheese,'
+        : _nutHeads.contains(head)
+        ? 'Nuts,'
+        : said;
+  }
+
   // v144 (B1 c): a station is one mixture — the dip, a batter left in the
   // bowl (every line of it, 0255's flour the dredge takes from too), the
   // flour parts, the other (crumb) parts; each typed line's (typed,
@@ -29787,7 +30159,7 @@ Map<int, _M52Row> _m52Plan(
       _eggWord.hasMatch(normalizeItem(lineItemOf(lines[i]))) ||
           _buttermilkWord.hasMatch(normalizeItem(lineItemOf(lines[i]))),
     2 => _dredgeHeads.contains(_headsOf(recipe)[i]),
-    _ => !at[i]!.description!.startsWith('Cheese,'),
+    _ => !familyOf(i).startsWith('Cheese,'),
   };
   final typedAt = <int, ({double typed, double full})>{};
   double? typedShare(int? station) {
@@ -29836,12 +30208,18 @@ Map<int, _M52Row> _m52Plan(
       // step names it with a crumb ([_layerInCrumb]); v75 (M78, the owner's
       // Q6 (c)): one it rejects — a pressed crust — counts its WHOLE line
       // outside the budget (f, B and W unchanged), flagged ([_crustFlag]).
-      final nut = r.description!.startsWith('Nuts,');
+      final nut = familyOf(i).startsWith('Nuts,');
       final crust =
-          (nut || r.description!.startsWith('Cheese,')) &&
+          (nut || familyOf(i).startsWith('Cheese,')) &&
           !_layerInCrumb(recipe, i);
       final record = food(r.fdcId!, lines[i]);
-      final full = record == null
+      // The coat is shared by carbohydrate: a typed food with none known
+      // stays held, never a part of 0.
+      final full =
+          record == null ||
+              !crust &&
+                  record.serving != null &&
+                  !record.nutrientsPer100g.containsKey('205')
           ? null
           : lineGrams(db, lines[i], record, recipe: recipe);
       if (full == null || (crust && typed(r))) {
@@ -29910,7 +30288,7 @@ Map<int, _M52Row> _m52Plan(
     // crumb or nut crust among them — so it is read after them (B is never
     // read above).
     bool partOn(String family) =>
-        parts.any((p) => at[p.at]!.description!.startsWith(family));
+        parts.any((p) => familyOf(p.at).startsWith(family));
     final figure = _coatFigure(
       shape,
       coatedFood.description!,
@@ -30099,7 +30477,7 @@ Map<int, _M52Row> _m52Plan(
                     0,
                     (n, p) =>
                         n +
-                        (at[p.at]!.description!.startsWith('Bread,')
+                        (familyOf(p.at).startsWith('Bread,')
                             ? p.dredge * p.cho / _dryCrumbCarb
                             : p.dredge),
                   ),
@@ -30411,7 +30789,7 @@ Map<int, _M52Row> _m52Plan(
       if (_fryer(_fatPlace(at[i]))) i,
   ];
   if (fryers.isEmpty) {
-    return plan;
+    return answer(plan);
   }
   final all = _stepIndexOf(recipe).allSentences;
   final chips = all.any(_chipsWord.hasMatch);
@@ -30555,7 +30933,7 @@ Map<int, _M52Row> _m52Plan(
     }
   }
   if (fried.isEmpty) {
-    return plan;
+    return answer(plan);
   }
   final absorbs = [
     for (final f in fried)
@@ -30674,7 +31052,7 @@ Map<int, _M52Row> _m52Plan(
           : null,
     );
   }
-  return plan;
+  return answer(plan);
 }
 
 /// v71 (batch M71 R-E2; prep50 design_v2 §2, planner pC, decided under the
@@ -30894,7 +31272,7 @@ _m52Stored(
   return (
     rows: {for (final r in rows) r.position: r},
     plan: _m52Plan(db, recipe, rows, (id, l) => knownFood(db, id, line: l)),
-    key: _m52Key(recipe, rows),
+    key: _m52Key(db, recipe, rows),
   );
 }();
 
@@ -30933,6 +31311,68 @@ bool _m52Counted(IngredientMatchRow r) =>
 /// stored row for a coat held with no budget ([skipped]).
 IngredientMatchRow? _unskipped(IngredientMatchRow? r) =>
     r?.status == 'skipped' ? r!.copyWith(status: 'auto') : r;
+
+/// [r], the row of [line], as [_m52Plan] knows its food: a typed food by the
+/// name of its line's own USDA match ([_ownMatchOf]; "Boneless cutlets" are
+/// "Chicken, breast, …"), its id and grams its own. A USDA row is itself;
+/// with no [db] every row is.
+///
+/// A typed food that cannot read [line] (no weight: the line waits for an
+/// amount, docs/API.md, the PUT's `typed_food`, W1) keeps the line's place in
+/// the plan as that USDA match, weighed as the engine weighs it: every other
+/// line counts what it counts beside the match, while the line waits, once a
+/// person types its grams (they stay, on the match) and when it is skipped.
+/// The plan writes only a hold on such a line. With no match, or one that
+/// cannot weigh the line either, it is out of the plan until it has an amount.
+IngredientMatchRow _readAs(
+  SaltDatabase? db,
+  Recipe recipe,
+  IngredientLine line,
+  IngredientMatchRow r,
+) {
+  final own = db == null ? null : _ownMatchOf(db, recipe, line, r.fdcId);
+  if (own == null) {
+    return r;
+  }
+  final named = r.copyWith(description: own.description);
+  final eaten = weighedLine(recipe, line);
+  final typed = knownFood(db!, r.fdcId!, line: eaten);
+  if (typed == null) {
+    return named;
+  }
+  final reads = lineGrams(db, eaten, typed, recipe: recipe);
+  // Skipped while it waited, its serving corrected since: the row holds no
+  // weight, so it is read as the engine would weigh it now.
+  final bare = r.grams == null && r.gramSource == null && r.hold == null;
+  if (reads != null && !bare) {
+    return named;
+  }
+  final weighed = reads ?? lineGrams(db, eaten, own, recipe: recipe);
+  if (weighed == null) {
+    return named;
+  }
+  final place = reads != null ? named : named.copyWith(fdcId: own.fdcId);
+  if (r.gramSource == GramSource.override.name) {
+    return place;
+  }
+  final (:grams, :source, :hold) = engineOutcome(
+    recipe,
+    eaten,
+    reads != null ? typed : own,
+    weighed,
+    decided: true,
+  );
+  // A pick answers every hold but a medium's.
+  final held = mediumHolds.contains(hold);
+  return place.copyWith(
+    grams: grams,
+    clearGrams: grams == null,
+    gramSource: source,
+    clearGramSource: source == null,
+    hold: hold,
+    clearHold: !held,
+  );
+}
 
 /// v146: the row of a frying oil, a sauté's pan fat or a strained solid as
 /// [_m52Plan] reads it — one whose grams a person typed as its engine's
@@ -30989,6 +31429,7 @@ bool _m52Engine(IngredientMatchRow? r) =>
 /// here (nutrition_v61_test compares the compute and the GET with the
 /// per-row derivation on every decided dip, v26 times the cap shapes).
 String _m52Key(
+  SaltDatabase? db,
   Recipe recipe,
   Iterable<IngredientMatchRow> rows, {
   bool fryer = false,
@@ -31004,7 +31445,9 @@ String _m52Key(
   // v148: read as [_m52Plan] reads them, a skipped row as the row it was;
   // each row's own line ([_m52RowKey]) keys the stored row — its skip and
   // grams — so a skip still keys apart.
-  final at = stored.map((i, r) => MapEntry(i, _unskipped(r)!));
+  final at = stored.map(
+    (i, r) => MapEntry(i, _readAs(db, recipe, lines[i], _unskipped(r)!)),
+  );
   final coated = _coatedMeat(at.values);
   final c5 =
       coated != null &&
@@ -31222,8 +31665,11 @@ bool _m52KeysAlike(
   return laid(row) &&
       laid(confirmed) &&
       !(_m52Counted(row) &&
-          // v98 (P3): a browned food too ([_brownedRecords] ⊇ the meats).
-          (_brownedRecords.any(row.description!.startsWith) ||
+          // A typed food may be any of these: its record is its line's own
+          // USDA match's ([_readAs]), which the whole key reads.
+          (isTypedFoodId(row.fdcId) ||
+              // v98 (P3): a browned food too ([_brownedRecords] ⊇ the meats).
+              _brownedRecords.any(row.description!.startsWith) ||
               // v67 (M69 R2): a coated vegetable is the coated food too.
               _coatVegetables.any(row.description!.startsWith) ||
               _dredgeHeads.contains(_headsOf(recipe)[row.position]) ||
@@ -31297,7 +31743,7 @@ bool _m52Weighs(IngredientMatchRow r) =>
 /// strained line's kept part, a sauté's or browning fat poured off, a coat's
 /// mixture part: the line gate [_unplannedOf] reads before a food (v82
 /// closer 5; one gate for a Confirm and, since v138, a pick).
-bool _m52LineAt(Recipe recipe, IngredientLine line, int position) {
+bool m52LineAt(Recipe recipe, IngredientLine line, int position) {
   final medium = discardedMediumOf(
     recipe,
     line,
@@ -31390,7 +31836,7 @@ _M52Row? _m52OnConfirm(
     if (sameMatchRow(row, confirmed) ||
         (coat &&
             ((row != null && _m52KeysAlike(recipe, row, confirmed)) ||
-                _m52Key(recipe, confirming(stored.rows.values)) ==
+                _m52Key(db, recipe, confirming(stored.rows.values)) ==
                     stored.key)) ||
         // v98 (Run 071/072 P3): a browning-fat line's entry
         // ([_browningFatPlan], or the C4 / kept-solids arm's that wins it)
@@ -31415,7 +31861,7 @@ _M52Row? _m52OnConfirm(
   final rows = db.ingredientMatchesFor(recipe.id);
   if (pass != null) {
     final list = confirming(rows);
-    final key = _m52Key(recipe, list, fryer: !coat);
+    final key = _m52Key(db, recipe, list, fryer: !coat);
     final slots = pass._m52Pass[recipe] ??= {};
     final kept = slots[!coat];
     if (kept != null && kept.key == key && kept.writes == db.fdcCacheWrites) {

@@ -3,7 +3,7 @@
 // its flour or crumbs go: it counts at the share of them that sticks, under
 // the coat's existing note (no new note)." (engine.dart `_saltPrintRead`'s
 // arm (c), `_stationPrintsOf`, `_stationFlourOf`, `_m52Plan`'s station-salt
-// arm, `_dipSaltGrams`, `_m52RowOf`, `_m52LineAt`, `derivedFor`.)
+// arm, `_dipSaltGrams`, `_m52RowOf`, `m52LineAt`, `derivedFor`.)
 //   (a) a coat-station print of an amount-less seasoning salt line counts
 //       at the share the plan gives that station's flour or crumbs (the one
 //       f; under FNDDS 2706442 the flour's f_d or the crumbs' f_c, by the

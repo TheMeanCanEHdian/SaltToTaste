@@ -2,6 +2,8 @@
 /// with the trimmed shapes the matcher and gram resolver consume.
 library;
 
+import 'package:salt_shared/salt_shared.dart';
+
 /// One search hit — enough to rank, to show in the re-pick UI, and (via
 /// [nutrientsPer100g], which FDC includes in search responses) to stand in
 /// for the detail record when FDC 404s a superseded food's detail.
@@ -98,6 +100,16 @@ class FdcPortion {
   };
 }
 
+/// The id every food a person typed from its package lies above (migration
+/// 025's `typed_foods`): FoodData Central's ids are near 2.8 million, and
+/// the matches PUT accepts an id up to 0x7fffffff. The base itself is no
+/// stored food's.
+const int typedFoodIdBase = 2000000000;
+
+/// Whether [id] — a row's, a decision's or a candidate's `fdc_id` — is a
+/// typed food's, not FoodData Central's.
+bool isTypedFoodId(int? id) => id != null && id > typedFoodIdBase;
+
 /// Food detail: per-100 g nutrient amounts (keyed by FDC nutrient number)
 /// plus household portions.
 class FdcFood {
@@ -108,6 +120,7 @@ class FdcFood {
     required this.dataType,
     required this.nutrientsPer100g,
     required this.portions,
+    this.serving,
   });
 
   /// Decodes the cache-JSON form produced by [toJson].
@@ -139,6 +152,13 @@ class FdcFood {
 
   /// Household portions (`1 cup` → grams), possibly empty.
   final List<FdcPortion> portions;
+
+  /// The package's serving size, of a typed food only (typed_food.dart):
+  /// what its lines are weighed by, in place of any portion or table. Not in
+  /// [toJson]: a food of FDC's has none, and a cached one can gain none. A
+  /// copy built field by field loses it: where only a row or an id is at
+  /// hand, [isTypedFoodId] is the test.
+  final PackageServing? serving;
 
   /// Cache-JSON form.
   Map<String, Object?> toJson() => {

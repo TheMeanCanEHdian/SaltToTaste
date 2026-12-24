@@ -5,7 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salt_app/core/api/nutrition_repository.dart';
 import 'package:salt_app/core/api/recipe_repository.dart'
     show RepositoryException;
-import 'package:salt_shared/salt_shared.dart' show ApiErrorCodes, holdActionsOf;
+import 'package:salt_shared/salt_shared.dart'
+    show ApiErrorCodes, holdActionsOf, parsePackageServing;
 
 /// An offer to push a decision just made on one line out to every other
 /// undecided line of the same ingredient item (the same kind of it — server
@@ -99,6 +100,7 @@ final class NutritionState {
     this.applying = false,
     this.withdrawing,
     this.withdrawn = false,
+    this.nameTaken = false,
     this.error,
   });
 
@@ -134,6 +136,11 @@ final class NutritionState {
   /// the engine's own match"), not an apply's.
   final bool withdrawn;
 
+  /// The last save was refused for its typed food's name
+  /// (`typed_food_name_taken`) and its form is still open: it says so under
+  /// its Name box ([TypedDraft.refused]), and no [error] goes with it.
+  final bool nameTaken;
+
   /// Last failure message (surfaced inline; cleared on the next action).
   final String? error;
 
@@ -141,7 +148,6 @@ final class NutritionState {
     bool? loading,
     RecipeNutrition? nutrition,
     List<IngredientMatch>? matches,
-    bool clearMatches = false,
     bool? computing,
     bool? savingBasis,
     int? overridingPosition,
@@ -154,12 +160,13 @@ final class NutritionState {
     ({int position, String raw, int lines})? withdrawing,
     bool clearWithdrawing = false,
     bool? withdrawn,
+    bool? nameTaken,
     String? error,
     bool clearError = false,
   }) => NutritionState(
     loading: loading ?? this.loading,
     nutrition: nutrition ?? this.nutrition,
-    matches: clearMatches ? null : (matches ?? this.matches),
+    matches: matches ?? this.matches,
     computing: computing ?? this.computing,
     savingBasis: savingBasis ?? this.savingBasis,
     overridingPosition: clearOverriding
@@ -171,6 +178,7 @@ final class NutritionState {
     withdrawing: clearWithdrawing ? null : (withdrawing ?? this.withdrawing),
     // A receipt gone is no withdrawal's; a new apply receipt says false.
     withdrawn: clearApplied ? false : (withdrawn ?? this.withdrawn),
+    nameTaken: nameTaken ?? this.nameTaken,
     error: clearError ? null : (error ?? this.error),
   );
 }
@@ -201,6 +209,30 @@ ApplyOffer? offerOnReload(ApplyOffer offer, List<IngredientMatch> matches) {
     childSection: offer.childSection,
     recipe: offer.recipe,
   );
+}
+
+/// The pending [offer] once an EDIT of a typed food answered with [matches]:
+/// kept on its line ([offerOnReload]) with the row's own fresh counts, and
+/// null when nothing waits on it any more — the edit computes the recipes of
+/// the ingredient's undecided lines too, and most take the food there.
+ApplyOffer? offerAfterEdit(ApplyOffer offer, List<IngredientMatch> matches) {
+  final at = rowReading(matches, offer.raw, offer.position);
+  return at == null || at.others == 0
+      ? null
+      : (
+          position: at.position,
+          raw: offer.raw,
+          label: offer.label,
+          fdcId: offer.fdcId,
+          confirmed: offer.confirmed,
+          grams: offer.grams,
+          others: at.others,
+          lines: at.othersLines,
+          child: offer.child,
+          share: offer.share,
+          childSection: offer.childSection,
+          recipe: offer.recipe,
+        );
 }
 
 /// The row of [matches] that is the line reading [raw] last seen at
@@ -397,29 +429,7 @@ class NutritionCubit extends Cubit<NutritionState> {
           );
           return;
         }
-        // Done: pull the fresh label. Re-matching invalidated the cached
-        // review-sheet rows, so drop them.
-        try {
-          final nutrition = await _repository.nutrition(
-            idOrSlug,
-            section: section,
-          );
-          if (isClosed) {
-            return;
-          }
-          emit(
-            state.copyWith(
-              computing: false,
-              nutrition: nutrition,
-              clearMatches: true,
-            ),
-          );
-        } on RepositoryException catch (exception) {
-          if (isClosed) {
-            return;
-          }
-          emit(state.copyWith(computing: false, error: exception.message));
-        }
+        await reread(computed: true);
         return;
       }
     } finally {
@@ -427,6 +437,63 @@ class NutritionCubit extends Cubit<NutritionState> {
         _watchingJob = null;
       }
     }
+  }
+
+  /// Reads the label again, then the rows when a review sheet has loaded some:
+  /// the server changed both, by a compute that ended ([computed]) or by a
+  /// write in the sheet of a recipe this one is made with. The old rows stay
+  /// shown until then: dropping them took an open sheet's panels down with
+  /// whatever was typed there. A label that cannot be read is an error only
+  /// after a compute, which the person asked for; else both stay as they were
+  /// and are read when the sheet next opens ([loadMatches]).
+  Future<void> reread({bool computed = false}) async {
+    _rowsStale = true;
+    try {
+      if (!await _readLabel(computed: computed)) {
+        return;
+      }
+    } on RepositoryException catch (exception) {
+      if (!computed) {
+        _labelStale = true;
+      } else if (!isClosed) {
+        emit(state.copyWith(computing: false, error: exception.message));
+      }
+      return;
+    }
+    final shown = state.matches;
+    if (shown == null) {
+      return;
+    }
+    try {
+      final matches = await _repository.matches(idOrSlug, section: section);
+      // Rows that came meanwhile (a save's answer) are newer than these.
+      if (!isClosed && identical(state.matches, shown)) {
+        _emitRows(matches);
+      }
+    } on RepositoryException {
+      // The label is fresh and no action failed: the old rows stay, and
+      // [loadMatches] reads them again when the sheet next opens.
+    }
+  }
+
+  /// Reads the label again and shows it; false when the page is gone.
+  Future<bool> _readLabel({bool computed = false}) async {
+    RecipeNutrition? before;
+    RecipeNutrition nutrition;
+    do {
+      before = state.nutrition;
+      nutrition = await _repository.nutrition(idOrSlug, section: section);
+      if (isClosed) {
+        return false;
+      }
+      // Another label came up meanwhile (a save's): nothing says which of
+      // the two is newer, so the server is asked once more.
+    } while (!identical(state.nutrition, before));
+    _labelStale = false;
+    emit(
+      state.copyWith(computing: computed ? false : null, nutrition: nutrition),
+    );
+    return true;
   }
 
   /// Changes the per-serving divisor (instant server-side).
@@ -449,14 +516,58 @@ class NutritionCubit extends Cubit<NutritionState> {
     }
   }
 
-  /// Loads the review sheet's rows (cached after first open; [force]
-  /// refetches — the sheet's retry path).
+  /// The server changed the rows ([reread]), or may have ([_afterFailed]), and
+  /// they have not been read since.
+  bool _rowsStale = false;
+
+  /// The same for the label.
+  bool _labelStale = false;
+
+  /// The message [loadMatches] put back over rows it could not read, until
+  /// they are read (by an opening on its way as well) or a write is sent.
+  String? _putBack;
+
+  /// The rows a request just brought, on their way to the screen. A line that
+  /// has left the food a kept correction is about takes that text with it:
+  /// back on the food one day, it would open on a figure given up long ago.
+  List<IngredientMatch> _fresh(List<IngredientMatch> rows) {
+    _rowsStale = false;
+    _repository.typedDrafts.removeWhere((d) {
+      final row = d.recipe == idOrSlug && d.section == section
+          ? rowReading(rows, d.raw, d.position)
+          : null;
+      return d.editing != null && row != null && row.typed?.id != d.editing!.id;
+    });
+    return rows;
+  }
+
+  /// Loads the review sheet's rows (cached after first open, until they are
+  /// known to be old; [force] refetches — the sheet's retry path).
   Future<void> loadMatches({bool force = false}) async {
-    if (!force && state.matches != null) {
+    // The label is asked for on its own: the rows may have been read again
+    // since, and not it.
+    if (!force && state.matches != null && !_rowsStale && !_labelStale) {
       return;
     }
     // A stale error from an earlier action must not headline the sheet.
+    final told = state.error;
+    final rowsOld = _rowsStale;
+    final write = _write;
     emit(state.copyWith(clearError: true));
+    if (_labelStale) {
+      await reread();
+      // What it was about could not be read: the message still stands, or old
+      // rows and an old label would stand there as if they were not. Not once
+      // another write was sent or other rows came: they speak for themselves.
+      if (!isClosed &&
+          _rowsStale &&
+          (rowsOld || _labelStale) &&
+          identical(write, _write) &&
+          state.error == null) {
+        emit(state.copyWith(error: _putBack = told));
+      }
+      return;
+    }
     try {
       final matches = await _repository.matches(idOrSlug, section: section);
       if (isClosed) {
@@ -473,8 +584,8 @@ class NutritionCubit extends Cubit<NutritionState> {
 
   /// Applies one row override, then refreshes the label totals. [raw] is
   /// the line's text as shown: when a save since moved that line, the
-  /// server refuses (`line_moved`, nothing written) and the rows are
-  /// reloaded, so the screen finds the line where it is now. It is also the
+  /// server refuses (`line_moved`, nothing written) and the rows and the label
+  /// are reloaded, so the screen finds the line where it is now. It is also the
   /// offer's text — the line the person acted on and the server guarded on.
   Future<void> override(
     int position, {
@@ -509,7 +620,153 @@ class NutritionCubit extends Cubit<NutritionState> {
     share: share,
   );
 
-  Future<void> _decide(
+  /// Saves [food] as its form holds it: a new one is stored and picked for
+  /// the line (and offered to its other lines, as any pick is); one with an
+  /// id is changed on every line that uses it, which decides nothing and
+  /// raises no offer. True once it is saved. Until then what its form holds
+  /// stays kept ([keepTypedDraft]).
+  Future<bool> saveTypedFood(
+    int position, {
+    required String raw,
+    required TypedFood food,
+  }) => _decide(position, raw: raw, typed: food);
+
+  /// What was typed on the line reading [raw] at [position], if anything. The
+  /// two are one line when the rows shown now have one row for both: the line
+  /// may have moved since either was read, also while a save is on its way.
+  TypedDraft? _draftAt(int position, String raw) {
+    final rows = state.matches ?? const <IngredientMatch>[];
+    final row = rowReading(rows, raw, position);
+    return row == null
+        ? null
+        : _repository.typedDrafts
+              .where(
+                (d) =>
+                    d.recipe == idOrSlug &&
+                    d.section == section &&
+                    d.raw == raw &&
+                    identical(rowReading(rows, raw, d.position), row),
+              )
+              .firstOrNull;
+  }
+
+  /// What the typed-food form of row [m] opens with, or null: the text typed
+  /// for the food the row stands on (none: a new one). One for a new food
+  /// that was refused for its name comes back on any row: it was not saved.
+  TypedDraft? typedDraft(IngredientMatch m) {
+    final draft = _draftAt(m.position, m.raw);
+    final id = draft?.editing?.id;
+    return id == m.typed?.id || (id == null && draft?.refused != null)
+        ? draft
+        : null;
+  }
+
+  /// Keeps [boxes], as they stand in the form of row [m], for the next form of
+  /// that line; null when they say nothing of their own and no save of them is
+  /// unanswered. [editing]: the food
+  /// they correct, [sent]: [TypedDraft.sent]. Emits nothing: it runs on every
+  /// key, and while the form is being updated.
+  void keepTypedDraft(
+    IngredientMatch m, {
+    required TypedFood? editing,
+    required Map<String, String>? boxes,
+    Set<String> sent = const {},
+  }) {
+    final old = _draftAt(m.position, m.raw);
+    final same = old != null && old.editing?.id == editing?.id;
+    // An untouched form leaves the text typed for another food alone.
+    if (boxes == null && !same) {
+      return;
+    }
+    _repository.typedDrafts.remove(old);
+    if (boxes != null) {
+      _repository.typedDrafts.add(
+        TypedDraft(
+          recipe: idOrSlug,
+          section: section,
+          raw: m.raw,
+          position: m.position,
+          editing: editing,
+          boxes: boxes,
+          sent: sent,
+          refused: same ? old.refused : null,
+          stale: same && old.stale && identical(old.editing, editing),
+        ),
+      );
+    }
+  }
+
+  /// The form of row [m] was cancelled, or its save landed: what was typed in
+  /// it is dropped.
+  void dropTypedDraft(IngredientMatch m) {
+    _repository.typedDrafts.remove(_draftAt(m.position, m.raw));
+    typedFormClosed();
+  }
+
+  /// A typed-food form closed: no form says a taken name any more, and the
+  /// queue may move on. What was typed in it stays kept.
+  void typedFormClosed() {
+    if (state.nameTaken) {
+      emit(state.copyWith(nameTaken: false));
+    }
+  }
+
+  /// The last serving-size question of each line, by position.
+  final Map<int, int> _servingAsks = {};
+
+  /// What the line at [position] counts on a food typed with [serving], for
+  /// the form to say while it is filled. Called on every change of the text:
+  /// it asks once the typing has paused for [wait], and only about a serving
+  /// size that can be read. Null when there is nothing to say — a later call
+  /// for the line, an unreadable text, a line the server promises nothing
+  /// for, a request that failed (which says nothing and blocks nothing): the
+  /// form clears its sentence at the change and leaves it alone on a null,
+  /// so an answer for an older text never shows.
+  Future<ServingPreview?> servingPreview(
+    int position, {
+    required String raw,
+    required String serving,
+    Duration wait = const Duration(milliseconds: 300),
+  }) async {
+    final asked = _servingAsks[position] = (_servingAsks[position] ?? 0) + 1;
+    bool latest() => !isClosed && _servingAsks[position] == asked;
+    if (parsePackageServing(serving) == null) {
+      return null;
+    }
+    await Future<void>.delayed(wait);
+    if (!latest()) {
+      return null;
+    }
+    try {
+      final preview = await _repository.servingPreview(
+        idOrSlug,
+        position,
+        raw: raw,
+        serving: serving,
+        section: section,
+      );
+      return latest() ? preview : null;
+    } on RepositoryException {
+      return null;
+    }
+  }
+
+  /// The last write sent to the server, until it answers.
+  Future<void> _write = Future.value();
+
+  /// Ends when no write is on its way, also on a closed cubit: one closed with
+  /// its sheet does not take its write back.
+  Future<void> get written => _write;
+
+  Future<T> _writing<T>(Future<T> request) {
+    _putBack = null;
+    _write = request.then((_) {}, onError: (_) {});
+    return request;
+  }
+
+  /// One write of the line at [position], and what the screen does with its
+  /// answer; whether it landed.
+  Future<bool> _decide(
     int position, {
     required String raw,
     int? fdcId,
@@ -519,40 +776,85 @@ class NutritionCubit extends Cubit<NutritionState> {
     String? child,
     String? childSection,
     double? share,
+    TypedFood? typed,
   }) async {
     if (state.overridingPosition != null) {
-      return;
+      return false;
     }
-    emit(state.copyWith(overridingPosition: position, clearError: true));
-    final MatchOverrideResult result;
+    emit(
+      state.copyWith(
+        overridingPosition: position,
+        nameTaken: false,
+        clearError: true,
+      ),
+    );
+    final List<IngredientMatch> matches;
     try {
-      result = await _repository.overrideMatch(
-        idOrSlug,
-        position,
-        raw: raw,
-        fdcId: fdcId,
-        grams: grams,
-        confirmed: confirmed,
-        skipped: skipped,
-        child: child,
-        childSection: childSection,
-        share: share,
-        section: section,
-      );
+      matches = typed != null
+          ? await _writing(
+              _repository.saveTypedFood(
+                idOrSlug,
+                position,
+                raw: raw,
+                food: typed,
+                section: section,
+              ),
+            )
+          : (await _writing(
+              _repository.overrideMatch(
+                idOrSlug,
+                position,
+                raw: raw,
+                fdcId: fdcId,
+                grams: grams,
+                confirmed: confirmed,
+                skipped: skipped,
+                child: child,
+                childSection: childSection,
+                share: share,
+                section: section,
+              ),
+            )).matches;
     } on RepositoryException catch (exception) {
+      // The name is marked also when the page is gone: the line's next form
+      // says it. A stale edit is not: its mark says the person was told, and
+      // gone from the page nobody was. Its next save is refused, and says so.
+      final draft = typed == null ? null : _draftAt(position, raw);
+      final nameTaken =
+          draft != null && exception.code == ApiErrorCodes.typedFoodNameTaken;
+      if (nameTaken) {
+        draft.refused = typed!.name;
+      } else if (!isClosed &&
+          typed?.id != null &&
+          exception.code == ApiErrorCodes.lineMoved) {
+        draft?.stale = true;
+      }
       if (isClosed) {
-        return;
+        return false;
+      }
+      // Its open form says so itself; when the form was cancelled meanwhile,
+      // the general error below says the save was refused.
+      if (nameTaken) {
+        emit(state.copyWith(clearOverriding: true, nameTaken: true));
+        return false;
       }
       emit(state.copyWith(clearOverriding: true, error: exception.message));
-      if (exception.code == ApiErrorCodes.lineMoved) {
-        await _reloadMatchesKeepingError();
-      }
-      return;
+      await _afterFailed(exception);
+      return false;
+    }
+    final row = rowReading(matches, raw, position);
+    // Decided, the line has no use for what was typed on it: also when the
+    // page is gone. A correction is about the food on every line, so another
+    // decision that leaves the line on that food (its grams, a skip) does not
+    // answer it.
+    final draft = _draftAt(position, raw);
+    final correcting = draft?.editing?.id;
+    if (typed != null || correcting == null || correcting != row?.typed?.id) {
+      _repository.typedDrafts.remove(draft);
     }
     if (isClosed) {
-      return;
+      return true;
     }
-    final matches = result.matches;
     // A pick or a confirm is a decision about the ingredient; if any other
     // undecided line carries that item — on this food or another — offer to
     // push the decision out. The count is the server's, fresh after the
@@ -568,8 +870,14 @@ class NutritionCubit extends Cubit<NutritionState> {
     // a certain 422 (v29, Run 059 S7).
     // A recipe pick or a confirm on a routed reference row travels too
     // (v41: `routedActions.decidesLibraryWide`; a held recipe line never).
-    final decided = fdcId != null || confirmed == true || child != null;
-    final row = rowReading(matches, raw, position);
+    // A food typed for the line is a pick; an EDIT of one decides nothing,
+    // and keeps the offer that waits ([offerAfterEdit]).
+    final edited = typed?.id != null;
+    // A typed food's id is the server's: the resend picks it by it. None when
+    // the answer's row is off the food: nothing to offer.
+    final pick = typed == null ? fdcId : row?.typed?.id;
+    final decided =
+        !edited && (pick != null || confirmed == true || child != null);
     final offer =
         decided &&
             row != null &&
@@ -582,7 +890,7 @@ class NutritionCubit extends Cubit<NutritionState> {
             position: row.position,
             raw: raw,
             label: itemLabel(row.item) ?? row.raw,
-            fdcId: fdcId,
+            fdcId: pick,
             confirmed: confirmed == true,
             // The SAME save: a typed amount travels with the pick, or the
             // resend would recompute this line's grams from the estimate.
@@ -594,28 +902,32 @@ class NutritionCubit extends Cubit<NutritionState> {
             childSection: childSection,
             recipe: child != null || row.child?.state == 'routed',
           )
+        : edited && state.offer != null
+        ? offerAfterEdit(state.offer!, matches)
         : null;
     // The PUT persisted: show its fresh match list even if the label
     // refresh below fails — discarding it would render rows the server
     // no longer has.
     emit(
       state.copyWith(
-        matches: matches,
+        matches: _fresh(matches),
         clearOverriding: true,
         offer: offer,
         clearOffer: offer == null,
         clearApplied: true,
       ),
     );
+    _labelStale = true;
     try {
       final nutrition = await _repository.nutrition(idOrSlug, section: section);
       if (isClosed) {
-        return;
+        return true;
       }
+      _labelStale = false;
       emit(state.copyWith(nutrition: nutrition));
     } on RepositoryException catch (exception) {
       if (isClosed) {
-        return;
+        return true;
       }
       emit(
         state.copyWith(
@@ -625,6 +937,7 @@ class NutritionCubit extends Cubit<NutritionState> {
         ),
       );
     }
+    return true;
   }
 
   /// Shows freshly fetched [matches]. Every reload of the rows goes through
@@ -639,9 +952,12 @@ class NutritionCubit extends Cubit<NutritionState> {
     // stays, unanchored ([receiptOnReload]).
     final receipt = state.applied;
     final placed = receipt == null ? null : receiptOnReload(receipt, matches);
+    if (_putBack != null && identical(state.error, _putBack)) {
+      emit(state.copyWith(clearError: true));
+    }
     emit(
       state.copyWith(
-        matches: matches,
+        matches: _fresh(matches),
         offer: moved,
         clearOffer: withdrawn,
         applied: placed,
@@ -657,17 +973,25 @@ class NutritionCubit extends Cubit<NutritionState> {
       'The apply-to-all offer for "${offer.raw}" was withdrawn: that line is '
       'no longer in the recipe as it was.';
 
-  /// Refetches the rows after a `line_moved` refusal; the refusal's message
-  /// stays up (a failed refetch leaves the rows as they were).
-  Future<void> _reloadMatchesKeepingError() async {
+  /// After a write that failed with [exception], whose message stays up. It
+  /// may have landed all the same (its answer lost), so the rows and the label
+  /// are read when the sheet next opens; at once after `line_moved`, which
+  /// says that they are old.
+  Future<void> _afterFailed(RepositoryException exception) async {
+    _rowsStale = _labelStale = true;
+    if (exception.code != ApiErrorCodes.lineMoved) {
+      return;
+    }
     try {
       final matches = await _repository.matches(idOrSlug, section: section);
       if (isClosed) {
         return;
       }
       _emitRows(matches);
+      await _readLabel();
     } on RepositoryException {
-      // The refusal already says to refresh; nothing more to add.
+      // The refusal already says to refresh; what could not be read stays as
+      // it was until the next opening.
     }
   }
 
@@ -682,29 +1006,29 @@ class NutritionCubit extends Cubit<NutritionState> {
     emit(state.copyWith(applying: true, clearError: true));
     final MatchOverrideResult result;
     try {
-      result = await _repository.overrideMatch(
-        idOrSlug,
-        offer.position,
-        // The line the offer was raised on — never the row now at its
-        // position (a save since: 409, and the reload re-locates it).
-        raw: offer.raw,
-        fdcId: offer.fdcId,
-        grams: offer.grams,
-        confirmed: offer.confirmed ? true : null,
-        child: offer.child,
-        childSection: offer.childSection,
-        share: offer.share,
-        applyToAll: true,
-        section: section,
+      result = await _writing(
+        _repository.overrideMatch(
+          idOrSlug,
+          offer.position,
+          // The line the offer was raised on — never the row now at its
+          // position (a save since: 409, and the reload re-locates it).
+          raw: offer.raw,
+          fdcId: offer.fdcId,
+          grams: offer.grams,
+          confirmed: offer.confirmed ? true : null,
+          child: offer.child,
+          childSection: offer.childSection,
+          share: offer.share,
+          applyToAll: true,
+          section: section,
+        ),
       );
     } on RepositoryException catch (exception) {
       if (isClosed) {
         return;
       }
       emit(state.copyWith(applying: false, error: exception.message));
-      if (exception.code == ApiErrorCodes.lineMoved) {
-        await _reloadMatchesKeepingError();
-      }
+      await _afterFailed(exception);
       return;
     }
     if (isClosed) {
@@ -736,7 +1060,7 @@ class NutritionCubit extends Cubit<NutritionState> {
           ), matches);
     emit(
       state.copyWith(
-        matches: matches,
+        matches: _fresh(matches),
         applying: false,
         offer: kept,
         clearOffer: kept == null,
@@ -773,20 +1097,20 @@ class NutritionCubit extends Cubit<NutritionState> {
     );
     final ({List<IngredientMatch> matches, MatchApplied withdrawn}) result;
     try {
-      result = await _repository.withdrawDecision(
-        idOrSlug,
-        position,
-        raw: raw,
-        section: section,
+      result = await _writing(
+        _repository.withdrawDecision(
+          idOrSlug,
+          position,
+          raw: raw,
+          section: section,
+        ),
       );
     } on RepositoryException catch (exception) {
       if (isClosed) {
         return;
       }
       emit(state.copyWith(clearWithdrawing: true, error: exception.message));
-      if (exception.code == ApiErrorCodes.lineMoved) {
-        await _reloadMatchesKeepingError();
-      }
+      await _afterFailed(exception);
       return;
     }
     if (isClosed) {
@@ -809,17 +1133,19 @@ class NutritionCubit extends Cubit<NutritionState> {
     ), result.matches);
     emit(
       state.copyWith(
-        matches: result.matches,
+        matches: _fresh(result.matches),
         clearWithdrawing: true,
         applied: receipt,
         withdrawn: true,
       ),
     );
+    _labelStale = true;
     try {
       final nutrition = await _repository.nutrition(idOrSlug, section: section);
       if (isClosed) {
         return;
       }
+      _labelStale = false;
       emit(state.copyWith(nutrition: nutrition));
     } on RepositoryException catch (exception) {
       if (isClosed) {

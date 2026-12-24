@@ -282,8 +282,8 @@ class _NutritionTabState extends State<NutritionTab> {
           'Nutrition',
           description:
               'Nutrition facts are computed per serving from USDA FoodData '
-              'Central. They live in the database only — never in the '
-              'exported YAML.',
+              'Central and figures typed from package labels. They live in '
+              'the database only — never in the exported YAML.',
         ),
         Semantics(
           header: true,

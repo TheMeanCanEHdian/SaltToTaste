@@ -251,7 +251,9 @@ temporary password with `must_change_password`: until the user calls
   | `locked` | 429 | Login lockout; message says when to retry |
   | `rate_limited` | 429 | Too many text searches; retry after the `Retry-After` header |
   | `zero_row` | 422 | A bare confirm of a below-gate zero row (its food is a hidden guess): pick a food or skip it |
-  | `line_moved` | 409 | A match write whose `raw` names a line no longer at its position (a save since); the envelope adds `position`, where that line is now (or null) |
+  | `typed_food` | 422 | A food typed from its package that cannot be saved or picked: no name, no serving size with its weight, no Calories, a figure that is no amount, a key the object does not have, an id no typed food has (the match PUT's "Typed-in nutrition") |
+  | `typed_food_name_taken` | 422 | A food typed from its package, new or renamed, under the name another typed food has, capitals and extra spaces aside (the match PUT's "Typed-in nutrition"); nothing is written |
+  | `line_moved` | 409 | A match write whose `raw` names a line no longer at its position (a save since), or an edit of a typed food made on an older reading of it (the match PUT's `typed_food.was`); the envelope adds `position`, where that line is now (or null) |
   | `internal` | 500 | Unhandled server error (details only in server logs) |
 
 - Timestamps are UTC ISO-8601 strings with a `Z` suffix. Keys are
@@ -909,10 +911,18 @@ first compute, else:
                "title": null, "matched": null, "total": null,
                "reason": "missing"}],
   "served_with": [{"position": 3, "name": "Sweet-and-Sour Chutney"}],
+  "typed_figures": true,
   "computed_at": "…",
   "computing_job_id": 7
 }
 ```
+
+Typed-in nutrition (2026-12-22): **`typed_figures`** is `true`, for members
+too, when the printed figures hold an amount from a food a person typed from
+its package (the match PUT's "Typed-in nutrition"), on the recipe's own lines
+or in a recipe or section it counts, at any depth. Absent otherwise, never
+`false`. It is kept with the totals, so it describes the figures printed, on
+a stale label too.
 
 Since matcher v41 (the composite row): `includes` names every child recipe
 the totals count (a routed reference row, below, not skipped, whose child
@@ -1378,6 +1388,28 @@ fetched.
 
 ### `GET /api/v1/recipes/{idOrSlug}/nutrition/matches`
 
+**Typed-in nutrition (2026-12-22):** a line can stand on a food a person
+typed from its package (this route's PUT). Its `match` then reads
+`data_type` `Typed from a package`, an `fdc_id` above 2000000000 (no USDA
+id) and, weighed by the package's serving size, `gram_source` `package`
+with the basis `1 1/2 teaspoon = 6 servings of ¼ tsp (0.6 g)`; a line that
+prints its weight keeps `weight` (`from 6 ounce`), typed grams `override`. A
+serving size in milliliters alone counts 1 mL as 1 g and its basis says `; mL
+read as grams`, a rule's own basis too (a share the steps keep, a coat), save
+where the line is skipped, or counts 0 g or typed grams. `portions` is empty: the serving size is no USDA portion.
+- **`match.typed`**, admins only and only on such a line: `{id, name,
+  serving, figures}` as typed, `figures` in one serving, by the label's keys
+  (`energy` and the lines given; a line left empty is absent, never 0). A
+  member's body never carries it.
+- **`candidates`** begins, for admins only (an admin's read token included),
+  with the typed foods whose name goes with the line's item: every word of one is in the other (words as decision
+  keys read them, so singular). The fewest words apart first, then by name, at
+  most 8, each `{fdc_id, description, data_type: "Typed from a package",
+  confidence: 1}`. The food the line stands on is among them only when its
+  name goes with the item; `match` always names it. They are read from the
+  typed foods at each request: no search, no cached answer and none
+  of the `candidates_*` keys knows of them.
+
 **Run 095 U30:** an admin's items carry `decision` (a key's food decision
 and its followers) — see the match PUT's "stop using a decided food".
 
@@ -1702,7 +1734,8 @@ line; every `match` gains three keys, emitted on every row:
   before — rule B1's bacon alone, v49's two-part rows carry no flag), and
   since matcher v54 (Q25) "approximate (USDA retention: alcohol cooked {N}
   min keeps {f} %)" and its forms on an alcohol row whose cooking keeps
-  less than all its ethanol (below, "alcohol cooked off") — the last three
+  less than all its ethanol (below, "alcohol cooked off"; on a typed food too:
+  the PUT's `typed_food`, "cooked as the line's own USDA match") — the last three
   name a fact and stay on a Confirm (A6); several join with " · ".
 - `fat_kept` — since matcher v127 (M110), `true` only on a row stored
   `discarded_medium` whose (weighed) line the engine reads as
@@ -2576,7 +2609,8 @@ amount or an edible yield, its detail. By hold kind: `confirmed: true` — "this
 current weight" — on a held medium counts its eaten part when the engine
 knows one (a divided line's, an eaten "plus" part, the rest of a written
 share; 0129 Indoor Pulled Chicken's liquid smoke, its "remaining 1
-teaspoon", 4.73 g) and otherwise writes `grams: 0`, `gram_source:
+teaspoon", 4.73 g) and otherwise (but on a typed food that cannot read the
+line: the `typed_food` rule W1) writes `grams: 0`, `gram_source:
 discarded` (basis "poured away — counted as 0 g"), `hold` null, `hold_note`
 "eaten part counted after your confirm" or "poured away after your
 confirm" (Changed 2026-11-21, v127: on a line the engine reads as
@@ -2621,9 +2655,9 @@ is not the 0 g "Seasoning to taste" rule row's (italian-style-turkey-meatballs|6
 teaspoon (no amount on the line)", as its Confirm stores) — EXCEPT a
 seasoning line's step print, which is its SALT's (Run 095 U21,
 `stepAmountGrams`): it weighs a salt record only ("Salt, …", as
-`publishesNothing` reads one), so a pick of any other food there (black
-pepper 170931 on meatballs|6, olive oil 748608 or butter 173430 on a
-"Kosher salt" line) stores no grams (`partial`) and its Confirm 0 g
+`publishesNothing` reads one; a typed food by the `typed_food` rule W2), so a
+pick of any other food there (black pepper 170931 on meatballs|6, olive oil
+748608 or butter 173430 on a "Kosher salt" line) stores no grams (`partial`) and its Confirm 0 g
 `unmeasured`, "no amount on the line — counted as 0 g". Otherwise a pick
 stays with no grams (in `no_grams`, for a person to
 weigh; held, its hold by the kind rule above — 0318's poured-away "Kosher
@@ -3819,7 +3853,8 @@ recompute and a compute agree.)
 f = min(1, B / Σ coat carbohydrate) of its dredge, B = k × the coated
 food's grams / 100 grams of coat CARBOHYDRATE. The coated food is the
 largest counted line on a meat, poultry or seafood record (descriptions
-opening Chicken, Turkey, Pork, Beef, Ham, Fish, Crustaceans, Mollusks).
+opening Chicken, Turkey, Pork, Beef, Ham, Fish, Crustaceans, Mollusks; a
+typed food by its line's own USDA match: the PUT's `typed_food`).
 The recipe's reached coat lines share B by their carbohydrate (dredge
 grams × the record's nutrient 205), so a fresh-bread breading counts more
 grams than a flour dredge for the same carbohydrate (since matcher v88, M88,
@@ -10443,7 +10478,9 @@ briefs fix/f3/briefs/. This section cites symbols, never a line number.)**
   the recipe's own other line of the key keeps its salt (the person probe,
   below). The grams half is wider than the decision half: a non-salt pick on a
   ONE-food salt line ("Kosher salt" picked to olive oil) stores no grams
-  either — the print was never that food's.
+  either — the print was never that food's. (Since typed-in nutrition: a USDA
+  food still does not take the print; a typed one does, by the PUT's
+  `typed_food` rule W2.)
 - **U22 — the hold follows its coat whatever the verb.** A coat line a person
   skipped, picked or typed grams on (`heldCoats`: a `skipped`, `overridden` or
   `confirmed` row M52 does not weigh, on a coating line that is no dip) is
@@ -28963,7 +29000,8 @@ record's calories per 100 g as the totals count them — its energy, else
 sibling's (Foundation napa 2727583 → SR 169979) reads the SIBLING, 16 not 4 —
 from the same caches ALONE, never
 a fetch; null when nothing is picked or the record (or its sibling) is
-uncached), `portions` (the picked record's
+uncached, and on a typed food whose serving is in milliliters alone),
+`portions` (the picked record's
 USDA household portions from the food-detail cache ALONE — reading them never
 fetches; empty when the detail was never fetched or nothing is picked — each
 `{amount, unit, description, grams, fill}`: `grams` the whole portion's
@@ -29085,7 +29123,8 @@ Shells (recipe follows)" is 8 × the 12.9 g "shell" of "Taco shells, baked",
 103.2 g); it stays the 0 g sub-recipe only when its FOOD gives no grams (no
 corpus line since matcher v14; v17 today) — a pick below the review gate whose detail
 was never fetched stays that held pick in `check` instead (one whose detail
-IS cached and gives no grams is the sub-recipe). "1 recipe X" whose
+IS cached and gives no grams is the sub-recipe). A typed food that gives no
+grams is not the sub-recipe: it waits (the PUT's `typed_food`, rule W1). "1 recipe X" whose
 subsection X is one counted food is that food's yield on the line's own
 pick (the user's ruling Q1, 2026-09-28: "1 recipe Easy-Peel Hard-Cooked
 Eggs" is the subsection's "6 large eggs", 300 g); every other "1 recipe X"
@@ -29139,6 +29178,180 @@ would. `skipped` does not travel: it is a call about
 one recipe's line, not about the item.
 
 ### `PUT /api/v1/recipes/{idOrSlug}/nutrition/matches/{pos}` (admin, full scope)
+
+**Typed-in nutrition (2026-12-22): a food typed from its package**, for a
+line USDA has no food for:
+
+```json
+{"raw": "1½ teaspoons Old Bay seasoning",
+ "typed_food": {"name": "Old Bay seasoning", "serving": "¼ tsp (0.6 g)",
+                "figures": {"energy": 0, "fat": 0, "sodium": 140}}}
+```
+
+- The food is stored, then picked for the line as `{raw, fdc_id}` would pick
+  it: the line's decision and the ingredient's, the same refusals, the same
+  answer (the matches body, `match.typed` in it). `typed_food` stands
+  alone beside `raw`: the lines of other recipes follow by the ordinary
+  `{raw, fdc_id, apply_to_all: true}` with the new food's id.
+- **No two typed foods share a name**, compared with capitals and extra
+  spaces aside. The same name, serving and figures again are the same food,
+  picked and not stored twice; a new food whose name any other typed food has
+  is `422 typed_food_name_taken`, and so is an edit (`typed_food.id`) that
+  gives a food the name of another, whatever its serving and figures. Nothing
+  is written. A food may change the capitals and spaces of its own name.
+- `serving`: the serving size alone, as the package prints it — one amount
+  (`100 g`), one amount and a parenthesis of one to three more, cut by a
+  slash, a comma or a semicolon (`¼ tsp (0.6 g)`, `2 Tbsp (30 mL / 34 g)`,
+  `1 oz (28 g / about 15 chips)`), or two amounts (`1 bar 40 g`, `2 Tbsp,
+  30 g`, `1 Tbsp/15 g`). An amount is one number and ONE word: its unit, or
+  the noun of what is counted (`5 crackers`, `1 egg`); a fluid ounce is `fl
+  oz`, `fl. oz.` or `fluid ounce`. "about", "approx." or "~" may stand before
+  the number. A number is whole, a decimal of one or two places after a point
+  or a comma (`0.6`, `0,6`), a fraction below one, or a whole number and such
+  a fraction (`1 1/2`, `1-1/2`, `1½`); it never starts with a point or a comma
+  (`.6`, `,6`), nor with a zero before another digit (`05`). A run of blanks
+  or a line break counts as one blank. Anything else is unreadable, never guessed at (a
+  refusal costs a retype of the serving alone, a wrong reading a wrong
+  label): the words "Serving size" or "Per"; a second word beside a number,
+  about the package or about the food (`8 servings per container`, `net wt
+  170 g`, `½ cup dry (40 g)`, `1 heaping Tbsp (15 g)`, `1 cup (8 g protein)`,
+  `2 pieces (15 g each)`, `1 large egg (50 g)`, `1 dozen eggs (600 g)`); a
+  second parenthesis, square brackets, a range. A count's noun is a word
+  written out, of three letters or more with a vowel among them (y and the
+  accented vowels of western Europe too) and no dot (`30 gm`, `5 cc`, `3 pcs`
+  and `2 x` are no counts), unless the recipe parser knows it as a count's
+  unit (`1 pkg`); it is none of per, par, pour, each, times, and, plus,
+  about, approx; and it is "serving" or "portion" only with the number 1 (`8
+  servings (240 g)` is unreadable). A container is named as a recipe line's
+  `1 pouch` is (`½ pouch` is half a package, `½ tin` half a can). The amounts
+  must be one serving: at most one weight in grams or kilograms and one in
+  ounces or pounds, which agree; volumes that all agree with each other (one
+  amount said in two units differs by its rounding, never by more than a
+  third and half a gram or a milliliter: `1 Tbsp (20 mL)`, `⅛ tsp (1 mL)`, `1
+  oz (30 g)`); one count at most; grams, kilograms and metric volumes in
+  decimals, no fractions; and no more weight than twice the volume's water
+  and half a gram (`2 Tbsp (454 g)` is the jar's). The serving weighs its
+  grams or kilograms, else its ounces or pounds, else its milliliters, read
+  as grams — these only where the serving names no count, or starts with a
+  count of one or less that is no decimal (`1 can (355 mL)`, `½ bottle
+  (250 mL)`; not `12 cans (355 mL)`, `10 drops (0.5 mL)`, `355 mL (1 can)` or
+  `0.5 can (177 mL)`). With none of these, over 120 characters, or over
+  100 kg it is unreadable. The line is weighed by its own printed weight,
+  else through the serving's volume or count: the same unit first, then a
+  metric volume by a metric one (`0.5 L` on `1 cup (250 mL)` is two
+  servings), then a volume by the first one the serving prints; a count by
+  its noun, accents aside; a pinch or a dash no count of the serving names as
+  1/16 teaspoon ("Pinch ground allspice", which prints no number, is one)
+  (a printed line never pairs with a noun that has
+  an apostrophe, or a letter that folds to no plain one, such as å, æ, œ, ø,
+  ß, ą or š).
+- **What a serving size cannot read** (the other places of this file point
+  here):
+  - **W1** — A typed food counts on a line only where its serving, or the
+    line's printed weight, reads the whole amount the line counts. Otherwise
+    the line it was picked or confirmed on waits for an amount (no grams,
+    `no_grams`; typed grams or a better serving size answer it), also where a
+    USDA food would leave 0 g: a frying oil, an amount only the steps print,
+    a line of which the recipe keeps a part, a "(recipe follows)" count, and
+    a coat or any other line held as a medium of which a part is eaten (its
+    hold stays, `coating`, `partial_pour_away`, `ambiguous_medium`,
+    `starter_discard`; not where the serving reads the line but not the part
+    of it the recipe counts: no hold there). A line that only follows its
+    ingredient's decision keeps its own USDA match and weight, where it has
+    one. While a line of a shared coat, dip or frying fat cannot be read, and
+    once its grams are typed or it is skipped, the other lines count what they
+    count beside the USDA food it is cooked as (below), where that one weighs
+    the line.
+  - **W2** — The amounts the steps print for a line of one food are that
+    line's, whatever a person types on it ("Table salt for cooking broccoli
+    rabe and pasta" is one food). On a line that names the pepper too, "Salt
+    and pepper", they are the salt's, and a typed food takes them only when its
+    name holds the word "salt".
+  - **W3** — A line with "plus", a number and another food ("1 teaspoon grated
+    zest plus 2 tablespoons juice", "2 large eggs plus 2 large yolks") is never
+    weighed on one typed food: it waits for an amount. Only "plus" (or "+") is read so,
+    and not before a food said to be "for" something or a count cut into
+    wedges; ", with" and a number adds a part of the SAME food and nothing
+    else. A line that joins foods in any other way is read as one food, as on
+    USDA's. (Where the recipe throws the first food away, "12 parsley stems,
+    plus 3 tablespoons chopped fresh parsley leaves", the second is the line.)
+  - **W4** — A "Salt and pepper" line un-skipped on a typed food stays the
+    person's pick.
+  - What a recipe throws away or sets aside whole (a brine's salt, the beer
+    left in the can) is 0 g on a typed food too.
+- `figures`: the amounts in one serving, by the label's keys: `energy`
+  (Calories; required), `fat`, `saturated`, `trans`, `cholesterol`, `sodium`,
+  `carbs`, `fiber`, `sugars`, `protein`, `vitamin_d`, `calcium`, `iron`,
+  `potassium`, in the units the label prints. Leave out a line the package
+  does not print: its absence makes that label line partly unread, a 0 does
+  not. Where a cooking rule needs the protein, fat or carbohydrate of an empty
+  line, it uses the figure of the line's own USDA match, to size the rule only
+  (a potato the steps keep by its cooked weight counts that weight).
+- **It is cooked as the line's own USDA match is**: the top-ranked food of the
+  line's cached USDA answer, at 0.5 confidence or better. That is not always
+  the food the compute puts on the line, which may pass over a top food with
+  incomplete figures or move to the meat without its skin. A coat, a frying oil
+  or a browning fat is sized on that match. Where the match loses alcohol or
+  fat (skimmed, or cooked out of a rack of lamb), the typed food loses the same
+  share of its own, and for the fat its Calories go down by what the match's do
+  times its fat over the match's: a leaner package loses less, one with no fat
+  nothing, and none more than its Calories leave for fat beside its protein and
+  carbohydrate (the match's, where the package's line is empty). The other figures stay the package's, and the row's `flag` says so
+  for alcohol as on a USDA food. With no such match the food counts as typed. Not applied: a yield
+  (bone, peel, can liquid), and the fat bacon renders.
+- **An earlier typed food** is picked by its id, `{raw, fdc_id}`, from
+  `candidates` or the food search; USDA is never asked for such an id.
+- **`typed_food.id`** names the typed food the line stands on, to change it
+  (name, serving and figures, all sent) on every line that uses it. The food
+  changes and nothing is picked: no line's `status`, no decision and no offer
+  to the other lines moves, and the answer is the matches body with no
+  `applied`. Every label the food can move is computed again before the
+  answer, the recipes made with one of them too: a line is weighed anew by
+  the new serving, or waits for grams when it cannot be read through it; one
+  that follows the ingredient's decision goes to its own USDA match while the
+  serving cannot weigh it, or waits for grams where USDA has none, and comes
+  back when it can (rule W1 above, a coat,
+  a frying oil and a "(recipe follows)" count included). Typed grams stay as
+  typed, on the new figures, and a skipped line stays skipped. An edit equal to
+  the stored food computes those of these labels that are still stale (a
+  server stopped half way), and writes nothing when none is; it too is taken
+  only from a line that still stands on the food (`was`, below), so not from a
+  line the stopped edit had already sent to its USDA match. Until its recipe
+  is computed again a label reads stale (`interrupted`) and its card has no
+  Calories, so a server stopped half way, or a client that leaves (the server
+  goes on), shows no label as fresh on the old figures.
+- **`typed_food.was`**, optional, on an edit alone: the food as the edit's
+  form read it (`name`, `serving` and `figures`, checked as the food itself
+  is). When the stored food is neither `was` nor the food being saved, it was
+  changed since: `409 line_moved`, nothing written, `position` the line's own.
+  Read the matches again and save from them. The answer is the same, with or
+  without `was`, when the line no longer stands on the food `id` names. An
+  edit with no `was` is saved over whatever the stored food is.
+- `422 typed_food`, nothing written:
+
+| request | why |
+|---|---|
+| `typed_food` not an object (`null` too), or beside any key but `raw` | one change per request |
+| `typed_food` holding a key other than `name`, `serving`, `figures`, `id` and `was`, or `was` one other than the first three | an edit naming its food by another key (`fdc_id`) would store a second food |
+| `name` not a string, blank, or over 200 characters | |
+| `serving` not a string, or not a serving size the bullet `serving` above reads | the line could not be weighed |
+| `figures` not an object, or a key not listed above | |
+| a figure that is not a number from 0 to 1000000 (`null` too: leave the key out) | |
+| no `energy` | Calories would be made up from fat, carbohydrate and protein |
+| `id` not a typed food's id (`null` too: leave the key out for a new food) | |
+| `was` with no `id`, or not a food that could be saved | |
+| `fdc_id` above 2000000000 that no typed food has | |
+
+  The figures are not checked against each other. The other refusals are a
+  pick's own (`409 line_moved`, `404`, a line made from a recipe: `422
+  validation`); after the last a typed food can remain that no line uses: it
+  is offered as any other, and the same form picks it up. The app keeps what
+  stands in that form, one text per line, a refused one too, until the form's
+  Cancel or a decision on that line (a correction: until it is saved or the
+  line leaves the food it corrects), for as long as the browser tab lives and
+  is not reloaded; a kept correction comes back over the food as it reads now
+  (where both sides changed one box, each to its own, or one side the serving
+  size and the other an amount, only once a save of it was refused).
 
 **Run 095 U30 (2026-12-04): stop using a decided food** (the approved
 mockup `u30-withdraw-decision.html`, option C; no migration, no
@@ -29253,6 +29466,7 @@ The 422s, each before anything is written:
 | `apply_to_all` on a held reference line (a LINE hold) | `A held recipe line is decided in this recipe only.` |
 | `apply_to_all` on a routed row with no recipe decision in the request | `'apply_to_all' needs a recipe decision in this request — choose a recipe (child) or confirm the current one.` |
 | `confirmed` / `skipped` present and not a JSON boolean (`"true"`, `1`; Run 095 U53 — answered 200 with nothing done) | `'confirmed' must be true or false.` / `'skipped' must be true or false.` |
+| `fdc_id` above 2000000000 that no typed food has (2026-12-22: `typed_food`, not this table's `validation`) | `No typed food has that id.` |
 | `fdc_id` not a finite whole number in 1…2147483647 (`1e400` was a 500, `170931.9` stored 170931; Run 095 U51) | `'fdc_id' must be a positive whole number.` |
 
 (The not-routed and the needs-a-recipe-decision texts are new beside the
@@ -29323,7 +29537,8 @@ class-table walk of nutrition_v131_test.dart pins it) (since v142,
 2026-12-11: the un-skip, where FDC could serve it, runs that compute itself — the line is the
 compute's again at once (the salt where its steps print it, else the
 seasoning rule row; before, the pepper with no grams until the next
-compute)). The newest decision
+compute)). A typed food there stays the person's pick (the PUT's
+`typed_food`, rule W4). The newest decision
 wins.
 Ingredient keys are singular ("onion" and "onions" are one ingredient) and
 accent-folded — and a line naming the whole word `unbleached` keys
@@ -29579,7 +29794,10 @@ the text of the line the person acted on, never re-read from whatever row
 now sits at `{pos}`: the resend names the line the offer was raised on, and
 the queue pane the queued line's text (a queued line no row reads any more
 shows as edited or removed and is not acted on). On a 409 it reloads the
-rows so the screen finds the line where it is now; on every reload of the
+rows and the label, so the screen finds the line where it is now; after any
+other failed write, which may have landed with its answer lost, it reads both
+when the sheet next opens (not after `422 typed_food_name_taken`, which the
+form says itself: nothing was written). On every reload of the
 rows a pending apply-to-all offer follows its line by text, or is withdrawn
 (and the message says so) when no single row reads it. The offer itself is
 raised on the text the PUT sent, placed on the response's rows by that text
@@ -29603,7 +29821,8 @@ gated by the sub-recipe rule (a skipped rule row — a sub-recipe's, a
 seasoning's, water or equipment — is that `confirmed` rule row again, never
 an `auto` row on no food) (since v142, 2026-12-11: also where a person's
 food left the row `auto` with no grams — a pick of a food that cannot weigh
-the line, a line-local salt-and-pepper pick: that un-skip runs the recipe's
+the line, a line-local salt-and-pepper pick (not a typed food's: the
+`typed_food` rule W4): that un-skip runs the recipe's
 compute in the PUT, so the row and label are the compute's at once, e.g.
 crispy-thai-eggplant-salad|7 after a pick of 333281, a skip and an
 un-skip: 170457 149 g, 682.61 kcal a serving, complete (was: 333281 with no
@@ -29657,8 +29876,9 @@ engine's pick (`no_nutrients`, `unnamed_food`, `dried_for_fresh`,
 `cured_for_fresh`, `borderline`) and the LINE holds `discarded_medium`,
 `in_shell`, `second_food`: any decision finishes it. A medium a part of
 whose line is eaten (`starter_discard`, `coating`, `partial_pour_away`,
-`ambiguous_medium`): a skip, a confirm or typed grams finish it; a pick
-alone is no promise (it keeps the hold unless the eaten part is known). A
+`ambiguous_medium`): a skip, a confirm or typed grams finish it (a confirm
+not on a typed food that cannot read the line: the `typed_food` rule W1); a
+pick alone is no promise (it keeps the hold unless the eaten part is known). A
 food with no record (`food_gone`, `food_unavailable`): only a pick of
 another food or a skip — `{confirmed: true}` or `{grams}` (with or without
 `apply_to_all`) is `422` with nothing written and no FDC request (Run 058
@@ -29701,7 +29921,8 @@ its own kind) (other
 recipes, and this recipe's other lines), each with grams from its own amounts
 — weighed and gated as a compute writes it: a sub-recipe's eaten "plus"
 part, and a marked count the food gives no grams lands as the 0 g
-sub-recipe, never a no-grams row — and recompute those recipes' totals. A line on a different food is a target
+sub-recipe, never a no-grams row (a USDA food; a typed one does not reach the
+line: the `typed_food` rule W1) — and recompute those recipes' totals. A line on a different food is a target
 whatever its score; a line already carrying that food is one only below the
 flagged threshold (confidence 0.5) or while held by a food hold, and not
 counted at an engine 0 g (an amount-less line, a sprig), where
@@ -29775,7 +29996,9 @@ not counted, so the offer and the receipt still agree and no reached
 recipe turns `complete` → `partial` by losing a weighed line — save one
 the reach cannot judge: a food whose detail is not cached, or a line whose
 own text the food weighs while its recipe's weigh gives none; both are
-reached as before: the corn
+reached as before (a typed food is judged on the recipe there too, and a coat
+or a frying oil it cannot read is not reached: the `typed_food` rule W1): the
+corn
 pick's apply went 12 / 12 → 5 / 5 on the deployed library's copy, its
 seven "N ears corn" lines kept, five recipes kept `complete` — the app's
 strip shows the smaller count, and none when nothing is left) — every line `others`
@@ -29863,13 +30086,39 @@ to match on.
 
 ### `GET /api/v1/nutrition/search?q={term}&fresh=` (admin, full scope)
 
+**Typed-in nutrition (2026-12-22):** the foods typed from their packages come
+first in `items`, before USDA's 8, of this search and of the line's below:
+those the matches GET would offer (above), and for a typed term also those
+whose name has a word starting with each word of the term (`red cur` finds
+`Red curry paste`, `unsa` finds `Unsalted butter`). At most 8, the same shape.
+They are never in the search cache: `query`, `cached` and `cached_at` speak of
+USDA's answer alone.
+
+With no FDC API key, or USDA failing, either search answers `200` with the
+typed foods that match, when there is one, and **`usda_error`** in place of
+those three keys: the `code` and `message` of the `422` that stands when none
+matches. A search answers within 8 seconds: USDA not having answered by then
+counts as failing (`FoodData Central is slow to answer. Try again in a little
+while.`). The search goes on, and its answer is cached; the same term or line
+asked again within 5 minutes, with `fresh=true` too, waits for that search (8
+seconds again) and is given its answer, once, with the typed foods of that
+moment, instead of starting another. An ask without `fresh` does not wait for
+one that has it: it reads the cache or, with nothing cached, asks USDA itself.
+One that fails in the meantime is asked anew.
+
+```json
+{"items": [{"fdc_id": 2000000001, "description": "Red curry paste",
+            "data_type": "Typed from a package", "confidence": 1}],
+ "usda_error": {"code": "validation", "message": "…"}}
+```
+
 Search USDA FoodData Central for a term and get ranked `{items: [{fdc_id,
-description, data_type, confidence}], query, cached, cached_at}` (top 8;
+description, data_type, confidence}], query, cached, cached_at}` (USDA's top 8;
 `query` is what FDC was actually asked after normalization and rewrites,
 `cached` whether this answer was served from the search cache, `cached_at`
 when FDC was last asked it — the cache never expires on its own). Pass
 `fresh=true` to bypass the cache and replace its row with a live answer
-(one FDC request; it replaces the row of the term's own key — `query` —
+(one FDC request, none after a search cut off, above; it replaces the row of the term's own key — `query` —
 which the next compute of a line reads only when that is the line's own
 answer: a rank-as item reads another row (typed `mirin` replaces 'mirin';
 a mirin line reads 'sherry'). The LINE search below always replaces the
@@ -29898,7 +30147,8 @@ rewrites of phrases FDC files elsewhere (pepper as a spice: `pepper`,
 `black pepper`, `red pepper flakes` search FDC's `Spices, pepper, …`
 records; brand liqueurs and spirits — Grand Marnier, Calvados, spiced rum,
 bourbon — search the generic liqueur, brandy, rum and whiskey entries). `422` for a blank term,
-one over 120 characters, or when no FDC API key is configured.
+one over 120 characters, or when no FDC API key is configured and no typed
+food matches (above).
 
 ### `GET /api/v1/nutrition/search?recipe={id-or-slug}&position={n}&section={title}&fresh=` (admin, full scope)
 
@@ -29916,7 +30166,7 @@ rule above holds). Before it, the app's "Search live" sent the row's
 the term asked `wine dessert dry` and replaced that row, never the line's)
 and ranked with no flags (`¼ cup unbleached all-purpose flour` led with the
 bleached record). A line the matcher never searches (no item, water-like,
-not a food) answers `items: []` and spends no request, its `query` and
+not a food) answers no USDA item and spends no request, its `query` and
 `cached_at` the cache key its words read and that entry's fetch time
 (`query` null for no item; since v139, 2026-12-10: the matches GET gives
 null for all three of its keys on such a line, so wherever the line's words
@@ -29931,6 +30181,49 @@ a save between the list and the press can make the search read another
 line; the pick that follows is guarded by the PUT's `line_moved`. A typed
 term (`q`, no `recipe`) is unchanged: the person's own words, ranked as
 typed, with no line's flags.
+
+### `GET /api/v1/nutrition/search?recipe=&position=&section=&raw=&serving=` (admin, full scope)
+
+Typed-in nutrition (2026-12-22): with `serving` beside a line, not a search
+but what that line would count on a food typed with that serving size — the
+PUT's `typed_food` run dry, for the form to say while it is filled. No
+request, no write, and no FDC API key needed. `raw` is checked as the PUT
+checks it (`409 line_moved`); the line's `404`s and `422` are the line
+search's.
+
+```json
+{"state": "counts", "grams": 3.6, "line_amount": "1½ teaspoons",
+ "servings": "6", "one": false, "ml_as_grams": false}
+```
+
+| `state` | the line | keys |
+|---|---|---|
+| `counts` | is weighed through the serving's measure or count | `grams` (as the save stores them), `line_amount`, `servings`, `one` (read "serving", not "servings"), `ml_as_grams` |
+| `weight` | prints its own weight | `grams`, `line_amount` (`6 ounces`; `printed weight` when no single amount names it), `ml_as_grams` |
+| `unreadable` | has an amount, or a "plus" part, this serving size cannot read: saved, it waits for one (the PUT's `typed_food`, rule W1) | `line_amount` (the "plus" part where that alone is unread) |
+| `two_foods` | names two foods: saved, it waits for an amount whatever the serving size (the PUT's `typed_food`, rule W3) | |
+| `no_amount` | gives no amount, nor do the steps give its salt: saved, it waits for one | |
+| `silent` | nothing is promised | |
+
+`line_amount` is the amount in a person's words, a range with ` (the
+midpoint)` after it, a "plus" part by its amount alone (`1 tablespoon + 2
+teaspoons`), as the saved basis has it. `silent`: a serving
+size the PUT would refuse (one half typed too); a line on a typed food that is
+skipped or whose grams were typed, which a changed serving size leaves as they
+are; a line that follows its ingredient's typed food and cannot be read
+through the new serving size (it goes to its own USDA match, or waits where
+there is none); a line that takes no food pick; a printed weight with a "plus" part
+read through the serving (`2½ cups (8¾ ounces) plus ⅓ cup sliced blanched
+almonds`: neither the weight nor the measure alone; where the serving cannot
+read the part, the state is `unreadable`); a line whose first food
+the recipe throws away, on a serving that cannot read the second (rule W3); on
+a serving that cannot read the line, one held already or naming two foods whose
+hold stays after the save (rule W1), and one of which the save counts 0 g (the
+recipe throws it away whole); and, where the serving
+can read the line, every line of which the save counts something else than its
+plain weight — frying oil, a coat and what is mixed
+into it, a fat or liquid the steps pour off, food bought in its shell, a share
+of a seasoning mix, an amount only the steps print.
 
 ### `POST /api/v1/nutrition/bulk` (admin, full scope)
 

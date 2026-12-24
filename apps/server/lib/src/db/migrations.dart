@@ -662,6 +662,29 @@ ALTER TABLE recipe_nutrition
   // line's `unread_share` and `filled_share`. NULL on every existing row: no
   // mark and no sentence until the row is recomputed.
   ['ALTER TABLE recipe_nutrition ADD COLUMN line_sums TEXT'],
+  // 025 — typed-in nutrition (the owner's answers of 2026-12-22): a food a
+  // person typed from its package. `serving` and `figures` are what the
+  // package prints, per serving: the ONLY stored form (grams, measures and
+  // per-100 g amounts are derived by the one reader, `parsePackageServing`).
+  // `figures`: JSON {label key: number}; an empty box is an ABSENT key (not
+  // known), a typed 0 is 0; Calories is the one required figure. `id` lies
+  // above every FoodData Central id (`typedFoodIdBase`), so a row, a
+  // decision and a candidate carry it in their `fdc_id`. Never in YAML,
+  // never in fdc_food_cache or fdc_search_cache. No two foods share a name
+  // (the owner's answer T6): the index backs `typedFoodNamed`, which also
+  // folds inner spaces and capitals past ASCII, so it never fires first.
+  [
+    r'''
+CREATE TABLE typed_foods (
+  id INTEGER PRIMARY KEY CHECK (id > 2000000000 AND id <= 2147483647),
+  name TEXT NOT NULL CHECK (name <> ''),
+  serving TEXT NOT NULL CHECK (serving <> ''),
+  figures TEXT NOT NULL CHECK (json_valid(figures) AND
+    COALESCE(json_type(figures, '$.energy'), '') IN ('integer', 'real'))
+)
+''',
+    'CREATE UNIQUE INDEX typed_foods_name ON typed_foods(lower(trim(name)))',
+  ],
 ];
 
 /// Migration 019's `host_id`: the recipe a row's `recipe_id` belongs to —

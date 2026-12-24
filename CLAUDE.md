@@ -36,8 +36,9 @@ decision deviates from the plan).
   the folder name has spaces — quote it). Corpus-backed tests skip when it
   is absent. Missing key ≡ null; subsections omit (not null) their optional
   keys for prose-only variations; `quantity` is always a string.
-- Nutrition data (USDA FoodData Central; per-deployment API key) and per-user
-  data (favorites, personal notes) live in the DB only — never in YAML.
+- Nutrition data (USDA FoodData Central; per-deployment API key; foods a person
+  types from package labels) and per-user data (favorites, personal notes) live
+  in the DB only — never in YAML.
 - Exported YAML remains hand-editable: reconciliation scan (hash-based) —
   file wins on clean external edit, DB wins on conflict (edited file kept as
   `.conflict-<ts>.yaml`).

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import 'package:salt_app/core/api/recipe_repository.dart'
     show RepositoryException, apiGuard;
+import 'package:salt_shared/salt_shared.dart' show typedFoodDataType;
 
 /// One nutrient row of the computed label.
 class NutrientValue {
@@ -53,6 +54,7 @@ class RecipeNutrition {
     this.includes = const [],
     this.partial = const [],
     this.servedWith = const [],
+    this.typedFigures = false,
   });
 
   factory RecipeNutrition.fromJson(Map<String, dynamic> json) {
@@ -118,6 +120,7 @@ class RecipeNutrition {
             name: raw['name'] as String? ?? '',
           ),
       ],
+      typedFigures: json['typed_figures'] == true,
     );
   }
 
@@ -156,6 +159,10 @@ class RecipeNutrition {
   /// never [partial] — each its line [position] and the recipe's [name],
   /// the label's "Served with {name} — not counted." line.
   final List<({int position, String name})> servedWith;
+
+  /// Whether the printed figures hold an amount a person typed from a
+  /// package (`typed_figures`, sent only when true; members too).
+  final bool typedFigures;
 
   /// Why a `stale` body is stale (v28, Run 058 S15): `inputs` — the
   /// ingredients or their layout changed since the totals were computed;
@@ -211,11 +218,145 @@ class RecipeNutrition {
 /// A hand search's answer: the ranked foods, the words FDC was actually
 /// asked (after the matcher's normalization and rewrites), whether the
 /// answer came from the search cache, and when FDC was last asked.
+/// [usdaError]: why USDA gave nothing, in the server's words, when the foods
+/// typed before are answered all the same (`usda_error`); null otherwise.
 typedef FoodSearch = ({
   List<MatchCandidate> items,
   String query,
   bool cached,
   DateTime? cachedAt,
+  String? usdaError,
+});
+
+/// A food typed from its package: what the form holds, the PUT's
+/// `typed_food` and a row's `match.typed`. [id] null: not saved yet.
+class TypedFood {
+  const TypedFood({
+    this.id,
+    this.was,
+    required this.name,
+    required this.serving,
+    required this.figures,
+  });
+
+  factory TypedFood.fromJson(Map<String, dynamic> json) => TypedFood(
+    id: (json['id'] as num?)?.toInt(),
+    name: json['name'] as String? ?? '',
+    serving: json['serving'] as String? ?? '',
+    figures: {
+      if (json['figures'] case final Map<String, dynamic> figures)
+        for (final MapEntry(:key, :value) in figures.entries)
+          if (value is num) key: value.toDouble(),
+    },
+  );
+
+  final int? id;
+
+  /// On an edit, the food its form was filled from: the server refuses the
+  /// edit when the stored food is another by now, or an old form would undo a
+  /// newer correction on every line that uses it (docs/API.md,
+  /// `typed_food.was`).
+  final TypedFood? was;
+  final String name;
+
+  /// The serving size as printed: "¼ tsp (0.6 g)".
+  final String serving;
+
+  /// The amounts in one serving by label key (`energy` is Calories). A line
+  /// the package does not print is absent: not known, never 0.
+  final Map<String, double> figures;
+
+  Map<String, dynamic> toJson() => {
+    if (id != null) 'id': id,
+    // Without its id: the server takes no other key in it.
+    if (was != null) 'was': was!._printed,
+    ..._printed,
+  };
+
+  Map<String, dynamic> get _printed => {
+    'name': name,
+    'serving': serving,
+    'figures': figures,
+  };
+}
+
+/// What a person typed in the typed-food form of one line, kept as typed
+/// until the form's Cancel, a decision that landed on the line or, for a
+/// correction, the line's leaving the food (`NutritionCubit.keepTypedDraft`).
+/// The line is [raw], last seen at
+/// [position] of [recipe]'s [section].
+class TypedDraft {
+  TypedDraft({
+    required this.recipe,
+    required this.section,
+    required this.raw,
+    required this.position,
+    required this.editing,
+    required this.boxes,
+    this.sent = const {},
+    this.refused,
+    this.stale = false,
+  });
+
+  final String recipe;
+  final String? section;
+  final String raw;
+  final int position;
+
+  /// The food being corrected, as the form last read it (what the edit sends
+  /// as [TypedFood.was]); null for a new food.
+  final TypedFood? editing;
+
+  /// The text of each box, by label key, `name` and `serving`: "0.50", a lone
+  /// point and a half-typed serving size come back as they were.
+  final Map<String, String> boxes;
+
+  /// The boxes a save of this correction changed that no reading of the food
+  /// has shown changed since: its answer may be lost and the save not.
+  final Set<String> sent;
+
+  /// The name the server refused this food for (`typed_food_name_taken`).
+  String? refused;
+
+  /// The server refused this correction as made on an older reading of the
+  /// food (`line_moved`), and the person was told.
+  bool stale;
+}
+
+/// What a line would do on a food with the serving size being typed.
+enum ServingState {
+  /// Weighed through the serving's measure or count.
+  counts('counts'),
+
+  /// Weighed by the weight the line itself prints.
+  weight('weight'),
+
+  /// Its amount cannot be read through this serving size: saved, it waits.
+  unreadable('unreadable'),
+
+  /// The line names two foods: saved, it waits, whatever the serving size.
+  twoFoods('two_foods'),
+
+  /// The line gives no amount.
+  noAmount('no_amount');
+
+  const ServingState(this.wireName);
+
+  final String wireName;
+}
+
+/// The server's answer to a serving size being typed, in the parts the form's
+/// sentence is made of. `counts` has all of them; `weight` no [servings];
+/// `unreadable` the [lineAmount] alone; `twoFoods` and `noAmount` none.
+typedef ServingPreview = ({
+  ServingState state,
+  double grams,
+  // "1½ teaspoons", "2–4 tablespoons (the midpoint)", "printed weight".
+  String lineAmount,
+  // "6", "⅔"; [one]: read "serving", not "servings".
+  String servings,
+  bool one,
+  bool mlAsGrams,
 });
 
 DateTime? _timestamp(Object? value) =>
@@ -322,6 +463,7 @@ class IngredientMatch {
     this.parts = const [],
     this.flag,
     this.decision,
+    this.typed,
   });
 
   factory IngredientMatch.fromJson(Map<String, dynamic> json) {
@@ -387,6 +529,9 @@ class IngredientMatch {
       portions: portions,
       kcalPer100g: kcalPer100g,
       decision: _decision(json['decision']),
+      typed: match['typed'] is Map<String, dynamic>
+          ? TypedFood.fromJson(match['typed'] as Map<String, dynamic>)
+          : null,
     );
   }
 
@@ -421,13 +566,17 @@ class IngredientMatch {
   final int? fdcId;
   final String? description;
 
-  /// `Foundation` | `SR Legacy`.
+  /// `Foundation` | `SR Legacy` | [typedFoodDataType].
   final String? dataType;
+
+  /// Whether the line stands on a food typed from its package (members see
+  /// it too; [typed] is the admin's).
+  bool get onTypedFood => dataType == typedFoodDataType;
   final double confidence;
   final double? grams;
 
   /// `weight` | `portion` | `density` | `piece` | `override` | `discarded` |
-  /// `unmeasured`.
+  /// `unmeasured` | `package` (a typed food's serving size).
   final String? gramSource;
 
   /// What the grams were computed against, for sanity-checking an estimate —
@@ -490,6 +639,10 @@ class IngredientMatch {
   /// Run 095 U30: the ingredient's food decision while lines follow it
   /// (admin bodies only); null otherwise — no note in the Fix editor.
   final MatchDecision? decision;
+
+  /// The typed food the line stands on, as it was typed: what the form
+  /// edits (admin bodies only); null otherwise.
+  final TypedFood? typed;
 }
 
 /// The JSON objects of [value] when it is a list, else none.
@@ -755,6 +908,9 @@ class MatchCandidate {
   final String description;
   final String dataType;
   final double confidence;
+
+  /// A food typed from its package, offered again.
+  bool get isTyped => dataType == typedFoodDataType;
 }
 
 /// Bulk-compute job progress.
@@ -853,6 +1009,11 @@ class NutritionRepository {
 
   final Dio _dio;
 
+  /// The typed-food forms with something typed and not saved, one per line of
+  /// a recipe. Here because nothing nearer lives long enough: the admin queue
+  /// makes a cubit per line, and a sheet's goes with its page.
+  final List<TypedDraft> typedDrafts = [];
+
   /// The computed label for a recipe (`status: none` before any compute);
   /// with [section], that section's own totals, per batch (v44).
   Future<RecipeNutrition> nutrition(String idOrSlug, {String? section}) {
@@ -945,6 +1106,10 @@ class NutritionRepository {
         query: data['query'] as String? ?? query,
         cached: data['cached'] == true,
         cachedAt: _timestamp(data['cached_at']),
+        usdaError: switch (data['usda_error']) {
+          {'message': final String message} => message,
+          _ => null,
+        },
       );
     });
   }
@@ -990,6 +1155,77 @@ class NutritionRepository {
       return (
         matches: _items(data),
         applied: applied is Map<String, dynamic> ? _receipt(applied) : null,
+      );
+    }, notFoundMessage: 'Recipe not found.');
+  }
+
+  /// Saves [food] as typed from its package: new, it is stored and picked for
+  /// the line; with an id, that food — the one the line stands on — is
+  /// changed on every line that uses it, and nothing is picked. The refreshed
+  /// rows, never a receipt. Refused with code `typed_food` or
+  /// `typed_food_name_taken`; [raw] is guarded as every override is, and an
+  /// edit by its [TypedFood.was] too, both with `line_moved`. Waits as
+  /// long as [withdrawDecision] does, for the same reason: an edit computes
+  /// every label it moves before it answers.
+  Future<List<IngredientMatch>> saveTypedFood(
+    String idOrSlug,
+    int position, {
+    required String raw,
+    required TypedFood food,
+    String? section,
+  }) {
+    return apiGuard(() async {
+      final response = await _dio.put<dynamic>(
+        '/api/v1/recipes/${_seg(idOrSlug)}/nutrition/matches/$position'
+        '${_section(section)}',
+        data: {'raw': raw, 'typed_food': food.toJson()},
+        options: Options(receiveTimeout: const Duration(minutes: 5)),
+      );
+      return _items(_asMap(response.data));
+    }, notFoundMessage: 'Recipe not found.');
+  }
+
+  /// What line [position] would count on a food typed with the serving size
+  /// [serving] (nothing is written, USDA is not asked). Null when the server
+  /// promises nothing: `silent`, or a state this app does not know.
+  Future<ServingPreview?> servingPreview(
+    String idOrSlug,
+    int position, {
+    required String raw,
+    required String serving,
+    String? section,
+  }) {
+    return apiGuard(() async {
+      final response = await _dio.get<dynamic>(
+        '/api/v1/nutrition/search',
+        queryParameters: {
+          'recipe': idOrSlug,
+          'position': '$position',
+          if (section != null) 'section': section,
+          'raw': raw,
+          'serving': serving,
+        },
+      );
+      final data = _asMap(response.data);
+      final state = ServingState.values
+          .where((state) => state.wireName == data['state'])
+          .firstOrNull;
+      if (state == null) {
+        return null;
+      }
+      // A state without its parts throws here: no half sentence is said.
+      final weighed =
+          state == ServingState.counts || state == ServingState.weight;
+      final amount = weighed || state == ServingState.unreadable;
+      return (
+        state: state,
+        grams: weighed ? (data['grams']! as num).toDouble() : 0.0,
+        lineAmount: amount ? data['line_amount']! as String : '',
+        servings: state == ServingState.counts
+            ? data['servings']! as String
+            : '',
+        one: data['one'] == true,
+        mlAsGrams: data['ml_as_grams'] == true,
       );
     }, notFoundMessage: 'Recipe not found.');
   }

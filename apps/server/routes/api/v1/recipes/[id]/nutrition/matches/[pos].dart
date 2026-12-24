@@ -15,6 +15,8 @@ import 'package:salt_server/src/nutrition/provider.dart';
 /// match, `{skipped: true}` excludes the line. Totals recompute instantly.
 /// An optional `raw` (the line's text as the client saw it) guards against
 /// a save since: 409 `line_moved` when the line at <pos> reads otherwise.
+/// `{typed_food}` types the food from its package and picks it
+/// ([saveTypedFood]).
 /// v44: `?section=<title>` decides a line of that section (404 "No section
 /// with that title." for none); `{child, section}` picks a section.
 Future<Response> onRequest(
@@ -52,7 +54,16 @@ Future<Response> onRequest(
   AppliedToOthers? applied;
   AppliedToOthers? withdrawn;
   try {
-    if (withdraw) {
+    if (body.containsKey('typed_food')) {
+      await saveTypedFood(
+        db,
+        provider,
+        target,
+        position,
+        body,
+        decidedBy: user.id,
+      );
+    } else if (withdraw) {
       withdrawn = await withdrawLineDecision(
         db,
         provider,

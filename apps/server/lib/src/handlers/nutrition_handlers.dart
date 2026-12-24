@@ -7,6 +7,7 @@ import 'package:salt_server/src/nutrition/engine.dart';
 import 'package:salt_server/src/nutrition/grams.dart';
 import 'package:salt_server/src/nutrition/matcher.dart';
 import 'package:salt_server/src/nutrition/provider.dart';
+import 'package:salt_server/src/nutrition/typed_food.dart';
 import 'package:salt_server/src/services/nutrition_composite.dart';
 import 'package:salt_shared/salt_shared.dart';
 
@@ -113,6 +114,8 @@ Map<String, Object?> nutritionBody(
         ?.toDouble(),
     // v132 (batch PB3): each line's two shares from the stored sums.
     'per_serving': withLineShares(perServing, row.lineSumsJson),
+    // Typed-in nutrition: a food typed from its package is in these figures.
+    if (typedFiguresIn(row.lineSumsJson)) 'typed_figures': true,
     'total_grams': row.totalGrams,
     'matched_count': row.matchedCount,
     'total_count': row.totalCount,
@@ -140,6 +143,9 @@ Map<String, Object?> nutritionBody(
 /// on a line that [asksFdc] — since v139, 2026-12-10, null on the others),
 /// ranked with the line's own flags, and `fresh` replaces THAT row. No line
 /// at the position: 404, as the PUT says it ([_lineSeen]).
+///
+/// Foods typed from a package come first in either answer
+/// ([typedCandidates]); they are no part of what is searched or cached.
 Future<Map<String, Object?>> foodSearchBody(
   SaltDatabase db,
   NutritionProvider provider,
@@ -158,6 +164,7 @@ Future<Map<String, Object?>> foodSearchBody(
   final after = key.isEmpty ? null : db.fdcSearchCacheEntry(key);
   return {
     'items': [
+      ...typedSearchItems(db, query),
       for (final candidate in ranked)
         {
           'fdc_id': candidate.candidate.fdcId,
@@ -172,6 +179,35 @@ Future<Map<String, Object?>> foodSearchBody(
     'cached': before != null && !fresh,
     'cached_at': after?.fetchedAt,
   };
+}
+
+/// How long the search route waits for USDA, whose retries run for 18 s to
+/// some minutes, before it answers with what it has: less than the 10 s the
+/// web app waits for a GET. A test shortens it.
+Duration usdaWait = const Duration(seconds: 8);
+
+/// How long the search route keeps a search it stopped waiting for, for the
+/// next ask of the same term or line.
+const Duration lateSearchKept = Duration(minutes: 5);
+
+/// The typed foods [foodSearchBody] lists for [query], or for [line] (none
+/// for a line that is not there): read from the database alone, so the route
+/// can answer them when USDA cannot be reached.
+List<Map<String, Object?>> typedSearchItems(
+  SaltDatabase db,
+  String query, {
+  ({Recipe recipe, int position})? line,
+}) {
+  if (line == null) {
+    return typedCandidates(db.typedFoods(), query, term: true);
+  }
+  final lines = nutritionLines(line.recipe);
+  return line.position >= lines.length
+      ? const []
+      : typedCandidates(
+          db.typedFoods(),
+          lineItemOf(weighedLine(line.recipe, lines[line.position])),
+        );
 }
 
 /// [foodSearchBody] for the line at [position] of [recipe]: the key, the
@@ -206,6 +242,7 @@ Future<Map<String, Object?>> _lineSearchBody(
   );
   return {
     'items': [
+      ...typedSearchItems(db, '', line: (recipe: recipe, position: position)),
       for (final candidate in ranked)
         {
           'fdc_id': candidate.candidate.fdcId,
@@ -222,7 +259,8 @@ Future<Map<String, Object?>> _lineSearchBody(
 
 /// `GET .../nutrition/matches` body: one entry per ingredient line with the
 /// stored decision and (for re-picking) the top-ranked candidates.
-/// [forAdmin] gates `decision` (Run 095 U30): a member's body is as before.
+/// [forAdmin] gates `decision` (Run 095 U30) and all that is read of the typed
+/// foods beside the row's own: a member's body is as before.
 Future<Map<String, Object?>> matchesBody(
   SaltDatabase db,
   NutritionProvider provider,
@@ -245,6 +283,7 @@ Future<Map<String, Object?>> matchesBody(
       if (row != null) row.position: at,
   };
   final items = <Map<String, Object?>>[];
+  final typedFoods = forAdmin ? db.typedFoods() : const <TypedFoodRow>[];
   // Every line's reach reads the same rows: each reached recipe and line
   // once for the whole body (Run 054 S4: once per line, 1.1 s on 0491).
   final reads = ReachMemo();
@@ -439,8 +478,12 @@ Future<Map<String, Object?>> matchesBody(
       // fix sheet says it where a line has no amount yet. As the totals
       // count them — a record in [nutrientSiblings] by its sibling's
       // nutrients (napa 2727583 counts 169979's 16, not its own 4.26); null
-      // while the sibling is uncached (a GET never fetches).
-      'kcal_per_100g': counted == null ? null : kcalPer100g(counted),
+      // while the sibling is uncached (a GET never fetches), and on a typed
+      // food whose package prints no weight: per 100 mL is what it knows, and
+      // the sheet's words have no place to say it.
+      'kcal_per_100g': counted == null || (counted.serving?.mlAsGrams ?? false)
+          ? null
+          : kcalPer100g(counted),
       // The picked record's cached portions, each with `fill`: the grams
       // the line's unit amount weighs on it when the portion names that
       // unit (4 × stick 113 g = 452), else null — always null on a held
@@ -549,8 +592,18 @@ Future<Map<String, Object?>> matchesBody(
               // v41 (S8): the composite row's flag on its own line
               // ([compositeFlagOf]); older flags stay `gram_basis` suffixes.
               'flag': compositeFlagOf(db, recipe, line, row, memo),
+              // The figures as typed, for the form that edits them.
+              for (final typed in typedFoods)
+                if (typed.id == row.fdcId)
+                  'typed': {
+                    'id': typed.id,
+                    'name': typed.name,
+                    'serving': typed.serving,
+                    'figures': typed.figures,
+                  },
             },
       'candidates': [
+        ...typedCandidates(typedFoods, lineItemOf(weighed)),
         for (final ranked in candidates)
           {
             'fdc_id': ranked.candidate.fdcId,
@@ -917,6 +970,9 @@ Future<AppliedToOthers?> applyMatchOverride(
           reference: true,
         ),
       );
+    }
+    if (isTypedFoodId(fdcId.toInt()) && db.typedFood(fdcId.toInt()) == null) {
+      throw const TypedFoodException('No typed food has that id.');
     }
     // A candidate the sheet showed is a cached hit: it stands in until the
     // grams need FDC's portions (gramsFor), so a pick lands with no provider
@@ -1305,6 +1361,213 @@ Future<AppliedToOthers?> applyMatchOverride(
     alsoCompleted: parentsDone,
     asPicked: asPicked,
   );
+}
+
+/// `PUT …/matches/<pos>` `{raw, typed_food: {name, serving, figures}}`: a
+/// food typed from its package, stored and picked for the line as any food is
+/// ([applyMatchOverride], its rules and refusals). The same form saved again
+/// is the same food ([SaltDatabase.twinTypedFood]), so a save refused or cut
+/// off after the insert leaves at most one unused food, taken up by the next.
+/// With an `id`, the food the line stands on is changed instead, for every
+/// line on it ([editTypedFood]): no pick, no decision; an edit made on an
+/// older reading of the line or of the food is refused (docs/API.md, the
+/// PUT's `typed_food.was`). Any other food whose name is taken
+/// ([SaltDatabase.typedFoodNamed]) is refused, before any write.
+Future<void> saveTypedFood(
+  SaltDatabase db,
+  NutritionProvider fdc,
+  Recipe given,
+  int position,
+  Map<String, Object?> body, {
+  int? decidedBy,
+}) async {
+  if (body.keys.any((key) => key != 'raw' && key != 'typed_food')) {
+    throw const TypedFoodException(
+      "'typed_food' goes with no other change of the line.",
+    );
+  }
+  final (:food, :id, :was) = readTypedFood(body['typed_food']);
+  final recipe = nutritionRecipeOf(db, given.id)?.recipe ?? given;
+  final lines = nutritionLines(recipe);
+  // Before the insert: a line that moved leaves no food behind.
+  _lineSeen(lines, position, body['raw']);
+  if (id != null) {
+    bool stands(TypedFoodForm form) =>
+        db.typedFoodReads(id, form.name, form.serving, form.figures);
+    if (_rowAt(db, recipe, lines, position)?.fdcId != id ||
+        was != null && !stands(was) && !stands(food)) {
+      throw LineMovedException(position);
+    }
+    if ((db.typedFoodNamed(food.name)?.id ?? id) != id) {
+      throw const TypedFoodNameTakenException();
+    }
+    return editTypedFood(
+      db,
+      fdc,
+      id,
+      name: food.name,
+      serving: food.serving,
+      figures: food.figures,
+    );
+  }
+  final twin = db.twinTypedFood(food.name, food.serving, food.figures);
+  if (twin == null && db.typedFoodNamed(food.name) != null) {
+    throw const TypedFoodNameTakenException();
+  }
+  await applyMatchOverride(db, fdc, given, position, {
+    'raw': body['raw'],
+    'fdc_id': twin ?? db.insertTypedFood(food.name, food.serving, food.figures),
+  }, decidedBy: decidedBy);
+}
+
+/// The stored row of [lines]' line at [position] of [recipe], as the matches
+/// GET pairs it.
+IngredientMatchRow? _rowAt(
+  SaltDatabase db,
+  Recipe recipe,
+  List<IngredientLine> lines,
+  int position,
+) => pairRowsToLines(
+  db.ingredientMatchesFor(recipe.id),
+  lines,
+  laidOut: db.layoutOf(recipe.id).lines,
+)[position];
+
+/// `GET /api/v1/nutrition/search?recipe=&position=&raw=&serving=`: what the
+/// line at [position] of [recipe] would count on a food typed with [serving]
+/// — [saveTypedFood]'s own derivation run dry ([derivedFor], [cacheOnly]), in
+/// parts the form's sentence is made of. `silent` wherever that sentence
+/// could be false: nothing is said, the save says it.
+Future<Map<String, Object?>> servingPreviewBody(
+  SaltDatabase db,
+  Recipe recipe,
+  int position, {
+  required String? raw,
+  required String serving,
+}) async {
+  const silent = {'state': 'silent'};
+  final lines = nutritionLines(recipe);
+  final line = _lineSeen(lines, position, raw);
+  final read = parsePackageServing(serving);
+  final stored = _rowAt(db, recipe, lines, position);
+  if (read == null ||
+      // An edit leaves a skip and typed grams as they are.
+      isTypedFoodId(stored?.fdcId) &&
+          (stored!.status == 'skipped' ||
+              stored.gramSource == GramSource.override.name) ||
+      // The save is refused ("1 recipe Green Curry Paste … or 2 tablespoons
+      // store-bought green curry paste", routed to the recipe).
+      !holdActionsOf(
+        stored?.hold,
+        routed: stored?.childRecipeId != null,
+        section: hostOf(recipe.id) != recipe.id,
+      ).accepts.contains(HoldDecision.pick)) {
+    return silent;
+  }
+  // The base is no food's id.
+  final draft = draftFood(typedFoodIdBase, '', read, const {});
+  final weighed = weighedLine(recipe, line);
+  final plain = lineGrams(db, weighed, draft, recipe: recipe);
+  final amount = spokenLineAmount(weighed.amounts);
+  // An amount the serving cannot read waits, whatever the recipe does with
+  // the line. Not so a line held already: its hold may outlast a better
+  // serving.
+  final unread = plain == null && amount != null && stored?.hold == null;
+  // The coat and fat plan reads its foods from the stored rows.
+  if (!unread && m52LineAt(recipe, line, position)) return silent;
+  // Read from the caches alone it cannot fail: the draft is at hand, and a
+  // pick fetches no second record.
+  final row = (await derivedFor(
+    db,
+    cacheOnly,
+    recipe,
+    position,
+    line,
+    IngredientMatchRow(
+      recipeId: recipe.id,
+      position: position,
+      raw: line.raw,
+      fdcId: draft.fdcId,
+      description: draft.description,
+      dataType: draft.dataType,
+      confidence: 1,
+      grams: null,
+      gramSource: null,
+      status: 'overridden',
+      itemKey: lineKeyOf(line),
+    ),
+    resolved: (food: draft),
+  )).row;
+  final grams = row.grams;
+  final twoFoods = namesSecondFood(weighed.read);
+  // A medium's hold says a part of the line is eaten: not that it is two foods.
+  if (row.hold != null &&
+      (twoFoods || !(unread && mediumHolds.contains(row.hold)))) {
+    return silent;
+  }
+  if (grams == null) {
+    // A line that follows its ingredient's decision does not wait: the edit
+    // sends it to its own USDA match.
+    if (stored?.status == 'auto' && isTypedFoodId(stored?.fdcId)) {
+      return silent;
+    }
+    if (twoFoods) {
+      // It waits for naming two foods where the engine says so (docs/API.md,
+      // the PUT's `typed_food`, W3), whether or not this serving reads the
+      // first. Not "12 parsley stems, plus 3 tablespoons chopped fresh
+      // parsley leaves", its stems thrown away: a spoon serving counts it.
+      final outcome = engineOutcome(
+        recipe,
+        weighed,
+        draft,
+        plain,
+        decided: true,
+      );
+      return outcome.hold == 'second_food' ? {'state': 'two_foods'} : silent;
+    }
+    // Waits for another reason (bought in the shell), or the draft's missing
+    // name: a food named as a salt takes the salt the steps print
+    // ([stepAmountGrams]), on "Table salt" or "Salt and pepper".
+    final salt = draftFood(typedFoodIdBase, 'salt', read, const {});
+    return plain != null || lineGrams(db, weighed, salt, recipe: recipe) != null
+        ? silent
+        : amount == null
+        ? {'state': 'no_amount'}
+        : {
+            'state': 'unreadable',
+            'line_amount': unreadAmountOf(db, weighed, draft),
+          };
+  }
+  // Thrown away, a share of it, or an amount only the steps give.
+  if (plain == null ||
+      row.gramSource != plain.source.name ||
+      (plain.grams - grams).abs() > 0.05 ||
+      amount == null) {
+    return silent;
+  }
+  final servings = plain.servings;
+  // "2½ cups (8¾ ounces) plus ⅓ cup sliced blanched almonds": the ⅓ cup is
+  // read through the serving, so "from its printed weight" is half the truth.
+  if (servings == null) {
+    final unmeasured = PackageServing(read.text, read.weight, const []);
+    final printed = lineGrams(
+      db,
+      weighed,
+      draftFood(typedFoodIdBase, '', unmeasured, const {}),
+      recipe: recipe,
+    );
+    if (printed?.grams != plain.grams) return silent;
+  }
+  return {
+    'state': servings == null ? 'weight' : 'counts',
+    'grams': grams,
+    'line_amount': plain.said ?? 'printed weight',
+    if (servings != null) ...{
+      'servings': shareText(servings),
+      'one': isOneServing(servings),
+    },
+    'ml_as_grams': read.mlAsGrams,
+  };
 }
 
 /// [lines]' line at [position] as the client saw it — `raw`, the text it

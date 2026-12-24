@@ -42,6 +42,10 @@ enum GramSource {
   /// the child recipe's total grams × the line's share; held or a marinade,
   /// 0 g. Never a food row (`SaltDatabase.recipeGramSource`).
   recipe,
+
+  /// A typed food's line, by its package's serving size
+  /// ([_throughServing]).
+  package,
 }
 
 /// Grams per unit of weight.
@@ -1444,6 +1448,8 @@ class GramResolution {
     required this.grams,
     required this.source,
     this.basis,
+    this.said,
+    this.servings,
   });
 
   /// Resolved grams for the whole line.
@@ -1457,6 +1463,15 @@ class GramResolution {
   /// density estimate, or "8¾ ounces" for a direct weight). Null when there is
   /// nothing to show. Not stored; re-derived for display.
   final String? basis;
+
+  /// The amount [grams] was read from, in a person's words ("1½ teaspoons",
+  /// [_said]): on a typed food only, for its form's sentence. Null when no
+  /// single amount names it ("2 (15-ounce) cans").
+  final String? said;
+
+  /// How many of a typed food's servings the line is ([_asServings]); null
+  /// on every other weighing.
+  final double? servings;
 }
 
 /// A figure as written: "8", "0.8", "1.5" (v31's per-inch and sub-gram
@@ -1473,6 +1488,31 @@ String _amountText(Amount amount) {
           : '${amount.quantity} $unit')
       .trim();
 }
+
+/// [amount] in a person's words, for the typed food's form: "1½ teaspoons"
+/// where [_amountText] writes "1 1/2 teaspoon", "2–4 tablespoons", "8".
+String _spokenAmount(Amount amount) {
+  final parts = amount.quantity.split(RegExp(r'\s*(?:-|–|\bto\b)\s*'));
+  final number = [
+    for (final part in parts)
+      if (part.contains('/') ? parseQuantity(part) : null case final value?)
+        shareText(value)
+      else
+        part,
+  ].join('–');
+  final unit = amount.unit ?? '';
+  final one = (parseQuantity(parts.last) ?? 0) <= 1;
+  final units = unit == 'ml' || unit.isEmpty || unit.endsWith('s') || one
+      ? unit
+      : yieldUnitWords[unit] ??
+            '$unit${RegExp(r'(?:x|ch|sh)$').hasMatch(unit) ? 'es' : 's'}';
+  return '$number $units'.trim();
+}
+
+/// [_spokenAmount], a range's midpoint named as the basis names it.
+String _said(Amount amount) =>
+    '${_spokenAmount(amount)}'
+    '${_midpointBounds(amount.quantity) == null ? '' : ' (the midpoint)'}';
 
 /// The grams of a parenthetical weight in [raw] (see [_parenWeight]).
 @visibleForTesting
@@ -3480,6 +3520,15 @@ PlusPart? _plusPartOf(String raw) {
   );
 }
 
+/// The amount [part] starts with, as the line prints it: "2 teaspoons" of
+/// "2 teaspoons soy sauce", "1 to 2 cups".
+String _printedAmount(PlusPart part) {
+  final words = part.text.split(' ');
+  final number = RegExp('^[\\d.$vulgarFractionChars]|^to\$');
+  final unit = part.amount.unit?.split(' ').length ?? 0;
+  return words.take(words.takeWhile(number.hasMatch).length + unit).join(' ');
+}
+
 /// A recipe's small measures → the FDC portion name that sizes them: FDC
 /// has no "pinch", and a pinch is the same pinch of spice as its "dash".
 const Map<String, String> _smallMeasures = {
@@ -3502,6 +3551,15 @@ const bool sprigZeroOn = true;
 /// A teaspoon over 16: a pinch or a dash when the record has no "dash"
 /// portion of its own (audit 4: 66 pinch/dash lines sat in no_grams).
 const double _pinchPerTeaspoon = 1 / 16;
+
+/// How many of its unit [amount] is. "Pinch cayenne pepper" parses with an
+/// empty quantity: a small measure with no number is one of it.
+double? _countOf(Amount amount) =>
+    _quantityValue(amount.quantity) ??
+    (amount.quantity.trim().isEmpty &&
+            _smallMeasures.containsKey((amount.unit ?? '').toLowerCase())
+        ? 1
+        : null);
 
 /// Grams per unit of [amount] (its unit a [_smallMeasures] key) from the
 /// food's portion whose description LEADS with that portion name (SR
@@ -3584,24 +3642,164 @@ GramResolution? resolveGrams({
   bool canLiquidEaten = false,
   bool stepsPeel = false,
   String? birdPart,
-}) => _resolveLine(
-  amounts: amounts,
-  food: food,
-  normalizedItem: normalizedItem,
-  // Every reader below reads the canonical print ("2lb … , peeled" as "2
-  // pounds …"): the identity on every ATK line but the four bare sizes.
-  raw: raw == null
-      ? null
-      : readPrint(raw.trim().replaceAll(_whitespaceRun, ' ')),
-  wholeBirdYield: wholeBirdYield,
-  kosherSalt: kosherSalt,
-  skinOff: skinOff,
-  skinKept: skinKept,
-  shellEaten: shellEaten,
-  canLiquidEaten: canLiquidEaten,
-  stepsPeel: stepsPeel,
-  birdPart: birdPart,
+}) => _asServings(
+  _resolveLine(
+    amounts: amounts,
+    food: food,
+    normalizedItem: normalizedItem,
+    // Every reader below reads the canonical print ("2lb … , peeled" as "2
+    // pounds …"): the identity on every ATK line but the four bare sizes.
+    raw: raw == null
+        ? null
+        : readPrint(raw.trim().replaceAll(_whitespaceRun, ' ')),
+    wholeBirdYield: wholeBirdYield,
+    kosherSalt: kosherSalt,
+    skinOff: skinOff,
+    skinKept: skinKept,
+    shellEaten: shellEaten,
+    canLiquidEaten: canLiquidEaten,
+    stepsPeel: stepsPeel,
+    birdPart: birdPart,
+  ),
+  food?.serving,
 );
+
+/// The grams of one serving; milliliters count as grams where the package
+/// prints no weight (the owner's answer of 2026-12-22).
+double servingGrams(PackageServing serving) =>
+    _quantityValue(serving.weight.quantity)! *
+    (serving.mlAsGrams ? 1 : _weightUnitGrams[serving.weight.unit]!);
+
+/// What a basis on [serving] ends with: that its milliliters were read as
+/// grams, else nothing.
+String mlNoteOf(PackageServing? serving) =>
+    serving != null && serving.mlAsGrams ? '; mL read as grams' : '';
+
+/// A typed food's line, weighed by its package and nothing else: how many
+/// servings the first amount that pairs with one of its [serving]'s measures
+/// is. The same unit first ("30 mL" on "1 Tbsp (15 mL)" is 2 servings, not
+/// 2.03 tablespoons), then a metric volume by a metric one ("3 cL" on it is
+/// 2 servings too), then a volume by the milliliters of the first one
+/// printed (the reader lets two differ by their rounding only). A count
+/// pairs on its own unit, the accents [foldAccents] knows aside, a bare one
+/// only on the item's last word: "8 cherry tomatoes"
+/// are not 8 cherries, nor "2 egg whites" 2 eggs ([headNounOf] names the
+/// food there, not the thing counted). Of "2 large eggs plus 6 large yolks"
+/// the count is the eggs' (the item reads "eggs 6 yolks"). A pinch or a dash
+/// no measure names is the volume it is on USDA's foods
+/// ([_pinchPerTeaspoon]). Null when none pairs: the line waits for an
+/// amount. [_asServings] ends the basis.
+GramResolution? _throughServing(
+  List<Amount> amounts,
+  PackageServing serving,
+  String normalizedItem,
+) {
+  final counted = normalizedItem.split(_secondCount).first.split(' ').last;
+  for (final amount in _byPreference(amounts)) {
+    final n = _countOf(amount);
+    if (n == null) {
+      continue;
+    }
+    final unit = foldAccents((amount.unit ?? '').toLowerCase());
+    final ml = amount.measure == Measure.volume
+        ? _volumeUnitMl[unit]
+        : _smallMeasures[unit] == 'dash'
+        ? _volumeUnitMl['teaspoon']! * _pinchPerTeaspoon
+        : null;
+    double? sameUnit;
+    double? metric;
+    double? byVolume;
+    for (final measure in serving.measures) {
+      final per = _quantityValue(measure.quantity)!;
+      final perUnit = foldAccents(measure.unit!.toLowerCase());
+      final perMl = measure.measure == Measure.volume
+          ? _volumeUnitMl[perUnit]
+          : null;
+      if (ml != null && perMl != null) {
+        // One unit by its milliliters ("ml" is the milliliter), and by its
+        // kind: a dessertspoon holds a centiliter and is none.
+        if (ml == perMl &&
+            _metricVolumes.contains(unit) == _metricVolumes.contains(perUnit)) {
+          sameUnit ??= n / per;
+        } else if (_metricVolumes.containsAll([unit, perUnit])) {
+          metric ??= n * ml / (per * perMl);
+        } else {
+          byVolume ??= n * ml / (per * perMl);
+        }
+      } else if (amount.measure == Measure.count &&
+          measure.measure == Measure.count &&
+          _sameNoun(perUnit, unit.isEmpty ? counted : unit)) {
+        sameUnit ??= n / per;
+      }
+    }
+    final servings = sameUnit ?? metric ?? byVolume;
+    if (servings != null) {
+      final midpoint = _midpointBounds(amount.quantity) != null;
+      return GramResolution(
+        grams: servings * servingGrams(serving),
+        source: GramSource.package,
+        basis: '${_amountText(amount)}${midpoint ? ' (the midpoint)' : ''}',
+        said: _said(amount),
+      );
+    }
+  }
+  return null;
+}
+
+/// The metric volumes, in every spelling [_volumeUnitMl] has: a line's
+/// liters are weighed by a serving's printed milliliters, not through the
+/// cup printed before them.
+const Set<String> _metricVolumes = {
+  'milliliter',
+  'ml',
+  'l',
+  'centiliter',
+  'deciliter',
+  'liter',
+};
+
+/// Whether [a] and [b] name one thing counted: one key word, or one the
+/// other's plural by an "s", which the key word misses where it takes
+/// "cookies" for "cooky" and leaves "kiwis".
+bool _sameNoun(String a, String b) =>
+    keyWordOf(a) == keyWordOf(b) || a == '${b}s' || b == '${a}s';
+
+/// Where a second amount starts inside an item's words.
+final RegExp _secondCount = RegExp(r' \d');
+
+/// [resolved] on a typed food's [serving], its basis ended: "1 1/2 teaspoon
+/// = 6 servings of ¼ tsp (0.6 g)". Read on the whole line, a "plus" part
+/// included, so the grams are rounded once, here. A printed weight keeps
+/// its own basis. The resolution as it is on any other food.
+GramResolution? _asServings(GramResolution? resolved, PackageServing? serving) {
+  if (resolved == null || serving == null) {
+    return resolved;
+  }
+  final ml = mlNoteOf(serving);
+  if (resolved.source != GramSource.package) {
+    return GramResolution(
+      grams: resolved.grams,
+      source: resolved.source,
+      basis: '${resolved.basis ?? ''}$ml',
+      said: resolved.said,
+    );
+  }
+  final servings = resolved.grams / servingGrams(serving);
+  return GramResolution(
+    grams: double.parse(resolved.grams.toStringAsFixed(2)),
+    source: resolved.source,
+    basis:
+        '${resolved.basis} = ${shareText(servings)} '
+        '${isOneServing(servings) ? 'serving' : 'servings'} of '
+        '${serving.text}$ml',
+    said: resolved.said,
+    servings: servings,
+  );
+}
+
+/// Whether [servings] reads "serving": a cup is 16.00005 of the table's
+/// tablespoons.
+bool isOneServing(double servings) => servings <= 1.001;
 
 /// A line as every reader reads it: its [canonicalPrint] ("200g plain
 /// flour" as "200 grams plain flour"; the line itself for an ATK print, the
@@ -3699,7 +3897,11 @@ GramResolution? _resolveLine({
       first = GramResolution(
         grams: each.grams,
         source: each.source,
-        basis: '${counted[0]} · ${each.basis}',
+        // A typed food's note is its form's sentence: the count alone.
+        basis: food?.serving == null
+            ? '${counted[0]} · ${each.basis}'
+            : each.basis,
+        said: each.said,
       );
     }
   }
@@ -3760,6 +3962,8 @@ GramResolution? _resolveLine({
       edibleYieldOn &&
       first?.source == GramSource.weight &&
       food != null &&
+      // USDA's refuse is not asked of a typed food: its weight counts whole.
+      food.serving == null &&
       raw != null &&
       buysRefuse(raw);
   // v112 (M99 W1-A, W1-C): a whole bird whose prep keeps only some of its
@@ -3995,9 +4199,13 @@ GramResolution? _resolveLine({
     kosher: kosher,
     words: _hardCheeseForm.hasMatch(plus.form.toLowerCase()) ? plus.form : raw,
   );
+  // A package that cannot read the part cannot weigh the line: it waits
+  // (docs/API.md, the PUT's `typed_food`, W1), never at its first amount.
   if (second == null) {
-    return first;
+    return food?.serving == null ? first : null;
   }
+  // A typed food's note is its form's sentence: the amount, not the food.
+  final more = food?.serving == null ? plus.text : _printedAmount(plus);
   return GramResolution(
     grams: first!.grams + second.grams,
     // "3 sprigs tarragon plus 1 teaspoon minced": the sprigs are 0 g, the
@@ -4009,8 +4217,12 @@ GramResolution? _resolveLine({
     // tablespoon ≈ 30 mL + 2 teaspoons kosher salt · kosher salt at …").
     basis: first.basis?.endsWith(_kosherSaltBasis) ?? false
         ? '${first.basis!.replaceFirst(_kosherSaltBasis, '')} + '
-              '${plus.text}$_kosherSaltBasis'
-        : '${first.basis ?? ''} + ${plus.text}',
+              '$more$_kosherSaltBasis'
+        : '${first.basis ?? ''} + $more',
+    // Two weights are no single amount; servings add up.
+    said: first.source == GramSource.package && first.said != null
+        ? '${first.said} + $more'
+        : null,
   );
 }
 
@@ -4220,19 +4432,38 @@ GramResolution? _parenVolumeGrams(
   // (Run 048).
   final ml =
       count * size * (printed![2]!.toLowerCase().startsWith('l') ? 1000 : 1);
-  return _resolveGrams(
-    amounts: [
-      Amount(
-        measure: Measure.volume,
-        quantity: ml == ml.roundToDouble() ? '${ml.toInt()}' : '$ml',
-        unit: 'ml',
-        primary: true,
-      ),
-    ],
-    food: food,
-    normalizedItem: normalizedItem,
+  return _inWords(
+    _resolveGrams(
+      amounts: [
+        Amount(
+          measure: Measure.volume,
+          quantity: ml == ml.roundToDouble() ? '${ml.toInt()}' : '$ml',
+          unit: 'ml',
+          primary: true,
+        ),
+      ],
+      food: food,
+      normalizedItem: normalizedItem,
+    ),
+    food?.serving == null || count == 1 ? null : _sizedCount(raw),
   );
 }
+
+/// The count and the size [raw] starts with: "2 (1-pint) containers".
+String _sizedCount(String raw) =>
+    RegExp(r'^.*?\)(?: \p{L}+)?', unicode: true).firstMatch(raw)?[0] ?? raw;
+
+/// [read], a typed food's, naming [words] as its amount where the amount
+/// weighed is a sum or a product the line does not print; as it is for none.
+GramResolution? _inWords(GramResolution? read, String? words) =>
+    read == null || words == null
+    ? read
+    : GramResolution(
+        grams: read.grams,
+        source: read.source,
+        basis: words,
+        said: words,
+      );
 
 /// The volume a raw parenthetical prints for the whole line — "(about 2
 /// cups; optional)", "(½ cup plus 3 tablespoons)", both parts: Champagne
@@ -4245,7 +4476,16 @@ GramResolution? _parenVolumeGrams(
 /// libraries), null with no count. [perItemOnly]: null for a total. Pints
 /// and quarts too, hyphenated as a container's size: "2 (1-pint) containers
 /// coffee ice cream" is 2 pints (Baked Alaska; v21 plan G4).
-Amount? _parenVolume(String raw, double? count, {bool perItemOnly = false}) {
+///
+/// [exact], for a typed food: a sum or a product unrounded, and the `words`
+/// that say it as the line does ([_inWords]); null words where the amount is
+/// the print itself.
+({Amount amount, String? words})? _parenVolume(
+  String raw,
+  double? count, {
+  bool perItemOnly = false,
+  bool exact = false,
+}) {
   final q = '([\\d$vulgarFractionChars][\\d$vulgarFractionChars/ .]*?)';
   const u = r'[\s-]*(cups?|tablespoons?|teaspoons?|pints?|quarts?)\b';
   final match = RegExp(
@@ -4270,11 +4510,14 @@ Amount? _parenVolume(String raw, double? count, {bool perItemOnly = false}) {
   }
   String unit(String word) => word.toLowerCase().replaceAll(RegExp(r's$'), '');
   if (match[3] == null && times == 1) {
-    return Amount(
-      measure: Measure.volume,
-      quantity: match[1]!.trim(),
-      unit: unit(match[2]!),
-      primary: true,
+    return (
+      amount: Amount(
+        measure: Measure.volume,
+        quantity: match[1]!.trim(),
+        unit: unit(match[2]!),
+        primary: true,
+      ),
+      words: null,
     );
   }
   double? ml(String quantity, String word) {
@@ -4284,14 +4527,25 @@ Amount? _parenVolume(String raw, double? count, {bool perItemOnly = false}) {
 
   final first = ml(match[1]!, match[2]!);
   final second = match[3] == null ? 0.0 : ml(match[3]!, match[4]!);
-  return first == null || second == null
-      ? null
-      : Amount(
-          measure: Measure.volume,
-          quantity: ((first + second) * times).toStringAsFixed(0),
-          unit: 'ml',
-          primary: true,
-        );
+  if (first == null || second == null) {
+    return null;
+  }
+  final total = (first + second) * times;
+  return (
+    amount: Amount(
+      measure: Measure.volume,
+      quantity: exact
+          ? '${total / _volumeUnitMl[unit(match[2]!)]!}'
+          : total.toStringAsFixed(0),
+      unit: exact ? unit(match[2]!) : 'ml',
+      primary: true,
+    ),
+    words: !exact
+        ? null
+        : times == 1
+        ? '${match[1]!.trim()} ${match[2]} + ${match[3]!.trim()} ${match[4]}'
+        : _sizedCount(raw),
+  );
 }
 
 /// A line that opens with a quantity and a volume unit.
@@ -5027,6 +5281,7 @@ GramResolution? _resolveGrams({
         source: GramSource.weight,
         basis:
             'from ${_amountText(amount)}${midpoint ? ' (the midpoint)' : ''}',
+        said: food?.serving == null ? null : _said(amount),
       );
     }
   }
@@ -5114,19 +5369,30 @@ GramResolution? _resolveGrams({
   final kept = amounts.any((a) => a.measure == Measure.volume);
   final printed = raw == null
       ? null
-      : _parenVolume(raw, _countQty(amounts), perItemOnly: kept);
+      : _parenVolume(
+          raw,
+          _countQty(amounts),
+          perItemOnly: kept,
+          exact: food?.serving != null,
+        );
   // (Requiring the count unit-less, or any amount at all — an amount-less
   // line counts 0 g — changed no line of the library: not asked.)
   if (printed != null && amounts.every((a) => a.measure != Measure.weight)) {
     final volume = _resolveGrams(
-      amounts: [printed],
+      amounts: [printed.amount],
       food: food,
       normalizedItem: normalizedItem,
       kosher: kosher,
     );
     if (volume != null) {
-      return volume;
+      return _inWords(volume, printed.words);
     }
+  }
+
+  // A typed food is weighed by its package and nothing below, whatever its
+  // line is called: no portion, density or piece table.
+  if (food?.serving case final serving?) {
+    return _throughServing(amounts, serving, normalizedItem);
   }
 
   // 2. Volume through the food's portions, then the density table.
@@ -5308,13 +5574,7 @@ GramResolution? _resolveGrams({
       continue;
     }
     final amountUnit = (amount.unit ?? '').toLowerCase();
-    // "Pinch cayenne pepper" parses with an empty quantity: one pinch.
-    final quantity =
-        _quantityValue(amount.quantity) ??
-        (amount.quantity.trim().isEmpty &&
-                _smallMeasures.containsKey(amountUnit)
-            ? 1
-            : null);
+    final quantity = _countOf(amount);
     if (quantity == null) {
       continue;
     }
@@ -5669,6 +5929,13 @@ Amount? unitAmountOf(List<Amount> amounts) {
 String? lineAmountText(List<Amount> amounts) {
   final amount = unitAmountOf(amounts) ?? amounts.firstOrNull;
   final text = amount == null ? '' : _amountText(amount);
+  return text.isEmpty ? null : text;
+}
+
+/// [lineAmountText] in a person's words ("4 sticks").
+String? spokenLineAmount(List<Amount> amounts) {
+  final amount = unitAmountOf(amounts) ?? amounts.firstOrNull;
+  final text = amount == null ? '' : _spokenAmount(amount);
   return text.isEmpty ? null : text;
 }
 

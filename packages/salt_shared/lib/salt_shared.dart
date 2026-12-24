@@ -9,6 +9,7 @@ export 'src/model/recipe.dart';
 export 'src/util/identifiers.dart';
 export 'src/util/image_paths.dart';
 export 'src/util/ingredient_parser.dart';
+export 'src/util/package_serving.dart';
 export 'src/util/yaml_plain.dart';
 export 'src/search/dsl_parser.dart';
 export 'src/search/dsl_spans.dart';

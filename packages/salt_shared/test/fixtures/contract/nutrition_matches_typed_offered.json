@@ -1,0 +1,693 @@
+{
+  "items": [
+    {
+      "position": 0,
+      "raw": "2 pounds boneless beef short ribs, trimmed",
+      "item": "boneless beef short ribs",
+      "line_amount": "2 pound",
+      "kcal_per_100g": 240.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "piece",
+          "grams": 434.0,
+          "fill": null
+        },
+        {
+          "amount": 4.0,
+          "unit": null,
+          "description": "oz",
+          "grams": 113.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "boneless beef short ribs",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 170827,
+        "description": "Beef, chuck, short ribs, boneless, separable lean and fat, trimmed to 0\" fat, choice, raw",
+        "data_type": "SR Legacy",
+        "confidence": 0.8866666666666667,
+        "grams": 907.184,
+        "gram_source": "weight",
+        "gram_basis": "from 2 pound",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 170827,
+          "description": "Beef, chuck, short ribs, boneless, separable lean and fat, trimmed to 0\" fat, choice, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.8866666666666667
+        },
+        {
+          "fdc_id": 170828,
+          "description": "Beef, chuck, short ribs, boneless, separable lean and fat, trimmed to 0\" fat, select, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.8866666666666667
+        },
+        {
+          "fdc_id": 170826,
+          "description": "Beef, chuck, short ribs, boneless, separable lean and fat, trimmed to 0\" fat, all grades, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.8815384615384616
+        },
+        {
+          "fdc_id": 170783,
+          "description": "Beef, chuck, short ribs, boneless, separable lean only, trimmed to 0\" fat, choice, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.8815384615384616
+        },
+        {
+          "fdc_id": 171193,
+          "description": "Beef, chuck, short ribs, boneless, separable lean only, trimmed to 0\" fat, select, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.8815384615384616
+        },
+        {
+          "fdc_id": 170796,
+          "description": "Beef, chuck, short ribs, boneless, separable lean only, trimmed to 0\" fat, all grades, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.8771428571428572
+        },
+        {
+          "fdc_id": 171223,
+          "description": "Beef, chuck, short ribs, boneless, separable lean and fat, trimmed to 0\" fat, choice, cooked, braised",
+          "data_type": "SR Legacy",
+          "confidence": 0.8015384615384615
+        },
+        {
+          "fdc_id": 170825,
+          "description": "Beef, chuck, short ribs, boneless, separable lean and fat, trimmed to 0\" fat, select, cooked, braised",
+          "data_type": "SR Legacy",
+          "confidence": 0.8015384615384615
+        }
+      ]
+    },
+    {
+      "position": 1,
+      "raw": "2 tablespoons vegetable oil",
+      "item": "vegetable oil",
+      "line_amount": "2 tablespoon",
+      "kcal_per_100g": 900.0,
+      "portions": [
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 tablespoon",
+          "grams": 14.0,
+          "fill": 28.0
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "Quantity not specified",
+          "grams": 14.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 cup",
+          "grams": 224.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "vegetable oil",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 2710180,
+        "description": "Vegetable oil, NFS",
+        "data_type": "Survey (FNDDS)",
+        "confidence": 0.9233333333333333,
+        "grams": 28.0,
+        "gram_source": "portion",
+        "gram_basis": "2 tablespoon · USDA portion",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 2710180,
+          "description": "Vegetable oil, NFS",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.9233333333333333
+        },
+        {
+          "fdc_id": 172370,
+          "description": "Oil, vegetable, soybean, refined",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 171422,
+          "description": "Vegetable oil, palm kernel",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 173566,
+          "description": "Shortening industrial, lard and vegetable oil",
+          "data_type": "SR Legacy",
+          "confidence": 0.88
+        },
+        {
+          "fdc_id": 172327,
+          "description": "Shortening, household, lard and vegetable oil",
+          "data_type": "SR Legacy",
+          "confidence": 0.88
+        },
+        {
+          "fdc_id": 172353,
+          "description": "Margarine-like, vegetable oil spread, fat-free, tub",
+          "data_type": "SR Legacy",
+          "confidence": 0.8500000000000001
+        },
+        {
+          "fdc_id": 170698,
+          "description": "Fast foods, potato, french fried in vegetable oil",
+          "data_type": "SR Legacy",
+          "confidence": 0.8500000000000001
+        },
+        {
+          "fdc_id": 172354,
+          "description": "Margarine-like, vegetable oil spread, 20% fat, with salt",
+          "data_type": "SR Legacy",
+          "confidence": 0.8444444444444444
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "raw": "2–4 tablespoons Thai red curry paste",
+      "item": "Thai red curry paste",
+      "line_amount": "2–4 tablespoon",
+      "kcal_per_100g": null,
+      "portions": [],
+      "others": 1,
+      "others_lines": 1,
+      "candidates_query": "thai red curry paste",
+      "candidates_name_ingredient": null,
+      "candidates_cached_at": null,
+      "match": {
+        "fdc_id": null,
+        "description": "No FoodData Central match",
+        "data_type": null,
+        "confidence": 0.0,
+        "grams": null,
+        "gram_source": null,
+        "gram_basis": null,
+        "status": "unmatched",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 2000000001,
+          "description": "Red curry paste",
+          "data_type": "Typed from a package",
+          "confidence": 1.0
+        }
+      ]
+    },
+    {
+      "position": 3,
+      "raw": "1 (14-ounce) can unsweetened coconut milk",
+      "item": "(14-ounce) unsweetened coconut milk",
+      "line_amount": "1 can",
+      "kcal_per_100g": 197.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "cup",
+          "grams": 226.0,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tbsp",
+          "grams": 15.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "canned coconut milk",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 170173,
+        "description": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+        "data_type": "SR Legacy",
+        "confidence": 1.0,
+        "grams": 396.893,
+        "gram_source": "weight",
+        "gram_basis": "from the printed weight",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 170173,
+          "description": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+          "data_type": "SR Legacy",
+          "confidence": 1.0
+        }
+      ]
+    },
+    {
+      "position": 4,
+      "raw": "4 teaspoons fish sauce",
+      "item": "fish sauce",
+      "line_amount": "4 teaspoon",
+      "kcal_per_100g": 35.0,
+      "portions": [
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 tablespoon",
+          "grams": 16.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "Quantity not specified",
+          "grams": 5.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "fish sauce",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 2706457,
+        "description": "Fish sauce",
+        "data_type": "Survey (FNDDS)",
+        "confidence": 0.9900000000000001,
+        "grams": 23.658815999999998,
+        "gram_source": "density",
+        "gram_basis": "4 teaspoon ≈ 20 mL",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 2706457,
+          "description": "Fish sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.9900000000000001
+        },
+        {
+          "fdc_id": 174531,
+          "description": "Sauce, fish, ready-to-serve",
+          "data_type": "SR Legacy",
+          "confidence": 0.88
+        },
+        {
+          "fdc_id": 2706459,
+          "description": "Fish with tomato-based sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2706576,
+          "description": "Fish and noodles with mushroom sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2706574,
+          "description": "Fish and rice with cream sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2706575,
+          "description": "Fish and rice with mushroom sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2706573,
+          "description": "Fish and rice with tomato-based sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8566666666666667
+        },
+        {
+          "fdc_id": 2706868,
+          "description": "Fried fish with sauce, Puerto Rican style",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8471428571428572
+        }
+      ]
+    },
+    {
+      "position": 5,
+      "raw": "2 teaspoons sugar",
+      "item": "sugar",
+      "line_amount": "2 teaspoon",
+      "kcal_per_100g": 385.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": "teaspoon",
+          "description": null,
+          "grams": 4.0,
+          "fill": 8.0
+        },
+        {
+          "amount": 1.0,
+          "unit": "cup",
+          "description": null,
+          "grams": 188.0,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": "racc",
+          "description": null,
+          "grams": 8.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "sugar",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 746784,
+        "description": "Sugars, granulated",
+        "data_type": "Foundation",
+        "confidence": 0.95,
+        "grams": 8.0,
+        "gram_source": "portion",
+        "gram_basis": "2 teaspoon · USDA portion",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 746784,
+          "description": "Sugars, granulated",
+          "data_type": "Foundation",
+          "confidence": 0.95
+        },
+        {
+          "fdc_id": 170674,
+          "description": "Sugar, turbinado",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 169655,
+          "description": "Sugars, granulated",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 169658,
+          "description": "Sugars, maple",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 2710261,
+          "description": "Sugar, cinnamon",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.89
+        },
+        {
+          "fdc_id": 2710257,
+          "description": "Sugar, NFS",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.89
+        },
+        {
+          "fdc_id": 168833,
+          "description": "Sugars, brown",
+          "data_type": "SR Legacy",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2710260,
+          "description": "Sugar, brown",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.86
+        }
+      ]
+    },
+    {
+      "position": 6,
+      "raw": "1 Thai red chile, halved lengthwise (optional)",
+      "item": "Thai red chile",
+      "line_amount": "1",
+      "kcal_per_100g": 34.0,
+      "portions": [
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 whole",
+          "grams": 15.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "Quantity not specified",
+          "grams": 15.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 cup",
+          "grams": 150.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 slice",
+          "grams": 5.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 piece",
+          "grams": 5.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "serrano or jalapeno chiles",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 2709798,
+        "description": "Peppers, hot, raw",
+        "data_type": "Survey (FNDDS)",
+        "confidence": 1.0,
+        "grams": 15.0,
+        "gram_source": "piece",
+        "gram_basis": "1 · USDA per-item weight",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 2709798,
+          "description": "Peppers, hot, raw",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 1.0
+        },
+        {
+          "fdc_id": 168570,
+          "description": "Peppers, hot chile, sun-dried",
+          "data_type": "SR Legacy",
+          "confidence": 0.5033333333333334
+        },
+        {
+          "fdc_id": 2709978,
+          "description": "Peppers, hot, cooked",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.44666666666666666
+        },
+        {
+          "fdc_id": 2747663,
+          "description": "Peppers, serrano, seeded, raw",
+          "data_type": "Foundation",
+          "confidence": 0.35333333333333333
+        },
+        {
+          "fdc_id": 2747661,
+          "description": "Peppers, jalapeno, seeded, raw",
+          "data_type": "Foundation",
+          "confidence": 0.35333333333333333
+        },
+        {
+          "fdc_id": 169395,
+          "description": "Peppers, serrano, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.3366666666666667
+        },
+        {
+          "fdc_id": 168576,
+          "description": "Peppers, jalapeno, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.3366666666666667
+        },
+        {
+          "fdc_id": 171186,
+          "description": "Sauce, hot chile, sriracha",
+          "data_type": "SR Legacy",
+          "confidence": 0.06666666666666665
+        }
+      ]
+    },
+    {
+      "position": 7,
+      "raw": "6 makrut lime leaves, middle vein removed, sliced thin",
+      "item": "makrut lime leaves",
+      "line_amount": "6",
+      "kcal_per_100g": null,
+      "portions": [],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "makrut lime leaves",
+      "candidates_name_ingredient": null,
+      "candidates_cached_at": null,
+      "match": {
+        "fdc_id": null,
+        "description": "Flavouring — no nutrients, counts as zero",
+        "data_type": null,
+        "confidence": 1.0,
+        "grams": 0.0,
+        "gram_source": "unmeasured",
+        "gram_basis": "flavouring, no nutrients — counted as 0 g",
+        "status": "confirmed",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": []
+    },
+    {
+      "position": 8,
+      "raw": "⅓ cup unsalted dry-roasted peanuts, chopped fine",
+      "item": "unsalted dry-roasted peanuts",
+      "line_amount": "1/3 cup",
+      "kcal_per_100g": 587.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "oz",
+          "grams": 28.35,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "cup",
+          "grams": 146.0,
+          "fill": 48.666666666666664
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "peanut",
+          "grams": 1.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "without salt dry-roasted peanuts",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 173806,
+        "description": "Peanuts, all types, dry-roasted, without salt",
+        "data_type": "SR Legacy",
+        "confidence": 0.942857142857143,
+        "grams": 48.66666666666666,
+        "gram_source": "portion",
+        "gram_basis": "1/3 cup · USDA portion",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 173806,
+          "description": "Peanuts, all types, dry-roasted, without salt",
+          "data_type": "SR Legacy",
+          "confidence": 0.942857142857143
+        },
+        {
+          "fdc_id": 170585,
+          "description": "Nuts, mixed nuts, dry roasted, with peanuts, without salt added",
+          "data_type": "SR Legacy",
+          "confidence": 0.6111111111111112
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,727 @@
+{
+  "items": [
+    {
+      "position": 0,
+      "raw": "1 teaspoon vegetable oil",
+      "item": "vegetable oil",
+      "line_amount": "1 teaspoon",
+      "kcal_per_100g": 900.0,
+      "portions": [
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 tablespoon",
+          "grams": 14.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "Quantity not specified",
+          "grams": 14.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 cup",
+          "grams": 224.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "vegetable oil",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 2710180,
+        "description": "Vegetable oil, NFS",
+        "data_type": "Survey (FNDDS)",
+        "confidence": 0.9233333333333333,
+        "grams": 4.5346064,
+        "gram_source": "density",
+        "gram_basis": "1 teaspoon ≈ 5 mL",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 2710180,
+          "description": "Vegetable oil, NFS",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.9233333333333333
+        },
+        {
+          "fdc_id": 172370,
+          "description": "Oil, vegetable, soybean, refined",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 171422,
+          "description": "Vegetable oil, palm kernel",
+          "data_type": "SR Legacy",
+          "confidence": 0.9
+        },
+        {
+          "fdc_id": 173566,
+          "description": "Shortening industrial, lard and vegetable oil",
+          "data_type": "SR Legacy",
+          "confidence": 0.88
+        },
+        {
+          "fdc_id": 172327,
+          "description": "Shortening, household, lard and vegetable oil",
+          "data_type": "SR Legacy",
+          "confidence": 0.88
+        },
+        {
+          "fdc_id": 172353,
+          "description": "Margarine-like, vegetable oil spread, fat-free, tub",
+          "data_type": "SR Legacy",
+          "confidence": 0.8500000000000001
+        },
+        {
+          "fdc_id": 170698,
+          "description": "Fast foods, potato, french fried in vegetable oil",
+          "data_type": "SR Legacy",
+          "confidence": 0.8500000000000001
+        },
+        {
+          "fdc_id": 172354,
+          "description": "Margarine-like, vegetable oil spread, 20% fat, with salt",
+          "data_type": "SR Legacy",
+          "confidence": 0.8444444444444444
+        }
+      ]
+    },
+    {
+      "position": 1,
+      "raw": "1 tablespoon red curry paste",
+      "item": "red curry paste",
+      "line_amount": "1 tablespoon",
+      "kcal_per_100g": 133.33333333333334,
+      "portions": [],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "red curry paste",
+      "candidates_name_ingredient": null,
+      "candidates_cached_at": null,
+      "match": {
+        "fdc_id": 2000000001,
+        "description": "Red curry paste",
+        "data_type": "Typed from a package",
+        "confidence": 1.0,
+        "grams": 15.0,
+        "gram_source": "package",
+        "gram_basis": "1 tablespoon = 1 serving of 1 Tbsp (15 g)",
+        "status": "overridden",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null,
+        "typed": {
+          "id": 2000000001,
+          "name": "Red curry paste",
+          "serving": "1 Tbsp (15 g)",
+          "figures": {
+            "energy": 20.0,
+            "fat": 0.5,
+            "sodium": 570.0,
+            "carbs": 4.0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "fdc_id": 2000000001,
+          "description": "Red curry paste",
+          "data_type": "Typed from a package",
+          "confidence": 1.0
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "raw": "2 garlic cloves, minced",
+      "item": "garlic cloves",
+      "line_amount": "2",
+      "kcal_per_100g": 143.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": "racc",
+          "description": null,
+          "grams": 85.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "garlic cloves",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 1104647,
+        "description": "Garlic, raw",
+        "data_type": "Foundation",
+        "confidence": 0.97,
+        "grams": 6.0,
+        "gram_source": "piece",
+        "gram_basis": "2 × 3 g each",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 1104647,
+          "description": "Garlic, raw",
+          "data_type": "Foundation",
+          "confidence": 0.97
+        },
+        {
+          "fdc_id": 169230,
+          "description": "Garlic, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.92
+        },
+        {
+          "fdc_id": 2709786,
+          "description": "Garlic, raw",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.91
+        },
+        {
+          "fdc_id": 171325,
+          "description": "Spices, garlic powder",
+          "data_type": "SR Legacy",
+          "confidence": 0.8666666666666667
+        },
+        {
+          "fdc_id": 2707626,
+          "description": "Garlic bread, NFS",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8566666666666667
+        },
+        {
+          "fdc_id": 2707627,
+          "description": "Garlic bread, from fast food / restaurant",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8233333333333334
+        },
+        {
+          "fdc_id": 2707629,
+          "description": "Garlic bread, with parmesan cheese, from fast food / restaurant",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8122222222222223
+        },
+        {
+          "fdc_id": 2707631,
+          "description": "Garlic bread, with melted cheese, from fast food / restaurant",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8122222222222223
+        }
+      ]
+    },
+    {
+      "position": 3,
+      "raw": "½ teaspoon grated fresh ginger",
+      "item": "grated fresh ginger",
+      "line_amount": "1/2 teaspoon",
+      "kcal_per_100g": 50.0,
+      "portions": [],
+      "others": 2,
+      "others_lines": 3,
+      "candidates_query": "ginger",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 2000000002,
+        "description": "Ginger",
+        "data_type": "Typed from a package",
+        "confidence": 1.0,
+        "grams": 2.0,
+        "gram_source": "package",
+        "gram_basis": "1/2 teaspoon = ½ serving of 1 tsp (4 g)",
+        "status": "overridden",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null,
+        "typed": {
+          "id": 2000000002,
+          "name": "Ginger",
+          "serving": "1 tsp (4 g)",
+          "figures": {
+            "energy": 2.0,
+            "sodium": 100.0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "fdc_id": 2000000002,
+          "description": "Ginger",
+          "data_type": "Typed from a package",
+          "confidence": 1.0
+        },
+        {
+          "fdc_id": 169231,
+          "description": "Ginger root, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.8866666666666667
+        },
+        {
+          "fdc_id": 170926,
+          "description": "Spices, ginger, ground",
+          "data_type": "SR Legacy",
+          "confidence": 0.8666666666666667
+        },
+        {
+          "fdc_id": 2710082,
+          "description": "Ginger root, pickled",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8566666666666667
+        },
+        {
+          "fdc_id": 2710659,
+          "description": "Whiskey and ginger ale",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8566666666666667
+        },
+        {
+          "fdc_id": 174846,
+          "description": "Beverages, carbonated, ginger ale",
+          "data_type": "SR Legacy",
+          "confidence": 0.8500000000000001
+        },
+        {
+          "fdc_id": 2710555,
+          "description": "Soft drink, ginger ale",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.78
+        },
+        {
+          "fdc_id": 2710556,
+          "description": "Soft drink, ginger ale, diet",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.77
+        },
+        {
+          "fdc_id": 169765,
+          "description": "Ginger root, pickled, canned, with artificial sweetener",
+          "data_type": "SR Legacy",
+          "confidence": 0.7685714285714287
+        }
+      ]
+    },
+    {
+      "position": 4,
+      "raw": "½ cup canned coconut milk",
+      "item": "canned coconut milk",
+      "line_amount": "1/2 cup",
+      "kcal_per_100g": 197.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "cup",
+          "grams": 226.0,
+          "fill": 113.0
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tbsp",
+          "grams": 15.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "canned coconut milk",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 170173,
+        "description": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+        "data_type": "SR Legacy",
+        "confidence": 0.86,
+        "grams": 121.84282,
+        "gram_source": "density",
+        "gram_basis": "1/2 cup ≈ 118 mL",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 170173,
+          "description": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+          "data_type": "SR Legacy",
+          "confidence": 0.86
+        }
+      ]
+    },
+    {
+      "position": 5,
+      "raw": "¼ cup packed dark brown sugar",
+      "item": "packed dark brown sugar",
+      "line_amount": "1/4 cup",
+      "kcal_per_100g": 380.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "cup packed",
+          "grams": 220.0,
+          "fill": 55.0
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tsp packed",
+          "grams": 4.6,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "cup unpacked",
+          "grams": 145.0,
+          "fill": 36.25
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tsp unpacked",
+          "grams": 3.0,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "tsp brownulated",
+          "grams": 3.2,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "dark brown sugar",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 168833,
+        "description": "Sugars, brown",
+        "data_type": "SR Legacy",
+        "confidence": 0.6833333333333333,
+        "grams": 49.611625,
+        "gram_source": "density",
+        "gram_basis": "1/4 cup ≈ 59 mL · approximate (ATK: 1 cup packed brown sugar = 7 ounces)",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 168833,
+          "description": "Sugars, brown",
+          "data_type": "SR Legacy",
+          "confidence": 0.6833333333333333
+        },
+        {
+          "fdc_id": 2710260,
+          "description": "Sugar, brown",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.6733333333333333
+        },
+        {
+          "fdc_id": 172801,
+          "description": "Toaster pastries, brown-sugar-cinnamon",
+          "data_type": "SR Legacy",
+          "confidence": 0.5633333333333335
+        },
+        {
+          "fdc_id": 170672,
+          "description": "Sweeteners, for baking, brown, contains sugar and sucralose",
+          "data_type": "SR Legacy",
+          "confidence": 0.5404761904761906
+        },
+        {
+          "fdc_id": 173920,
+          "description": "Cereals, oats, instant, fortified, maple and brown sugar, dry",
+          "data_type": "SR Legacy",
+          "confidence": 0.47333333333333333
+        },
+        {
+          "fdc_id": 2709054,
+          "description": "Rice, brown, with dark green vegetables, fat added",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.22333333333333333
+        },
+        {
+          "fdc_id": 2709053,
+          "description": "Rice, brown, with dark green vegetables, no added fat",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.2177777777777778
+        },
+        {
+          "fdc_id": 2709063,
+          "description": "Rice, brown, with carrots and dark green vegetables, fat added",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.2177777777777778
+        }
+      ]
+    },
+    {
+      "position": 6,
+      "raw": "2 tablespoons peanut butter",
+      "item": "peanut butter",
+      "line_amount": "2 tablespoon",
+      "kcal_per_100g": 589.383006,
+      "portions": [],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "creamy peanut butter",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 2262072,
+        "description": "Peanut butter, creamy",
+        "data_type": "Foundation",
+        "confidence": 1.0,
+        "grams": 32.235224,
+        "gram_source": "density",
+        "gram_basis": "2 tablespoon ≈ 30 mL",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 2262072,
+          "description": "Peanut butter, creamy",
+          "data_type": "Foundation",
+          "confidence": 1.0
+        },
+        {
+          "fdc_id": 2758989,
+          "description": "Peanut butter, Creamy",
+          "data_type": "Foundation",
+          "confidence": 1.0
+        },
+        {
+          "fdc_id": 172471,
+          "description": "Peanut butter with omega-3, creamy",
+          "data_type": "SR Legacy",
+          "confidence": 0.92
+        }
+      ]
+    },
+    {
+      "position": 7,
+      "raw": "1 tablespoon lime juice",
+      "item": "lime juice",
+      "line_amount": "1 tablespoon",
+      "kcal_per_100g": 25.0,
+      "portions": [
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "cup",
+          "grams": 242.0,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "fl oz",
+          "grams": 30.8,
+          "fill": null
+        },
+        {
+          "amount": 1.0,
+          "unit": null,
+          "description": "lime yields",
+          "grams": 44.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "lime juice",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 168156,
+        "description": "Lime juice, raw",
+        "data_type": "SR Legacy",
+        "confidence": 0.9533333333333334,
+        "grams": 15.230404,
+        "gram_source": "density",
+        "gram_basis": "1 tablespoon ≈ 15 mL",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 168156,
+          "description": "Lime juice, raw",
+          "data_type": "SR Legacy",
+          "confidence": 0.9533333333333334
+        },
+        {
+          "fdc_id": 2709184,
+          "description": "Lime juice, 100%, freshly squeezed",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2709183,
+          "description": "Lime juice, 100%, NS as to form",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8471428571428572
+        },
+        {
+          "fdc_id": 168157,
+          "description": "Lime juice, canned or bottled, unsweetened",
+          "data_type": "SR Legacy",
+          "confidence": 0.8200000000000001
+        },
+        {
+          "fdc_id": 2709185,
+          "description": "Lime juice, 100%, canned or bottled",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.81
+        }
+      ]
+    },
+    {
+      "position": 8,
+      "raw": "2½ teaspoons fish sauce",
+      "item": "fish sauce",
+      "line_amount": "2 1/2 teaspoon",
+      "kcal_per_100g": 35.0,
+      "portions": [
+        {
+          "amount": null,
+          "unit": null,
+          "description": "1 tablespoon",
+          "grams": 16.0,
+          "fill": null
+        },
+        {
+          "amount": null,
+          "unit": null,
+          "description": "Quantity not specified",
+          "grams": 5.0,
+          "fill": null
+        }
+      ],
+      "others": 0,
+      "others_lines": 0,
+      "candidates_query": "fish sauce",
+      "candidates_name_ingredient": true,
+      "candidates_cached_at": "<timestamp>",
+      "match": {
+        "fdc_id": 2706457,
+        "description": "Fish sauce",
+        "data_type": "Survey (FNDDS)",
+        "confidence": 0.9900000000000001,
+        "grams": 14.786759999999997,
+        "gram_source": "density",
+        "gram_basis": "2 1/2 teaspoon ≈ 12 mL",
+        "status": "auto",
+        "hold": null,
+        "hold_note": null,
+        "carried_from": null,
+        "child": null,
+        "parts": [],
+        "flag": null
+      },
+      "candidates": [
+        {
+          "fdc_id": 2706457,
+          "description": "Fish sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.9900000000000001
+        },
+        {
+          "fdc_id": 174531,
+          "description": "Sauce, fish, ready-to-serve",
+          "data_type": "SR Legacy",
+          "confidence": 0.88
+        },
+        {
+          "fdc_id": 2706459,
+          "description": "Fish with tomato-based sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2706576,
+          "description": "Fish and noodles with mushroom sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2706574,
+          "description": "Fish and rice with cream sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2706575,
+          "description": "Fish and rice with mushroom sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.87
+        },
+        {
+          "fdc_id": 2706573,
+          "description": "Fish and rice with tomato-based sauce",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8566666666666667
+        },
+        {
+          "fdc_id": 2706868,
+          "description": "Fried fish with sauce, Puerto Rican style",
+          "data_type": "Survey (FNDDS)",
+          "confidence": 0.8471428571428572
+        }
+      ]
+    }
+  ]
+}

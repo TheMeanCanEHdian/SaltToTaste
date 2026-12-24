@@ -20,6 +20,8 @@ void main() {
     expect(ApiErrorCodes.rateLimited, 'rate_limited');
     expect(ApiErrorCodes.conflict, 'conflict');
     expect(ApiErrorCodes.zeroRow, 'zero_row');
+    expect(ApiErrorCodes.typedFood, 'typed_food');
+    expect(ApiErrorCodes.typedFoodNameTaken, 'typed_food_name_taken');
     expect(ApiErrorCodes.lineMoved, 'line_moved');
   });
 }

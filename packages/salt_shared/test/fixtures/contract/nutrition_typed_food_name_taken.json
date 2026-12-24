@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "typed_food_name_taken",
+    "message": "Another typed food has that name.",
+    "request_id": "<request id>"
+  }
+}

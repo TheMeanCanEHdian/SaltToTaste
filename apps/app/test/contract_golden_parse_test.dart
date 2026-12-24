@@ -8,6 +8,7 @@ import 'package:salt_app/core/api/recipe_repository.dart';
 import 'package:salt_app/core/api/tags_repository.dart';
 import 'package:salt_app/features/nutrition/match_fix_panel.dart';
 import 'package:salt_app/features/nutrition/nutrition_label.dart';
+import 'package:salt_shared/salt_shared.dart' show ApiErrorCodes;
 
 import 'support/contract_goldens.dart';
 
@@ -545,6 +546,144 @@ void main() {
       ].singleWhere((m) => m.position == 1);
       expect(liquid.hold, 'discarded_medium');
       expect(holdReason(liquid.hold), contains('drained cooking water'));
+    });
+
+    test('a line on a food typed from its package counts, the food offered '
+        'first among its candidates, and its label is complete', () {
+      final line = IngredientMatch.fromJson(
+        (golden('nutrition_matches_typed_food')['items'] as List)[1]
+            as Map<String, dynamic>,
+      );
+      expect(
+        (line.description, line.dataType, line.grams, line.gramSource),
+        ('Red curry paste', 'Typed from a package', 15, 'package'),
+      );
+      expect(line.candidates.first.fdcId, line.fdcId);
+      expect(matchBucketOf(line), isNot(MatchBucket.noAmount));
+      final raw = golden('nutrition_typed_food');
+      expect(raw['typed_figures'], isTrue);
+      expect(RecipeNutrition.fromJson(raw).status, 'complete');
+      expect(RecipeNutrition.fromJson(raw).typedFigures, isTrue);
+      expect(
+        RecipeNutrition.fromJson(
+          golden('nutrition_section_label'),
+        ).typedFigures,
+        isFalse,
+      );
+      // What the form edits: a line the package does not print is absent.
+      expect((line.onTypedFood, line.candidates.first.isTyped), (true, true));
+      expect(line.typed!.toJson(), {
+        'id': line.fdcId,
+        'name': 'Red curry paste',
+        'serving': '1 Tbsp (15 g)',
+        'figures': {'energy': 20.0, 'fat': 0.5, 'sodium': 570.0, 'carbs': 4.0},
+      });
+      final oil = IngredientMatch.fromJson(
+        (golden('nutrition_matches_typed_food')['items'] as List)[0]
+            as Map<String, dynamic>,
+      );
+      expect((oil.onTypedFood, oil.typed), (false, null));
+      expect(oil.candidates.first.isTyped, isFalse);
+    });
+
+    test('the food search answers the foods typed before beside the reason '
+        'USDA gave nothing', () async {
+      final raw = golden('nutrition_search_usda_error');
+      final found = await NutritionRepository(
+        goldenDio(raw),
+      ).searchFoods('curry paste');
+      expect(found.items.single.description, 'Red curry paste');
+      expect(found.items.single.isTyped, isTrue);
+      expect(found.usdaError, (raw['usda_error'] as Map)['message']);
+      expect(
+        (found.query, found.cached, found.cachedAt),
+        ('curry paste', false, null),
+      );
+    });
+
+    test('what a line counts on a serving size being typed, in every state '
+        'the server answers', () async {
+      Future<ServingPreview?> ask(String name) => NutritionRepository(
+        goldenDio(golden('nutrition_serving_$name')),
+      ).servingPreview('roast', 1, raw: 'line', serving: '1 Tbsp (15 g)');
+      const none = (
+        state: ServingState.noAmount,
+        grams: 0.0,
+        lineAmount: '',
+        servings: '',
+        one: false,
+        mlAsGrams: false,
+      );
+      expect(await ask('counts'), (
+        state: ServingState.counts,
+        grams: 15.0,
+        lineAmount: '1 tablespoon',
+        servings: '1',
+        one: true,
+        mlAsGrams: false,
+      ));
+      expect(await ask('ml'), (
+        state: ServingState.counts,
+        grams: 15.0,
+        lineAmount: '1 tablespoon',
+        servings: '3',
+        one: false,
+        mlAsGrams: true,
+      ));
+      expect(await ask('weight'), (
+        state: ServingState.weight,
+        grams: 283.495,
+        lineAmount: '10 ounces',
+        servings: '',
+        one: false,
+        mlAsGrams: false,
+      ));
+      expect((await ask('can'))!.lineAmount, 'printed weight');
+      expect(await ask('unreadable'), (
+        state: ServingState.unreadable,
+        grams: 0.0,
+        lineAmount: '1 tablespoon',
+        servings: '',
+        one: false,
+        mlAsGrams: false,
+      ));
+      expect(await ask('no_amount'), none);
+      expect(await ask('silent'), isNull);
+      // The real body with its grams gone (SYNTHESIZED): no half sentence.
+      await expectLater(
+        NutritionRepository(
+          goldenDio(golden('nutrition_serving_counts')..remove('grams')),
+        ).servingPreview('roast', 1, raw: 'line', serving: '1 Tbsp (15 g)'),
+        throwsA(isA<RepositoryException>()),
+      );
+    });
+
+    test('the two refusals of a typed food are told apart by their code, and '
+        'neither prints the server\'s words', () async {
+      for (final (name, code) in [
+        ('refused', ApiErrorCodes.typedFood),
+        ('name_taken', ApiErrorCodes.typedFoodNameTaken),
+      ]) {
+        await expectLater(
+          NutritionRepository(
+            goldenDio(golden('nutrition_typed_food_$name'), statusCode: 422),
+          ).saveTypedFood(
+            'roast',
+            1,
+            raw: 'line',
+            food: const TypedFood(name: '', serving: '', figures: {}),
+          ),
+          throwsA(
+            isA<RepositoryException>()
+                .having((e) => e.code, 'code', code)
+                .having(
+                  (e) => e.message,
+                  'message',
+                  'Something went wrong on the server. Please try again.',
+                ),
+          ),
+        );
+      }
     });
 
     // Run 054 S5/O6: the server's real answer after a pick alone on 0799's
