@@ -4458,4 +4458,935 @@ void main() {
       });
     }
   });
+
+  group('the admin queue beside its list: a line chosen', () {
+    /// The library's own queue page after the golden's five rows.
+    void long() {
+      final pages = jsonDecode(
+        File(
+          'test/fixtures/nutrition_review_worst_pages.json',
+        ).readAsStringSync(),
+      );
+      server.queue = {
+        ...server.queue,
+        'items': [
+          ...server.queue['items'] as List,
+          ...pages['page1']['items'] as List,
+        ],
+      };
+    }
+
+    setUp(
+      () => server
+        ..matches = _untyped()
+        ..matchesOf['sourdough-starter'] = golden(
+          'nutrition_matches_held_pick',
+        ),
+    );
+
+    const wide = Size(1024, 1400);
+    const oysters = '1 pound oysters, scrubbed';
+
+    /// SYNTHESIZED: the paste's queue after its fix, without its row.
+    Map<String, dynamic> without(Map<String, dynamic> queue) => {
+      ...queue,
+      'items': [
+        for (final row in queue['items'] as List)
+          if ((row as Map)['raw'] != _paste) row,
+      ],
+    };
+
+    Finder rowOf(String raw) => find.textContaining(raw, findRichText: true);
+
+    bool inPane(WidgetTester tester) =>
+        FocusManager.instance.primaryFocus!.rect.left >=
+        tester.getRect(find.byType(VerticalDivider)).right;
+
+    bool on(WidgetTester tester, String button) =>
+        Focus.of(tester.element(find.text(button))).hasPrimaryFocus;
+
+    Finder inList(String raw, {bool skipOffstage = true}) => find.descendant(
+      of: find.byType(ListView).first,
+      matching: find.textContaining(
+        raw,
+        findRichText: true,
+        skipOffstage: skipOffstage,
+      ),
+      skipOffstage: skipOffstage,
+    );
+
+    bool onRow(WidgetTester tester, String raw) =>
+        Focus.of(tester.element(inList(raw).first)).hasPrimaryFocus;
+
+    /// The amount box has the cursor, and the keyboard is up.
+    void inAmount(WidgetTester tester) {
+      expect(find.text('How much is it?'), findsOneWidget);
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).first)
+            .focusNode
+            .hasPrimaryFocus,
+        isTrue,
+      );
+      expect(tester.testTextInput.isVisible, isTrue);
+    }
+
+    Future<void> press(
+      WidgetTester tester,
+      LogicalKeyboardKey key, {
+      bool shift = false,
+    }) async {
+      if (shift) {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      }
+      await tester.sendKeyEvent(key);
+      if (shift) {
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      }
+      await tester.pump();
+      await tester.pump();
+    }
+
+    final ways = <String, Future<void> Function(WidgetTester, String)>{
+      for (final (name, key) in [
+        ('Enter', LogicalKeyboardKey.enter),
+        ('Space', LogicalKeyboardKey.space),
+      ])
+        name: (tester, raw) async {
+          Focus.of(tester.element(rowOf(raw).first)).requestFocus();
+          await tester.pump();
+          await press(tester, key);
+        },
+      'a click': (tester, raw) async {
+        await tester.tap(rowOf(raw).first, kind: PointerDeviceKind.mouse);
+        await tester.pump();
+        await tester.pump();
+      },
+      'a touch': (tester, raw) async {
+        await tester.tap(rowOf(raw).first);
+        await tester.pump();
+        await tester.pump();
+      },
+    };
+
+    for (final MapEntry(key: way, value: choose) in ways.entries) {
+      testWidgets('with $way: the first stop of its pane is one Tab away, also '
+          'while it loads, and chosen again', (tester) async {
+        long();
+        await openQueue(tester, view: wide);
+        await tester.drag(find.byType(ListView).first, const Offset(0, 900));
+        await tester.pumpAndSettle();
+        await choose(tester, oysters);
+        await tester.pumpAndSettle();
+        final gate = server.matchesGate = Completer();
+        await choose(tester, _paste);
+        expect(inPane(tester), isTrue);
+        gate.complete();
+        server.matchesGate = null;
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isFalse);
+        await press(tester, LogicalKeyboardKey.tab);
+        expect(on(tester, 'Skip'), isTrue);
+        await choose(tester, _paste);
+        if (!way.startsWith('a ')) {
+          // By keys the cursor was on the row; else Skip still has it.
+          await press(tester, LogicalKeyboardKey.tab);
+        }
+        expect(on(tester, 'Skip'), isTrue);
+        // No trap: back is its row, from the first stop and from the pane.
+        for (final from in ['the first stop', 'the pane itself']) {
+          await press(tester, LogicalKeyboardKey.tab, shift: true);
+          expect(onRow(tester, _paste), isTrue, reason: from);
+          await choose(tester, _paste);
+        }
+        await tester.pump(const Duration(milliseconds: 300));
+      });
+
+      testWidgets('with $way: where it can’t be loaded, Tab is on Retry, and '
+          'after it on the pane’s first stop', (tester) async {
+        await openQueue(tester, view: wide);
+        await choose(tester, oysters);
+        await tester.pumpAndSettle();
+        server.matchesDrop = true;
+        await choose(tester, _paste);
+        await tester.pumpAndSettle();
+        await press(tester, LogicalKeyboardKey.tab);
+        expect(on(tester, 'Retry'), isTrue);
+        server.matchesDrop = false;
+        await press(tester, LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        await press(tester, LogicalKeyboardKey.tab);
+        expect(on(tester, 'Skip'), isTrue);
+      });
+
+      testWidgets('with $way: a cursor moved while it loads stays', (
+        tester,
+      ) async {
+        await openQueue(tester, view: wide, head: true);
+        await choose(tester, oysters);
+        await tester.pumpAndSettle();
+        final gate = server.matchesGate = Completer();
+        await choose(tester, _paste);
+        await press(tester, LogicalKeyboardKey.tab, shift: true);
+        final moved = FocusManager.instance.primaryFocus;
+        expect(inPane(tester), isFalse);
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus, same(moved));
+      });
+    }
+
+    /// A line that waits for its amount came up [by] a click or a touch: the
+    /// cursor is in its box. By keys it is on the pane itself, the box further on
+    /// (`_boxUp` in the queue says why).
+    Future<void> inAmountOrOnPane(WidgetTester tester, String by) async {
+      if (!by.startsWith('a ')) {
+        expect(tester.testTextInput.isVisible, isFalse);
+        expect(inPane(tester), isTrue);
+        // USDA's portions, where there are any, stand before the box.
+        for (var i = 0; i < 4 && !tester.testTextInput.isVisible; i++) {
+          await press(tester, LogicalKeyboardKey.tab);
+        }
+      }
+      inAmount(tester);
+    }
+
+    /// To [stop] of the pane past the pane's own place, as Tab comes in from the
+    /// list.
+    Future<void> comeTo(WidgetTester tester, String stop) async {
+      for (final at in [rowOf(oysters).first, find.text(stop)]) {
+        Focus.of(tester.element(at)).requestFocus();
+        await tester.pump();
+      }
+    }
+
+    for (final MapEntry(key: way, value: choose) in ways.entries) {
+      testWidgets('with $way: a line that waits for its amount has the cursor '
+          '${way.startsWith('a ') ? 'in its box' : 'on its pane'}, not one the '
+          'person moved meanwhile', (tester) async {
+        server.matches = golden('nutrition_typed_food_no_amount');
+        await openQueue(tester, view: wide);
+        await choose(tester, oysters);
+        await tester.pumpAndSettle();
+        await choose(tester, _paste);
+        await tester.pumpAndSettle();
+        await inAmountOrOnPane(tester, way);
+        await ways['Enter']!(tester, oysters);
+        await tester.pumpAndSettle();
+        final gate = server.matchesGate = Completer();
+        await choose(tester, _paste);
+        await press(tester, LogicalKeyboardKey.tab, shift: true);
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(onRow(tester, _paste), isTrue);
+        expect(tester.testTextInput.isVisible, isFalse);
+      });
+    }
+
+    for (final by in ['Enter', 'a click']) {
+      testWidgets('and fixed with $by, the next line waiting for its amount: '
+          'the cursor is in its box, or by keys on the pane', (tester) async {
+        final first = (server.queue['items'] as List).first as Map;
+        // SYNTHESIZED: the oysters' recipe holds that line alone, as the queue
+        // has it.
+        server
+          ..matches = golden('nutrition_typed_food_no_amount')
+          ..matchesOf[(first['recipe'] as Map)['slug'] as String] = {
+            'items': [
+              {...first, 'candidates': <Object>[], 'portions': <Object>[]},
+            ],
+          };
+        await openQueue(tester, view: wide);
+        await ways[by]!(tester, oysters);
+        await tester.pumpAndSettle();
+        final skip = find.text(heldSkipLabel);
+        if (by == 'Enter') {
+          Focus.of(tester.element(skip)).requestFocus();
+          await tester.pump();
+        }
+        server
+          ..put = server.matchesOf.values.last
+          ..queue = {
+            ...server.queue,
+            'items': (server.queue['items'] as List).sublist(1),
+          };
+        if (by == 'Enter') {
+          await press(tester, LogicalKeyboardKey.enter);
+        } else {
+          await tester.tap(skip, kind: PointerDeviceKind.mouse);
+        }
+        await tester.pumpAndSettle();
+        expect(server.puts, hasLength(1));
+        await inAmountOrOnPane(tester, by);
+      });
+
+      testWidgets('and confirmed with $by, which finds no grams: the cursor is '
+          'in the amount box, or by keys on the pane', (tester) async {
+        // SYNTHESIZED: the paste on a weak USDA match with no grams.
+        final weak =
+            ((golden('nutrition_typed_food_offer')['items'] as List)[0]
+                    as Map)['match']
+                as Map<String, dynamic>;
+        server.matches = _edited(
+          _untyped(),
+          1,
+          match: {
+            ...weak,
+            'confidence': 0.21,
+            'grams': null,
+            'gram_source': null,
+            'gram_basis': null,
+            'status': 'auto',
+            'hold': null,
+          },
+        );
+        server.put = _edited(
+          server.matches,
+          1,
+          match: {'status': 'confirmed', 'confidence': 1.0},
+        );
+        await openQueue(tester, view: wide);
+        if (by == 'Enter') {
+          await comeTo(tester, 'Confirm');
+          await press(tester, LogicalKeyboardKey.enter);
+        } else {
+          await ways[by]!(tester, _paste);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Confirm'), kind: PointerDeviceKind.mouse);
+        }
+        await tester.pumpAndSettle();
+        await inAmountOrOnPane(tester, by);
+      });
+    }
+
+    /// The butter line in the queue's row [at]: it waits for its amount, and the
+    /// 452 g of its four sticks stand in the box.
+    void butterAt(int at) {
+      final item = (golden('nutrition_matches_rules')['items'] as List)
+          .cast<Map<String, dynamic>>()
+          .singleWhere((m) => m['position'] == 12);
+      // SYNTHESIZED: with no grams, as nutrition_c1_widgets_test.dart has it, and
+      // in the queue.
+      final butter = {
+        ...item,
+        'match': {
+          ...item['match'] as Map<String, dynamic>,
+          'grams': null,
+          'gram_source': null,
+          'gram_basis': null,
+        },
+      };
+      const slug = 'classic-yellow-layer-cake';
+      server
+        ..matchesOf[slug] = {
+          'items': [butter],
+        }
+        ..queue = {
+          ...server.queue,
+          'items': [...server.queue['items'] as List]
+            ..insert(at, {
+              ...butter,
+              'recipe': {
+                'id': slug,
+                'slug': slug,
+                'title': 'Classic Yellow Layer Cake',
+              },
+              'bucket': 'no_grams',
+              'item_key': 'butter',
+            }),
+        };
+    }
+
+    /// Enter: in a text box a browser sends it as the box's own action.
+    Future<void> enter(WidgetTester tester) async {
+      if (tester.testTextInput.isVisible) {
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+      } else {
+        await press(tester, LogicalKeyboardKey.enter);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    for (final from in [
+      'a row',
+      'the amount box beside it',
+      'a box of the form that went',
+    ]) {
+      testWidgets('Enter twice on Skip, come to from $from, decides nothing on '
+          'the next line', (tester) async {
+        butterAt(2);
+        if (from == 'the amount box beside it') {
+          server.matches = golden('nutrition_typed_food_no_amount');
+        }
+        await openQueue(tester, view: wide);
+        if (from == 'a row') {
+          await comeTo(tester, 'Skip');
+        } else if (from == 'a box of the form that went') {
+          await tapU30(tester, find.text(_closed));
+          Focus.of(tester.element(find.text('Skip'))).requestFocus();
+          await tester.pump();
+          await tapU30(tester, _field('Name'));
+          await cancel(tester);
+          expect(on(tester, 'Skip'), isTrue);
+        } else {
+          inAmount(tester);
+          // As it fades, the framework gives the cursor back to the box.
+          Focus.of(tester.element(find.text('Skip'))).requestFocus();
+          await tester.pump();
+        }
+        // SYNTHESIZED: the glaze as it was, for the answer to a Skip.
+        server
+          ..put = _untyped()
+          ..queue = without(server.queue);
+        await enter(tester);
+        expect(find.text('452'), findsOneWidget);
+        await enter(tester);
+        expect(server.puts, hasLength(1));
+      });
+    }
+
+    testWidgets('a count chip clicked puts the cursor in no text box', (
+      tester,
+    ) async {
+      await openQueue(tester, view: wide);
+      await comeTo(tester, 'Skip');
+      butterAt(0);
+      await tester.tap(find.text('No grams').first);
+      await tester.pumpAndSettle();
+      expect(find.text('452'), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
+    for (final from in ['another row', 'a button outside']) {
+      testWidgets(
+        'with a click, $from having the cursor: a line that waits for '
+        'its amount has it on its pane',
+        (tester) async {
+          butterAt(2);
+          await openQueue(tester, view: wide, head: true);
+          final had = from == 'another row'
+              ? rowOf(oysters).first
+              : find.text('head');
+          Focus.of(tester.element(had)).requestFocus();
+          await tester.pump();
+          if (from != 'another row') {
+            // As the page's tab, chosen by keys: the queue comes up after it.
+            final gate = Completer<void>();
+            server.dio.interceptors.add(
+              InterceptorsWrapper(
+                onRequest: (options, handler) =>
+                    gate.future.then((_) => handler.next(options)),
+              ),
+            );
+            unawaited(
+              tester
+                  .element(find.byType(NutritionReviewQueue))
+                  .read<NutritionReviewCubit>()
+                  .load(),
+            );
+            await tester.pump();
+            await tester.pump();
+            expect(rowOf(oysters), findsNothing);
+            gate.complete();
+            await tester.pumpAndSettle();
+          }
+          await ways['a click']!(tester, '4 sticks unsalted butter');
+          await tester.pumpAndSettle();
+          expect(find.text('452'), findsOneWidget);
+          await inAmountOrOnPane(tester, 'keys');
+        },
+      );
+    }
+
+    for (final (last, by) in [
+      ('come to by keys', 'Enter'),
+      ('back from the form', 'Enter'),
+      ('there since the queue opened', 'a touch on Skip'),
+      ('come to from the list', 'a touch on Skip'),
+    ]) {
+      // The box that goes gives the cursor back to the row it had come from.
+      final row = last == 'come to from the list';
+      testWidgets('and fixed with $by, the cursor in its amount box, $last: it '
+          'is ${row ? 'on the pane' : 'in the next line’s'}', (tester) async {
+        butterAt(2);
+        server.matches = golden('nutrition_typed_food_no_amount');
+        if (last == 'there since the queue opened') {
+          // The paste first: it is chosen as the queue opens.
+          server.queue = {
+            ...server.queue,
+            'items': (server.queue['items'] as List).sublist(1),
+          };
+        }
+        await openQueue(tester, view: wide);
+        switch (last) {
+          case 'come to by keys':
+            await ways['Enter']!(tester, oysters);
+            await tester.pumpAndSettle();
+            await ways['Enter']!(tester, _paste);
+            await tester.pumpAndSettle();
+            await inAmountOrOnPane(tester, 'keys');
+          case 'back from the form':
+            await tapU30(tester, find.text(_closed));
+            await tapU30(tester, _field('Name'));
+            await cancel(tester);
+          case 'come to from the list':
+            Focus.of(tester.element(rowOf(oysters).first)).requestFocus();
+            await tester.pump();
+            tester
+                .widget<EditableText>(find.byType(EditableText).first)
+                .focusNode
+                .requestFocus();
+            await tester.pump();
+        }
+        inAmount(tester);
+        // SYNTHESIZED: the line with the grams sent, for the answer.
+        server
+          ..put = _edited(server.matches, 1, match: {'grams': 20})
+          ..queue = without(server.queue);
+        if (by == 'Enter') {
+          // EXAMPLE INPUT, as a person types it.
+          tester.testTextInput.enterText('20');
+          await tester.pump();
+          await enter(tester);
+        } else {
+          await tester.tap(find.text('Skip'));
+          await tester.pumpAndSettle();
+        }
+        expect(server.puts, hasLength(1));
+        expect(find.text('452'), findsOneWidget);
+        await inAmountOrOnPane(tester, row ? 'keys' : 'a touch');
+      });
+    }
+
+    for (final by in ['its box', 'Confirm']) {
+      testWidgets(
+        'its amount sent with Enter from $by and not saved: the cursor '
+        'is ${by == 'Confirm' ? 'in its box again' : 'on its pane'}',
+        (tester) async {
+          server
+            ..matches = golden('nutrition_typed_food_no_amount')
+            ..putDrops = true;
+          await openQueue(tester, view: wide);
+          inAmount(tester);
+          // EXAMPLE INPUT, as a person types it.
+          tester.testTextInput.enterText('20');
+          await tester.pump();
+          if (by == 'Confirm') {
+            final confirm = find.textContaining('Confirm').last;
+            Focus.of(tester.element(confirm)).requestFocus();
+            await tester.pump();
+          }
+          await enter(tester);
+          expect(server.puts, hasLength(1));
+          if (by == 'Confirm') {
+            inAmount(tester);
+          } else {
+            expect(inPane(tester), isTrue);
+            expect(tester.testTextInput.isVisible, isFalse);
+          }
+        },
+      );
+    }
+
+    for (final by in ['Enter', 'a click', 'Enter, come to from a row']) {
+      testWidgets('and fixed with $by: the next line’s first stop is one Tab '
+          'away', (tester) async {
+        await openQueue(tester, view: wide);
+        if (by.endsWith('row')) {
+          await comeTo(tester, 'Skip');
+        } else {
+          await ways['Enter']!(tester, _paste);
+          await tester.pumpAndSettle();
+          await press(tester, LogicalKeyboardKey.tab);
+        }
+        // SYNTHESIZED: the glaze as it was, for the answer to a Skip.
+        server
+          ..put = _untyped()
+          ..queue = without(server.queue);
+        if (by != 'a click') {
+          await press(tester, LogicalKeyboardKey.enter);
+        } else {
+          await tester.tap(find.text('Skip'), kind: PointerDeviceKind.mouse);
+        }
+        await tester.pumpAndSettle();
+        expect(server.puts, hasLength(1));
+        expect(rowOf(_paste), findsNothing);
+        expect(inPane(tester), isTrue);
+        await press(tester, LogicalKeyboardKey.tab);
+        expect(inPane(tester), isTrue);
+        await press(tester, LogicalKeyboardKey.tab, shift: true);
+        expect(inPane(tester), isFalse, reason: 'it was the first');
+        expect(onRow(tester, '5 cups (25 ounces) all-purpose flour'), isTrue);
+      });
+    }
+
+    testWidgets('again, its pane scrolled: Tab is on the first stop above', (
+      tester,
+    ) async {
+      await openQueue(tester, view: const Size(1024, 600));
+      await tapU30(tester, find.text(_closed));
+      final skip = tester.getTopLeft(find.text('Skip')).dy;
+      await tester.ensureVisible(find.text(_save));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('Skip')).dy, lessThan(skip - 200));
+      await ways['Enter']!(tester, _paste);
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(on(tester, 'Skip'), isTrue);
+    });
+
+    testWidgets('a box of the pane that lets the cursor go leaves it to the '
+        'pane', (tester) async {
+      await openQueue(tester, view: wide);
+      await tester.tap(find.byType(EditableText).first);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(on(tester, 'Skip'), isTrue);
+    });
+
+    testWidgets('and Retry, come to from a row: the cursor stays in the pane', (
+      tester,
+    ) async {
+      server.matchesDrop = true;
+      await openQueue(tester, view: wide);
+      await comeTo(tester, 'Retry');
+      server.matchesDrop = false;
+      await press(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(on(tester, 'Skip'), isTrue);
+    });
+
+    testWidgets('the pane has the cursor again when the window has', (
+      tester,
+    ) async {
+      FocusManager.instance.listenToApplicationLifecycleChangesIfSupported();
+      await openQueue(tester, view: wide);
+      await ways['Enter']!(tester, _paste);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+        await tester.pumpAndSettle();
+      }
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(on(tester, 'Skip'), isTrue);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets('a pane that went under the list has not the cursor when it is '
+        'beside it again', (tester) async {
+      await openQueue(tester, view: wide);
+      await ways['Enter']!(tester, _paste);
+      expect(inPane(tester), isTrue);
+      for (final width in [700.0, 1024.0]) {
+        tester.view.physicalSize = Size(width, 1400);
+        await tester.pumpAndSettle();
+      }
+      expect(inPane(tester), isFalse);
+      // The cursor is nowhere: that it came from a row before is over.
+      server.matches = golden('nutrition_typed_food_no_amount');
+      await ways['a click']!(tester, oysters);
+      await tester.pumpAndSettle();
+      await ways['a click']!(tester, _paste);
+      await tester.pumpAndSettle();
+      inAmount(tester);
+    });
+
+    testWidgets('a screen reader has no more to stop on than before', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await openQueue(tester, view: wide);
+      Focus.of(tester.element(rowOf(_paste).first)).requestFocus();
+      await tester.pumpAndSettle();
+      final focused = <String>[];
+      List<String> spoken() {
+        final said = <String>[];
+        focused.clear();
+        bool visit(SemanticsNode node) {
+          said.add('${node.id} ${node.label}');
+          if (node.flagsCollection.isFocused.toBoolOrNull() ?? false) {
+            focused.add(node.label);
+          }
+          node.visitChildren(visit);
+          return true;
+        }
+
+        visit(tester.getSemantics(find.byType(NutritionReviewQueue)));
+        return said;
+      }
+
+      final before = spoken();
+      expect(before.length, greaterThan(20));
+      expect(focused.single, contains(_paste));
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(onRow(tester, _paste), isFalse);
+      expect(spoken(), before);
+      expect(focused, isEmpty, reason: 'none without a name');
+      handle.dispose();
+    });
+
+    for (final at in ['above', 'below']) {
+      testWidgets('Shift+Tab out of the pane brings its row in from $at', (
+        tester,
+      ) async {
+        long();
+        await openQueue(tester, view: const Size(1024, 500));
+        const raw = '1 (18- to 20-inch) baguette, sliced in half horizontally';
+        final list = find.byType(ListView).first;
+        await tester.scrollUntilVisible(
+          inList(raw),
+          100,
+          scrollable: find
+              .descendant(of: list, matching: find.byType(Scrollable))
+              .first,
+        );
+        await ways['Enter']!(tester, raw);
+        await tester.pumpAndSettle();
+        // Just out of what shows, and built.
+        final shown = tester.element(inList(raw).first);
+        final place = Focus.of(shown).rect;
+        final position = Scrollable.of(shown).position;
+        position.jumpTo(
+          position.pixels +
+              (at == 'above'
+                  ? place.bottom - tester.getRect(list).top
+                  : place.top - tester.getRect(list).bottom),
+        );
+        await tester.pumpAndSettle();
+        expect(inList(raw).hitTestable(), findsNothing);
+        expect(inList(raw, skipOffstage: false), findsWidgets);
+        await press(tester, LogicalKeyboardKey.tab, shift: true);
+        await tester.pumpAndSettle();
+        expect(onRow(tester, raw), isTrue);
+        final shows = tester.getRect(list);
+        final row = FocusManager.instance.primaryFocus!.rect;
+        expect(row.top, greaterThanOrEqualTo(shows.top));
+        expect(row.bottom, lessThanOrEqualTo(shows.bottom));
+      });
+    }
+
+    testWidgets('Shift+Tab out of the pane is in the list where its row is not '
+        'built', (tester) async {
+      long();
+      await openQueue(tester, view: const Size(1024, 700));
+      await ways['Enter']!(tester, _paste);
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(on(tester, 'Skip'), isTrue);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      expect(inList(_paste, skipOffstage: false), findsNothing);
+      await press(tester, LogicalKeyboardKey.tab, shift: true);
+      expect(inPane(tester), isFalse);
+    });
+
+    for (final built in [true, false]) {
+      testWidgets('Shift+Tab out of the pane is the app’s own key, its row '
+          '${built ? '' : 'not '}built: not left to the browser', (
+        tester,
+      ) async {
+        long();
+        await openQueue(tester, view: const Size(1024, 700));
+        await ways['Enter']!(tester, _paste);
+        await tester.pumpAndSettle();
+        await press(tester, LogicalKeyboardKey.tab);
+        // Inside the pane first: from its second stop to its first.
+        await press(tester, LogicalKeyboardKey.tab);
+        if (!built) {
+          await tester.drag(
+            find.byType(ListView).first,
+            const Offset(0, -2000),
+          );
+          await tester.pumpAndSettle();
+        }
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        for (final inside in [true, false]) {
+          expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.tab), isTrue);
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          await tester.pump();
+          expect(inPane(tester), inside);
+        }
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      });
+    }
+
+    testWidgets('nothing else takes the cursor into the pane', (tester) async {
+      long();
+      // SYNTHESIZED: 1019 groups, where the library's page has 620.
+      server.queue = {...server.queue, 'total': 1019, 'groups': 1019};
+      await openQueue(tester, view: wide);
+      Future<void> stays(String what) async {
+        await tester.pumpAndSettle();
+        expect(inPane(tester), isFalse, reason: what);
+      }
+
+      // Chosen, and left by the person.
+      await ways['Enter']!(tester, _paste);
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.tab, shift: true);
+      await stays('Shift+Tab');
+      for (final text in ['Load more', 'Worst match', 'Lines', 'No match']) {
+        final button = find.text(text);
+        if (text == 'Load more') {
+          await tester.scrollUntilVisible(
+            button,
+            300,
+            scrollable: find
+                .descendant(
+                  of: find.byType(ListView).first,
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+        }
+        Focus.of(tester.element(button)).requestFocus();
+        await tester.pump();
+        final reads = server.requests.length;
+        await press(tester, LogicalKeyboardKey.enter);
+        await stays(text);
+        expect(server.requests.length, greaterThan(reads), reason: text);
+      }
+      for (final width in [1400.0, 700.0, 1024.0]) {
+        tester.view.physicalSize = Size(width, 1400);
+        await tester.pumpAndSettle();
+      }
+      await stays('the window’s width');
+    });
+
+    testWidgets('a line chosen over the pane, the window widened: the cursor '
+        'is not in the pane', (tester) async {
+      await openQueue(tester, view: const Size(700, 1400));
+      await ways['Enter']!(tester, _paste);
+      tester.view.physicalSize = wide;
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
+    });
+
+    testWidgets('over the pane, the cursor stays on the row', (tester) async {
+      await openQueue(tester, view: const Size(700, 844));
+      expect(find.byType(VerticalDivider), findsNothing);
+      await ways['Enter']!(tester, _paste);
+      await tester.pumpAndSettle();
+      expect(
+        Focus.of(tester.element(rowOf(_paste).first)).hasPrimaryFocus,
+        isTrue,
+      );
+    });
+
+    testWidgets('over the pane, the cursor goes back to the row, not to the '
+        'amount box, when the form closes', (tester) async {
+      server.matches = golden('nutrition_typed_food_no_amount');
+      await openQueue(tester, view: const Size(700, 1800));
+      await tapU30(tester, find.text(_closed));
+      Focus.of(tester.element(rowOf(oysters).first)).requestFocus();
+      await tester.pump();
+      await tapU30(tester, _field('Name'));
+      await cancel(tester);
+      expect(
+        Focus.of(tester.element(rowOf(oysters).first)).hasPrimaryFocus,
+        isTrue,
+      );
+    });
+
+    testWidgets('Shift+Tab up the list meets its head once', (tester) async {
+      long();
+      await openQueue(tester, view: const Size(1024, 500));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      final row = find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byWidgetPredicate((w) => w is FTappable),
+          )
+          .hitTestable()
+          .last;
+      Focus.of(
+        tester.element(
+          find.descendant(of: row, matching: find.byType(Row)).first,
+        ),
+      ).requestFocus();
+      await tester.pump();
+      var head = 0;
+      for (var i = 0; i < 25; i++) {
+        await press(tester, LogicalKeyboardKey.tab, shift: true);
+        await tester.pumpAndSettle();
+        head += on(tester, 'Lines') ? 1 : 0;
+      }
+      expect(head, 1);
+    });
+  });
+
+  group('the form’s two text boxes', () {
+    Future<void> next(WidgetTester tester) async {
+      expect(
+        (tester.testTextInput.setClientArgs!['inputAction']),
+        'TextInputAction.next',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+    }
+
+    for (final host in ['List', 'Guided', 'queue', 'queue over the pane']) {
+      testWidgets('ask the keyboard for "Next", down to Calories: $host', (
+        tester,
+      ) async {
+        server.matches = _untyped();
+        switch (host) {
+          case 'List':
+            await openSheet(tester);
+            await openU30Editor(tester, _paste);
+          case 'Guided':
+            await openSheet(tester);
+            await tapU30(tester, find.text('Guided (1)'));
+          case 'queue':
+            await openQueue(tester);
+          default:
+            await openQueue(tester, view: const Size(700, 844));
+        }
+        await tapU30(tester, find.text(_closed, skipOffstage: false));
+        await tapU30(tester, _field('Name'));
+        await next(tester);
+        expect(_stop(tester), 'Serving size');
+        // EXAMPLE INPUT, as a person types it; not a real package's.
+        tester.testTextInput.enterText('1 English muffin (57 g)');
+        await tester.pumpAndSettle();
+        expect(find.text(_cantRead), findsNothing);
+        await next(tester);
+        expect(_stop(tester), 'Calories');
+        expect(find.text(_cantRead), findsOneWidget);
+        await tapU30(tester, _field(_boxes.last));
+        expect(
+          tester.testTextInput.setClientArgs!['inputAction'],
+          'TextInputAction.done',
+        );
+      });
+    }
+
+    testWidgets('the sentence under one is the same piece where the columns '
+        'change', (tester) async {
+      final handle = tester.ensureSemantics();
+      server.matches = _untyped();
+      await openSheet(tester);
+      await openU30Editor(tester, _paste);
+      await tapU30(tester, find.text(_closed));
+      // EXAMPLE INPUT, as a person types it; not a real package's.
+      await _serving(tester, '1 English muffin (57 g)');
+      await tapU30(tester, _field('Calories'));
+      int piece(String said) => tester.getSemantics(find.text(said)).id;
+      final refused = piece(_cantRead);
+      for (final width in [600.0, 900.0]) {
+        tester.view.physicalSize = Size(width, 1600);
+        await tester.pumpAndSettle();
+        expect(piece(_cantRead), refused, reason: '$width px');
+      }
+      handle.dispose();
+    });
+  });
 }

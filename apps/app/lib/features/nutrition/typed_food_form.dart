@@ -527,6 +527,7 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
           // phone at a large text size cut the hint.
           maxLines: null,
           keyboardType: TextInputType.text,
+          textInputAction: TextInputAction.next,
           inputFormatters: [
             FilteringTextInputFormatter.singleLineFormatter,
             LengthLimitingTextInputFormatter(limit),
@@ -542,8 +543,10 @@ class _TypedFoodFormState extends State<TypedFoodForm> {
   );
 
   /// One line of news under a box, read out when it comes up: a piece of its
-  /// own, or all the text round it is read with it.
+  /// own, or all the text round it is read with it. Built anew it would be read
+  /// out again: the same words are the same piece where the columns change.
   Widget _say(InlineSpan text, {bool warn = false}) => Padding(
+    key: ValueKey(text.toPlainText()),
     padding: const EdgeInsets.only(top: 6),
     child: Semantics(
       container: true,

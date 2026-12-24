@@ -703,6 +703,8 @@ void main() {
     final adapter = await pumpQueue(tester, [
       _body([_almond, _sugar, _garam]),
     ]);
+    // Opening the queue puts the cursor nowhere, so not into the pane.
+    expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
     expect(adapter.queries.single['sort'], 'finishes');
     expect(
       find.text(

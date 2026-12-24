@@ -62,13 +62,101 @@ Color _bucketStripe(String id) => switch (id) {
 /// Selected-row fill (matches the mockup's `--chipSel` and the stat chip).
 const Color _selectedFill = Color(0xFFF7ECEC);
 
-class _Loaded extends StatelessWidget {
+class _Loaded extends StatefulWidget {
   const _Loaded({required this.state});
 
   final NutritionReviewLoaded state;
 
   @override
+  State<_Loaded> createState() => _LoadedState();
+}
+
+class _LoadedState extends State<_Loaded> {
+  /// The cursor in the pane beside the list, on none of its controls: Tab goes
+  /// to the first of them. It draws nothing and is no stop of its own.
+  final FocusNode _pane = FocusNode(
+    debugLabel: 'fix pane',
+    skipTraversal: true,
+    canRequestFocus: false,
+  );
+
+  /// What has the cursor in the pane.
+  FocusNode? _inPane;
+
+  /// The cursor is on a row or a button, or came from there to the pane itself:
+  /// not nowhere, and not in a text box.
+  bool _onButton = false;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_cursorMoved);
+    // Where it is already. After the frame: what had it may be going.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _cursorMoved());
+  }
+
+  /// To the pane itself: a row was chosen (its line may still load), or what had
+  /// the cursor in the pane lost it. A control of the pane that has it keeps it.
+  void _toPane() {
+    if (!_pane.hasFocus) {
+      _pane
+        ..canRequestFocus = true
+        ..requestFocus();
+    }
+  }
+
+  /// The amount [box] of a line that waits for its amount came up. A text box
+  /// takes the cursor by itself only when the cursor was nowhere or in a text
+  /// box, never straight from a row or a button: the same key pressed again
+  /// would confirm the amount that may stand in it. So here it takes it from the
+  /// pane itself, or from a box that went as it came, but not [_onButton].
+  void _boxUp(FocusNode box) {
+    final at = _inPane;
+    if (!_onButton && at != null && (at == _pane || at.parent == null)) {
+      box.requestFocus();
+    }
+  }
+
+  /// The pane keeps the cursor when the control that has it goes, fades or lets
+  /// it go to nobody: a fix, and the next line.
+  void _cursorMoved() {
+    final now = FocusManager.instance.primaryFocus;
+    if (now == FocusManager.instance.rootScope) {
+      // The window is not the one in use: the cursor comes back where it was.
+      return;
+    }
+    final last = _inPane;
+    final gone = last != null && (last.parent == null || !last.canRequestFocus);
+    _inPane = _pane.hasFocus ? now : null;
+    if (last != null &&
+        _pane.parent != null &&
+        (gone || now == _pane.enclosingScope)) {
+      _toPane();
+    } else if (_inPane == null) {
+      // Or the cursor comes back here when a control outside goes or fades.
+      _pane.canRequestFocus = false;
+    }
+    if (now != _pane) {
+      // Handed on by a button of the pane that went or faded, it still comes
+      // from that button.
+      _onButton =
+          _onButton && gone && _pane.parent != null ||
+          now is! FocusScopeNode &&
+              now?.context?.findAncestorWidgetOfExactType<EditableText>() ==
+                  null;
+    }
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_cursorMoved);
+    _pane.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
     final cubit = context.read<NutritionReviewCubit>();
     if (state.total == 0 && state.bucket == null) {
       return const _Empty();
@@ -121,7 +209,11 @@ class _Loaded extends StatelessWidget {
                     Expanded(
                       flex: 23,
                       child: FocusTraversalGroup(
-                        child: _QueueList(state: state, bounded: true),
+                        child: _QueueList(
+                          state: state,
+                          bounded: true,
+                          onChosen: _toPane,
+                        ),
                       ),
                     ),
                     const VerticalDivider(
@@ -132,9 +224,28 @@ class _Loaded extends StatelessWidget {
                     Expanded(
                       flex: 20,
                       child: FocusTraversalGroup(
-                        child: ColoredBox(
-                          color: SaltColors.panel,
-                          child: _FixPane(line: state.selected, keysUp: keysUp),
+                        policy: OrderedTraversalPolicy(),
+                        // The pane's own place first, also before what is
+                        // scrolled out above; then its controls as they stand.
+                        child: Actions(
+                          actions: {PreviousFocusIntent: _BackToRow(_pane)},
+                          child: FocusTraversalOrder(
+                            order: const NumericFocusOrder(0),
+                            child: Focus(
+                              focusNode: _pane,
+                              includeSemantics: false,
+                              child: FocusTraversalOrder(
+                                order: const NumericFocusOrder(1),
+                                child: ColoredBox(
+                                  color: SaltColors.panel,
+                                  child: _FixPane(
+                                    line: state.selected,
+                                    keysUp: keysUp,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -165,6 +276,38 @@ class _Loaded extends StatelessWidget {
           ? child
           : ClipRRect(borderRadius: BorderRadius.circular(12), child: child),
     );
+  }
+}
+
+/// Shift+Tab out of the [pane] beside the list: to the row of its line, where
+/// that is built, not to the last row that is.
+class _BackToRow extends PreviousFocusAction {
+  _BackToRow(this.pane);
+
+  final FocusNode pane;
+
+  @override
+  bool invoke(PreviousFocusIntent intent) {
+    final moved = super.invoke(intent);
+    final scope = pane.enclosingScope!;
+    if (pane.descendants.contains(scope.focusedChild)) {
+      return moved;
+    }
+    for (final node in scope.traversalDescendants) {
+      final row = node.context?.findAncestorWidgetOfExactType<_QueueRow>();
+      if (row != null && row.selected) {
+        node.requestFocus();
+        // Below what shows, or above it.
+        for (final edge in const [
+          ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ]) {
+          Scrollable.ensureVisible(node.context!, alignmentPolicy: edge);
+        }
+        return true;
+      }
+    }
+    return moved;
   }
 }
 
@@ -205,13 +348,16 @@ class _BucketFilters extends StatelessWidget {
 
 /// The left pane: a header line over the ordered list of flagged rows.
 class _QueueList extends StatelessWidget {
-  const _QueueList({required this.state, required this.bounded});
+  const _QueueList({required this.state, required this.bounded, this.onChosen});
 
   final NutritionReviewLoaded state;
 
   /// True in the wide master-detail layout, where the list fills a bounded
   /// height and scrolls internally; false when the whole tab scrolls (stacked).
   final bool bounded;
+
+  /// A row was activated, also the selected one.
+  final VoidCallback? onChosen;
 
   @override
   Widget build(BuildContext context) {
@@ -223,7 +369,10 @@ class _QueueList extends StatelessWidget {
           key: ValueKey(line.key),
           line: line,
           selected: line.key == state.selectedKey,
-          onTap: () => cubit.select(line.key),
+          onTap: () {
+            cubit.select(line.key);
+            onChosen?.call();
+          },
         ),
       if (state.hasMore)
         Padding(
@@ -336,8 +485,12 @@ class _QueueList extends StatelessWidget {
         if (state.grouped && state.finishable > 0)
           _OneAway(finishable: state.finishable, open: state.openRecipes),
         if (bounded)
+          // A group, or Shift+Tab goes to the head above from each row that
+          // scrolls in.
           Expanded(
-            child: ListView(padding: EdgeInsets.zero, children: rows),
+            child: FocusTraversalGroup(
+              child: ListView(padding: EdgeInsets.zero, children: rows),
+            ),
           )
         else
           ...rows,
@@ -1184,6 +1337,29 @@ class _FixContentState extends State<_FixContent> {
   }
 
   final ScrollController _scroll = ScrollController();
+
+  /// The amount field of a line that waits for its amount is up.
+  bool _box = false;
+
+  /// Asked after each frame drawn: the field also comes up where the panel alone
+  /// is built anew (its typed-food form closes).
+  void _lookForBox(Duration _) {
+    if (!mounted) {
+      return;
+    }
+    final was = _box;
+    _box = _amountFocus.parent != null && confirmsWithAmount(widget.match);
+    if (_box && !was) {
+      context.findAncestorStateOfType<_LoadedState>()?._boxUp(_amountFocus);
+    }
+    WidgetsBinding.instance.addPostFrameCallback(_lookForBox);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(_lookForBox);
+  }
 
   /// The message above ([_PaneError]) comes and goes at the top: a pane that
   /// is scrolled keeps its place under it, or a Save pressed at the end of the
