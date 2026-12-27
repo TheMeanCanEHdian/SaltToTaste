@@ -23557,8 +23557,9 @@ Future<List<RankedCandidate>> searchCandidates(
 ///
 /// Cache-only (the food comes from the local cache, never a fresh FDC call),
 /// so it is safe on the member-callable matches GET. Null when the line has no
-/// amount, or when the grams were entered by hand. Re-derived rather than
-/// stored; deterministic, so it matches the stored grams for the common case.
+/// amount; "entered by hand" for grams a person typed that count no eaten part
+/// of the line ([partCounted]). Re-derived rather than stored; deterministic,
+/// so it matches the stored grams for the common case.
 ///
 /// A food that is a flagged approximation ([isApproximation]) says so after
 /// the basis: "4 ounces · approximation (counted as Pork, cured, bacon,
@@ -23574,6 +23575,45 @@ String? gramBasisFor(
   IngredientMatchRow row, {
   Recipe? recipe,
   ResolverMemo? memo,
+  WholeLine? whole,
+}) {
+  String? basis(IngredientMatchRow of, {bool answered = false}) =>
+      _basisOf(db, line, of, recipe: recipe, memo: memo, answered: answered);
+  final part = row.status == 'skipped' ? null : partCounted(row, whole);
+  if (part == null) {
+    return basis(row);
+  }
+  final reason = basis(
+    row.copyWith(grams: whole!.grams, gramSource: whole.source),
+    answered: true,
+  );
+  return part == 1
+      ? reason
+      : '${reason == null ? '' : '$reason · '}'
+            'about ${shareText(part)} eaten — only that part counted';
+}
+
+/// The part [row] shows, in the matches GET and in the reason: its own while
+/// its grams are that part of [whole], the line's whole now; once the whole has
+/// moved under them they are grams a person typed, and none is shown.
+double? partCounted(IngredientMatchRow row, WholeLine? whole) =>
+    row.eatenPart != null &&
+        whole != null &&
+        row.grams != null &&
+        sameGrams(eatenGrams(whole.grams, row.eatenPart!), row.grams!)
+    ? row.eatenPart
+    : null;
+
+/// [gramBasisFor] of a row's own grams. [answered]: a person said how much of
+/// the line is eaten, so of [m50FlagOf]'s notes only those stay that say the
+/// whole itself is short ([_stepReadOf]'s `unprinted`).
+String? _basisOf(
+  SaltDatabase db,
+  IngredientLine line,
+  IngredientMatchRow row, {
+  required Recipe? recipe,
+  required ResolverMemo? memo,
+  required bool answered,
 }) {
   // v86 (M84 E2b): bones on a marrow record say why they have no grams.
   final typedFood = isTypedFoodId(row.fdcId);
@@ -23610,8 +23650,10 @@ String? gramBasisFor(
           row.gramSource == GramSource.override.name ||
           row.gramSource == GramSource.discarded.name
       ? null
+      : answered
+      ? _stepReadOf(recipe, line).unprinted.join(' · ')
       : m50FlagOf(recipe, line);
-  final flagged = flag == null ? '' : ' · $flag';
+  final flagged = (flag ?? '').isEmpty ? '' : ' · $flag';
   // The suffixes below are about USDA's records, by id or by name. A rule that
   // words its own basis (a share kept, a coat) says the milliliters here; one
   // that counts nothing has none to say.
@@ -25957,7 +25999,8 @@ Future<IngredientMatchRow> unskippedRow(
   void Function()? onUnavailable,
 }) async {
   // Grams a person typed are their row: an un-skip gives it back counted,
-  // with no hold — `overridden`, as a grams edit makes an `auto` row (Run
+  // with no hold — `overridden`, as a grams edit makes an `auto` row, or
+  // `confirmed` with an eaten part ([pressedStatus]) (Run
   // 049: a held medium's typed grams came back on an `auto` row, held out
   // of the totals, that the next compute re-derived). First, as the
   // compute keeps a decided row and a confirm or pick keeps typed grams:
@@ -25965,7 +26008,10 @@ Future<IngredientMatchRow> unskippedRow(
   // (Run 050: an un-skip turned a made-apart sub-recipe's pick and typed
   // 50 g into the 0 g sub-recipe row).
   if (row.fdcId != null && row.gramSource == GramSource.override.name) {
-    return row.copyWith(status: 'overridden', clearHold: true);
+    return row.copyWith(
+      status: row.eatenPart == null ? 'overridden' : pressedStatus('auto'),
+      clearHold: true,
+    );
   }
   final line = nutritionLines(recipe)[position];
   final key = lineKeyOf(line);
@@ -26166,8 +26212,10 @@ Future<IngredientMatchRow> unskippedRow(
 /// minced") or the line is a discarded medium by that same outcome (with
 /// grams: "3 quarts peanut oil", no "for frying", is one), else they are
 /// re-derived — none derivable, none (an un-skip never revives the old
-/// amount's weight, Run 050). The amount is every amount the line writes,
-/// its "plus" part's included (Run 052 O2/S3). A row on no food keeps itself. A non-skipped
+/// amount's weight, Run 050). Grams typed as an eaten part follow ANY edit of
+/// the text (THE EATEN PART, below). The amount is every amount the line
+/// writes, its "plus" part's included (Run 052 O2/S3). A row on no food keeps
+/// itself. A non-skipped
 /// row a person typed no grams on is gated by the sub-recipe rule
 /// ([subRecipeRowFor]) as a confirm writes it (v14 A1: a confirmed counted
 /// egg line edited to "1 recipe Easy-Peel Hard-Cooked Eggs" is the 0 g
@@ -26179,6 +26227,9 @@ Future<IngredientMatchRow> unskippedRow(
 /// spans a row write (the compute's [references] does — a confirmed coat,
 /// batter or dip line reads its plan through it, re-keyed on the rows as
 /// they are at each derivation: v61 closer 1, verify1 D1).
+///
+/// [alone]: a browning fat weighed as its line reads, not as the film the
+/// food keeps ([wholeLineOf]).
 Future<
   ({
     IngredientMatchRow row,
@@ -26197,6 +26248,7 @@ derivedFor(
   ({FdcFood? food})? resolved,
   ResolverMemo? references,
   ResolverMemo? m52Memo,
+  bool alone = false,
 }) async {
   final eaten = weighedLine(recipe, line);
   final normalized = normalizeItem(lineItemOf(eaten));
@@ -26227,6 +26279,8 @@ derivedFor(
     plusPartOf(raw)?.amount.toMap(),
   ]);
   final sameAmount = amountsOf(edited.raw) == amountsOf(line.raw);
+  // ANY edit of the text ("1 (3-pound) … roast": no amount of the parse).
+  final partMoves = typed && edited.eatenPart != null && edited.raw != line.raw;
   // A skip, or grams a person typed, on its own amount reads NO food: a
   // skip stores no hold and counts nothing (its grams stay as they were;
   // v15 E11: a below-gate pick skipped, its detail uncached), typed grams
@@ -26253,6 +26307,7 @@ derivedFor(
       : null;
   if ((skipped || typed) &&
       sameAmount &&
+      !partMoves &&
       (skipped || typedOn != null || edited.fdcId == null)) {
     return (
       // v41 (F2): typed grams answer the line on ONE record, and a skip
@@ -26361,6 +26416,56 @@ derivedFor(
     );
   }
 
+  // THE EATEN PART at an edit of the line's text: the same part of its whole as
+  // it reads now ([wholeLineOf]). Where it has none now, an edit that moves an
+  // amount takes the part and its grams off, and one that moves none (a weight
+  // in parentheses counts as none) leaves the grams, by hand, without the part.
+  if (edited.eatenPart case final part? when partMoves) {
+    final WholeLine? whole;
+    try {
+      whole = await wholeLineOf(
+        db,
+        provider,
+        recipe,
+        position,
+        line,
+        skipped ? edited.copyWith(status: 'overridden') : edited,
+        resolved: resolved,
+        references: references,
+        m52Memo: m52Memo,
+      );
+    } on NutritionProviderException catch (failure) {
+      return unavailableBy(failure);
+    }
+    if (whole != null) {
+      return (
+        row: placed.copyWith(
+          grams: eatenGrams(whole.grams, part),
+          gramSource: GramSource.override.name,
+          eatenPart: part,
+          clearHold: true,
+          clearParts: true,
+        ),
+        food: knownFood(db, edited.fdcId!, line: eaten),
+        note: null,
+        unavailable: null,
+      );
+    }
+    return derivedFor(
+      db,
+      provider,
+      recipe,
+      position,
+      line,
+      sameAmount
+          ? edited.copyWith(clearGrams: true).copyWith(grams: edited.grams)
+          : edited.copyWith(clearGrams: true, clearGramSource: true),
+      resolved: resolved,
+      references: references,
+      m52Memo: m52Memo,
+    );
+  }
+
   final (FdcFood, GramResolution?)? weighed;
   try {
     final known = onCache ?? await _cachedFood(db, provider, edited.fdcId!);
@@ -26436,7 +26541,9 @@ derivedFor(
   // Confirm does — the line's share, `discarded` — unless the plan HOLDS the
   // line: a held coat part keeps U22's hold under a pick.)
   final m52Read =
-      (edited.status != 'confirmed' && edited.status != 'overridden') || typed
+      alone && _browningFatAt(recipe, position) ||
+          (edited.status != 'confirmed' && edited.status != 'overridden') ||
+          keepTyped
       ? null
       : dip ??
             (medium == DiscardedMedium.coating ||
@@ -26574,6 +26681,166 @@ derivedFor(
   }
   return (row: gated ?? row, food: food, note: note, unavailable: null);
 }
+
+/// The status a press of an eaten part leaves on a row that had [status]: an
+/// `auto` row is a Confirm of its food on this line, with no decision for the
+/// ingredient; any other status stays.
+String pressedStatus(String status) => status == 'auto' ? 'confirmed' : status;
+
+/// What the app counts for a whole line where an eaten part of it may be said
+/// ([wholeLineOf]). `source` is a [GramSource] name.
+typedef WholeLine = ({double grams, String source, bool pouredAway});
+
+/// The weights an eaten part may be taken of. Every other source is a rule's
+/// own answer to what is eaten, a person's, or another recipe's.
+final Set<String> _wholeSources = {
+  GramSource.weight.name,
+  GramSource.portion.name,
+  GramSource.density.name,
+  GramSource.piece.name,
+  GramSource.package.name,
+};
+
+/// The whole of [line] on the food [row] stands on, or null where no eaten
+/// part is offered: the ONE function the matches GET, the PUT and
+/// [derivedFor] ask. Where it answers is stated in docs/API.md (the match
+/// PUT's "The eaten part of a line").
+///
+/// [row] is the line's row as derived now. With grams a person typed on it, a
+/// part of the line or not, it is asked as a bare Confirm of its food would
+/// derive it ([derivedFor], `alone`). Any other row is read as it stands, but
+/// for two questions asked again: a pick is put to [withParts] as a Confirm
+/// of its food (a line that counts two records has no whole), and a line
+/// poured away, which holds no grams, is weighed on its food ([gramsFor]).
+/// Throws where a derivation cannot run (a food [provider] cannot serve).
+Future<WholeLine?> wholeLineOf(
+  SaltDatabase db,
+  NutritionProvider provider,
+  Recipe recipe,
+  int position,
+  IngredientLine line,
+  IngredientMatchRow row, {
+  ({FdcFood? food})? resolved,
+  ResolverMemo? references,
+  ResolverMemo? m52Memo,
+}) async {
+  final auto = row.status == 'auto';
+  if (row.fdcId == null ||
+      row.childRecipeId != null ||
+      !(auto || row.status == 'confirmed' || row.status == 'overridden') ||
+      (auto && belowConfidenceGate(row.confidence))) {
+    return null;
+  }
+  final eaten = weighedLine(recipe, line);
+  final normalized = normalizeItem(lineItemOf(eaten));
+  // A coat's answer and one the policy zeroes are always `discarded`
+  // ([engineOutcome]): out before the frying and coat plan is read for each.
+  final medium = discardedMediumOf(recipe, eaten, normalized);
+  if (medium != null &&
+      (medium.followsPolicy || medium == DiscardedMedium.coating)) {
+    return null;
+  }
+  FdcFood? food() =>
+      resolved != null ? resolved.food : knownFood(db, row.fdcId!, line: eaten);
+  var counted = row;
+  if (row.gramSource == GramSource.override.name) {
+    final confirmed = await derivedFor(
+      db,
+      provider,
+      recipe,
+      position,
+      line,
+      row.copyWith(
+        status: 'confirmed',
+        clearGrams: true,
+        clearGramSource: true,
+        clearHold: true,
+        clearParts: true,
+      ),
+      resolved: resolved,
+      references: references,
+      m52Memo: m52Memo,
+      alone: true,
+    );
+    if (confirmed.unavailable case final failure?) {
+      throw failure;
+    }
+    counted = confirmed.row;
+    if (counted.fdcId != row.fdcId) {
+      return null;
+    }
+  } else if (row.status == 'overridden') {
+    // A pick is one record where a Confirm of the same food is two.
+    counted = await withParts(
+      db,
+      provider,
+      recipe,
+      eaten,
+      row.copyWith(status: 'confirmed'),
+    );
+  }
+  if (counted.parts != null) {
+    return null;
+  }
+  final grams = counted.grams ?? 0;
+  if (grams <= 0) {
+    // Poured away: held, or 0 g after a person's Confirm or pick. Not where
+    // the fat is what is kept ([fatKeptLine]), nor where the engine knows the
+    // eaten part: its grams beside the hold.
+    final on =
+        medium != null &&
+            medium != DiscardedMedium.fatKept &&
+            _pouredAwayHolds.contains(medium.hold) &&
+            !noRecordHolds.contains(counted.hold)
+        ? food()
+        : null;
+    if (on == null) {
+      return null;
+    }
+    final (weighedOn, own) = await gramsFor(
+      db,
+      provider,
+      on,
+      eaten,
+      recipe: recipe,
+    );
+    final outcome = engineOutcome(recipe, eaten, weighedOn, own, decided: true);
+    return own != null &&
+            own.grams > 0 &&
+            outcome.grams == null &&
+            _pouredAwayHolds.contains(outcome.hold)
+        ? (grams: own.grams, source: own.source.name, pouredAway: true)
+        : null;
+  }
+  if (counted.hold != null ||
+      !_wholeSources.contains(counted.gramSource) ||
+      lineKeptShareOf(recipe, eaten) != null) {
+    return null;
+  }
+  if (eaten.amounts.isEmpty && isSeasoningToTaste(normalized)) {
+    // "All" would leave a pick here no weight ([_recipeWeighs]).
+    if (row.status == 'overridden' &&
+        !measuredStepSalt(recipe, eaten, normalized)) {
+      return null;
+    }
+    // A salt weighed from the steps, a printed amount of it left out, whole
+    // or in part ([stepAmountGrams]'s own reading, nothing weighed again).
+    final salt = seasoningSaltOf(normalized);
+    if (salt != null &&
+        _stepReadsOf(recipe, eaten).any((p) {
+          final fate = _saltPrintFate(recipe, eaten, salt, p);
+          return fate.medium != null ||
+              p.times > 0 && (fate.share?.share ?? 1) < 1;
+        })) {
+      return null;
+    }
+  }
+  return (grams: grams, source: counted.gramSource!, pouredAway: false);
+}
+
+/// The holds of a line the engine reads as poured away with the eaten part
+/// not known, whose own weight a person may say a part of ([wholeLineOf]).
+const Set<String> _pouredAwayHolds = {'discarded_medium', 'partial_pour_away'};
 
 /// The record a FOOD hold of [row] waits on when it is not the row's own
 /// food (v103 U5, migration 022 `held_on`): the first of its parts no cache
@@ -26730,6 +26997,7 @@ IngredientMatchRow withDerived(
   clearGrams: row.grams == null,
   gramSource: row.gramSource,
   clearGramSource: row.gramSource == null,
+  eatenPart: row.eatenPart,
   hold: row.hold,
   clearHold: row.hold == null,
   // v109 W8: the record a derived no-record hold waits on ([withParts]'

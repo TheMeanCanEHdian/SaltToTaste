@@ -1630,7 +1630,8 @@ class SaltDatabase {
       'SELECT im.recipe_id, im.position, im.raw, im.fdc_id, im.description, '
       'im.data_type, im.confidence, im.grams, im.gram_source, im.status, '
       'im.updated_at, im.item_key, im.hold, im.child_recipe_id, '
-      'im.child_share, im.child_stamp, im.parts, im.held_on, im.host_id, '
+      'im.child_share, im.child_stamp, im.parts, im.held_on, '
+      'im.eaten_part, im.apps_food, im.host_id, '
       'r.slug AS review_slug, r.title AS review_title, '
       '$_reviewBucketCase AS bucket '
       'FROM ingredient_matches im JOIN recipes r ON r.id = im.host_id '
@@ -1953,7 +1954,7 @@ class SaltDatabase {
       'INSERT INTO ingredient_matches (recipe_id, position, raw, fdc_id, '
       'description, data_type, confidence, grams, gram_source, status, '
       'item_key, hold, updated_at, derived_seq, $_compositeColumns) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT(recipe_id, position) DO UPDATE SET raw = excluded.raw, '
       'fdc_id = excluded.fdc_id, description = excluded.description, '
       'data_type = excluded.data_type, confidence = excluded.confidence, '
@@ -1982,6 +1983,8 @@ class SaltDatabase {
       row.childStamp,
       row.parts,
       row.heldOn,
+      row.eatenPart,
+      if (row.appsFood) 1 else 0,
       if (keepRetryCount) 1 else 0,
     ]);
   }
@@ -2021,7 +2024,7 @@ class SaltDatabase {
       'INSERT INTO ingredient_matches (recipe_id, position, raw, fdc_id, '
       'description, data_type, confidence, grams, gram_source, status, '
       'item_key, hold, updated_at, derived_seq, $_compositeColumns) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT(recipe_id, position) DO UPDATE SET raw = excluded.raw, '
       'fdc_id = excluded.fdc_id, description = excluded.description, '
       'data_type = excluded.data_type, confidence = excluded.confidence, '
@@ -2054,6 +2057,8 @@ class SaltDatabase {
       row.childStamp,
       row.parts,
       row.heldOn,
+      row.eatenPart,
+      if (row.appsFood) 1 else 0,
       ...engineRuleNotes,
     ]);
     return _db.updatedRows > 0;
@@ -2094,18 +2099,20 @@ class SaltDatabase {
     return rows.isEmpty ? null : IngredientMatchRow.fromRow(rows.first);
   }
 
-  /// The composite row's four columns (migration 018) and `held_on`
-  /// (migration 022), in the order every
+  /// The composite row's four columns (migration 018), `held_on` (migration
+  /// 022), `eaten_part` (026) and `apps_food` (027), in the order every
   /// explicit column list and both upserts bind them.
   static const String _compositeColumns =
-      'child_recipe_id, child_share, child_stamp, parts, held_on';
+      'child_recipe_id, child_share, child_stamp, parts, held_on, eaten_part, '
+      'apps_food';
 
   /// The upserts' DO UPDATE of [_compositeColumns].
   static const String _compositeUpdate =
       'child_recipe_id = excluded.child_recipe_id, '
       'child_share = excluded.child_share, '
       'child_stamp = excluded.child_stamp, parts = excluded.parts, '
-      'held_on = excluded.held_on';
+      'held_on = excluded.held_on, eaten_part = excluded.eaten_part, '
+      'apps_food = excluded.apps_food';
 
   /// [sameMatchRow] as an SQL guard over the row at `recipe_id = ? AND
   /// position = ?`, its binds [_sameRowBinds] — ONE statement checks and
@@ -2115,7 +2122,7 @@ class SaltDatabase {
       'AND fdc_id IS ? AND confidence IS ? AND grams IS ? '
       'AND gram_source IS ? AND hold IS ? AND description IS ? '
       'AND child_recipe_id IS ? AND child_share IS ? AND child_stamp IS ? '
-      'AND parts IS ?';
+      'AND parts IS ? AND eaten_part IS ? AND apps_food IS ?';
 
   static List<Object?> _sameRowBinds(IngredientMatchRow over) => [
     over.recipeId,
@@ -2132,6 +2139,8 @@ class SaltDatabase {
     over.childShare,
     over.childStamp,
     over.parts,
+    over.eatenPart,
+    if (over.appsFood) 1 else 0,
   ];
 
   /// Records that the row [over] — unchanged, checked in the write's own
@@ -3831,6 +3840,8 @@ class IngredientMatchRow {
     this.childStamp,
     this.parts,
     this.heldOn,
+    this.eatenPart,
+    this.appsFood = false,
   });
 
   /// Decodes a database row.
@@ -3854,6 +3865,8 @@ class IngredientMatchRow {
     childStamp: row['child_stamp'] as String?,
     parts: row['parts'] as String?,
     heldOn: row['held_on'] as int?,
+    eatenPart: (row['eaten_part'] as num?)?.toDouble(),
+    appsFood: row['apps_food'] == 1,
   );
 
   /// Recipe the line belongs to.
@@ -3930,7 +3943,19 @@ class IngredientMatchRow {
   /// gaining it re-opens the row ([SaltDatabase.unholdOn]).
   final int? heldOn;
 
-  /// Copy with changed fields (explicit clears for the nullables).
+  /// The part of the line a person said is eaten (migration 026; above 0; 1 is
+  /// "All", pressed on a line the app poured away), or null: what [grams] were
+  /// typed as, so never without typed grams ([copyWith]).
+  final double? eatenPart;
+
+  /// Whether a person's row still stands on the food it had as the app's own
+  /// row (migration 027): since it was last `auto` they skipped it or said an
+  /// amount, and picked or confirmed no food. False on the engine's own rows.
+  final bool appsFood;
+
+  /// Copy with changed fields (explicit clears for the nullables). [eatenPart]
+  /// goes with the grams it explains: whoever writes or clears them, or their
+  /// source, drops it unless the part is given with them.
   IngredientMatchRow copyWith({
     int? position,
     String? raw,
@@ -3958,6 +3983,8 @@ class IngredientMatchRow {
     bool clearParts = false,
     int? heldOn,
     bool clearHeldOn = false,
+    double? eatenPart,
+    bool? appsFood,
   }) => IngredientMatchRow(
     recipeId: recipeId,
     position: position ?? this.position,
@@ -3983,6 +4010,15 @@ class IngredientMatchRow {
     // Cleared with the hold it explains (migration 022); [clearHeldOn]
     // alone: a re-hold whose record is the row's own (v111 Y1 (c)).
     heldOn: clearHold || clearHeldOn ? null : (heldOn ?? this.heldOn),
+    eatenPart:
+        eatenPart ??
+        (clearGrams ||
+                clearGramSource ||
+                (grams ?? this.grams) != this.grams ||
+                (gramSource ?? this.gramSource) != this.gramSource
+            ? null
+            : this.eatenPart),
+    appsFood: appsFood ?? this.appsFood,
   );
 }
 
@@ -4132,4 +4168,6 @@ bool sameMatchRow(IngredientMatchRow? a, IngredientMatchRow? b) =>
         a.childRecipeId == b.childRecipeId &&
         a.childShare == b.childShare &&
         a.childStamp == b.childStamp &&
-        a.parts == b.parts);
+        a.parts == b.parts &&
+        a.eatenPart == b.eatenPart &&
+        a.appsFood == b.appsFood);

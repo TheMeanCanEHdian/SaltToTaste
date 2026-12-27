@@ -905,6 +905,10 @@ void main() {
         // RE-PIN (typed-in nutrition, 2026-12-22): 025's table dropped too
         // (else its CREATE TABLE meets it at the reopen).
         ..execute('DROP TABLE typed_foods')
+        // RE-PIN (the eaten part, 2026-12-26): and 026's column.
+        ..execute('ALTER TABLE ingredient_matches DROP COLUMN eaten_part')
+        // RE-PIN (the eaten part, 2026-12-27): and 027's.
+        ..execute('ALTER TABLE ingredient_matches DROP COLUMN apps_food')
         ..execute('PRAGMA user_version = 23')
         ..dispose();
       final again = SaltDatabase.open(config.dbPath);
@@ -913,8 +917,11 @@ void main() {
       addTearDown(raw.dispose);
       // RE-PIN (typed-in nutrition, 2026-12-22): migration 025 (typed_foods) —
       // was 24.
-      expect(migrations, hasLength(25));
-      expect(raw.select('PRAGMA user_version').first.columnAt(0), 25);
+      // RE-PIN (the eaten part, 2026-12-26): migration 026 (eaten_part) — was
+      // 25.
+      // RE-PIN (the eaten part, 2026-12-27): migration 027 — was 26.
+      expect(migrations, hasLength(27));
+      expect(raw.select('PRAGMA user_version').first.columnAt(0), 27);
       final cols = {
         for (final c in raw.select('PRAGMA table_info(recipe_nutrition)'))
           c['name']: (c['type'], c['notnull'], c['dflt_value']),

@@ -90,6 +90,8 @@ const List<String> corpusFreeContractGoldenNames = [
   // Matcher v130 (M112): a held liquid with an eaten part — Shrimp Salad's
   // lemon juice, held `discarded_medium` at its plus part (Q10, RULED (a)).
   'nutrition_matches_held_liquid',
+  // The eaten part of a line: half of Shrimp Salad's held sugar, saved.
+  'nutrition_eaten_part',
   // Typed-in nutrition: a line on a food typed from its package, and the
   // label it counts in (`typed_figures`).
   'nutrition_matches_typed_food',

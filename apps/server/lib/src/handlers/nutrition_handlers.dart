@@ -260,7 +260,8 @@ Future<Map<String, Object?>> _lineSearchBody(
 /// `GET .../nutrition/matches` body: one entry per ingredient line with the
 /// stored decision and (for re-picking) the top-ranked candidates.
 /// [forAdmin] gates `decision` (Run 095 U30) and all that is read of the typed
-/// foods beside the row's own: a member's body is as before.
+/// foods beside the row's own: a member's body has the rest, `eaten_part` and
+/// `whole_grams` too.
 Future<Map<String, Object?>> matchesBody(
   SaltDatabase db,
   NutritionProvider provider,
@@ -309,6 +310,7 @@ Future<Map<String, Object?>> matchesBody(
     String? carriedFrom;
     String? note;
     var derived = false;
+    var unweighed = false;
     // What the line weighs, matches and queries: a sub-recipe's eaten
     // "plus" part (0711's oil), as every write path reads it.
     final weighed = weighedLine(recipe, line);
@@ -342,6 +344,7 @@ Future<Map<String, Object?>> matchesBody(
         // composite row's [derivedFor] child arm).
         references: memo,
       );
+      unweighed = d.unavailable != null;
       row = carried ? d.row : withDerived(decided, d.row);
       note = d.note;
       derived = true;
@@ -453,6 +456,17 @@ Future<Map<String, Object?>> matchesBody(
         : row!.fdcId == onRow?.id
         ? onRow!.food
         : knownFood(db, row.fdcId!, line: weighed);
+    final whole = row == null || unweighed
+        ? null
+        : await _wholeOnCache(
+            db,
+            recipe,
+            position,
+            line,
+            row,
+            resolved: row.fdcId == onRow?.id ? (food: onRow?.food) : null,
+            memo: memo,
+          );
     // What the totals count for [food]: its [nutrientSiblings] record when
     // it has one (null while that is uncached — a GET never fetches).
     final sibling = food == null ? null : nutrientSiblings[food.fdcId];
@@ -556,7 +570,11 @@ Future<Map<String, Object?>> matchesBody(
                 row,
                 recipe: recipe,
                 memo: memo,
+                whole: whole,
               ),
+              // Each absent where there is none.
+              'eaten_part': ?partCounted(row, whole),
+              'whole_grams': ?whole?.grams,
               'status': row.status,
               // Why an `auto` row is held out of the totals although its
               // score passes (`no_nutrients` | `discarded_medium` |
@@ -652,8 +670,9 @@ Map<String, Object?> appliedJson(AppliedToOthers applied) => {
 /// fetch for a re-pick — since v142, 2026-12-11: except the un-skip FDC
 /// could serve that leaves an automatic row on a food, at confidence 1 or
 /// more, with no grams — a person's pick that cannot weigh the line, or an
-/// engine row of that shape — which runs one compute pass of the recipe,
-/// asking what that pass asks). With `apply_to_all: true`, also
+/// engine row of that shape — and "All" on the app's food ([_givenBack]),
+/// each of which runs one compute pass of the recipe, asking what that pass
+/// asks). With `apply_to_all: true`, also
 /// lands the decided food on every other recipe's undecided line of the same
 /// item and returns what that reached; null otherwise.
 Future<AppliedToOthers?> applyMatchOverride(
@@ -722,6 +741,22 @@ Future<AppliedToOthers?> applyMatchOverride(
   final child = body['child'];
   final section = body['section'];
   final share = body['share'];
+  // The eaten part (docs/API.md, the PUT's "The eaten part of a line"); 1 is
+  // "All".
+  final eatenPart = body['eaten_part'];
+  if (eatenPart != null) {
+    if (eatenPart is! num ||
+        !(eatenPart == 1 || eatenParts.contains(eatenPart.toDouble()))) {
+      throw ValidationException(
+        "'eaten_part' must be one of ${[...eatenParts, 1].join(', ')}.",
+      );
+    }
+    if (body.keys.any((key) => key != 'raw' && key != 'eaten_part')) {
+      throw const ValidationException(
+        "'eaten_part' goes with no other change of the line.",
+      );
+    }
+  }
   // A flag of another type ("true", 1) matched no verb and answered 200
   // with nothing done (Run 095 U53).
   for (final flag in const ['confirmed', 'skipped', 'withdraw']) {
@@ -909,6 +944,14 @@ Future<AppliedToOthers?> applyMatchOverride(
   final heldRecipeLine = recipeLineHolds.contains(row.hold);
   // Set only by the branches that PUT a food on the row in this request.
   var decidedFood = false;
+  // A skip or an amount said on the app's row leaves it on the app's food; a
+  // pick or a Confirm makes the food the person's ([IngredientMatchRow
+  // .appsFood]).
+  final appsFood =
+      fdcId == null &&
+      child == null &&
+      confirmed != true &&
+      (read?.status == 'auto' || (read?.appsFood ?? false));
   // v102 (M98 R2): an un-skip whose decided-key derivation FDC could not
   // serve — the totals below read it underived.
   var unskipFailed = false;
@@ -986,6 +1029,15 @@ Future<AppliedToOthers?> applyMatchOverride(
         'FoodData Central has no food with that id.',
       );
     }
+    // A part the line shows ([partCounted]) goes along, taken of the picked
+    // food's whole; any other part, or none of that food's whole now, and it
+    // goes with the typed grams.
+    final part = row.eatenPart == null || grams != null
+        ? null
+        : partCounted(
+            row,
+            await _wholeOnCache(db, recipe, position, line, row),
+          );
     // The decision: this food, by a person. What it weighs and holds is
     // derived below ([derivedFor], RULE A — the compute's rule).
     row = row.copyWith(
@@ -1000,6 +1052,24 @@ Future<AppliedToOthers?> applyMatchOverride(
       // picking another (v27, v28).
       clearHold: noRecordHolds.contains(row.hold),
     );
+    if (part != null) {
+      final whole = await _wholeOnCache(
+        db,
+        provider: provider,
+        recipe,
+        position,
+        line,
+        row.copyWith(grams: 1, gramSource: GramSource.override.name),
+      );
+      if (whole != null) {
+        row = row.copyWith(
+          raw: line.raw,
+          grams: eatenGrams(whole.grams, part),
+          gramSource: GramSource.override.name,
+          eatenPart: part,
+        );
+      }
+    }
     decidedFood = true;
   } else if (confirmed == true) {
     // A below-gate zero row (0 g, unmeasured or discarded) hides its food:
@@ -1030,6 +1100,52 @@ Future<AppliedToOthers?> applyMatchOverride(
     // poured away (B6, checkpoint 8) — and no hold.
   }
 
+  if (eatenPart is num) {
+    // A press types grams: this part of the line's whole, which then stand as
+    // typed grams do. "All" of a line the app counts takes them off: the app's
+    // own row again ([_givenBack]), or the person's food at the app's weight.
+    // Weighed first, from the caches as the GET weighs it: a line with no whole
+    // now, or an engine row of the line before an edit, takes no part.
+    if (isDecidedRow(row)) {
+      final d = await derivedFor(db, cacheOnly, recipe, position, line, row);
+      unavailable = unavailable || d.unavailable != null;
+      row = withDerived(row, d.row);
+    }
+    final edited = read != null && !isDecidedRow(read) && read.raw != line.raw;
+    final whole = unavailable || edited
+        ? null
+        : await _wholeOnCache(db, recipe, position, line, row);
+    if (whole == null) {
+      throw LineMovedException(position);
+    }
+    if (eatenPart == 1 && !whole.pouredAway) {
+      // The stored row too: an amount edit not computed yet has taken its
+      // typed grams off [row] alone.
+      if (![row, read].any((r) => r?.gramSource == GramSource.override.name)) {
+        return null;
+      }
+      row = row.copyWith(
+        raw: line.raw,
+        status: 'confirmed',
+        clearGrams: true,
+        clearGramSource: true,
+      );
+      if (appsFood &&
+          await _givenBack(db, provider, recipe, row, whole, layoutSeq: seq)) {
+        await recomputeParentsOf(db, provider, recipe.id);
+        return null;
+      }
+    } else {
+      row = row.copyWith(
+        raw: line.raw,
+        grams: eatenGrams(whole.grams, eatenPart.toDouble()),
+        gramSource: GramSource.override.name,
+        eatenPart: eatenPart.toDouble(),
+        status: pressedStatus(row.status),
+      );
+    }
+  }
+
   if (grams != null) {
     if (grams is! num || grams <= 0 || grams > 100000) {
       throw const ValidationException(
@@ -1047,26 +1163,30 @@ Future<AppliedToOthers?> applyMatchOverride(
     // carried whose derivation could not run still has its old text
     // ([derivedFor]'s `unavailable`), and these grams are not the old
     // amount's.
-    row = row.copyWith(
-      raw: line.raw,
-      grams: grams.toDouble(),
-      gramSource: GramSource.override.name,
-      // Run 095 U28: typed grams on a skipped row count again (the Fix
-      // editor's Save on the Skipped group), as an un-skip then grams do.
-      status: row.status == 'auto' || row.status == 'skipped'
-          ? 'overridden'
-          : row.status,
-    );
+    // They end a part, also when they are the grams it counted.
+    row = row
+        .copyWith(clearGrams: true)
+        .copyWith(
+          raw: line.raw,
+          grams: grams.toDouble(),
+          gramSource: GramSource.override.name,
+          // Run 095 U28: typed grams on a skipped row count again (the Fix
+          // editor's Save on the Skipped group), as an un-skip then grams do.
+          status: row.status == 'auto' || row.status == 'skipped'
+              ? 'overridden'
+              : row.status,
+        );
   }
 
   if (skipped == null &&
       confirmed == null &&
       fdcId == null &&
       grams == null &&
-      child == null) {
+      child == null &&
+      eatenPart == null) {
     throw const ValidationException(
       "Provide at least one of 'fdc_id', 'grams', 'confirmed', 'skipped', "
-      "'child'.",
+      "'child', 'eaten_part'.",
     );
   }
   // RULE A: the decision set above (status, food, typed grams); the row
@@ -1086,9 +1206,9 @@ Future<AppliedToOthers?> applyMatchOverride(
   // in `no_grams` for good.) A pick still needs its food above.
   var stored = row;
   FdcFood? storedFood;
-  // An un-skip that gives typed grams back (`overridden`, [unskippedRow])
-  // is a decision again: derived like any (v29, Opus critic 3 — a row
-  // typed before its food went is held, never counted unheld).
+  // An un-skip that gives typed grams back ([unskippedRow]) is a decision
+  // again: derived like any (v29, Opus critic 3 — a row typed before its food
+  // went is held, never counted unheld).
   if (skipped != false || isDecidedRow(row)) {
     final d = await derivedFor(db, provider, recipe, position, line, row);
     stored = d.row;
@@ -1253,6 +1373,7 @@ Future<AppliedToOthers?> applyMatchOverride(
         itemKey: itemKey,
         derivedSeq: derivedKeyOf(seq, derivedOn),
         clearDerivedSeq: unavailable,
+        appsFood: appsFood && stored.status != 'auto',
       ),
       layoutSeq: seq,
     );
@@ -1361,6 +1482,80 @@ Future<AppliedToOthers?> applyMatchOverride(
     alsoCompleted: parentsDone,
     asPicked: asPicked,
   );
+}
+
+/// "All" on the app's food ([IngredientMatchRow.appsFood]): the line is the
+/// app's own again. It is stored `auto` at [whole] and the recipe is computed,
+/// so the row and the label are what one compute of this recipe gives now,
+/// also where that holds the line on another food than [confirm]'s, or guesses
+/// it below the gate. False where it does so on the SAME food: [confirm] is to
+/// be written, that food counted whole (`409` if the recipe was saved
+/// meanwhile, the row left as computed). Where a provider failure stops the
+/// compute, the row stands as stored here, or as the compute had written it by
+/// then (perhaps held, or on another food), and the label is stale
+/// (`interrupted`).
+Future<bool> _givenBack(
+  SaltDatabase db,
+  NutritionProvider provider,
+  Recipe recipe,
+  IngredientMatchRow confirm,
+  WholeLine whole, {
+  required int layoutSeq,
+}) async {
+  final own = confirm.copyWith(
+    status: 'auto',
+    grams: whole.grams,
+    gramSource: whole.source,
+    clearDerivedSeq: true,
+    appsFood: false,
+  );
+  if (!db.upsertIngredientMatch(own, layoutSeq: layoutSeq)) {
+    throw LineMovedException(own.position);
+  }
+  try {
+    await matchAndCompute(db, provider, recipe);
+  } on NutritionProviderException {
+    recomputeTotals(db, recipe);
+    db.releaseComputing(recipe.id, owned: false, stale: true);
+    return true;
+  }
+  final now = db
+      .ingredientMatchesFor(recipe.id)
+      .where((row) => row.position == own.position)
+      .firstOrNull;
+  return now?.status != 'auto' ||
+      now!.fdcId != confirm.fdcId ||
+      now.hold == null && !belowConfidenceGate(now.confidence);
+}
+
+/// [wholeLineOf], or none where [provider] cannot serve what it reads. From the
+/// caches alone by default: the matches GET sends that one and the PUT refuses
+/// by it. A pick asks the request's own provider, for the picked food's whole.
+Future<WholeLine?> _wholeOnCache(
+  SaltDatabase db,
+  Recipe recipe,
+  int position,
+  IngredientLine line,
+  IngredientMatchRow row, {
+  ({FdcFood? food})? resolved,
+  ResolverMemo? memo,
+  NutritionProvider provider = cacheOnly,
+}) async {
+  try {
+    return await wholeLineOf(
+      db,
+      provider,
+      recipe,
+      position,
+      line,
+      row,
+      resolved: resolved,
+      references: memo,
+      m52Memo: memo,
+    );
+  } on NutritionProviderException {
+    return null;
+  }
 }
 
 /// `PUT …/matches/<pos>` `{raw, typed_food: {name, serving, figures}}`: a
@@ -1538,8 +1733,10 @@ Future<Map<String, Object?>> servingPreviewBody(
             'line_amount': unreadAmountOf(db, weighed, draft),
           };
   }
-  // Thrown away, a share of it, or an amount only the steps give.
-  if (plain == null ||
+  // Its eaten part is taken of what would be said here; thrown away, a share
+  // of it, or an amount only the steps give.
+  if (stored?.eatenPart != null ||
+      plain == null ||
       row.gramSource != plain.source.name ||
       (plain.grams - grams).abs() > 0.05 ||
       amount == null) {
@@ -1616,6 +1813,7 @@ Future<AppliedToOthers> withdrawLineDecision(
     'section',
     'share',
     'apply_to_all',
+    'eaten_part',
   ]) {
     if (body[other] != null) {
       throw const ValidationException(withdrawAloneMessage);

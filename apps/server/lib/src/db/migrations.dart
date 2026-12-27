@@ -685,6 +685,28 @@ CREATE TABLE typed_foods (
 ''',
     'CREATE UNIQUE INDEX typed_foods_name ON typed_foods(lower(trim(name)))',
   ],
+  // 026 — the eaten part (the owner's answers of 2026-12-26): the part of the
+  // line a person said is eaten, NULL where nobody said (every existing row);
+  // 1 is "All", pressed on a line the app poured away. Any part of a
+  // line here; the five on offer are `eatenParts` (salt_shared), so they can
+  // change without a table rebuild. Never in YAML.
+  [
+    '''
+ALTER TABLE ingredient_matches ADD COLUMN eaten_part REAL
+  CHECK (eaten_part IS NULL OR (eaten_part > 0 AND eaten_part <= 1))
+''',
+  ],
+  // 027 — whose food a person's row stands on: 1 while they only skipped it or
+  // said an amount on it (grams, an eaten part) since it was last the app's own
+  // (`auto`), 0 once they pick or confirm a food there, on an `auto` row and on
+  // every existing row. "All" reads it (`IngredientMatchRow.appsFood`). Never
+  // in YAML.
+  [
+    '''
+ALTER TABLE ingredient_matches ADD COLUMN apps_food INTEGER NOT NULL DEFAULT 0
+  CHECK (apps_food IN (0, 1))
+''',
+  ],
 ];
 
 /// Migration 019's `host_id`: the recipe a row's `recipe_id` belongs to —

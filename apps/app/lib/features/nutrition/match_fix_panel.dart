@@ -7,11 +7,15 @@ import 'package:salt_shared/salt_shared.dart'
         HoldDecision,
         MatchBucket,
         belowConfidenceGate,
+        eatenGrams,
+        eatenParts,
         foodGoneHold,
         holdActionsOf,
         matchBucketFor,
         mediumHolds,
         noRecordHolds,
+        sameGrams,
+        shareText,
         typedFoodDataType,
         vulgarFractionChars;
 
@@ -1055,6 +1059,64 @@ class _FixPanelState extends State<FixPanel> {
   bool _amountDirty = false;
   bool _settingText = false;
 
+  /// The grams behind the box's text where the panel wrote it from the line's
+  /// own or from a unit switch: exact, as the text rounds them. Null once the
+  /// text was changed otherwise.
+  double? _exact;
+
+  /// The part pressed under "How much of this line is eaten?" and not yet
+  /// saved, 1 for "All"; null when none was, or when the press put back what
+  /// the line stands on ([_pressPart]).
+  double? _pressed;
+
+  /// The choices of that row: what each reads, and its part.
+  static final Map<String, double> _eatenChoices = {
+    'All': 1,
+    for (final part in eatenParts) shareText(part): part,
+  };
+
+  /// The choice the line stands on as it is stored: its part ("All": 1) where
+  /// that part of the whole line is the grams it counts, else none.
+  double? get _storedPart {
+    final IngredientMatch(:wholeGrams, :grams, :eatenPart) = widget.match;
+    final part =
+        eatenPart ?? (widget.match.gramSource == 'override' ? null : 1);
+    return part != null &&
+            wholeGrams != null &&
+            grams != null &&
+            sameGrams(eatenGrams(wholeGrams, part), grams)
+        ? part
+        : null;
+  }
+
+  /// The choice lit now; none once an amount is typed. While one is, the grams
+  /// of the panel are that choice's ([_gramsFromField]).
+  double? get _chosen => _pressed ?? (_amountDirty ? null : _storedPart);
+
+  /// Another food than the stored one is picked and not saved; on a zero row,
+  /// whose stored food is a guess, any food is.
+  bool get _pickChanged =>
+      _stagedFdcId != null &&
+      (zeroGuessOf(widget.match) || _stagedFdcId != widget.match.fdcId);
+
+  /// Fills the box with what [part] of a line weighing [whole] grams counts. On
+  /// the choice the line stands on there is nothing to save, and the box holds
+  /// what the panel opened on; but not while the rows are known to be old: the
+  /// server may count another part by now.
+  void _pressPart(double whole, double part) {
+    setState(() {
+      _unit = 'g';
+      _amountDirty = false;
+      if (part == _storedPart && !context.read<NutritionCubit>().rowsStale) {
+        _pressed = null;
+        _resetAmount();
+      } else {
+        _pressed = part;
+        _setText(fmtAmount(eatenGrams(whole, part)));
+      }
+    });
+  }
+
   /// The amount-first block's "Wrong food? Change the match…" is open.
   bool _changeOpen = false;
 
@@ -1103,9 +1165,10 @@ class _FixPanelState extends State<FixPanel> {
     setState(() {
       _formOpen = !_formOpen;
       // The form saves its own food: no other stays picked beside it, nor the
-      // amount typed for that one.
-      if (_stagedFdcId != null) {
+      // amount typed for that one, nor a part pressed.
+      if (_stagedFdcId != null || _pressed != null) {
         _stagedFdcId = null;
+        _pressed = null;
         _amountDirty = false;
         _resetAmount();
       }
@@ -1139,6 +1202,7 @@ class _FixPanelState extends State<FixPanel> {
   String _lastText = '';
 
   void _setText(String value) {
+    _exact = null;
     _settingText = true;
     _amt.text = value;
     _settingText = false;
@@ -1263,6 +1327,8 @@ class _FixPanelState extends State<FixPanel> {
     // server recompute grams for a newly picked food.
     if (!_settingText && text != _lastText) {
       _amountDirty = true;
+      _pressed = null;
+      _exact = null;
     }
     _lastText = text;
     if (mounted) {
@@ -1288,20 +1354,24 @@ class _FixPanelState extends State<FixPanel> {
     // lines, Run 051 A3): what was staged and typed was for the old one.
     if (old.match.grams != widget.match.grams ||
         old.match.fdcId != widget.match.fdcId ||
+        old.match.eatenPart != widget.match.eatenPart ||
+        _pressed != null && old.match.wholeGrams != widget.match.wholeGrams ||
         old.match.raw != widget.match.raw) {
       _unit = 'g';
       _stagedFdcId = null;
+      _pressed = null;
       _amountDirty = false;
       _resetAmount();
     } else if (old.match.portions.isEmpty &&
         !_amountDirty &&
+        _pressed == null &&
         (_stagedFdcId == null || _stagedFdcId == widget.match.fdcId)) {
       // The record's portions may have arrived with grams and food
       // unchanged (a plain Confirm USDA could not convert caches the
       // detail): their one fill prefills now, as on a fresh mount. A typed
-      // amount stays; once portions are shown, a tapped fill stays too. A
-      // staged pick of ANOTHER food keeps its field empty: the fill is the
-      // stored record's, never the pick's.
+      // amount stays, as a pressed part's does; once portions are shown, a
+      // tapped fill stays too. A staged pick of ANOTHER food keeps its field
+      // empty: the fill is the stored record's, never the pick's.
       _resetAmount();
     }
     // A plain Confirm that USDA could not convert leaves the line in No
@@ -1328,17 +1398,23 @@ class _FixPanelState extends State<FixPanel> {
     _setText(
       g == null || zeroGuessOf(m) ? '' : fmtAmount(g / unitToGrams[_unit]!),
     );
+    _exact = zeroGuessOf(m) ? null : g;
   }
 
   /// Stages [fdcId] as the panel's pick. An untouched prefill is the STORED
   /// record's portion fill, which means nothing for another food: it is
   /// cleared on a new pick (and comes back on a re-pick of the stored one),
-  /// so a Save without a typed amount lets the server recompute (A2).
+  /// so a Save without a typed amount lets the server recompute (A2). A part
+  /// pressed and not saved was one of the stored food: it goes, on a new pick.
   void _stage(int fdcId) {
     context.read<NutritionCubit>().typedFormClosed();
     setState(() {
       _stagedFdcId = fdcId;
       _formOpen = false;
+      if (_pressed != null && fdcId != widget.match.fdcId) {
+        _pressed = null;
+        _resetAmount();
+      }
     });
     if (!_amountDirty && confirmsWithAmount(widget.match)) {
       if (fdcId == widget.match.fdcId) {
@@ -1357,7 +1433,17 @@ class _FixPanelState extends State<FixPanel> {
     super.dispose();
   }
 
+  /// The grams the panel stands on: the lit choice's, exact, whatever the box
+  /// rounds them to in its unit; else the box's.
   double? _gramsFromField() {
+    final whole = _pickChanged ? null : widget.match.wholeGrams;
+    final chosen = _chosen;
+    if (whole != null && chosen != null) {
+      return eatenGrams(whole, chosen);
+    }
+    if (_exact != null) {
+      return _exact;
+    }
     final v = double.tryParse(_amt.text.trim());
     return v == null ? null : v * unitToGrams[_unit]!;
   }
@@ -1371,6 +1457,7 @@ class _FixPanelState extends State<FixPanel> {
       // Keep the gram value under the new unit. Not a hand edit — switching
       // units must not count as setting the amount.
       _setText(fmtAmount(grams / unitToGrams[u]!));
+      _exact = grams;
     }
     // Always rebuild for the unit change itself: the field listener only fires
     // when the *text* changes, so relying on it drops the toggle's highlight
@@ -1411,13 +1498,12 @@ class _FixPanelState extends State<FixPanel> {
     // What is selected in this panel right now (staged pick, else the stored
     // match — never the guess of a zero row). Nothing is written until Save.
     final selectedId = zero ? _stagedFdcId : (_stagedFdcId ?? m.fdcId);
-    final pickChanged = zero
-        ? _stagedFdcId != null
-        : _stagedFdcId != null && _stagedFdcId != m.fdcId;
+    final pickChanged = _pickChanged;
     final canSave = zero
         ? !busy && pickChanged && grams != null
         : !busy &&
               (pickChanged ||
+                  _pressed != null ||
                   (!confirmMode &&
                       _amountDirty &&
                       grams != null &&
@@ -1438,6 +1524,7 @@ class _FixPanelState extends State<FixPanel> {
       // a new pick ([_stage]), so the server recomputes for the pick (A2).
       grams: zero || _amountDirty ? grams : null,
     );
+    final pressed = _pressed;
 
     final saveButton = FButton(
       mainAxisSize: MainAxisSize.min,
@@ -1449,7 +1536,12 @@ class _FixPanelState extends State<FixPanel> {
       // leaves the attention list), never assumed at press time — a failed
       // save once advanced the guided flow and closed the panel as if it had
       // worked (review B5/B6).
-      onPress: canSave ? save : null,
+      onPress: !canSave
+          ? null
+          : pressed == null
+          ? save
+          // The part alone, never with the grams it put in the box.
+          : () => cubit.saveEaten(m.position, raw: m.raw, part: pressed),
       child: const Text('Save match & amount'),
     );
     final cancelButton = widget.showCancel
@@ -1600,6 +1692,9 @@ class _FixPanelState extends State<FixPanel> {
       ),
     );
 
+    // Not beside another food picked: that one is weighed anew.
+    final whole = pickChanged ? null : m.wholeGrams;
+
     // The plain editor (and a zero row's): the amount, then Save.
     final editor = SelectionContainer.disabled(
       child: Container(
@@ -1648,6 +1743,7 @@ class _FixPanelState extends State<FixPanel> {
                   style: TextStyle(fontSize: 11.5, color: SaltColors.muted),
                 ),
               ),
+            if (whole != null) _eatenRow(whole, caption),
             const SizedBox(height: 11),
             Row(
               children: [
@@ -1794,6 +1890,61 @@ class _FixPanelState extends State<FixPanel> {
         }
       },
       child: panel,
+    );
+  }
+
+  /// How much of the line, [whole] grams, is eaten: one press, saved with "Save
+  /// match & amount".
+  Widget _eatenRow(double whole, Widget Function(String) caption) {
+    const question = 'How much of this line is eaten?';
+    final chosen = _chosen;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: question,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(child: caption(question)),
+            const SizedBox(height: 7),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                // At twice the text a small phone's panel is a little narrower
+                // than the six choices.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: UnitToggle(
+                    units: [..._eatenChoices.keys],
+                    unit: chosen == null
+                        ? ''
+                        : chosen == 1
+                        ? 'All'
+                        : shareText(chosen),
+                    onChanged: (choice) =>
+                        _pressPart(whole, _eatenChoices[choice]!),
+                  ),
+                ),
+                if (chosen != null && chosen != 1)
+                  Text(
+                    '${fmtAmount(eatenGrams(whole, chosen))} g of this '
+                    'line’s ${fmtAmount(whole)} g',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      height: 1.3,
+                      color: SaltColors.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -2447,6 +2598,12 @@ class UnitToggle extends StatelessWidget {
     Widget seg(String u) {
       final selected = unit == u;
       return FTappable(
+        selected: selected,
+        // Inside the segment, which the row clips, in the row's own colours.
+        focusedOutlineStyle: .delta(
+          color: selected ? Colors.white : SaltColors.maroon,
+          spacing: -3,
+        ),
         onPress: () => onChanged(u),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),

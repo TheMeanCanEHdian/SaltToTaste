@@ -454,6 +454,8 @@ class IngredientMatch {
     this.holdNote,
     this.heldOn,
     this.fatKept = false,
+    this.eatenPart,
+    this.wholeGrams,
     this.candidates = const [],
     this.lineAmount,
     this.portions = const [],
@@ -518,6 +520,8 @@ class IngredientMatch {
       holdNote: match['hold_note'] as String?,
       heldOn: (match['held_on'] as num?)?.toInt(),
       fatKept: match['fat_kept'] == true,
+      eatenPart: (match['eaten_part'] as num?)?.toDouble(),
+      wholeGrams: (match['whole_grams'] as num?)?.toDouble(),
       carriedFrom: match['carried_from'] as String?,
       child: match['child'] is Map<String, dynamic>
           ? RecipeRef.fromJson(match['child'] as Map<String, dynamic>)
@@ -606,6 +610,15 @@ class IngredientMatch {
   /// v127 (M110): a held line the engine reads as `DiscardedMedium.fatKept`
   /// (the matches GET's `fat_kept`; absent → false, the liquid copy).
   final bool fatKept;
+
+  /// The part of the line a person said is eaten, while the line's grams are
+  /// that part of [wholeGrams] (docs/API.md, the match PUT's "The eaten part of
+  /// a line"); else null.
+  final double? eatenPart;
+
+  /// What the whole line weighs. Null where the server takes no part of it: the
+  /// app never works that out.
+  final double? wholeGrams;
 
   /// The line's previous text when this is a person's decision an amount
   /// edit carried onto the line, not yet written for it: the totals still
@@ -1119,7 +1132,8 @@ class NutritionRepository {
   /// the apply reached. [raw] is the line's text as shown: a save since
   /// then that moved it fails with code `line_moved` (nothing written).
   /// [section] decides a line OF that section; [childSection] picks a
-  /// section of [child] (v44).
+  /// section of [child] (v44). [eatenPart]: the part that is eaten, 1 for the
+  /// whole line; the server takes nothing else beside it.
   Future<MatchOverrideResult> overrideMatch(
     String idOrSlug,
     int position, {
@@ -1132,6 +1146,7 @@ class NutritionRepository {
     String? child,
     String? childSection,
     double? share,
+    double? eatenPart,
     String? section,
   }) {
     return apiGuard(() async {
@@ -1147,6 +1162,7 @@ class NutritionRepository {
           if (child != null) 'child': child,
           if (childSection != null) 'section': childSection,
           if (share != null) 'share': share,
+          if (eatenPart != null) 'eaten_part': eatenPart,
           if (applyToAll != null) 'apply_to_all': applyToAll,
         },
       );

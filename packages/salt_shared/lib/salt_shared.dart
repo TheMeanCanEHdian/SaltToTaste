@@ -6,6 +6,7 @@ export 'src/api/error_codes.dart';
 export 'src/api/hold_actions.dart';
 export 'src/api/match_bucket.dart';
 export 'src/model/recipe.dart';
+export 'src/util/eaten_part.dart';
 export 'src/util/identifiers.dart';
 export 'src/util/image_paths.dart';
 export 'src/util/ingredient_parser.dart';

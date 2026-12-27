@@ -211,11 +211,18 @@ ApplyOffer? offerOnReload(ApplyOffer offer, List<IngredientMatch> matches) {
   );
 }
 
-/// The pending [offer] once an EDIT of a typed food answered with [matches]:
-/// kept on its line ([offerOnReload]) with the row's own fresh counts, and
-/// null when nothing waits on it any more — the edit computes the recipes of
-/// the ingredient's undecided lines too, and most take the food there.
-ApplyOffer? offerAfterEdit(ApplyOffer offer, List<IngredientMatch> matches) {
+/// The pending [offer] once a save that decides no food — an EDIT of a typed
+/// food, or an eaten part — answered with [matches]: kept on its line
+/// ([offerOnReload]) with the row's own fresh counts, and null when nothing
+/// waits on it any more — the edit computes the recipes of the ingredient's
+/// undecided lines too, and most take the food there. [partAt]: the line the
+/// part was saved on. On the offer's own line the offer's typed grams go: sent
+/// again, they would end the part.
+ApplyOffer? offerAfterEdit(
+  ApplyOffer offer,
+  List<IngredientMatch> matches, {
+  int? partAt,
+}) {
   final at = rowReading(matches, offer.raw, offer.position);
   return at == null || at.others == 0
       ? null
@@ -225,7 +232,7 @@ ApplyOffer? offerAfterEdit(ApplyOffer offer, List<IngredientMatch> matches) {
           label: offer.label,
           fdcId: offer.fdcId,
           confirmed: offer.confirmed,
-          grams: offer.grams,
+          grams: at.position == partAt ? null : offer.grams,
           others: at.others,
           lines: at.othersLines,
           child: offer.child,
@@ -520,6 +527,9 @@ class NutritionCubit extends Cubit<NutritionState> {
   /// they have not been read since.
   bool _rowsStale = false;
 
+  /// Whether the rows shown are known to be old.
+  bool get rowsStale => _rowsStale;
+
   /// The same for the label.
   bool _labelStale = false;
 
@@ -619,6 +629,14 @@ class NutritionCubit extends Cubit<NutritionState> {
     childSection: childSection,
     share: share,
   );
+
+  /// Counts [part] of the line, or all of it (1): the server weighs it, so no
+  /// grams are sent.
+  Future<void> saveEaten(
+    int position, {
+    required String raw,
+    required double part,
+  }) => _decide(position, raw: raw, eatenPart: part);
 
   /// Saves [food] as its form holds it: a new one is stored and picked for
   /// the line (and offered to its other lines, as any pick is); one with an
@@ -777,6 +795,7 @@ class NutritionCubit extends Cubit<NutritionState> {
     String? child,
     String? childSection,
     double? share,
+    double? eatenPart,
     TypedFood? typed,
   }) async {
     if (state.overridingPosition != null) {
@@ -813,6 +832,7 @@ class NutritionCubit extends Cubit<NutritionState> {
                 child: child,
                 childSection: childSection,
                 share: share,
+                eatenPart: eatenPart,
                 section: section,
               ),
             )).matches;
@@ -871,8 +891,8 @@ class NutritionCubit extends Cubit<NutritionState> {
     // a certain 422 (v29, Run 059 S7).
     // A recipe pick or a confirm on a routed reference row travels too
     // (v41: `routedActions.decidesLibraryWide`; a held recipe line never).
-    // A food typed for the line is a pick; an EDIT of one decides nothing,
-    // and keeps the offer that waits ([offerAfterEdit]).
+    // A food typed for the line is a pick; an EDIT of one and an eaten part
+    // decide none, and keep the offer that waits ([offerAfterEdit]).
     final edited = typed?.id != null;
     // A typed food's id is the server's: the resend picks it by it. None when
     // the answer's row is off the food: nothing to offer.
@@ -903,8 +923,12 @@ class NutritionCubit extends Cubit<NutritionState> {
             childSection: childSection,
             recipe: child != null || row.child?.state == 'routed',
           )
-        : edited && state.offer != null
-        ? offerAfterEdit(state.offer!, matches)
+        : (edited || eatenPart != null) && state.offer != null
+        ? offerAfterEdit(
+            state.offer!,
+            matches,
+            partAt: eatenPart == null ? null : row?.position,
+          )
         : null;
     // The PUT persisted: show its fresh match list even if the label
     // refresh below fails — discarding it would render rows the server

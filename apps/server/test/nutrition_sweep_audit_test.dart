@@ -1405,8 +1405,14 @@ void main() {
     // and 2346384 (cottage cheese, full fat), a hit in the recorded
     // 'unsweetened full-fat coconut milk' answer that differs in some digit
     // (measured): was 588, 448.
-    expect(compared, 590);
-    expect(differ, 449);
+    // RE-PIN (the eaten part of a line): the searches 'curly-leaf spinach',
+    // 'mustard greens', 'roasted cashews' and 'extra-small red potatoes' and
+    // the details of 172225 (buttermilk, whole) and 2707498 (cashews, honey
+    // roasted) are recorded; the cashews' answer also lists 170571, recorded
+    // before; each of the three differs from its hit in some digit
+    // (measured): was 590, 449.
+    expect(compared, 593);
+    expect(differ, 452);
   });
 
   group('lazy food details on real corpus recipes', skip: skipIfNoCorpus, () {

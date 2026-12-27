@@ -1069,8 +1069,11 @@ void person() {
     // RE-PIN (PB3 batch, v132): migration 024 (line_sums) — was 23.
     // RE-PIN (typed-in nutrition, 2026-12-22): migration 025 (typed_foods) —
     // was 24.
-    expect(migrations, hasLength(25));
-    expect(raw.select('PRAGMA user_version').first.columnAt(0), 25);
+    // RE-PIN (the eaten part, 2026-12-26): migration 026 (eaten_part) — was
+    // 25.
+    // RE-PIN (the eaten part, 2026-12-27): migration 027 (apps_food) — was 26.
+    expect(migrations, hasLength(27));
+    expect(raw.select('PRAGMA user_version').first.columnAt(0), 27);
     final cols = {
       for (final c in raw.select('PRAGMA table_info(ingredient_decisions)'))
         c['name']: (c['type'], c['notnull'], c['dflt_value']),

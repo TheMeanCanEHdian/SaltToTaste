@@ -253,7 +253,7 @@ temporary password with `must_change_password`: until the user calls
   | `zero_row` | 422 | A bare confirm of a below-gate zero row (its food is a hidden guess): pick a food or skip it |
   | `typed_food` | 422 | A food typed from its package that cannot be saved or picked: no name, no serving size with its weight, no Calories, a figure that is no amount, a key the object does not have, an id no typed food has (the match PUT's "Typed-in nutrition") |
   | `typed_food_name_taken` | 422 | A food typed from its package, new or renamed, under the name another typed food has, capitals and extra spaces aside (the match PUT's "Typed-in nutrition"); nothing is written |
-  | `line_moved` | 409 | A match write whose `raw` names a line no longer at its position (a save since), or an edit of a typed food made on an older reading of it (the match PUT's `typed_food.was`); the envelope adds `position`, where that line is now (or null) |
+  | `line_moved` | 409 | A match write whose `raw` names a line no longer at its position (a save since); an `eaten_part` on a line with no whole (the match PUT's "The eaten part of a line"); or an edit of a typed food made on an older reading of it (the match PUT's `typed_food.was`); the envelope adds `position`, where that line is now (or null) |
   | `internal` | 500 | Unhandled server error (details only in server logs) |
 
 - Timestamps are UTC ISO-8601 strings with a `Z` suffix. Keys are
@@ -1746,6 +1746,10 @@ line; every `match` gains three keys, emitted on every row:
   absent after any decision, back after a skip and un-skip), never on the
   queue's rows; an older app ignores it. The app reads it for the card's
   reason, what-to-do line and skip button (the "Matcher v127" block).
+- `whole_grams`, `eaten_part` — the grams of the whole line, where a part of
+  it may be said to be eaten, and the part a person said, while the grams are
+  that part of that whole; each absent otherwise (the match PUT's "The eaten
+  part of a line").
 
 New `gram_source` `recipe` (a reference row: no `fdc_id`, no
 `description`); new holds `choose_recipe`, `nested_recipe` (bucket
@@ -2508,9 +2512,10 @@ person typed — and the hold, the grams unless typed, their `gram_source`
 and `match.hold_note` are derived from the recipe AS IT IS NOW, by one
 rule, at the PUT, at every compute (a steps, title or amount edit, a
 matcher bump: the compute rewrites only those derived fields, never the
-status, the food or typed grams) and at every matches GET (cache-only, so
-a recipe saved since its compute already shows what the next compute
-writes). The derived write is addressed by the row's CURRENT position: a
+status, the food or typed grams, but those of an eaten part whose line was
+edited: the match PUT's "The eaten part of a line") and at every matches GET
+(cache-only, so a recipe saved since its compute already shows what the next
+compute writes). The derived write is addressed by the row's CURRENT position: a
 save that moves a decided row (a line deleted or inserted above it) and
 changes what it derives is written at the line's new place (v26, Run 056
 S1: 0129's confirmed liquid smoke, a line above it deleted and its strain
@@ -2584,10 +2589,11 @@ serving-basis change recomputes nothing: arithmetic over the stored
 totals). A PLAIN recompute — a PUT, an apply-to-all target — whose totals
 would meet ITS OWN line's food (or that food's nutrient record) no cache
 holds resolves it first — at most two requests through the request's
-one-per-food memo (since v142, 2026-12-11: except the one PUT that runs a
-whole compute, the un-skip FDC could serve that leaves an `auto` row on a food, at
+one-per-food memo (since v142, 2026-12-11: except the PUTs that run a
+whole compute, "All" (the match PUT's "The eaten part of a line") and the
+un-skip FDC could serve that leaves an `auto` row on a food, at
 confidence 1 or more, with no grams (a person's pick that cannot weigh the
-line, or an engine row of that shape: 30 in the library) — it asks what one compute pass of the recipe asks (a Recompute also
+line, or an engine row of that shape: 30 in the library) — each asks what one compute pass of the recipe asks (a Recompute also
 computes a stale section or library child first), through the same memo:
 none when the recipe's searches and records are cached, as on the library,
 0 requests on each of the 36 the lane measured: 6 picks and those 30 engine
@@ -2632,7 +2638,8 @@ medium part of which is eaten (`starter_discard`, `coating`,
 `ambiguous_medium` oil, all or none of which is eaten: 0148's dredge flour, a
 starter feeding) keeps the hold with `grams: null` — 0 g would drop the
 eaten part with no flag — and `hold_note` the hold's own words, until a
-skip or typed grams answers it (since v138, 2026-12-09: a pick with no
+skip, typed grams or, where the line has a whole, an `eaten_part` answers it
+(since v138, 2026-12-09: a pick with no
 grams typed on a line the coat / frying-oil / kept-solids plan WEIGHS reads
 the plan's share as a Confirm does — 0148's dredge flour picked to 789890
 is 144.06 g `discarded`, "eaten part counted after your pick"; fish-and-chips'
@@ -2640,7 +2647,9 @@ frying oil keeps its 242.53 g uptake, was 0 g; a line the plan HOLDS — a
 coat with no budget and its parts and dips — keeps a pick's `coating` hold,
 U22); grams a person typed answer every hold
 (`hold` null) and stay as typed through any edit but an amount edit of a
-line that is no medium (then they are re-derived); a skip stores no hold.
+line that is no medium (then they are re-derived; those of an eaten part
+have a rule of their own: the match PUT's "The eaten part of a line"); a skip
+stores no hold.
 A line that stops being held is weighed (0148's flour confirmed or picked,
 then its dredge taken out of the directions: 566.99 g, whether or not a
 compute ran between), and a line that becomes held is resolved or held by
@@ -29353,6 +29362,81 @@ line USDA has no food for:
   (where both sides changed one box, each to its own, or one side the serving
   size and the other an amount, only once a save of it was refused).
 
+**The eaten part of a line (2026-12-26):** a person says how much of a line
+is eaten, for a line the app weighs whole and the dish keeps a part of:
+
+```json
+{"raw": "1 cup buttermilk", "eaten_part": 0.5}
+```
+
+- `eaten_part` is `0.875`, `0.75`, `0.5`, `0.25` or `0.125`, or `1` for "All".
+  It goes with `raw` alone. It is kept on this line's match row in the
+  database only (never in YAML), is never applied to another line or recipe
+  with the food, and records no decision for the ingredient.
+- **It types grams**: the whole line × the part, not rounded (`eatenGrams` in
+  salt_shared), stored as `{grams}` stores them (`gram_source` `override`, no
+  hold), with the part beside them. They stand as typed grams do: an edit of
+  the steps, a corrected typed food or a new matcher moves none of them, and
+  what the recipe sizes by this line (a coat, a dip, a frying oil, a browning
+  fat) is sized by them. An `auto` line becomes `confirmed`, any other status
+  stays (`pressedStatus`). A skip and a Confirm keep the part and its grams,
+  an un-skip gives them back `confirmed`; `{grams}` ends the part, whatever
+  their number.
+- **The whole** is the line's own weight on the food it stands on: after peel,
+  bone, shell, can liquid, juice only and every other rule of the weight. On a
+  line the engine reads as poured away it is the line's own weight too. The
+  matches GET sends it as `whole_grams` where a part may be said, from the
+  caches alone (no cached weight, no whole), and the PUT takes the part by the
+  same function (`wholeLineOf`). A part may be said on
+  - a line that counts above 0 g on one food record, weighed as `weight`,
+    `portion`, `density`, `piece` or `package`; not where a rule has taken
+    the eaten part already (any other source, a kept share, a salt weighed
+    from the steps with an amount left out), and not on an `auto` row below
+    the 0.5 name gate. On a line with typed grams this is asked as a bare
+    Confirm of its food would count it, a browning fat as its line reads, not
+    as the film its meat keeps; a pick on a line a Confirm would count as two
+    records takes none;
+  - a line the engine reads as poured away (`discarded_medium`,
+    `partial_pour_away`), waiting, confirmed or picked; not where the fat is
+    what is kept (`fat_kept`), nor where the hold carries the eaten part's
+    grams.
+
+  Never on a skipped line, one held for another reason, one with no match,
+  one made from a recipe, or one that counts two records.
+- **What is shown**: the GET sends the stored part as `eaten_part`, and
+  `gram_basis` is the reason of the whole line, without the notes that ask how
+  much is eaten, then ` · about ½ eaten — only that part counted` (not for 1),
+  only while the grams are that part of the whole as it is now
+  (`partCounted`). Otherwise, as after a step edit that moves the whole or on
+  a skipped line, the key is absent and the reason is that of typed grams,
+  `entered by hand`.
+- **The part is taken again** in two cases. When the line's text is edited: of
+  its whole as it reads now; where it has none then, an edit that moves an
+  amount takes the part and its grams off, and one that moves none leaves the
+  grams, by hand, without the part (`derivedFor`). When a food is picked, with
+  no `grams` beside it: a part shown until then is taken of the picked food's
+  whole; one not shown, or a food with no whole, and it goes with its grams
+  (`applyMatchOverride`).
+- **`eaten_part: 1`, "All"**: on a poured-away line the whole's grams are
+  stored, with the part 1. On any other line typed grams and the part come off
+  (with neither, nothing is written). Where no food was picked or confirmed on
+  the line itself since its row was last `auto`, it is the app's own again and
+  the recipe is computed in the request: the row and the label are what one
+  compute of this recipe gives them now, with the recipe as edited and the
+  ingredient's decision as it stands. The line then reads `auto`; or
+  `confirmed`, counted whole, where that compute holds it, or guesses it below
+  the gate, on the food it already stood on. Where USDA is needed and cannot
+  answer: `200`, the label stale; if that stopped the compute, the line is not
+  made `confirmed` (it, or the next one, may hold the line). The rule:
+  `_givenBack`. A food picked or confirmed there stays,
+  `confirmed`, at the app's weight. The row records whose food it stands on
+  (`IngredientMatchRow.appsFood`); no body sends it.
+- `409 line_moved`, nothing written: a line with no whole now, for "All" too.
+  Where the recipe is saved while an "All" waits for USDA, a `409` may come
+  after the line was given back to the app: its typed grams are off then.
+  `422 validation`, nothing written: any other value but `null` (the key left
+  out); any other key beside it (`typed_food`: `422 typed_food`).
+
 **Run 095 U30 (2026-12-04): stop using a decided food** (the approved
 mockup `u30-withdraw-decision.html`, option C; no migration, no
 `matcherVersion` change). A key's FOLLOWERS (engine.dart
@@ -29413,7 +29497,8 @@ confirmed food). A RECIPE decision is never stored (A1 b) and has none.
   the answer (G2).
 - **422s:** `withdraw` not a JSON boolean — `'withdraw' must be true or
   false.`; `withdraw: true` with any of `fdc_id`, `grams`, `confirmed`,
-  `skipped`, `child`, `section`, `share`, `apply_to_all` — `'withdraw'
+  `skipped`, `child`, `section`, `share`, `apply_to_all`, `eaten_part` —
+  `'withdraw'
   cannot be combined with another change — one decision per request.`
   (`withdraw: false` is no verb.)
 
@@ -29557,8 +29642,10 @@ the same edit on a row whose food no cache holds) or the line is a
 discarded medium, held or zeroed by the policy, read with its grams ("3
 quarts peanut oil" is frying oil with no "for frying" in it); otherwise it
 is dropped, and none derivable means none (an un-skip never revives the old
-amount's weight). A skip, and a row a person typed grams on, stand ahead of
-the sub-recipe rule (a pick at a typed weight on "10 cups Vanilla Frosting
+amount's weight); the grams of an eaten part have a rule of their own (the
+match PUT's "The eaten part of a line"). A skip, and a row a person typed
+grams on, stand ahead of the sub-recipe rule (a pick at a typed weight on
+"10 cups Vanilla Frosting
 (recipe follows)" keeps its food through "12 cups"); any other decided row
 on such a line is gated by it as a confirm is. It is ONE outcome whether
 the compute runs first or a person acts on the edited line before it (this
@@ -29813,6 +29900,7 @@ amount (an `auto` or a `skipped` row becomes `overridden` — typed grams on
 a skipped row count, as an un-skip then grams do: Run 095 U28,
 classic-macaroni-and-cheese|2 skipped then 3 g, sodium 805.74 → 999.53 mg
 a serving on the recorded fixtures; a `confirmed` row stays `confirmed`),
+`{eaten_part}` counts a part of the line ("The eaten part of a line"),
 `{confirmed: true}` blesses the auto match, `{skipped: true}`
 excludes the line, `{skipped: false}` un-skips it — back to automatic
 triage (`auto`), deliberately NOT `confirmed`, so a low-confidence match
@@ -29829,7 +29917,8 @@ un-skip: 170457 149 g, 682.61 kcal a serving, complete (was: 333281 with no
 grams, 669.20, partial, until the next compute); an un-skip FDC could not
 serve still reads `underived` and runs none) — except a row whose grams a person typed
 (`gram_source: override`), which comes back as a grams edit leaves an
-`auto` row: `overridden`, their grams, no hold, counted — never an `auto`
+`auto` row: `overridden` (`confirmed` with an eaten part, "The eaten part of a
+line"), their grams, no hold, counted — never an `auto`
 row the next compute re-derives (matcher v18) — and before any gate: neither
 the sub-recipe rule (a sub-recipe the recipe makes apart) nor the second-food
 rule replaces a person's pick and typed grams (matcher v19). A skipped line
@@ -29838,10 +29927,12 @@ amount, typed or derived: the compute re-derives its grams for the new
 amount on the skipped row (none when it cannot), so an un-skip counts the
 new amount — except on a discarded medium, held or zeroed by the policy,
 where typed grams are the person's resolution and stay (as they stay on a
-decided medium's amount edit). Totals recompute instantly. A re-pick of a line
-the engine discarded as a cooking medium keeps it discarded (0 g) whatever
-food is picked — `{grams}` is how a person counts it. A re-pick of the
-record the second-food rule counts a line on (the fruit's juice record for
+decided medium's amount edit; an eaten part's have a rule of their own, "The
+eaten part of a line"). Totals recompute instantly. A
+re-pick of a line the engine discarded as a cooking medium keeps it discarded
+(0 g) whatever food is picked — `{grams}`, or `{eaten_part}` where the line
+has a whole, is how a person counts it. A re-pick of the record the
+second-food rule counts a line on (the fruit's juice record for
 a zest-plus-juice line, the whole egg 748967 for eggs plus yolks or
 whites) keeps the rule's grams — the juice amount, or the parts' summed
 weights — and its `gram_basis`
@@ -29891,8 +29982,10 @@ one, so `{skipped: true, grams}` wrote typed grams on a held food) — a
 pick puts another food on the line, so a confirm or grams with it are the
 new food's — and `skipped` together with `fdc_id`, `confirmed` or `grams`
 is `422` "'skipped' cannot be combined with 'fdc_id', 'confirmed' or
-'grams' — one decision per request." before anything is read. A STORED
-hold is RE-READ before it is enforced (v29, Run 059 O6/S1/S6/S27): when
+'grams' — one decision per request." before anything is read. `{eaten_part}`
+is no verb of the table: the line's whole alone decides ("The eaten part of a
+line"). A STORED hold is RE-READ before it is enforced
+(v29, Run 059 O6/S1/S6/S27): when
 the stored hold refuses the body, the row is first derived from the
 caches alone (the GET's reading, no request) and the DERIVED hold is
 judged — a food a cache holds again takes the confirm the GET offers.
@@ -30208,8 +30301,10 @@ search's.
 `line_amount` is the amount in a person's words, a range with ` (the
 midpoint)` after it, a "plus" part by its amount alone (`1 tablespoon + 2
 teaspoons`), as the saved basis has it. `silent`: a serving
-size the PUT would refuse (one half typed too); a line on a typed food that is
-skipped or whose grams were typed, which a changed serving size leaves as they
+size the PUT would refuse (one half typed too); a line with an eaten part,
+where grams would be named (the match PUT's "The eaten part of a line"); a
+line on a typed food that is skipped or whose grams were typed, which
+a changed serving size leaves as they
 are; a line that follows its ingredient's typed food and cannot be read
 through the new serving size (it goes to its own USDA match, or waits where
 there is none); a line that takes no food pick; a printed weight with a "plus" part

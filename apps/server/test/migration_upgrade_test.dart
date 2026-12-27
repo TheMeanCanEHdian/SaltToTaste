@@ -124,6 +124,15 @@ const Map<int, String> _capabilityByVersion = {
   25:
       'typed_foods: foods a person typed from their packages (human-only, '
       'not seeded; empty at open)',
+  // RE-PIN (the eaten part, 2026-12-26): the map ended at 25.
+  26:
+      'ingredient_matches.eaten_part: the part of a line a person said is '
+      'eaten (human-only) — NULL on every existing row, CHECKed above 0 and '
+      'at most 1',
+  // RE-PIN (the eaten part, 2026-12-27): the map ended at 26.
+  27:
+      'ingredient_matches.apps_food: whether the row of a person stands on '
+      'the food the app put there (human-only) — 0 on every existing row',
 };
 
 /// Mirror of migration 009: rows captured from the current engine carry
@@ -175,6 +184,16 @@ const int _basisSetVersion = 23;
 /// on every existing row at open, the next compute writes it).
 // RE-PIN (PB3 batch, v132): the 024 arm beside 023's.
 const int _lineSumsVersion = 24;
+
+/// Migration 026 added `ingredient_matches.eaten_part` (2026-12-26; NULL on
+/// every existing row at open, only a person sets it).
+// RE-PIN (the eaten part, 2026-12-26): the 026 arm beside 024's.
+const int _eatenPartVersion = 26;
+
+/// Migration 027 added `ingredient_matches.apps_food` (2026-12-27; 0 on every
+/// existing row at open, only a person's act sets it).
+// RE-PIN (the eaten part, 2026-12-27): the 027 arm beside 026's.
+const int _appsFoodVersion = 27;
 
 /// The columns migration 018 adds to `ingredient_matches`.
 const Set<String> _compositeColumns = {
@@ -701,6 +720,18 @@ _Seed _seed(
                   (r) => version < _lineSumsVersion
                       ? ({...r}..remove('line_sums'))
                       : r,
+                )
+                // RE-PIN (the eaten part, 2026-12-26): 026's, as above.
+                .map(
+                  (r) => version < _eatenPartVersion
+                      ? ({...r}..remove('eaten_part'))
+                      : r,
+                )
+                // RE-PIN (the eaten part, 2026-12-27): 027's, as above.
+                .map(
+                  (r) => version < _appsFoodVersion
+                      ? ({...r}..remove('apps_food'))
+                      : r,
                 ))
           if (table == 'recipe_nutrition' && version < _totalsVersion)
             {
@@ -846,6 +877,36 @@ void main() {
           () => write(columns, values),
           throwsA(isA<SqliteException>()),
           reason: '$columns = $values must be refused',
+        );
+      }
+      raw.dispose();
+    } finally {
+      dir.deleteSync(recursive: true);
+    }
+  });
+
+  test('migration 026 refuses an eaten part that is no part of a line', () {
+    // SYNTHESIZED negative inputs: none of the line, less than none, more than
+    // the line; the well-formed ones prove the CHECK. (Any part of a line fits
+    // the column, and 1, "All": the five on offer are the PUT's.)
+    final dir = Directory.systemTemp.createTempSync('salt_migr_026');
+    try {
+      SaltDatabase.open('${dir.path}/salt.db').dispose();
+      final raw = sqlite3.open('${dir.path}/salt.db');
+      var position = 0;
+      void write(Object? part) => raw.execute(
+        'INSERT INTO ingredient_matches (recipe_id, position, raw, '
+        'confidence, status, eaten_part) VALUES (?, ?, ?, ?, ?, ?)',
+        ['r', position++, 'line', 1, 'overridden', part],
+      );
+      for (final part in [null, ...eatenParts, 0.6, 1]) {
+        write(part);
+      }
+      for (final part in [0, -0.5, 1.5]) {
+        expect(
+          () => write(part),
+          throwsA(isA<SqliteException>()),
+          reason: '$part must be refused',
         );
       }
       raw.dispose();

@@ -1291,6 +1291,16 @@ void main() {
         '/api/v1/recipes/$shrimp/nutrition/matches',
         headers: harness.auth(adminSession),
       );
+      // The eaten part of a line: half of its held "1 tablespoon sugar"
+      // (EXAMPLE INPUT, a person's press) — `eaten_part` beside
+      // `whole_grams`, and the reason that says so.
+      await harness.capture(
+        'nutrition_eaten_part',
+        'PUT',
+        '/api/v1/recipes/$shrimp/nutrition/matches/5',
+        headers: harness.auth(adminSession, csrf: true),
+        jsonBody: {'raw': '1 tablespoon sugar', 'eaten_part': 0.5},
+      );
 
       // --- typed-in nutrition: a food typed from its package ---
       // Satay Glaze's red curry paste (above: no USDA record), typed as a

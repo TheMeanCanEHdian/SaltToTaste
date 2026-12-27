@@ -37,7 +37,7 @@ decision deviates from the plan).
   is absent. Missing key ≡ null; subsections omit (not null) their optional
   keys for prose-only variations; `quantity` is always a string.
 - Nutrition data (USDA FoodData Central; per-deployment API key; foods a person
-  types from package labels) and per-user data (favorites, personal notes) live
+  types from package labels; the part of a line a person says is eaten) and per-user data (favorites, personal notes) live
   in the DB only — never in YAML.
 - Exported YAML remains hand-editable: reconciliation scan (hash-based) —
   file wins on clean external edit, DB wins on conflict (edited file kept as

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much of a line is eaten: one press</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;700&family=Open+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#faf8f7;--fg:#231c1b;--muted:#6b5f5d;--line:#e4dcda;--accent:#960000;--soft:#f6e9e8;--ok:#2f6b3a;--hl:#fff3c4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Open Sans',system-ui,sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:22px}
+h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:18px;margin:0}h3{font-size:15px;margin:0}
+p{margin:0;max-width:80ch}
+.ask{background:var(--soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:4px;display:flex;flex-direction:column;gap:8px}
+.ask b{color:var(--accent)}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0;border-top:1px solid var(--line);padding-top:14px}
+figcaption{font-size:13px;color:var(--muted);max-width:92ch}figcaption b{color:var(--fg)}
+.cols{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.cap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:8px}
+.cap.prop{color:var(--ok)}
+.rec{color:var(--ok);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;max-width:86ch}
+.foot{color:var(--muted);font-size:12px}
+.ex{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--hl);color:#5a4a00;padding:1px 6px;border-radius:3px}
+table{border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.gap{padding:9px 18px;font-size:11px;font-style:italic;color:#9a918d;background:#fbfaf9;box-shadow:inset 0 1px 0 #e7e2de;line-height:1.3}
+.gap.bare{box-shadow:none;background:none;padding:4px 0}
+/* app surfaces: line height 1.0 unless a widget sets one; borders drawn as inset shadows (take no room) */
+.app{color:#23201f;line-height:1;font-family:'Open Sans',sans-serif;font-size:14px}
+svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dlg{width:760px;max-width:100%;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #e7e2de,0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+.ph{width:375px;flex:none;background:#8f8a87;box-shadow:0 0 0 8px #2b2523;border-radius:6px;margin:8px;overflow:hidden;padding-top:40px}
+.ph .sheet{background:#fff;border-radius:18px 18px 0 0;overflow:hidden}
+.ph.pg{background:#faf7f4;padding:16px 20px 20px}
+.shd{display:flex;align-items:flex-start;gap:10px;padding:18px 20px 12px}
+.shd .t{font-size:17px;font-weight:700}.shd .s{font-size:12px;color:#6d6763;margin-top:6px;line-height:1.3}
+.shd .x{margin-left:auto;width:19px;height:19px}
+.basis{display:flex;align-items:center;gap:10px;padding:0 20px 10px;font-size:12.5px;font-weight:600}
+.basis .n{font-size:14px;font-weight:700}.basis .h{font-size:11.5px;color:#6d6763;font-weight:400}.basis svg{width:16px;height:16px}
+.tabs{margin:0 20px 8px;display:flex;background:#efecea;padding:4px}
+.tab{flex:1;min-height:32px;display:flex;align-items:center;justify-content:center;font:500 14px/1 Inter,sans-serif;color:#6d6763;border-radius:7px}
+.tab.on{background:#fff;color:#23201f;box-shadow:inset 0 0 0 1px #e7e2de}
+.gh{display:flex;align-items:center;gap:8px;padding:11px 18px;box-shadow:inset 0 1px 0 #e7e2de}
+.gh svg{width:18px;height:18px;color:#6d6763}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.gh .gt{font-size:13px;font-weight:700}.gh .gc{font-size:12px;color:#6d6763;font-weight:600}
+.row{padding:12px 18px;box-shadow:inset 0 1px 0 #e7e2de}.row.top{box-shadow:none}
+.l1{display:flex;align-items:flex-start;gap:10px}
+.raw{flex:1;font-size:13.5px;font-weight:700;line-height:1.25}
+.b{flex:none;font:700 11.5px/1 'Open Sans',sans-serif;padding:3px 9px;border-radius:6px;white-space:nowrap}
+.b.ok{background:#e8f3e4;color:#2c5a1e}.b.err{background:#fbe9e9;color:#8a1212}.b.info{background:#e2efec;color:#1f5c52}
+.why{font-size:12px;font-weight:600;margin-top:4px;line-height:1.3}.why.err{color:#8a1212}.why.info{color:#1f5c52}
+.cur{margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12.5px;line-height:1.3}
+.cur .m{color:#6d6763}.cur .f{font-weight:600}.cur .a{font-size:12px;color:#6d6763}
+.chip{font-size:11px;font-weight:600;color:#6d6763;padding:1px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px #e7e2de}
+.chip.pk{background:#f6e4e4;color:#7d1420;box-shadow:none}
+.basisn{margin-top:2px;font-size:11.5px;color:#6d6763;font-style:italic;line-height:1.3}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:8px;font:500 14px/1 Inter,sans-serif;white-space:nowrap}
+.btn.p{background:#960000;color:#fff}.btn.o{background:#fff;color:#23201f;box-shadow:inset 0 0 0 1px #e7e2de}.btn.g{color:#23201f}
+.btn.sm{min-height:30px;font-size:13px}.btn.dis{opacity:.5}
+.pnl{margin-top:10px;background:#fdfbf9;border-radius:10px;box-shadow:inset 0 0 0 1px #e7e2de;overflow:hidden}
+.pc{font-size:11.5px;font-weight:700;color:#6d6763;padding:9px 12px}
+.hr{box-shadow:inset 0 1px 0 #e7e2de}
+.srow{display:flex;gap:8px;padding:10px 12px}
+.fld{height:36px;background:#fff;border-radius:8px;box-shadow:inset 0 0 0 1px #d9d3cf;display:flex;align-items:center;padding:0 10px;font:400 14px/1 Inter,sans-serif;color:#23201f;min-width:0}
+.fld.h{color:#9a918d}.fld.grow{flex:1}.fld.w92{width:92px;flex:none}.fld.foc{box-shadow:inset 0 0 0 2px #960000}
+.seg{display:inline-flex;border-radius:8px;box-shadow:inset 0 0 0 1px #e7e2de;overflow:hidden}
+.seg span{padding:7px 10px;font-size:12.5px;font-weight:600;color:#6d6763;line-height:1}.seg span.on{background:#960000;color:#fff}
+.ed{padding:11px 12px 12px}
+.ar{display:flex;align-items:center;gap:8px;margin-top:7px}
+.fold{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;color:#6d6763;line-height:1.3}
+.fold b{color:#23201f}
+.new{background:var(--hl)}
+.say{font-size:12px;line-height:1.35;margin-top:6px}.say.w{color:#8a5a12;font-weight:600}
+.hint{font-size:11.5px;color:#6d6763;line-height:1.35}
+.nut{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:6px 24px;margin-top:8px}
+.nut.one{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
+.nr{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.nr .nm{flex:1;min-width:0}.nr.in .nm{padding-left:14px}.nr .u{width:22px;font-size:12px;color:#6d6763}
+.strip{margin-top:10px;border-radius:12px;box-shadow:inset 0 0 0 1.5px #e7e2de;background:#fff}
+.strip .sb{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;font-size:13px;line-height:1.35}
+.strip .sb>svg{width:17px;height:17px;color:#960000}
+.strip .sf{padding:8px 14px 10px;font-size:12px;color:#6d6763;line-height:1.35;box-shadow:inset 0 1px 0 #e7e2de}
+.dn{background:#fff;padding:12px;display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.35;box-shadow:inset 0 -1px 0 #e7e2de}
+.dn>svg{width:15px;height:15px;color:#6d6763;margin-top:1px}
+/* the FDA label: black on white, Arimo 12.5, line height 1.35 */
+.nf{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #000;padding:10px 12px 12px;font-family:Arimo,Arial,sans-serif;font-size:12.5px;line-height:1.35}
+.nf-t{font-size:26px;font-weight:900;line-height:1.05}
+.nf-s{display:flex;justify-content:space-between;font-weight:700}
+.r8{height:8px;background:#000;margin:4px 0}.r4{height:4px;background:#000;margin:4px 0}
+.nf-a{font-size:10.5px;font-weight:700}
+.nf-c{display:flex;justify-content:space-between;align-items:flex-end;font-weight:900}
+.nf-c span:first-child{font-size:21px}.nf-c span:last-child{font-size:30px;line-height:1}
+.nf-d{text-align:right;font-size:10.5px;font-weight:700}
+.lr{display:flex;gap:8px;box-shadow:inset 0 1px 0 #000;padding:2px 0}
+.lr .nm{flex:1}.lr .dv{width:44px;text-align:right;font-weight:700}.lr.i1{padding-left:14px}
+.nf-f{padding-top:4px;font-size:9.5px}
+.nf-bar{margin-top:8px;box-shadow:inset 0 1px 0 #000;padding:6px 0 0;display:flex;justify-content:center;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.nf-bar svg{width:15px;height:15px}
+/* tappable SaltBadge: padding 6/12, 11.5 w700, icon 13, border = fill and ink mixed at 0.22 */
+.bd{display:inline-flex;align-items:center;gap:5px;font:700 11.5px/1 'Open Sans',sans-serif;padding:6px 12px;border-radius:6px}
+.bd svg{width:13px;height:13px}.bd svg.c{width:14px;height:14px;margin-left:1px}
+.bd.w{background:#fdf1e2;color:#8a5a12;box-shadow:inset 0 0 0 1px #e4d0b4}.bd.ok{background:#e8f3e4;color:#2c5a1e;box-shadow:inset 0 0 0 1px #bfd1b8}
+.bd.full{display:flex}.bd.full span{flex:1}
+.src{font-size:11.5px;color:#6d6763;margin-top:8px;line-height:1.3}
+.sw{font-size:11px;color:#6d6763;margin-top:4px;line-height:1.3}
+.rail{width:464px;max-width:100%}
+.ttl{font-size:14px;font-weight:700;color:#960000;letter-spacing:1.4px;margin-bottom:10px}
+/* added for this page: the amber reason and the queue pane are please-check.html's; the rest is the new row */
+.why.w{color:#8a5a12}
+.pane{width:334px;background:#fdfbf9;padding:16px 18px 18px;box-shadow:0 0 0 1px #e7e2de}
+.pane .acts{gap:8px;margin-top:12px}.pane .pnl{margin-top:12px}.pane .ed .acts{margin-top:11px}
+.dash{outline:2px dashed #d8b400;outline-offset:2px}
+.part{margin-top:12px}.pr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:7px}
+.ro{font-size:12px;font-weight:600;color:#6d6763;line-height:1.3}
+.two{display:inline-flex;align-items:center;gap:8px;font-size:12.5px}.fld.w72{width:72px;flex:none}
+.tk{display:flex;align-items:flex-start;gap:8px;margin-top:9px;font-size:12.5px;line-height:1.3;max-width:520px}.tk .nm{flex:1}
+.tk .a{font-size:12px;color:#6d6763}
+.tk .bx{width:16px;height:16px;flex:none;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 1px #d9d3cf;display:flex;align-items:center;justify-content:center}
+.tk .bx.on{background:#960000;box-shadow:none;color:#fff}.tk .bx svg{width:12px;height:12px}
+.cand{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;font-weight:600;background:#f6e4e4;line-height:1.3}
+.cand svg{width:15px;height:15px;color:#960000}.cand .nm{flex:1}.cand .p{font-size:11px;font-weight:400;color:#6d6763}
+.q{color:#b9b0ac}.say1{font-size:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="cd" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="sl" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+<symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+<symbol id="srch" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="pkg" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="M3.29 7 12 12l8.71-5"/><path d="m7.5 4.27 9 5.15"/></symbol>
+<symbol id="mi" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="pl" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="ck" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="sc" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+</svg>
+<div class="wrap">
+<div class="kicker">SaltToTaste · Nutrition · how much of a line is eaten · mockup 2026-12-24 · for approval, nothing is built</div>
+<h1>How much of a line is eaten: say it with one press</h1>
+<div class="ask">
+<p><b>What is missing today.</b> The app counts a whole line where the recipe eats only a part of it: pastry trimmed to shape, oil left in the pan, a sauce of which only a part is served, onions strained out of a broth. On the two exams (84 recipes from four sources) 61 such lines in 26 recipes were counted with no caution. To set one right you must work out grams and type them. On the lines the app does hold as poured away (68 in the library) it asks for “edible grams”.</p>
+<p><b>What I propose (A).</b> One press: all, ⅞, ¾, ½, ¼ or ⅛ of the line. It works on about 12,500 of the library’s 14,567 lines, in any recipe (the exceptions are listed under A); it knows no recipe, dish or food.</p>
+<p><b>What you are deciding.</b> Four questions, at the end: one press (A) or two numbers (B); ticks for the recipe’s other lines (C) now or later; whether the press also stands on the lines held as poured away; and the word “eaten” or “used”.</p>
+</div>
+<section><div class="kicker">Today</div><h2>What the app draws now</h2>
+<p>In the frames, every recipe, line and starting weight is from your library, and the presses are mine, to show the row at work. The exception is a frame with the tag <span class="ex">example figures</span>. <span class="new">Yellow</span> marks a new word; a dashed outline marks a control in a new place (a new word that stands white on maroon, as in the app, has only the outline). The app would draw neither. Grey italic strips stand for parts not drawn here.</p>
+<figure><figcaption><b>T1 · A counted line, Upside-Down Tomato Tart.</b> The recipe rolls the pastry “to 10-inch square”, cuts a “10-inch round” from it and says “Discard trim”. The app counts the whole sheet, in green, under “Counted — looks good”. Above: the row as it stands. Below: the same row after “Adjust…”. To count the round alone you must work out its grams and type them, and the line then loses the app’s own reason: “amount: 1 sheet × 245 g each” becomes “amount: entered by hand”.</figcaption>
+<div class="cap">Desktop · review dialog</div>
+<div class="app dlg">
+<div class="shd"><div><div class="t">Ingredient matches</div><div class="s">9 lines · 9 counting · computed <span class="q">date</span></div></div><svg class="i x"><use href="#x"/></svg></div>
+<div class="basis">Per-serving basis <svg class="i"><use href="#mi"/></svg><span class="n">4</span><svg class="i"><use href="#pl"/></svg><span class="h">Totals divide by this — no new lookups.</span></div>
+<div class="gh"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">9</span></div>
+<div class="gap">the eight lines above it — as today</div>
+<div class="row"><div class="l1"><span class="raw">1 sheet puff pastry, thawed but still cool</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Pastry, puff</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 245 g · typical size</span></div>
+<div class="basisn">amount: 1 sheet × 245 g each</div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#sl"/></svg>Adjust…</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div></div>
+</div>
+<div class="cap">The same row, “Adjust…” pressed</div>
+<div class="app dlg"><div class="row top">
+<div class="l1"><span class="raw">1 sheet puff pastry, thawed but still cool</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Pastry, puff</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 245 g · typical size</span></div>
+<div class="basisn">amount: 1 sheet × 245 g each</div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#x"/></svg>Close</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="cand hr"><svg class="i"><use href="#ck"/></svg><span class="nm">Pastry, puff</span><span class="p">current · 99%</span></div>
+<div class="gap">USDA’s other candidates, the “FDC asked for … · cached …” line and “Search live” — as today</div>
+<div class="srow hr"><span class="fld grow h">Search USDA for a better match…</span><span class="btn o"><svg class="i"><use href="#srch"/></svg>Search</span></div>
+<div class="fold hr"><svg class="i"><use href="#pkg"/></svg>Not in USDA? Type it from the package…</div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: 1 sheet × 245 g each</div>
+<div class="ar"><span class="fld w92">245</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+<div class="acts" style="margin-top:11px;gap:8px"><span class="btn p dis">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div>
+</div></div></div>
+</figure>
+<figure><figcaption><b>T2 · A line held as poured away, Saag Paneer (Indian-Style Spinach with Fresh Cheese).</b> The pane of the Recipe review queue at its narrowest. The milk is curdled and the curds become the cheese, so a part of it is eaten; the app cannot tell how much and asks for “edible grams”. The label reads 262.66 kcal a serving and is partial: 18 of 21 lines count. The cheese’s milk is not counted at all (nor are its buttermilk and salt, held the same way).</figcaption>
+<div><div class="cap">Recipe review · Nutrition matches · the pane, its panel 298 px wide</div>
+<div class="app pane">
+<div style="font-size:11.5px;color:#6d6763;line-height:1.3">Saag Paneer (Indian-Style Spinach with Fresh Cheese) · ingredient line 0</div>
+<div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.25">3 quarts whole milk</div>
+<div class="why w" style="margin-top:8px">Looks like a cooking medium the recipe discards (frying oil, a brine, a soak, cheese-making milk, drained cooking water) — held out of the totals. Skip if it is poured away, or enter the grams that are eaten; picking another food also finishes it</div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Milk, whole</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 61 kcal per 100 g</span></div>
+<div class="acts"><span class="btn p"><svg class="i"><use href="#sc"/></svg>Enter edible grams</span><span class="btn g"><svg class="i"><use href="#ban"/></svg>Skip, poured away</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="cand hr"><svg class="i"><use href="#ck"/></svg><span class="nm">Milk, whole</span><span class="p">current · 100%</span></div>
+<div class="gap" style="padding-left:12px;padding-right:12px">USDA’s other candidates, the cached-search line and the search box — as today</div>
+<div class="fold hr"><svg class="i"><use href="#pkg"/></svg>Not in USDA? Type it from the package…</div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div>
+<div class="ar"><span class="fld w92 h">e.g. 250</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+<div class="acts"><span class="btn p dis">Save match &amp; amount</span></div></div>
+</div></div></div>
+</figure>
+</section>
+<section><div class="kicker">The proposal</div><h2>Option A <span class="rec">· recommended</span> — one press, in the panel you already open</h2>
+<p>One new row, under the Amount box and above “Save match &amp; amount”: a question and six choices, drawn with the control that offers g, oz and lb today. A press fills the Amount box with the grams that will count and says so in words. Nothing is stored before “Save match &amp; amount” is pressed. None of it eaten is “Skip”, as today; more than the app counts is typed in grams, as today.</p>
+<figure><figcaption><b>A1 · The row as you find it.</b> Upside-Down Tomato Tart, “Adjust…” pressed. “All” is chosen on a line nobody touched. Nothing else in the panel changed.</figcaption>
+<div class="cap prop">Desktop · review dialog</div>
+<div class="app dlg"><div class="row top">
+<div class="l1"><span class="raw">1 sheet puff pastry, thawed but still cool</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Pastry, puff</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 245 g · typical size</span></div>
+<div class="basisn">amount: 1 sheet × 245 g each</div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#x"/></svg>Close</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="gap">the foods, the search box and the package row — as in T1</div>
+<div class="ed"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: 1 sheet × 245 g each</div>
+<div class="ar"><span class="fld w92">245</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+<div class="part"><div class="pc" style="padding:0"><span class="new">How much of this line is eaten?</span></div>
+<div class="pr"><span class="seg dash"><span class="on">All</span><span class="new">⅞</span><span class="new">¾</span><span class="new">½</span><span class="new">¼</span><span class="new">⅛</span></span></div></div>
+<div class="acts" style="margin-top:11px;gap:8px"><span class="btn p dis">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div>
+</div></div></div>
+</figure>
+<figure><figcaption><b>A2 · “¾” pressed, not saved yet.</b> The Amount box now holds the grams that will count: ¾ of 245 g. The sentence beside the choices shows both weights, so a slip is seen. Save is awake. (A 10-inch round is 78.5 % of a 10-inch square; ¾ is the nearest choice.) If you type in the Amount box afterwards, that is today’s typed grams: no choice stays chosen and the sentence goes. One answer is saved, never both.</figcaption>
+<div class="cap prop">Desktop · review dialog</div>
+<div class="app dlg"><div class="row top">
+<div class="l1"><span class="raw">1 sheet puff pastry, thawed but still cool</span><span class="b ok">counted</span></div>
+<div class="gap bare">the match, “Close” and “Skip” — as in A1</div>
+<div class="pnl" style="margin-top:6px"><div class="pc">Change the match &amp; set the amount</div>
+<div class="gap">the foods, the search box and the package row — as in T1</div>
+<div class="ed"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: 1 sheet × 245 g each</div>
+<div class="ar"><span class="fld w92">184</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+<div class="part"><div class="pc" style="padding:0"><span class="new">How much of this line is eaten?</span></div>
+<div class="pr"><span class="seg dash"><span class="new">All</span><span class="new">⅞</span><span class="on">¾</span><span class="new">½</span><span class="new">¼</span><span class="new">⅛</span></span><span class="ro new">184 g of this line’s 245 g</span></div></div>
+<div class="acts" style="margin-top:11px;gap:8px"><span class="btn p">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div>
+</div></div></div>
+</figure>
+<figure><figcaption><b>A3 · Saved: the row in the sheet.</b> It shows the grams that count and the app’s word for a person’s number, “set by hand”. The “amount:” line keeps the app’s own reason and adds the part; “about” says it is an estimate. (Where the app’s reason ends in a doubt about eating, like “how much clings is not written”, that doubt goes: you have answered it.) Opened again, the panel shows ¾ chosen, 184 in the box and the same sentence, and its “currently:” line reads like this one. To take it back, press “All” and save: the line is the app’s own again.</figcaption>
+<div class="cap prop">Desktop · review dialog</div>
+<div class="app dlg">
+<div class="gh"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">9</span></div>
+<div class="gap">the eight lines above it — as today</div>
+<div class="row"><div class="l1"><span class="raw">1 sheet puff pastry, thawed but still cool</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Pastry, puff</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 184 g · set by hand</span></div>
+<div class="basisn">amount: 1 sheet × 245 g each<span class="new"> · about ¾ eaten — only that part counted</span></div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#sl"/></svg>Adjust…</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div></div>
+</div>
+<p class="say1">The label goes from <b>447.76 to 362.3 kcal</b> a serving (the app prints whole numbers: 448, then 362).</p>
+</figure>
+<figure><figcaption><b>A4 (left) · On a phone, and a guess: Pommes Anna.</b> The potatoes are tossed with 5 tablespoons of butter and baked in ¼ cup of oil, and the recipe says only “drain off the excess fat”: no amount, and not which of the two. “½” is a guess, and the app cannot check it. The butter is a line of its own, and this press leaves it counted whole. The sentence drops under the choices where there is no room beside them. The label would go from <b>317.44 to 275.4 kcal</b> a serving.<br><b>A5 (right) · On a line held as poured away: Saag Paneer (question 3).</b> The same row, in the queue’s pane at its narrowest, where the app asks for “edible grams” today. “½” is pressed as an <span class="ex">example</span> of a guess, not a claim about paneer. The app does not store the whole weight of a held line today; the 2,924 g are worked out in the foot of this page. Before a press no choice is lit and the box is empty, as today. Here “All” counts the whole line. Once saved, the line counts, as it does today after typed grams, and does not go back to waiting.</figcaption>
+<div class="cols">
+<div><div class="cap prop">A4 · Phone · 375 px · bottom sheet</div>
+<div class="app ph"><div class="sheet">
+<div class="gh" style="box-shadow:none"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">4</span></div>
+<div class="gap">the two lines above it — as today</div>
+<div class="row"><div class="l1"><span class="raw">¼ cup vegetable oil or peanut oil</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Vegetable oil, NFS</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 56 g · USDA household portion</span></div>
+<div class="basisn">amount: 1/4 cup · USDA portion</div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#x"/></svg>Close</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="gap" style="padding-left:12px;padding-right:12px">the foods, the search box and the package row — as today</div>
+<div class="ed"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: 1/4 cup · USDA portion</div>
+<div class="ar"><span class="fld w92">28</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+<div class="part"><div class="pc" style="padding:0"><span class="new">How much of this line is eaten?</span></div>
+<div class="pr"><span class="seg dash"><span class="new">All</span><span class="new">⅞</span><span class="new">¾</span><span class="on">½</span><span class="new">¼</span><span class="new">⅛</span></span><span class="ro new">28 g of this line’s 56 g</span></div></div>
+<div class="acts" style="margin-top:11px;gap:8px"><span class="btn p">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div>
+</div></div>
+<div class="gap">the line below it — as today</div>
+</div></div></div>
+<div><div class="cap prop">A5 · Queue pane · panel 298 px <span class="ex">example figures</span></div>
+<div class="app pane">
+<div style="font-size:11.5px;color:#6d6763;line-height:1.3">Saag Paneer (Indian-Style Spinach with Fresh Cheese) · ingredient line 0</div>
+<div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.25">3 quarts whole milk</div>
+<div class="gap bare">the reason, the match, “Enter edible grams” and “Skip, poured away” — as in T2</div>
+<div class="pnl" style="margin-top:6px"><div class="pc">Change the match &amp; set the amount</div>
+<div class="gap" style="padding-left:12px;padding-right:12px">the foods, the search box and the package row — as in T2</div>
+<div class="ed"><div class="pc" style="padding:0">Amount</div>
+<div class="ar"><span class="fld w92">1462</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+<div class="part"><div class="pc" style="padding:0"><span class="new">How much of this line is eaten?</span></div>
+<div class="pr"><span class="seg dash"><span class="new">All</span><span class="new">⅞</span><span class="new">¾</span><span class="on">½</span><span class="new">¼</span><span class="new">⅛</span></span><span class="ro new">1462 g of this line’s 2924 g</span></div></div>
+<div class="acts"><span class="btn p">Save match &amp; amount</span></div></div>
+</div></div></div>
+</div>
+</figure>
+<h3>Where the row stands, and where it does not</h3>
+<p><b>It stands</b> on a food line that counts now, with one food, where no rule of the app has itself taken a part for what is eaten: about 12,500 of the library’s 14,567 lines. There the counted grams and the number in the box are the same number. On about 440 of these lines it is already less than the printed weight, because the app has taken off peel, bone, shell or can liquid (“2 pounds plum tomatoes …” counts 798 g, not 907): there “this line’s” grams are what is left, and the peel must not be taken off again. Whether it should also stand on the 68 lines held as poured away is question 3.</p>
+<p><b>It does not stand</b> on:</p>
+<ul>
+<li>a line made from another recipe (it has its own “Share” box);</li>
+<li>a line that waits for its amount;</li>
+<li>a line under “check match” for any other reason;</li>
+<li>a line a rule set to 0 g;</li>
+<li>coats, dips, oil soaked up in frying, dough cut to shape by a rule, and lines of which the app already counts only a kept part;</li>
+<li>a line counted as two foods (bacon; eggs split in yolk and white);</li>
+<li>any line while the package form is open.</li>
+</ul>
+</section>
+<section><div class="kicker">Words</div><h2>New words on screen</h2>
+<p>Every other word in the drawings is on screen today. {n} is a number, {part} one of ⅞ ¾ ½ ¼ ⅛.</p>
+<table>
+<tr><th>Option</th><th>Exactly</th><th>Where it stands</th></tr>
+<tr><td rowspan="4"><b>A</b> · 3 phrases and 6 choices</td><td>How much of this line is eaten?</td><td>panel, under the Amount box</td></tr>
+<tr><td>All · ⅞ · ¾ · ½ · ¼ · ⅛</td><td>the six choices under the question</td></tr>
+<tr><td>{n} g of this line’s {n} g</td><td>beside the choices, or under them where it is narrow; not while “All” is chosen</td></tr>
+<tr><td>&nbsp;· about {part} eaten — only that part counted</td><td>the end of “amount: …” in the sheet and of “currently: …” in the panel</td></tr>
+<tr><td rowspan="9"><b>B</b> · 11 phrases</td><td>How much of this line is eaten?</td><td>as in A</td></tr>
+<tr><td>of</td><td>between the two boxes</td></tr>
+<tr><td>e.g. 3 · e.g. 4</td><td>grey, in the two boxes while they are empty (not drawn)</td></tr>
+<tr><td>{n} g of this line’s {n} g</td><td>as in A</td></tr>
+<tr><td>&nbsp;· {a} of {b} eaten — only that part counted</td><td>as the ending in A</td></tr>
+<tr><td>all of it counted</td><td>the same place, when both numbers are equal (not drawn)</td></tr>
+<tr><td>Type a part like 3 of 4. For none of it, use Skip.</td><td>under the boxes, when the two numbers make no part (not drawn)</td></tr>
+<tr><td>Undo the part</td><td>a plain button beside Save, on a line that has a part (not drawn)</td></tr>
+<tr><td>Part that is eaten · Out of how many</td><td>the names of the two boxes, only spoken by a screen reader</td></tr>
+<tr><td rowspan="2"><b>C</b> · 2 phrases</td><td>Same part for other lines…</td><td>a fold under A’s or B’s sentence, closed at first</td></tr>
+<tr><td>Save for {n} lines</td><td>in place of “Save match &amp; amount” while other lines are ticked</td></tr>
+</table>
+</section>
+<section><div class="kicker">Option A</div><h2>What it costs</h2>
+<ul>
+<li>The server stores one number on the line, the part, in one new column (a change of the library’s format, a “migration”, the 26th), and sends the app the whole line’s weight. Nothing goes into the YAML files. No label moves until a person presses and saves.</li>
+<li>A line with a part is the person’s from then on, as a line with typed grams is today: the number saved stands, and a later improvement of the matcher does not move it, until “All” is pressed and saved. That way back to the app’s own figure must be built: today typed grams go only when another food is picked or the line’s amount is edited.</li>
+<li>If the recipe’s line is edited to another amount, the app weighs the line again and takes the same part.</li>
+<li>The part never goes to another recipe.</li>
+<li>The label itself does not say that a part was estimated; only the line in the “Ingredient matches” sheet does. (Typed grams are the same today.)</li>
+</ul>
+<p><b>As built (2026-12-27).</b> Option A was approved on 2026-12-26 and is built; the rest of this page stays as it was approved. Three things came out otherwise than the list above says. The server stores two things on the line, not one: the part, and a mark that says whether the line still stands on the app’s own food (two new columns, the 26th and the 27th migration). “All” gives a line back to the app, its food and its weight, only where no food was picked or confirmed on that line; where one was, “All” gives back the app’s weight and keeps that food (on a line held as poured away “All” counts the whole line, as frame A5 says). And the same part is taken again when the line’s text is edited to another amount, but not when only its quantity is changed under “Structured fields” with the text left alone. What else was knowingly left is in docs/KNOWN-GAPS.md, section 6.</p>
+</section>
+<section><div class="kicker">Option A</div><h2>Where it fails</h2>
+<p>The figures here are counts on the two exams’ answer keys, and the keys are themselves estimates.</p>
+<ul>
+<li><b>It is only as good as the guess.</b> Of the 61 lines, 46 are plain food lines a press can act on (4 are lines made from another recipe, 11 count no calories already). <b>If every answer were the one nearest to the key</b> (a press, or “Skip” on 6 of the 46): the error on those 46 lines falls from 9,767 to 878 kcal, and 15 of the 26 labels are within 15 % instead of 10 (7 come in; 2 go out, because another line of theirs is wrong the other way). <b>If every answer were one step off</b>, too much or too little: 10 or 11 labels, about as today. On all 61 lines together the error is 10,991 kcal today, 2,102 with the nearest answers, and 4,948 or 5,106 with answers one step off.</li>
+<li><b>Nobody is led to these lines.</b> They stand unmarked under “Counted — looks good” (on 2026-12-22 you chose not to build the “please check” mark). In the library 74 lines in 19 recipes already carry the app’s own note that a part “is not written”.</li>
+<li><b>Still wrong afterwards:</b> a sauce whose total is never printed; juice counted as its whole fruit (the wrong food, not the wrong part); fat and salt that leave a food in different parts; every line nobody opens.</li>
+<li><b>One line at a time</b> (without C): a sauce of eight lines is eight visits. But of the calorie error on these 61 lines, the biggest line of each recipe holds 74 %, and the two biggest 91 %.</li>
+</ul>
+<h3>Why six choices</h3>
+<p>Four (All ¾ ½ ¼) would be two buttons fewer and bring the same 15 labels within range, but leave 1,304 kcal instead of 878. And “a little is trimmed” (Chocolate-Espresso Dacquoise: a meringue cut from 13 by 10½ inches to 12 by 10) or “a little clings” could not be said. The server stores a number, so the choices can change later.</p>
+</section>
+<section><div class="kicker">The alternative</div><h2>Option B — the recipe’s own figures, in two boxes</h2>
+<p>The same place and the same question, but two small number boxes with “of” between them. Everything else is as in A: the grams in the Amount box, the sentence with both weights, the same Save.</p>
+<figure><figcaption><b>B1 · Where it is at its best: Vietnamese Beef Pho.</b> The recipe prints the part. It quarters 2 onions, boils “6 onion quarters” and throws them out with the solids, and slices the “remaining 2 onion quarters” for the bowls: 2 of 8. The label would go from <b>714.22 to 698.5 kcal</b> a serving. (In A the same answer is “¼”.)</figcaption>
+<div class="cap prop">Desktop · review dialog</div>
+<div class="app dlg"><div class="row top">
+<div class="l1"><span class="raw">2 onions, quartered through root end</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Onions, yellow, raw</span></span><span class="chip">Foundation</span><span class="a">· 220 g · typical size</span></div>
+<div class="basisn">amount: 2 × 110 g each</div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#x"/></svg>Close</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="gap">the foods, the search box and the package row — as today</div>
+<div class="ed"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: 2 × 110 g each</div>
+<div class="ar"><span class="fld w92">55</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+<div class="part"><div class="pc" style="padding:0"><span class="new">How much of this line is eaten?</span></div>
+<div class="pr"><span class="two"><span class="fld w72 dash">2</span><span class="new">of</span><span class="fld w72 dash">8</span></span><span class="ro new">55 g of this line’s 220 g</span></div></div>
+<div class="acts" style="margin-top:11px;gap:8px"><span class="btn p">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div>
+</div></div></div>
+</figure>
+<figure><figcaption><b>B2 · Where it is at its worst: Pommes Anna, saved as 1 of 2.</b> The same guess as in A4. No “about” stands before it: a guess that reads like a printed figure.</figcaption>
+<div class="cap prop">Desktop · review dialog</div>
+<div class="app dlg">
+<div class="gh"><svg class="i"><use href="#cd"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">4</span></div>
+<div class="gap">the two lines above it — as today</div>
+<div class="row"><div class="l1"><span class="raw">¼ cup vegetable oil or peanut oil</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Vegetable oil, NFS</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 28 g · set by hand</span></div>
+<div class="basisn">amount: 1/4 cup · USDA portion<span class="new"> · 1 of 2 eaten — only that part counted</span></div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#sl"/></svg>Adjust…</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div></div>
+<div class="gap">the line below it — as today</div>
+</div>
+</figure>
+<p><b>What B costs more than A.</b> About twice the new words. Two numbers to type for what is usually a feeling (“about half” = 1 of 2). A guess then reads like a printed figure. It is exact only where the recipe prints the part: about 20 of the 61 exam lines print a figure at all (one reader’s count).</p>
+</section>
+<section><div class="kicker">An add-on, with A or with B</div><h2>Add-on C — the same part for other lines</h2>
+<p>A fold under the sentence, closed at first. Open, it lists the recipe’s other lines the row can stand on, in the recipe’s order, each with a tick box, its text and the grams it counts now. Nothing is ticked beforehand. A heading of the recipe cannot be ticked.</p>
+<figure><figcaption><b>C1 · Miso-Marinated Salmon, opened on “¼ cup sugar”.</b> The recipe says “scrape miso mixture from fillets”; how much clings is not written. “⅛” is an <span class="ex">example</span> of a guess, and the three ticks are an example of what a person would tick: the rest of the marinade. The salmon stays unticked. The miso line is listed because it counts today: its food is only 57 % sure by name, but the app doubts only a food below 50 %, and nothing holds this line. The sixth line, “Lemon wedges”, is not listed: it has no amount and counts 0 g. With ⅛ on the four lines the label would go from <b>519.00 to 391.3 kcal</b> a serving.</figcaption>
+<div class="cap prop">Desktop · review dialog · with A <span class="ex">example presses</span></div>
+<div class="app dlg"><div class="row top">
+<div class="l1"><span class="raw">¼ cup sugar</span><span class="b ok">counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Sugars, granulated</span></span><span class="chip">Foundation</span><span class="a">· 47 g · USDA household portion</span></div>
+<div class="basisn">amount: 1/4 cup · USDA portion · approximate (scraped off the food — how much clings is not written)</div>
+<div class="acts"><span class="btn o"><svg class="i"><use href="#x"/></svg>Close</span><span class="btn o"><svg class="i"><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="gap">the foods, the search box and the package row — as today</div>
+<div class="ed"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: 1/4 cup · USDA portion · approximate (scraped off the food — how much clings is not written)</div>
+<div class="ar"><span class="fld w92">5.9</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div>
+<div class="part"><div class="pc" style="padding:0"><span class="new">How much of this line is eaten?</span></div>
+<div class="pr"><span class="seg dash"><span class="new">All</span><span class="new">⅞</span><span class="new">¾</span><span class="new">½</span><span class="new">¼</span><span class="on">⅛</span></span><span class="ro new">5.9 g of this line’s 47 g</span></div></div>
+<div class="tk" style="margin-top:12px"><svg class="i" style="color:#6d6763"><use href="#cd"/></svg><span class="nm"><b class="new">Same part for other lines…</b></span></div>
+<div class="tk"><span class="bx on"><svg class="i"><use href="#ck"/></svg></span><span class="nm">½ cup white miso paste</span><span class="a">138 g</span></div>
+<div class="tk"><span class="bx on"><svg class="i"><use href="#ck"/></svg></span><span class="nm">3 tablespoons sake</span><span class="a">44 g</span></div>
+<div class="tk"><span class="bx on"><svg class="i"><use href="#ck"/></svg></span><span class="nm">3 tablespoons mirin</span><span class="a">45 g</span></div>
+<div class="tk"><span class="bx"></span><span class="nm">4 (6- to 8-ounce) skin-on salmon fillets</span><span class="a">794 g</span></div>
+<div class="acts" style="margin-top:11px;gap:8px"><span class="btn p dash">Save for 4 lines</span><span class="btn g">Cancel</span></div></div>
+</div></div></div>
+</figure>
+<p><b>What C costs.</b> A new kind of save that writes an amount on several lines at once (today only a food or a recipe can go to several lines in one save, never an amount). Two more phrases on screen. One wrong guess is spread over many lines. And a line under “check match” must never be listed, or a tick would count a food nobody looked at.</p>
+</section>
+<section><div class="kicker">What does not change</div>
+<ul>
+<li>The food list, the search, the package form, “Skip”, typed grams, the “Share” box of a line made from another recipe, the label’s layout, and the queue (except for the new row on its poured-away lines, if you say yes to question 3).</li>
+<li>No new page, tab or mark.</li>
+<li>Nothing is suggested or pressed by the app.</li>
+</ul>
+</section>
+<section><div class="kicker">Four questions</div>
+<h3>1 · A or B? <span class="foot">(look at A2 and A4 beside B1 and B2)</span></h3>
+<p><b>Recommended: A</b>, one press: a person can usually say no more than “about half”, and “about” stays on the line. <i>Or:</i> B, two numbers: exact only where the recipe prints the part (about 20 of the 61 exam lines print a figure at all).</p>
+<h3>2 · The ticks for other lines (C): in the first build, or later? <span class="foot">(look at C1)</span></h3>
+<p><b>Recommended: later.</b> The two biggest of such lines in a recipe hold most of the error these lines make, and C can be added without changing A. <i>Or:</i> with the first build.</p>
+<h3>3 · Should the press also stand on the lines the queue holds as poured away? <span class="foot">(look at T2 beside A5)</span></h3>
+<p><b>Recommended: yes, on 58 of the 68.</b> These are the lines the app already asks about, and it asks for grams. There are 68 (of the 78 where it asks for “edible grams”; the other 10 are coatings, a starter and frying oils it is unsure of): 53 held as something the recipe discards (28 of them salt or baking soda; 7 are meats cooked in the pot and then thrown out, where the app says that “the fat and juices it leaves behind are eaten”) and 15 of a cooking liquid of which a part is kept. The ten left out keep what they have today: the 7 meats, because a part of their weight is not what is eaten, and 3 lines of which the app already knows the part. <i>Or:</i> counted lines only at first.</p>
+<h3>4 · “eaten” or “used”? <span class="foot">(look at the question in A1 and the “amount:” line of A3)</span></h3>
+<p>On 2026-12-17 you approved the note style “8 of 10 crepes used — only that part counted”, for a part the recipe itself prints (not built yet). Here a person gives the part, and the word stands in the question and in the “amount:” line. <b>Recommended: “eaten”</b>, because oil left in a bag was used but not eaten, and the app already says “the grams that are eaten”. <i>Or:</i> “used”, as approved.</p>
+</section>
+<div class="foot" style="display:flex;flex-direction:column;gap:10px">
+<p style="max-width:none"><b>The real lines.</b> From the reference set v155, which equals the live library (.claude/diag/2026-10-09/v155_rows.tsv and v155_recs.tsv). Line numbers start at 0, as the app prints them.</p>
+<table style="font-size:12px"><tr><th>Recipe, line</th><th>Food (FDC id), name</th><th>Grams</th><th>The app’s reason</th><th>Calories, whole line</th><th>Label now</th></tr>
+<tr><td>upside-down-tomato-tart, 8</td><td>Pastry, puff (2708053), 99%</td><td>245.00</td><td>1 sheet × 245 g each</td><td>1,367.10</td><td>447.76 × 4, complete</td></tr>
+<tr><td>saag-paneer-indian-style-spinach-with-fresh-cheese, 0</td><td>Milk, whole (2705385), 100%</td><td>none, held</td><td>none (hold: discarded_medium)</td><td>0</td><td>262.66 × 4, partial, 18 of 21</td></tr>
+<tr><td>pommes-anna, 2</td><td>Vegetable oil, NFS (2710180), 92%</td><td>56.00</td><td>1/4 cup · USDA portion</td><td>504.00</td><td>317.44 × 6, complete</td></tr>
+<tr><td>vietnamese-beef-pho, 1</td><td>Onions, yellow, raw (790646), 94%</td><td>220.00</td><td>2 × 110 g each</td><td>83.60</td><td>714.22 × 4, complete</td></tr>
+<tr><td>miso-marinated-salmon, 1</td><td>Sugars, granulated (746784), 95%</td><td>47.00</td><td>1/4 cup · USDA portion · approximate (scraped off the food — how much clings is not written)</td><td>180.95</td><td>519.00 × 4, complete</td></tr>
+<tr><td>the same, 0</td><td>Miso (172442), 57%</td><td>137.50</td><td>1/2 cup · USDA portion · approximate (scraped off …)</td><td>272.25</td><td></td></tr>
+<tr><td>the same, 2</td><td>Alcoholic beverage, rice (sake) (167723), 79%</td><td>43.65</td><td>3 tablespoon · USDA portion · approximate (scraped off …)</td><td>58.49</td><td></td></tr>
+<tr><td>the same, 3</td><td>Wine, dessert, sweet (2710692), 99%</td><td>45.00</td><td>3 tablespoon · USDA portion · approximation (counted as Wine, dessert, sweet) · approximate (scraped off …)</td><td>72.00</td><td></td></tr>
+<tr><td>the same, 4</td><td>Fish, salmon, raw (2706284), 88%</td><td>793.79</td><td>4 × 198 g (printed 6–8 oz, the midpoint)</td><td>1,492.32</td><td></td></tr>
+</table>
+<p style="max-width:none"><b>The changed figures.</b> A2: 245 × ¾ = 183.75, which the app writes 184 (whole grams from 10 up, one decimal below). A3: 447.76 − 1,367.10 × ¼ ÷ 4 = 447.76 − 85.44 = 362.3. A round in its square: π ÷ 4 = 78.5 %. A4: 56 × ½ = 28; 317.44 − 504.00 × ½ ÷ 6 = 317.44 − 42.00 = 275.4. A5, <b>example figures</b>: no other library line gives this milk in quarts with a weight. The app weighs milk in a unit its USDA record does not list at 1.03 g a millilitre, as on simple-italian-style-meat-sauce, line 2, “2 tablespoons whole milk”, the same food, 30.46 g; 3 quarts = 2,839 mL; × 1.03 = 2,924 g; × ½ = 1,462 g. T2: chicken-and-dumplings, line 18, “1 cup whole milk”, the same food, is 244.00 g and 148.84 kcal; 148.84 ÷ 244 × 100 = 61 kcal per 100 g. B1: 220 × 2 ÷ 8 = 55; 714.22 − 83.60 × ¾ ÷ 4 = 714.22 − 15.68 = 698.5. B2: as A4. C1: 47 × ⅛ = 5.875, written 5.9; the four lines hold 272.25 + 180.95 + 58.49 + 72.00 = 583.69 kcal; 519.00 − 583.69 × ⅞ ÷ 4 = 519.00 − 127.68 = 391.3 (the app takes no alcohol off in this recipe: its lines add up to the label).</p>
+<p style="max-width:none"><b>The counts.</b> The row stands on: 12,649 lines are automatic or confirmed, carry no hold and take their grams from a weight, a volume, a USDA portion or a piece; less 69 on two foods, 2 under “check match” and about 100 whose note says a rule kept a part: about 12,500. Held as poured away: 53 + 15 = 68. “Is not written”: 74 lines in 19 recipes. The exam figures: figures/figures.out, with the method in figures/figures.py; a label is “within 15 %” of the calories the judges gave the whole recipe. “About 20 of the 61”: out/plan_map.md in the kit, section 3.</p>
+<p style="max-width:none"><b>Widths.</b> The six choices are 189 px wide in the app’s own type (Open Sans, 12.5 px); the narrowest panel, 298 px, has 272 px inside, so they stay on one row and the sentence goes under them.</p>
+<p style="max-width:none"><b>Code read.</b> apps/app/lib/features/nutrition/match_fix_panel.dart, review_sheet.dart and recipe_fix_panel.dart; apps/app/lib/features/admin/nutrition_review_queue.dart; packages/salt_shared/lib/src/api/match_bucket.dart and hold_actions.dart; apps/server/lib/src/nutrition/engine.dart and grams.dart. Commit 5aaf5fa. Kit: .claude/diag/2026-12-24/eaten/. Frames copied from docs/mockups/typed-nutrition.html and please-check.html.</p>
+</div>
+</div>
+</body>
+</html>

@@ -694,6 +694,21 @@ void main() {
         'sentences': sentences,
         'words': words,
       };
+      // RE-PIN (the eaten part, 2026-12-26): the GET says what a line with
+      // typed grams weighs by itself (`whole_grams`, [wholeLineOf]), read as a
+      // bare Confirm of its food; the cooking rules read for that, each once
+      // per index, not per row. The sentences and words read do not move.
+      const wholeOfTyped = {
+        'memo:dips': 1,
+        'memo:dipSentences': 1,
+        'memo:mayHoldCoat': 1,
+        'memo:leftInBowl': 1,
+        'memo:cutShare': 1,
+        'memo:keptSolids': 1,
+        'memo:panFatLines': 1,
+        'memo:browningFat': 1,
+        'memo:stationAddIns': 1,
+      };
       for (final (shape, sentence, decides, offered, gets) in [
         (
           'TRUE',
@@ -725,6 +740,10 @@ void main() {
                 'memo:skinSentences': 2,
                 'skinScans': 2,
                 'skinSentenceFacts': 16561,
+                ...wholeOfTyped,
+                // The skin sentences, asked for the part the cook keeps.
+                'memo:skinKeptPart': 1,
+                'skinKeptScans': 1,
               },
           ],
         ),
@@ -738,8 +757,12 @@ void main() {
           // record (`carriedReads` 1 on the first GET — the second reads the
           // carry's memo on the db; the TRUE shape's GETs read it before).
           [
-            {...capCounts(1, 22320, 199800), 'carriedReads': 1},
-            capCounts(1, 22320, 199800),
+            {
+              ...capCounts(1, 22320, 199800),
+              'carriedReads': 1,
+              ...wholeOfTyped,
+            },
+            {...capCounts(1, 22320, 199800), ...wholeOfTyped},
           ],
         ),
       ]) {

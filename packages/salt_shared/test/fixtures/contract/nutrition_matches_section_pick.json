@@ -35,6 +35,7 @@
         "grams": 2698.8723999999997,
         "gram_source": "weight",
         "gram_basis": "from the printed weight (7–10 lb, the midpoint) × 0.70 edible · approximate (USDA AH-102 item 1937: cured ham, bone-in, rind-on, raw → lean and fat meat 70 % (60–78); the figure also removes rind 5 and excess fat 15 a spiral-sliced ham may no longer carry)",
+        "whole_grams": 2698.8723999999997,
         "status": "auto",
         "hold": null,
         "hold_note": null,
