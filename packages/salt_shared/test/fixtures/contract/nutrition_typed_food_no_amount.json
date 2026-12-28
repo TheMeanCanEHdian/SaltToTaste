@@ -56,49 +56,57 @@
           "fdc_id": 2710180,
           "description": "Vegetable oil, NFS",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.9233333333333333
+          "confidence": 0.9233333333333333,
+          "kcal_per_100g": 900.0
         },
         {
           "fdc_id": 172370,
           "description": "Oil, vegetable, soybean, refined",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 884.0
         },
         {
           "fdc_id": 171422,
           "description": "Vegetable oil, palm kernel",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 862.0
         },
         {
           "fdc_id": 173566,
           "description": "Shortening industrial, lard and vegetable oil",
           "data_type": "SR Legacy",
-          "confidence": 0.88
+          "confidence": 0.88,
+          "kcal_per_100g": 900.0
         },
         {
           "fdc_id": 172327,
           "description": "Shortening, household, lard and vegetable oil",
           "data_type": "SR Legacy",
-          "confidence": 0.88
+          "confidence": 0.88,
+          "kcal_per_100g": 900.0
         },
         {
           "fdc_id": 172353,
           "description": "Margarine-like, vegetable oil spread, fat-free, tub",
           "data_type": "SR Legacy",
-          "confidence": 0.8500000000000001
+          "confidence": 0.8500000000000001,
+          "kcal_per_100g": 44.0
         },
         {
           "fdc_id": 170698,
           "description": "Fast foods, potato, french fried in vegetable oil",
           "data_type": "SR Legacy",
-          "confidence": 0.8500000000000001
+          "confidence": 0.8500000000000001,
+          "kcal_per_100g": 312.0
         },
         {
           "fdc_id": 172354,
           "description": "Margarine-like, vegetable oil spread, 20% fat, with salt",
           "data_type": "SR Legacy",
-          "confidence": 0.8444444444444444
+          "confidence": 0.8444444444444444,
+          "kcal_per_100g": 175.0
         }
       ]
     },
@@ -190,49 +198,57 @@
           "fdc_id": 1104647,
           "description": "Garlic, raw",
           "data_type": "Foundation",
-          "confidence": 0.97
+          "confidence": 0.97,
+          "kcal_per_100g": 143.0
         },
         {
           "fdc_id": 169230,
           "description": "Garlic, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 149.0
         },
         {
           "fdc_id": 2709786,
           "description": "Garlic, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 143.0
         },
         {
           "fdc_id": 171325,
           "description": "Spices, garlic powder",
           "data_type": "SR Legacy",
-          "confidence": 0.8666666666666667
+          "confidence": 0.8666666666666667,
+          "kcal_per_100g": 331.0
         },
         {
           "fdc_id": 2707626,
           "description": "Garlic bread, NFS",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 349.0
         },
         {
           "fdc_id": 2707627,
           "description": "Garlic bread, from fast food / restaurant",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8233333333333334
+          "confidence": 0.8233333333333334,
+          "kcal_per_100g": 349.0
         },
         {
           "fdc_id": 2707629,
           "description": "Garlic bread, with parmesan cheese, from fast food / restaurant",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8122222222222223
+          "confidence": 0.8122222222222223,
+          "kcal_per_100g": 351.0
         },
         {
           "fdc_id": 2707631,
           "description": "Garlic bread, with melted cheese, from fast food / restaurant",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8122222222222223
+          "confidence": 0.8122222222222223,
+          "kcal_per_100g": 339.0
         }
       ]
     },
@@ -292,49 +308,57 @@
           "fdc_id": 169231,
           "description": "Ginger root, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8866666666666667
+          "confidence": 0.8866666666666667,
+          "kcal_per_100g": 80.0
         },
         {
           "fdc_id": 170926,
           "description": "Spices, ginger, ground",
           "data_type": "SR Legacy",
-          "confidence": 0.8666666666666667
+          "confidence": 0.8666666666666667,
+          "kcal_per_100g": 335.0
         },
         {
           "fdc_id": 2710082,
           "description": "Ginger root, pickled",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 20.0
         },
         {
           "fdc_id": 2710659,
           "description": "Whiskey and ginger ale",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 83.0
         },
         {
           "fdc_id": 174846,
           "description": "Beverages, carbonated, ginger ale",
           "data_type": "SR Legacy",
-          "confidence": 0.8500000000000001
+          "confidence": 0.8500000000000001,
+          "kcal_per_100g": 34.0
         },
         {
           "fdc_id": 2710555,
           "description": "Soft drink, ginger ale",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.78
+          "confidence": 0.78,
+          "kcal_per_100g": 34.0
         },
         {
           "fdc_id": 2710556,
           "description": "Soft drink, ginger ale, diet",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.77
+          "confidence": 0.77,
+          "kcal_per_100g": 0.0
         },
         {
           "fdc_id": 169765,
           "description": "Ginger root, pickled, canned, with artificial sweetener",
           "data_type": "SR Legacy",
-          "confidence": 0.7685714285714287
+          "confidence": 0.7685714285714287,
+          "kcal_per_100g": 20.0
         }
       ]
     },
@@ -387,7 +411,8 @@
           "fdc_id": 170173,
           "description": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
           "data_type": "SR Legacy",
-          "confidence": 0.86
+          "confidence": 0.86,
+          "kcal_per_100g": 197.0
         }
       ]
     },
@@ -461,49 +486,57 @@
           "fdc_id": 168833,
           "description": "Sugars, brown",
           "data_type": "SR Legacy",
-          "confidence": 0.6833333333333333
+          "confidence": 0.6833333333333333,
+          "kcal_per_100g": 380.0
         },
         {
           "fdc_id": 2710260,
           "description": "Sugar, brown",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.6733333333333333
+          "confidence": 0.6733333333333333,
+          "kcal_per_100g": 380.0
         },
         {
           "fdc_id": 172801,
           "description": "Toaster pastries, brown-sugar-cinnamon",
           "data_type": "SR Legacy",
-          "confidence": 0.5633333333333335
+          "confidence": 0.5633333333333335,
+          "kcal_per_100g": 370.0
         },
         {
           "fdc_id": 170672,
           "description": "Sweeteners, for baking, brown, contains sugar and sucralose",
           "data_type": "SR Legacy",
-          "confidence": 0.5404761904761906
+          "confidence": 0.5404761904761906,
+          "kcal_per_100g": 388.0
         },
         {
           "fdc_id": 173920,
           "description": "Cereals, oats, instant, fortified, maple and brown sugar, dry",
           "data_type": "SR Legacy",
-          "confidence": 0.47333333333333333
+          "confidence": 0.47333333333333333,
+          "kcal_per_100g": 386.0
         },
         {
           "fdc_id": 2709054,
           "description": "Rice, brown, with dark green vegetables, fat added",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.22333333333333333
+          "confidence": 0.22333333333333333,
+          "kcal_per_100g": 120.0
         },
         {
           "fdc_id": 2709053,
           "description": "Rice, brown, with dark green vegetables, no added fat",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.2177777777777778
+          "confidence": 0.2177777777777778,
+          "kcal_per_100g": 105.0
         },
         {
           "fdc_id": 2709063,
           "description": "Rice, brown, with carrots and dark green vegetables, fat added",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.2177777777777778
+          "confidence": 0.2177777777777778,
+          "kcal_per_100g": 120.0
         }
       ]
     },
@@ -541,19 +574,22 @@
           "fdc_id": 2262072,
           "description": "Peanut butter, creamy",
           "data_type": "Foundation",
-          "confidence": 1.0
+          "confidence": 1.0,
+          "kcal_per_100g": 589.383006
         },
         {
           "fdc_id": 2758989,
           "description": "Peanut butter, Creamy",
           "data_type": "Foundation",
-          "confidence": 1.0
+          "confidence": 1.0,
+          "kcal_per_100g": null
         },
         {
           "fdc_id": 172471,
           "description": "Peanut butter with omega-3, creamy",
           "data_type": "SR Legacy",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 608.0
         }
       ]
     },
@@ -613,31 +649,36 @@
           "fdc_id": 168156,
           "description": "Lime juice, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.9533333333333334
+          "confidence": 0.9533333333333334,
+          "kcal_per_100g": 25.0
         },
         {
           "fdc_id": 2709184,
           "description": "Lime juice, 100%, freshly squeezed",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.87
+          "confidence": 0.87,
+          "kcal_per_100g": 25.0
         },
         {
           "fdc_id": 2709183,
           "description": "Lime juice, 100%, NS as to form",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8471428571428572
+          "confidence": 0.8471428571428572,
+          "kcal_per_100g": 25.0
         },
         {
           "fdc_id": 168157,
           "description": "Lime juice, canned or bottled, unsweetened",
           "data_type": "SR Legacy",
-          "confidence": 0.8200000000000001
+          "confidence": 0.8200000000000001,
+          "kcal_per_100g": 21.0
         },
         {
           "fdc_id": 2709185,
           "description": "Lime juice, 100%, canned or bottled",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.81
+          "confidence": 0.81,
+          "kcal_per_100g": 21.0
         }
       ]
     },
@@ -690,49 +731,57 @@
           "fdc_id": 2706457,
           "description": "Fish sauce",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.9900000000000001
+          "confidence": 0.9900000000000001,
+          "kcal_per_100g": 35.0
         },
         {
           "fdc_id": 174531,
           "description": "Sauce, fish, ready-to-serve",
           "data_type": "SR Legacy",
-          "confidence": 0.88
+          "confidence": 0.88,
+          "kcal_per_100g": 35.0
         },
         {
           "fdc_id": 2706459,
           "description": "Fish with tomato-based sauce",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.87
+          "confidence": 0.87,
+          "kcal_per_100g": 80.0
         },
         {
           "fdc_id": 2706576,
           "description": "Fish and noodles with mushroom sauce",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.87
+          "confidence": 0.87,
+          "kcal_per_100g": 131.0
         },
         {
           "fdc_id": 2706574,
           "description": "Fish and rice with cream sauce",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.87
+          "confidence": 0.87,
+          "kcal_per_100g": 133.0
         },
         {
           "fdc_id": 2706575,
           "description": "Fish and rice with mushroom sauce",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.87
+          "confidence": 0.87,
+          "kcal_per_100g": 135.0
         },
         {
           "fdc_id": 2706573,
           "description": "Fish and rice with tomato-based sauce",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 135.0
         },
         {
           "fdc_id": 2706868,
           "description": "Fried fish with sauce, Puerto Rican style",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8471428571428572
+          "confidence": 0.8471428571428572,
+          "kcal_per_100g": 155.0
         }
       ]
     }

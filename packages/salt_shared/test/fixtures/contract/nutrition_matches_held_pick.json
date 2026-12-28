@@ -33,19 +33,22 @@
           "fdc_id": 790085,
           "description": "Flour, whole wheat, unenriched",
           "data_type": "Foundation",
-          "confidence": 1.0
+          "confidence": 1.0,
+          "kcal_per_100g": 370.0
         },
         {
           "fdc_id": 168944,
           "description": "Wheat flour, whole-grain, soft wheat",
           "data_type": "SR Legacy",
-          "confidence": 0.9400000000000001
+          "confidence": 0.9400000000000001,
+          "kcal_per_100g": 332.0
         },
         {
           "fdc_id": 168893,
           "description": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
           "data_type": "SR Legacy",
-          "confidence": 0.88
+          "confidence": 0.88,
+          "kcal_per_100g": 340.0
         }
       ]
     },
@@ -82,49 +85,57 @@
           "fdc_id": 789890,
           "description": "Flour, wheat, all-purpose, enriched, bleached",
           "data_type": "Foundation",
-          "confidence": 0.95
+          "confidence": 0.95,
+          "kcal_per_100g": 366.0
         },
         {
           "fdc_id": 789951,
           "description": "Flour, wheat, all-purpose, enriched, unbleached",
           "data_type": "Foundation",
-          "confidence": 0.95
+          "confidence": 0.95,
+          "kcal_per_100g": 358.0
         },
         {
           "fdc_id": 790018,
           "description": "Flour, wheat, all-purpose, unenriched, unbleached",
           "data_type": "Foundation",
-          "confidence": 0.95
+          "confidence": 0.95,
+          "kcal_per_100g": 362.0
         },
         {
           "fdc_id": 169761,
           "description": "Wheat flour, white, all-purpose, unenriched",
           "data_type": "SR Legacy",
-          "confidence": 0.87
+          "confidence": 0.87,
+          "kcal_per_100g": 364.0
         },
         {
           "fdc_id": 168894,
           "description": "Wheat flour, white, all-purpose, enriched, bleached",
           "data_type": "SR Legacy",
-          "confidence": 0.8557142857142858
+          "confidence": 0.8557142857142858,
+          "kcal_per_100g": 364.0
         },
         {
           "fdc_id": 168936,
           "description": "Wheat flour, white, all-purpose, enriched, unbleached",
           "data_type": "SR Legacy",
-          "confidence": 0.8557142857142858
+          "confidence": 0.8557142857142858,
+          "kcal_per_100g": 364.0
         },
         {
           "fdc_id": 169754,
           "description": "Wheat flour, white, all-purpose, enriched, calcium-fortified",
           "data_type": "SR Legacy",
-          "confidence": 0.8450000000000001
+          "confidence": 0.8450000000000001,
+          "kcal_per_100g": 364.0
         },
         {
           "fdc_id": 168895,
           "description": "Wheat flour, white, all-purpose, self-rising, enriched",
           "data_type": "SR Legacy",
-          "confidence": 0.8450000000000001
+          "confidence": 0.8450000000000001,
+          "kcal_per_100g": 354.0
         }
       ]
     },

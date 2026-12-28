@@ -715,8 +715,11 @@ void main() {
     skip: skipIfNoCorpus,
     () {
       for (final (shape, oil, grams, source, getReads) in const [
-        ('WHOLE', '1 tablespoon vegetable oil', '14.00', 'portion', 1599),
-        ('PLANNED', '2 tablespoons vegetable oil', '24.12', 'discarded', 1200),
+        // RE-PIN (option A, 2026-12-27): the GET's food reads were 1,599 and
+        // 1,200 — + 3,200, one for each of the 8 foods each of the 400 lines
+        // lists, for the calories on its row.
+        ('WHOLE', '1 tablespoon vegetable oil', '14.00', 'portion', 4799),
+        ('PLANNED', '2 tablespoons vegetable oil', '24.12', 'discarded', 4400),
       ]) {
         test('$shape: 399 confirmed "$oil" rows — the GET plans ONCE '
             '(m52PlanRuns 1, knownFoodReads $getReads), the compute twice and '

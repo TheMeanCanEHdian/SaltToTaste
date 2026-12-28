@@ -42,7 +42,8 @@
           "fdc_id": 748608,
           "description": "Oil, olive, extra virgin",
           "data_type": "Foundation",
-          "confidence": 1.0
+          "confidence": 1.0,
+          "kcal_per_100g": 884.0
         }
       ]
     },
@@ -95,49 +96,57 @@
           "fdc_id": 790646,
           "description": "Onions, yellow, raw",
           "data_type": "Foundation",
-          "confidence": 0.9366666666666666
+          "confidence": 0.9366666666666666,
+          "kcal_per_100g": 38.0
         },
         {
           "fdc_id": 170000,
           "description": "Onions, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 40.0
         },
         {
           "fdc_id": 2709795,
           "description": "Onions, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 38.0
         },
         {
           "fdc_id": 790577,
           "description": "Onions, red, raw",
           "data_type": "Foundation",
-          "confidence": 0.9066666666666666
+          "confidence": 0.9066666666666666,
+          "kcal_per_100g": 44.0
         },
         {
           "fdc_id": 1104962,
           "description": "Onions, white, raw",
           "data_type": "Foundation",
-          "confidence": 0.9066666666666666
+          "confidence": 0.9066666666666666,
+          "kcal_per_100g": 35.0
         },
         {
           "fdc_id": 2707633,
           "description": "Bread, onion",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.89
+          "confidence": 0.89,
+          "kcal_per_100g": 238.0
         },
         {
           "fdc_id": 170008,
           "description": "Onions, sweet, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8866666666666667
+          "confidence": 0.8866666666666667,
+          "kcal_per_100g": 32.0
         },
         {
           "fdc_id": 170007,
           "description": "Onions, welsh, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8866666666666667
+          "confidence": 0.8866666666666667,
+          "kcal_per_100g": 34.0
         }
       ]
     },
@@ -183,7 +192,8 @@
           "fdc_id": 2258590,
           "description": "Peppers, bell, red, raw",
           "data_type": "Foundation",
-          "confidence": 1.0
+          "confidence": 1.0,
+          "kcal_per_100g": 26.98843175
         }
       ]
     },
@@ -221,49 +231,57 @@
           "fdc_id": 2747661,
           "description": "Peppers, jalapeno, seeded, raw",
           "data_type": "Foundation",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 24.1264
         },
         {
           "fdc_id": 2710096,
           "description": "Peppers, jalapenos",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.89
+          "confidence": 0.89,
+          "kcal_per_100g": 26.0
         },
         {
           "fdc_id": 168576,
           "description": "Peppers, jalapeno, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8866666666666667
+          "confidence": 0.8866666666666667,
+          "kcal_per_100g": 29.0
         },
         {
           "fdc_id": 2710045,
           "description": "Stuffed jalapeno pepper",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 241.0
         },
         {
           "fdc_id": 170080,
           "description": "Peppers, jalapeno, canned, solids and liquids",
           "data_type": "SR Legacy",
-          "confidence": 0.78
+          "confidence": 0.78,
+          "kcal_per_100g": 27.0
         },
         {
           "fdc_id": 168570,
           "description": "Peppers, hot chile, sun-dried",
           "data_type": "SR Legacy",
-          "confidence": 0.355
+          "confidence": 0.355,
+          "kcal_per_100g": 324.0
         },
         {
           "fdc_id": 2710043,
           "description": "Chiles rellenos, cheese-filled",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.11499999999999999
+          "confidence": 0.11499999999999999,
+          "kcal_per_100g": 228.0
         },
         {
           "fdc_id": 2705785,
           "description": "Cheese dip with chili pepper",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.065
+          "confidence": 0.065,
+          "kcal_per_100g": 143.0
         }
       ]
     },
@@ -330,13 +348,15 @@
           "fdc_id": 173468,
           "description": "Salt, table",
           "data_type": "SR Legacy",
-          "confidence": 1.0
+          "confidence": 1.0,
+          "kcal_per_100g": 0.0
         },
         {
           "fdc_id": 746775,
           "description": "Salt, table, iodized",
           "data_type": "Foundation",
-          "confidence": 0.9833333333333333
+          "confidence": 0.9833333333333333,
+          "kcal_per_100g": null
         }
       ]
     },
@@ -382,13 +402,15 @@
           "fdc_id": 2685580,
           "description": "Tomato, paste, canned, without salt added",
           "data_type": "Foundation",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 88.53450625
         },
         {
           "fdc_id": 170459,
           "description": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
           "data_type": "SR Legacy",
-          "confidence": 0.7707692307692309
+          "confidence": 0.7707692307692309,
+          "kcal_per_100g": 82.0
         }
       ]
     },
@@ -434,49 +456,57 @@
           "fdc_id": 1104647,
           "description": "Garlic, raw",
           "data_type": "Foundation",
-          "confidence": 0.97
+          "confidence": 0.97,
+          "kcal_per_100g": 143.0
         },
         {
           "fdc_id": 169230,
           "description": "Garlic, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 149.0
         },
         {
           "fdc_id": 2709786,
           "description": "Garlic, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 143.0
         },
         {
           "fdc_id": 171325,
           "description": "Spices, garlic powder",
           "data_type": "SR Legacy",
-          "confidence": 0.8666666666666667
+          "confidence": 0.8666666666666667,
+          "kcal_per_100g": 331.0
         },
         {
           "fdc_id": 2707626,
           "description": "Garlic bread, NFS",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 349.0
         },
         {
           "fdc_id": 2707627,
           "description": "Garlic bread, from fast food / restaurant",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8233333333333334
+          "confidence": 0.8233333333333334,
+          "kcal_per_100g": 349.0
         },
         {
           "fdc_id": 2707629,
           "description": "Garlic bread, with parmesan cheese, from fast food / restaurant",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8122222222222223
+          "confidence": 0.8122222222222223,
+          "kcal_per_100g": 351.0
         },
         {
           "fdc_id": 2707631,
           "description": "Garlic bread, with melted cheese, from fast food / restaurant",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8122222222222223
+          "confidence": 0.8122222222222223,
+          "kcal_per_100g": 339.0
         }
       ]
     },
@@ -601,49 +631,57 @@
           "fdc_id": 169396,
           "description": "Peppers, ancho, dried",
           "data_type": "SR Legacy",
-          "confidence": 0.5083333333333334
+          "confidence": 0.5083333333333334,
+          "kcal_per_100g": 281.0
         },
         {
           "fdc_id": 168579,
           "description": "Peppers, pasilla, dried",
           "data_type": "SR Legacy",
-          "confidence": 0.5083333333333334
+          "confidence": 0.5083333333333334,
+          "kcal_per_100g": 345.0
         },
         {
           "fdc_id": 168570,
           "description": "Peppers, hot chile, sun-dried",
           "data_type": "SR Legacy",
-          "confidence": 0.455
+          "confidence": 0.455,
+          "kcal_per_100g": 324.0
         },
         {
           "fdc_id": 169373,
           "description": "Peppers, sweet, red, freeze-dried",
           "data_type": "SR Legacy",
-          "confidence": 0.42500000000000004
+          "confidence": 0.42500000000000004,
+          "kcal_per_100g": 314.0
         },
         {
           "fdc_id": 2262075,
           "description": "Flaxseed, ground",
           "data_type": "Foundation",
-          "confidence": 0.06250000000000006
+          "confidence": 0.06250000000000006,
+          "kcal_per_100g": 514.0
         },
         {
           "fdc_id": 2705854,
           "description": "Beef, ground",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.0025000000000000022
+          "confidence": 0.0025000000000000022,
+          "kcal_per_100g": 261.0
         },
         {
           "fdc_id": 2705910,
           "description": "Veal, ground",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.0025000000000000022
+          "confidence": 0.0025000000000000022,
+          "kcal_per_100g": 213.0
         },
         {
           "fdc_id": 2705881,
           "description": "Ham, ground",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.0025000000000000022
+          "confidence": 0.0025000000000000022,
+          "kcal_per_100g": 167.0
         }
       ]
     },
@@ -696,7 +734,8 @@
           "fdc_id": 171329,
           "description": "Spices, paprika",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 282.0
         }
       ]
     },
@@ -763,7 +802,8 @@
           "fdc_id": 170931,
           "description": "Spices, pepper, black",
           "data_type": "SR Legacy",
-          "confidence": 1.0
+          "confidence": 1.0,
+          "kcal_per_100g": 251.0
         }
       ]
     },
@@ -831,49 +871,57 @@
           "fdc_id": 333374,
           "description": "Fish, haddock, raw",
           "data_type": "Foundation",
-          "confidence": 0.9366666666666666
+          "confidence": 0.9366666666666666,
+          "kcal_per_100g": 74.0
         },
         {
           "fdc_id": 171964,
           "description": "Fish, haddock, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8866666666666667
+          "confidence": 0.8866666666666667,
+          "kcal_per_100g": 74.0
         },
         {
           "fdc_id": 2706254,
           "description": "Fish, haddock, NFS",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 217.0
         },
         {
           "fdc_id": 2706258,
           "description": "Fish, haddock, fried",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 217.0
         },
         {
           "fdc_id": 2706256,
           "description": "Fish, haddock, grilled",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 108.0
         },
         {
           "fdc_id": 2706259,
           "description": "Fish, haddock, steamed",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 87.0
         },
         {
           "fdc_id": 174199,
           "description": "Fish, haddock, smoked",
           "data_type": "SR Legacy",
-          "confidence": 0.8066666666666666
+          "confidence": 0.8066666666666666,
+          "kcal_per_100g": 116.0
         },
         {
           "fdc_id": 174198,
           "description": "Fish, haddock, cooked, dry heat",
           "data_type": "SR Legacy",
-          "confidence": 0.78
+          "confidence": 0.78,
+          "kcal_per_100g": 90.0
         }
       ]
     },
@@ -911,49 +959,57 @@
           "fdc_id": 170457,
           "description": "Tomatoes, red, ripe, raw, year round average",
           "data_type": "SR Legacy",
-          "confidence": 0.8471428571428572
+          "confidence": 0.8471428571428572,
+          "kcal_per_100g": 18.0
         },
         {
           "fdc_id": 333281,
           "description": "Tomatoes, canned, red, ripe, diced",
           "data_type": "Foundation",
-          "confidence": 0.8399999999999999
+          "confidence": 0.8399999999999999,
+          "kcal_per_100g": 18.0
         },
         {
           "fdc_id": 170050,
           "description": "Tomatoes, red, ripe, cooked",
           "data_type": "SR Legacy",
-          "confidence": 0.81
+          "confidence": 0.81,
+          "kcal_per_100g": 18.0
         },
         {
           "fdc_id": 170052,
           "description": "Tomatoes, red, ripe, canned, stewed",
           "data_type": "SR Legacy",
-          "confidence": 0.79
+          "confidence": 0.79,
+          "kcal_per_100g": 26.0
         },
         {
           "fdc_id": 170089,
           "description": "Tomatoes, red, ripe, cooked, stewed",
           "data_type": "SR Legacy",
-          "confidence": 0.79
+          "confidence": 0.79,
+          "kcal_per_100g": 79.0
         },
         {
           "fdc_id": 170137,
           "description": "Tomatoes, red, ripe, cooked, with salt",
           "data_type": "SR Legacy",
-          "confidence": 0.7766666666666666
+          "confidence": 0.7766666666666666,
+          "kcal_per_100g": 18.0
         },
         {
           "fdc_id": 170053,
           "description": "Tomatoes, red, ripe, canned, with green chilies",
           "data_type": "SR Legacy",
-          "confidence": 0.7671428571428571
+          "confidence": 0.7671428571428571,
+          "kcal_per_100g": 15.0
         },
         {
           "fdc_id": 170051,
           "description": "Tomatoes, red, ripe, canned, packed in tomato juice",
           "data_type": "SR Legacy",
-          "confidence": 0.5171428571428571
+          "confidence": 0.5171428571428571,
+          "kcal_per_100g": 16.0
         }
       ]
     },
@@ -1020,19 +1076,22 @@
           "fdc_id": 2709782,
           "description": "Cilantro, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 23.0
         },
         {
           "fdc_id": 169997,
           "description": "Coriander (cilantro) leaves, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.5700000000000001
+          "confidence": 0.5700000000000001,
+          "kcal_per_100g": 23.0
         },
         {
           "fdc_id": 170921,
           "description": "Spices, coriander leaf, dried",
           "data_type": "SR Legacy",
-          "confidence": 0.0
+          "confidence": 0.0,
+          "kcal_per_100g": 279.0
         }
       ]
     },
@@ -1069,49 +1128,57 @@
           "fdc_id": 2709168,
           "description": "Lemon, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 29.0
         },
         {
           "fdc_id": 2708000,
           "description": "Pie, lemon",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.89
+          "confidence": 0.89,
+          "kcal_per_100g": 280.0
         },
         {
           "fdc_id": 167749,
           "description": "Lemon peel, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8866666666666667
+          "confidence": 0.8866666666666667,
+          "kcal_per_100g": 47.0
         },
         {
           "fdc_id": 168573,
           "description": "Lemon grass (citronella), raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8700000000000001
+          "confidence": 0.8700000000000001,
+          "kcal_per_100g": 99.0
         },
         {
           "fdc_id": 167746,
           "description": "Lemons, raw, without peel",
           "data_type": "SR Legacy",
-          "confidence": 0.8700000000000001
+          "confidence": 0.8700000000000001,
+          "kcal_per_100g": 29.0
         },
         {
           "fdc_id": 2708014,
           "description": "Pie, lemon meringue",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 294.0
         },
         {
           "fdc_id": 2707935,
           "description": "Cookie, lemon bar",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 437.0
         },
         {
           "fdc_id": 2709169,
           "description": "Lemon pie filling",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 354.0
         }
       ]
     }

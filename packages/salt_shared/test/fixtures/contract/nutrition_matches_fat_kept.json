@@ -34,7 +34,8 @@
           "fdc_id": 2646171,
           "description": "Chicken, thigh, boneless, skinless, raw",
           "data_type": "Foundation",
-          "confidence": 1.0
+          "confidence": 1.0,
+          "kcal_per_100g": 149.0
         }
       ]
     },
@@ -124,7 +125,8 @@
           "fdc_id": 168277,
           "description": "Pork, cured, bacon, unprepared",
           "data_type": "SR Legacy",
-          "confidence": 1.0
+          "confidence": 1.0,
+          "kcal_per_100g": 393.0
         }
       ]
     },
@@ -162,49 +164,57 @@
           "fdc_id": 2727568,
           "description": "Chicken, wing, meat and skin, raw",
           "data_type": "Foundation",
-          "confidence": 0.95
+          "confidence": 0.95,
+          "kcal_per_100g": 173.0
         },
         {
           "fdc_id": 2706061,
           "description": "Chicken wing, stewed",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.9233333333333333
+          "confidence": 0.9233333333333333,
+          "kcal_per_100g": 247.0
         },
         {
           "fdc_id": 2706064,
           "description": "Chicken wing, sauteed",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.9233333333333333
+          "confidence": 0.9233333333333333,
+          "kcal_per_100g": 265.0
         },
         {
           "fdc_id": 2706060,
           "description": "Chicken wing, rotisserie",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.9233333333333333
+          "confidence": 0.9233333333333333,
+          "kcal_per_100g": 257.0
         },
         {
           "fdc_id": 172390,
           "description": "Chicken, broilers or fryers, wing, meat and skin, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8771428571428572
+          "confidence": 0.8771428571428572,
+          "kcal_per_100g": 191.0
         },
         {
           "fdc_id": 2706075,
           "description": "Chicken \"wings\", plain, from precooked",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.87
+          "confidence": 0.87,
+          "kcal_per_100g": 294.0
         },
         {
           "fdc_id": 2706078,
           "description": "Chicken \"wings\", plain, from other sources",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 314.0
         },
         {
           "fdc_id": 2706056,
           "description": "Chicken wing, NS as to cooking method",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8471428571428572
+          "confidence": 0.8471428571428572,
+          "kcal_per_100g": 257.0
         }
       ]
     },
@@ -257,49 +267,57 @@
           "fdc_id": 790646,
           "description": "Onions, yellow, raw",
           "data_type": "Foundation",
-          "confidence": 0.9366666666666666
+          "confidence": 0.9366666666666666,
+          "kcal_per_100g": 38.0
         },
         {
           "fdc_id": 170000,
           "description": "Onions, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 40.0
         },
         {
           "fdc_id": 2709795,
           "description": "Onions, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 38.0
         },
         {
           "fdc_id": 790577,
           "description": "Onions, red, raw",
           "data_type": "Foundation",
-          "confidence": 0.9066666666666666
+          "confidence": 0.9066666666666666,
+          "kcal_per_100g": 44.0
         },
         {
           "fdc_id": 1104962,
           "description": "Onions, white, raw",
           "data_type": "Foundation",
-          "confidence": 0.9066666666666666
+          "confidence": 0.9066666666666666,
+          "kcal_per_100g": 35.0
         },
         {
           "fdc_id": 2707633,
           "description": "Bread, onion",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.89
+          "confidence": 0.89,
+          "kcal_per_100g": 238.0
         },
         {
           "fdc_id": 170008,
           "description": "Onions, sweet, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8866666666666667
+          "confidence": 0.8866666666666667,
+          "kcal_per_100g": 32.0
         },
         {
           "fdc_id": 170007,
           "description": "Onions, welsh, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8866666666666667
+          "confidence": 0.8866666666666667,
+          "kcal_per_100g": 34.0
         }
       ]
     },
@@ -345,49 +363,57 @@
           "fdc_id": 2346405,
           "description": "Celery, raw",
           "data_type": "Foundation",
-          "confidence": 0.97
+          "confidence": 0.97,
+          "kcal_per_100g": 14.83215875
         },
         {
           "fdc_id": 169988,
           "description": "Celery, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 14.0
         },
         {
           "fdc_id": 2709778,
           "description": "Celery, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 17.0
         },
         {
           "fdc_id": 2710072,
           "description": "Celery, pickled",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.89
+          "confidence": 0.89,
+          "kcal_per_100g": 35.0
         },
         {
           "fdc_id": 170920,
           "description": "Spices, celery seed",
           "data_type": "SR Legacy",
-          "confidence": 0.8666666666666667
+          "confidence": 0.8666666666666667,
+          "kcal_per_100g": 392.0
         },
         {
           "fdc_id": 171540,
           "description": "Soup, cream of celery, canned, condensed",
           "data_type": "SR Legacy",
-          "confidence": 0.7733333333333334
+          "confidence": 0.7733333333333334,
+          "kcal_per_100g": 72.0
         },
         {
           "fdc_id": 169342,
           "description": "Celery, cooked, boiled, drained, with salt",
           "data_type": "SR Legacy",
-          "confidence": 0.7733333333333334
+          "confidence": 0.7733333333333334,
+          "kcal_per_100g": 18.0
         },
         {
           "fdc_id": 169989,
           "description": "Celery, cooked, boiled, drained, without salt",
           "data_type": "SR Legacy",
-          "confidence": 0.7733333333333334
+          "confidence": 0.7733333333333334,
+          "kcal_per_100g": 18.0
         }
       ]
     },
@@ -433,49 +459,57 @@
           "fdc_id": 1104647,
           "description": "Garlic, raw",
           "data_type": "Foundation",
-          "confidence": 0.97
+          "confidence": 0.97,
+          "kcal_per_100g": 143.0
         },
         {
           "fdc_id": 169230,
           "description": "Garlic, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 149.0
         },
         {
           "fdc_id": 2709786,
           "description": "Garlic, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 143.0
         },
         {
           "fdc_id": 171325,
           "description": "Spices, garlic powder",
           "data_type": "SR Legacy",
-          "confidence": 0.8666666666666667
+          "confidence": 0.8666666666666667,
+          "kcal_per_100g": 331.0
         },
         {
           "fdc_id": 2707626,
           "description": "Garlic bread, NFS",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 349.0
         },
         {
           "fdc_id": 2707627,
           "description": "Garlic bread, from fast food / restaurant",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8233333333333334
+          "confidence": 0.8233333333333334,
+          "kcal_per_100g": 349.0
         },
         {
           "fdc_id": 2707629,
           "description": "Garlic bread, with parmesan cheese, from fast food / restaurant",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8122222222222223
+          "confidence": 0.8122222222222223,
+          "kcal_per_100g": 351.0
         },
         {
           "fdc_id": 2707631,
           "description": "Garlic bread, with melted cheese, from fast food / restaurant",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8122222222222223
+          "confidence": 0.8122222222222223,
+          "kcal_per_100g": 339.0
         }
       ]
     },
@@ -535,49 +569,57 @@
           "fdc_id": 2706232,
           "description": "Fish, anchovy",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.9900000000000001
+          "confidence": 0.9900000000000001,
+          "kcal_per_100g": 210.0
         },
         {
           "fdc_id": 174182,
           "description": "Fish, anchovy, european, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 131.0
         },
         {
           "fdc_id": 174183,
           "description": "Fish, anchovy, european, canned in oil, drained solids",
           "data_type": "SR Legacy",
-          "confidence": 0.54
+          "confidence": 0.54,
+          "kcal_per_100g": 210.0
         },
         {
           "fdc_id": 2747652,
           "description": "Anchovies, canned in olive oil, with salt, drained",
           "data_type": "Foundation",
-          "confidence": 0.14000000000000007
+          "confidence": 0.14000000000000007,
+          "kcal_per_100g": 206.0
         },
         {
           "fdc_id": 2707535,
           "description": "Almond paste",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.0
+          "confidence": 0.0,
+          "kcal_per_100g": 458.0
         },
         {
           "fdc_id": 2710307,
           "description": "Guava paste",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.0
+          "confidence": 0.0,
+          "kcal_per_100g": 292.0
         },
         {
           "fdc_id": 2710103,
           "description": "Wasabi paste",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.0
+          "confidence": 0.0,
+          "kcal_per_100g": 292.0
         },
         {
           "fdc_id": 2710309,
           "description": "Bean paste, sweetened",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.0
+          "confidence": 0.0,
+          "kcal_per_100g": 226.0
         }
       ]
     },
@@ -630,13 +672,15 @@
           "fdc_id": 173470,
           "description": "Thyme, fresh",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 101.0
         },
         {
           "fdc_id": 170938,
           "description": "Spices, thyme, dried",
           "data_type": "SR Legacy",
-          "confidence": 0.8066666666666666
+          "confidence": 0.8066666666666666,
+          "kcal_per_100g": 276.0
         }
       ]
     },
@@ -682,49 +726,57 @@
           "fdc_id": 174536,
           "description": "Soup, chicken broth, ready-to-serve",
           "data_type": "SR Legacy",
-          "confidence": 0.8666666666666667
+          "confidence": 0.8666666666666667,
+          "kcal_per_100g": 6.0
         },
         {
           "fdc_id": 171542,
           "description": "Soup, chicken broth, canned, condensed",
           "data_type": "SR Legacy",
-          "confidence": 0.8200000000000001
+          "confidence": 0.8200000000000001,
+          "kcal_per_100g": 31.0
         },
         {
           "fdc_id": 172888,
           "description": "Soup, chicken broth, less/reduced sodium, ready to serve",
           "data_type": "SR Legacy",
-          "confidence": 0.7844444444444445
+          "confidence": 0.7844444444444445,
+          "kcal_per_100g": 7.0
         },
         {
           "fdc_id": 171609,
           "description": "Soup, chicken broth, low sodium, canned",
           "data_type": "SR Legacy",
-          "confidence": 0.7466666666666666
+          "confidence": 0.7466666666666666,
+          "kcal_per_100g": 16.0
         },
         {
           "fdc_id": 174551,
           "description": "Soup, chicken broth, canned, prepared with equal volume water",
           "data_type": "SR Legacy",
-          "confidence": 0.7244444444444444
+          "confidence": 0.7244444444444444,
+          "kcal_per_100g": 16.0
         },
         {
           "fdc_id": 171563,
           "description": "Soup, chicken broth cubes, dry",
           "data_type": "SR Legacy",
-          "confidence": 0.63
+          "confidence": 0.63,
+          "kcal_per_100g": 198.0
         },
         {
           "fdc_id": 171562,
           "description": "Soup, chicken broth or bouillon, dry",
           "data_type": "SR Legacy",
-          "confidence": 0.63
+          "confidence": 0.63,
+          "kcal_per_100g": 267.0
         },
         {
           "fdc_id": 171110,
           "description": "Chicken, canned, no broth",
           "data_type": "SR Legacy",
-          "confidence": 0.54
+          "confidence": 0.54,
+          "kcal_per_100g": 185.0
         }
       ]
     },
@@ -791,49 +843,57 @@
           "fdc_id": 2710689,
           "description": "Wine, white",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.6733333333333333
+          "confidence": 0.6733333333333333,
+          "kcal_per_100g": 82.0
         },
         {
           "fdc_id": 175112,
           "description": "Alcoholic beverage, wine, dessert, dry",
           "data_type": "SR Legacy",
-          "confidence": 0.5033333333333334
+          "confidence": 0.5033333333333334,
+          "kcal_per_100g": 152.0
         },
         {
           "fdc_id": 174837,
           "description": "Alcoholic beverage, wine, table, white",
           "data_type": "SR Legacy",
-          "confidence": 0.5033333333333334
+          "confidence": 0.5033333333333334,
+          "kcal_per_100g": 82.0
         },
         {
           "fdc_id": 174110,
           "description": "Alcoholic beverage, wine, table, white, Chardonnay",
           "data_type": "SR Legacy",
-          "confidence": 0.49000000000000005
+          "confidence": 0.49000000000000005,
+          "kcal_per_100g": 84.0
         },
         {
           "fdc_id": 174843,
           "description": "Alcoholic beverage, wine, table, white, Gewurztraminer",
           "data_type": "SR Legacy",
-          "confidence": 0.49000000000000005
+          "confidence": 0.49000000000000005,
+          "kcal_per_100g": 81.0
         },
         {
           "fdc_id": 174849,
           "description": "Alcoholic beverage, wine, table, white, Muscat",
           "data_type": "SR Legacy",
-          "confidence": 0.49000000000000005
+          "confidence": 0.49000000000000005,
+          "kcal_per_100g": 82.0
         },
         {
           "fdc_id": 173200,
           "description": "Alcoholic beverage, wine, table, white, Riesling",
           "data_type": "SR Legacy",
-          "confidence": 0.49000000000000005
+          "confidence": 0.49000000000000005,
+          "kcal_per_100g": 80.0
         },
         {
           "fdc_id": 174845,
           "description": "Alcoholic beverage, wine, table, white, Semillon",
           "data_type": "SR Legacy",
-          "confidence": 0.49000000000000005
+          "confidence": 0.49000000000000005,
+          "kcal_per_100g": 82.0
         }
       ]
     },
@@ -900,49 +960,57 @@
           "fdc_id": 2707442,
           "description": "Soy sauce",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.9900000000000001
+          "confidence": 0.9900000000000001,
+          "kcal_per_100g": 53.0
         },
         {
           "fdc_id": 174278,
           "description": "Soy sauce made from soy (tamari)",
           "data_type": "SR Legacy",
-          "confidence": 0.88
+          "confidence": 0.88,
+          "kcal_per_100g": 60.0
         },
         {
           "fdc_id": 174277,
           "description": "Soy sauce made from soy and wheat (shoyu)",
           "data_type": "SR Legacy",
-          "confidence": 0.8666666666666667
+          "confidence": 0.8666666666666667,
+          "kcal_per_100g": 53.0
         },
         {
           "fdc_id": 2710246,
           "description": "Soy based sauce, for use with vegetables",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8471428571428572
+          "confidence": 0.8471428571428572,
+          "kcal_per_100g": 89.0
         },
         {
           "fdc_id": 2706751,
           "description": "Stir fried beef and vegetables in soy sauce",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8471428571428572
+          "confidence": 0.8471428571428572,
+          "kcal_per_100g": 102.0
         },
         {
           "fdc_id": 2707443,
           "description": "Soy sauce, reduced sodium",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8300000000000001
+          "confidence": 0.8300000000000001,
+          "kcal_per_100g": 57.0
         },
         {
           "fdc_id": 172473,
           "description": "Soy sauce made from soy and wheat (shoyu), low sodium",
           "data_type": "SR Legacy",
-          "confidence": 0.79
+          "confidence": 0.79,
+          "kcal_per_100g": 57.0
         },
         {
           "fdc_id": 174070,
           "description": "Sauce, peanut, made from peanut butter, water, soy sauce",
           "data_type": "SR Legacy",
-          "confidence": 0.6071428571428572
+          "confidence": 0.6071428571428572,
+          "kcal_per_100g": 257.0
         }
       ]
     },
@@ -1016,49 +1084,57 @@
           "fdc_id": 173430,
           "description": "Butter, without salt",
           "data_type": "SR Legacy",
-          "confidence": 1.0
+          "confidence": 1.0,
+          "kcal_per_100g": 717.0
         },
         {
           "fdc_id": 170155,
           "description": "Seeds, sunflower seed butter, without salt",
           "data_type": "SR Legacy",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 617.0
         },
         {
           "fdc_id": 172469,
           "description": "Peanut butter, chunk style, without salt",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 589.0
         },
         {
           "fdc_id": 172470,
           "description": "Peanut butter, smooth style, without salt",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 598.0
         },
         {
           "fdc_id": 168588,
           "description": "Nuts, almond butter, plain, without salt added",
           "data_type": "SR Legacy",
-          "confidence": 0.8857142857142858
+          "confidence": 0.8857142857142858,
+          "kcal_per_100g": 614.0
         },
         {
           "fdc_id": 170163,
           "description": "Nuts, cashew butter, plain, without salt added",
           "data_type": "SR Legacy",
-          "confidence": 0.8857142857142858
+          "confidence": 0.8857142857142858,
+          "kcal_per_100g": 587.0
         },
         {
           "fdc_id": 169052,
           "description": "Margarine-like, butter-margarine blend, 80% fat, stick, without salt",
           "data_type": "SR Legacy",
-          "confidence": 0.8666666666666667
+          "confidence": 0.8666666666666667,
+          "kcal_per_100g": 718.0
         },
         {
           "fdc_id": 172344,
           "description": "Butter, light, stick, without salt",
           "data_type": "SR Legacy",
-          "confidence": 0.8600000000000001
+          "confidence": 0.8600000000000001,
+          "kcal_per_100g": 499.0
         }
       ]
     },
@@ -1104,49 +1180,57 @@
           "fdc_id": 789890,
           "description": "Flour, wheat, all-purpose, enriched, bleached",
           "data_type": "Foundation",
-          "confidence": 0.95
+          "confidence": 0.95,
+          "kcal_per_100g": 366.0
         },
         {
           "fdc_id": 789951,
           "description": "Flour, wheat, all-purpose, enriched, unbleached",
           "data_type": "Foundation",
-          "confidence": 0.95
+          "confidence": 0.95,
+          "kcal_per_100g": 358.0
         },
         {
           "fdc_id": 790018,
           "description": "Flour, wheat, all-purpose, unenriched, unbleached",
           "data_type": "Foundation",
-          "confidence": 0.95
+          "confidence": 0.95,
+          "kcal_per_100g": 362.0
         },
         {
           "fdc_id": 169761,
           "description": "Wheat flour, white, all-purpose, unenriched",
           "data_type": "SR Legacy",
-          "confidence": 0.87
+          "confidence": 0.87,
+          "kcal_per_100g": 364.0
         },
         {
           "fdc_id": 168894,
           "description": "Wheat flour, white, all-purpose, enriched, bleached",
           "data_type": "SR Legacy",
-          "confidence": 0.8557142857142858
+          "confidence": 0.8557142857142858,
+          "kcal_per_100g": 364.0
         },
         {
           "fdc_id": 168936,
           "description": "Wheat flour, white, all-purpose, enriched, unbleached",
           "data_type": "SR Legacy",
-          "confidence": 0.8557142857142858
+          "confidence": 0.8557142857142858,
+          "kcal_per_100g": 364.0
         },
         {
           "fdc_id": 169754,
           "description": "Wheat flour, white, all-purpose, enriched, calcium-fortified",
           "data_type": "SR Legacy",
-          "confidence": 0.8450000000000001
+          "confidence": 0.8450000000000001,
+          "kcal_per_100g": 364.0
         },
         {
           "fdc_id": 168895,
           "description": "Wheat flour, white, all-purpose, self-rising, enriched",
           "data_type": "SR Legacy",
-          "confidence": 0.8450000000000001
+          "confidence": 0.8450000000000001,
+          "kcal_per_100g": 354.0
         }
       ]
     },
@@ -1184,25 +1268,29 @@
           "fdc_id": 2346402,
           "description": "Potatoes, red, without skin, raw",
           "data_type": "Foundation",
-          "confidence": 0.95
+          "confidence": 0.95,
+          "kcal_per_100g": 73.4
         },
         {
           "fdc_id": 170029,
           "description": "Potatoes, red, flesh and skin, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 70.0
         },
         {
           "fdc_id": 170435,
           "description": "Potatoes, red, flesh and skin, baked",
           "data_type": "SR Legacy",
-          "confidence": 0.88
+          "confidence": 0.88,
+          "kcal_per_100g": 87.0
         },
         {
           "fdc_id": 2709476,
           "description": "Potato, home fries, with vegetables",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.40499999999999997
+          "confidence": 0.40499999999999997,
+          "kcal_per_100g": 173.0
         }
       ]
     },
@@ -1248,49 +1336,57 @@
           "fdc_id": 2258586,
           "description": "Carrots, mature, raw",
           "data_type": "Foundation",
-          "confidence": 0.9366666666666666
+          "confidence": 0.9366666666666666,
+          "kcal_per_100g": 44.978589
         },
         {
           "fdc_id": 170393,
           "description": "Carrots, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.92
+          "confidence": 0.92,
+          "kcal_per_100g": 41.0
         },
         {
           "fdc_id": 2709660,
           "description": "Carrots, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 44.0
         },
         {
           "fdc_id": 2258587,
           "description": "Carrots, baby, raw",
           "data_type": "Foundation",
-          "confidence": 0.9066666666666666
+          "confidence": 0.9066666666666666,
+          "kcal_per_100g": 38.3
         },
         {
           "fdc_id": 2707845,
           "description": "Muffin, carrot",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.89
+          "confidence": 0.89,
+          "kcal_per_100g": 314.0
         },
         {
           "fdc_id": 2709661,
           "description": "Carrots, raw, salad",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8766666666666667
+          "confidence": 0.8766666666666667,
+          "kcal_per_100g": 212.0
         },
         {
           "fdc_id": 168568,
           "description": "Carrots, baby, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 35.0
         },
         {
           "fdc_id": 746764,
           "description": "Carrots, frozen, unprepared",
           "data_type": "Foundation",
-          "confidence": 0.8566666666666667
+          "confidence": 0.8566666666666667,
+          "kcal_per_100g": 37.0
         }
       ]
     },
@@ -1350,49 +1446,57 @@
           "fdc_id": 2709796,
           "description": "Parsley, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 36.0
         },
         {
           "fdc_id": 170416,
           "description": "Parsley, fresh",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 36.0
         },
         {
           "fdc_id": 170486,
           "description": "Parsley, freeze-dried",
           "data_type": "SR Legacy",
-          "confidence": 0.8066666666666666
+          "confidence": 0.8066666666666666,
+          "kcal_per_100g": 271.0
         },
         {
           "fdc_id": 170930,
           "description": "Spices, parsley, dried",
           "data_type": "SR Legacy",
-          "confidence": 0.8066666666666666
+          "confidence": 0.8066666666666666,
+          "kcal_per_100g": 292.0
         },
         {
           "fdc_id": 2709782,
           "description": "Cilantro, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.0
+          "confidence": 0.0,
+          "kcal_per_100g": 23.0
         },
         {
           "fdc_id": 2709131,
           "description": "Tabbouleh",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.0
+          "confidence": 0.0,
+          "kcal_per_100g": 127.0
         },
         {
           "fdc_id": 170921,
           "description": "Spices, coriander leaf, dried",
           "data_type": "SR Legacy",
-          "confidence": 0.0
+          "confidence": 0.0,
+          "kcal_per_100g": 279.0
         },
         {
           "fdc_id": 169997,
           "description": "Coriander (cilantro) leaves, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.0
+          "confidence": 0.0,
+          "kcal_per_100g": 23.0
         }
       ]
     }

@@ -42,13 +42,15 @@
           "fdc_id": 1750342,
           "description": "Apples, granny smith, with skin, raw",
           "data_type": "Foundation",
-          "confidence": 0.97
+          "confidence": 0.97,
+          "kcal_per_100g": 52.958085
         },
         {
           "fdc_id": 168203,
           "description": "Apples, raw, granny smith, with skin (Includes foods for USDA's Food Distribution Program)",
           "data_type": "SR Legacy",
-          "confidence": 0.8700000000000001
+          "confidence": 0.8700000000000001,
+          "kcal_per_100g": 58.0
         }
       ]
     },
@@ -86,49 +88,57 @@
           "fdc_id": 2709215,
           "description": "Apple, raw",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.91
+          "confidence": 0.91,
+          "kcal_per_100g": 61.0
         },
         {
           "fdc_id": 1750340,
           "description": "Apples, fuji, with skin, raw",
           "data_type": "Foundation",
-          "confidence": 0.485
+          "confidence": 0.485,
+          "kcal_per_100g": 58.2
         },
         {
           "fdc_id": 1750341,
           "description": "Apples, gala, with skin, raw",
           "data_type": "Foundation",
-          "confidence": 0.485
+          "confidence": 0.485,
+          "kcal_per_100g": 54.9
         },
         {
           "fdc_id": 174988,
           "description": "Croissants, apple",
           "data_type": "SR Legacy",
-          "confidence": 0.47500000000000003
+          "confidence": 0.47500000000000003,
+          "kcal_per_100g": 254.0
         },
         {
           "fdc_id": 175032,
           "description": "Strudel, apple",
           "data_type": "SR Legacy",
-          "confidence": 0.47500000000000003
+          "confidence": 0.47500000000000003,
+          "kcal_per_100g": 274.0
         },
         {
           "fdc_id": 2709294,
           "description": "Apple, candied",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.465
+          "confidence": 0.465,
+          "kcal_per_100g": 134.0
         },
         {
           "fdc_id": 2708023,
           "description": "Crisp, apple",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.465
+          "confidence": 0.465,
+          "kcal_per_100g": 215.0
         },
         {
           "fdc_id": 2709319,
           "description": "Apple cider",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.465
+          "confidence": 0.465,
+          "kcal_per_100g": 46.0
         }
       ]
     },
@@ -188,49 +198,57 @@
           "fdc_id": 746784,
           "description": "Sugars, granulated",
           "data_type": "Foundation",
-          "confidence": 0.95
+          "confidence": 0.95,
+          "kcal_per_100g": 385.0
         },
         {
           "fdc_id": 170674,
           "description": "Sugar, turbinado",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 399.0
         },
         {
           "fdc_id": 169655,
           "description": "Sugars, granulated",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 387.0
         },
         {
           "fdc_id": 169658,
           "description": "Sugars, maple",
           "data_type": "SR Legacy",
-          "confidence": 0.9
+          "confidence": 0.9,
+          "kcal_per_100g": 354.0
         },
         {
           "fdc_id": 2710261,
           "description": "Sugar, cinnamon",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.89
+          "confidence": 0.89,
+          "kcal_per_100g": 390.0
         },
         {
           "fdc_id": 2710257,
           "description": "Sugar, NFS",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.89
+          "confidence": 0.89,
+          "kcal_per_100g": 401.0
         },
         {
           "fdc_id": 168833,
           "description": "Sugars, brown",
           "data_type": "SR Legacy",
-          "confidence": 0.87
+          "confidence": 0.87,
+          "kcal_per_100g": 380.0
         },
         {
           "fdc_id": 2710260,
           "description": "Sugar, brown",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.86
+          "confidence": 0.86,
+          "kcal_per_100g": 380.0
         }
       ]
     },
@@ -297,49 +315,57 @@
           "fdc_id": 167747,
           "description": "Lemon juice, raw",
           "data_type": "SR Legacy",
-          "confidence": 0.9533333333333334
+          "confidence": 0.9533333333333334,
+          "kcal_per_100g": 22.0
         },
         {
           "fdc_id": 2709181,
           "description": "Lemon juice, 100%, freshly squeezed",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.87
+          "confidence": 0.87,
+          "kcal_per_100g": 22.0
         },
         {
           "fdc_id": 172821,
           "description": "Cookies, ladyfingers, without lemon juice and rind",
           "data_type": "SR Legacy",
-          "confidence": 0.8666666666666667
+          "confidence": 0.8666666666666667,
+          "kcal_per_100g": 363.0
         },
         {
           "fdc_id": 2709180,
           "description": "Lemon juice, 100%, NS as to form",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.8471428571428572
+          "confidence": 0.8471428571428572,
+          "kcal_per_100g": 22.0
         },
         {
           "fdc_id": 2709182,
           "description": "Lemon juice, 100%, canned or bottled",
           "data_type": "Survey (FNDDS)",
-          "confidence": 0.81
+          "confidence": 0.81,
+          "kcal_per_100g": 17.0
         },
         {
           "fdc_id": 174959,
           "description": "Cookies, ladyfingers, with lemon juice and rind",
           "data_type": "SR Legacy",
-          "confidence": 0.5666666666666667
+          "confidence": 0.5666666666666667,
+          "kcal_per_100g": 365.0
         },
         {
           "fdc_id": 167748,
           "description": "Lemon juice from concentrate, canned or bottled",
           "data_type": "SR Legacy",
-          "confidence": 0.5566666666666666
+          "confidence": 0.5566666666666666,
+          "kcal_per_100g": 17.0
         },
         {
           "fdc_id": 167802,
           "description": "Lemon juice from concentrate, bottled, REAL LEMON",
           "data_type": "SR Legacy",
-          "confidence": 0.21666666666666667
+          "confidence": 0.21666666666666667,
+          "kcal_per_100g": 17.0
         }
       ]
     },
@@ -392,7 +418,8 @@
           "fdc_id": 171320,
           "description": "Spices, cinnamon, ground",
           "data_type": "SR Legacy",
-          "confidence": 0.9333333333333333
+          "confidence": 0.9333333333333333,
+          "kcal_per_100g": 247.0
         }
       ]
     },

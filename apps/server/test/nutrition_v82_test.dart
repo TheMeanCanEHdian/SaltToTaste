@@ -2855,7 +2855,9 @@ void costShapes() {
     // ([decisionReach] through the request's memo) to see it is one.
     expect(seen, {
       'compute': {'indexes': 1, 'plans': 1, 'knownFoodReads': 16},
-      'GET': {'indexes': 1, 'plans': 1, 'knownFoodReads': 1194},
+      // RE-PIN (option A, 2026-12-27): was 1,194 — + 3,162, one for each food
+      // a line lists, for the calories on its row.
+      'GET': {'indexes': 1, 'plans': 1, 'knownFoodReads': 4356},
       'recompute': {'indexes': 1, 'plans': 1, 'knownFoodReads': 794},
     });
     expect(
@@ -2975,7 +2977,9 @@ void costShapes() {
         // RE-PIN (M94 batch, v96): was 801 — + 2: the browning-fat plan
         // weighs 0239's admitted |7 oil (its record and its lipid record; the
         // 391 pork roast rows cap it, no entry).
-        'knownFoodReads': 803,
+        // RE-PIN (option A, 2026-12-27): was 803 — + 3,162, one for each food
+        // a line lists (and its nutrient record), for the calories on its row.
+        'knownFoodReads': 3965,
       },
       'recompute': {
         'indexes': 1,

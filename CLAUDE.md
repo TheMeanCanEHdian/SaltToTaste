@@ -101,6 +101,8 @@ cd apps/server && dart run salt_server:recover --data-dir=.data
 #   first-boot setup code. Only its digest is stored.
 cd apps/server && dart_frog dev               # needs a real TTY (hot-reload key listener);
                                               # headless: dart_frog build && DATA_DIR=.data dart build/bin/server.dart
+                                              # (dart_frog build copies apps/server/.data into build/.data, which the
+                                              #  server started this way does not read: delete that copy after each build)
 
 # App against the server — prefer SAME-ORIGIN (auth cookies flow; matches prod):
 cd apps/app && flutter build web --release --no-web-resources-cdn && rm -rf ../server/public && cp -r build/web ../server/public

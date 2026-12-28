@@ -908,6 +908,7 @@ class MatchCandidate {
     required this.description,
     required this.dataType,
     required this.confidence,
+    this.kcalPer100g,
   });
 
   factory MatchCandidate.fromJson(Map<String, dynamic> json) => MatchCandidate(
@@ -915,12 +916,17 @@ class MatchCandidate {
     description: json['description'] as String? ?? '',
     dataType: json['data_type'] as String? ?? '',
     confidence: (json['confidence'] as num?)?.toDouble() ?? 0,
+    kcalPer100g: (json['kcal_per_100g'] as num?)?.toDouble(),
   );
 
   final int fdcId;
   final String description;
   final String dataType;
   final double confidence;
+
+  /// The food's calories per 100 g (docs/API.md, the matches GET's
+  /// `kcal_per_100g`); null when the server knows none, and on a typed food.
+  final double? kcalPer100g;
 
   /// A food typed from its package, offered again.
   bool get isTyped => dataType == typedFoodDataType;

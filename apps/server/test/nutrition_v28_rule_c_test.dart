@@ -438,15 +438,25 @@ void main() {
           for (final row in db.ingredientMatchesFor(r.id))
             if (row.fdcId case final id?) nutrientSiblings[id] == null ? 1 : 2,
         ].fold(0, (s, n) => s + n);
+        // RE-PIN (option A, 2026-12-27): and each food a line lists once more,
+        // for the calories on its row — its nutrient record too where a cache
+        // holds the food.
+        int listed(Map<String, Object?> body) => [
+          for (final item
+              in (body['items']! as List).cast<Map<String, Object?>>())
+            for (final c
+                in (item['candidates']! as List).cast<Map<String, Object?>>())
+              if (nutrientSiblings.containsKey(c['fdc_id'])) 2 else 1,
+        ].fold(0, (s, n) => s + n);
         knownFoodReads = 0;
-        await matchesBody(db, fixture, r);
-        expect(knownFoodReads, expected());
+        var body = await matchesBody(db, fixture, r);
+        expect(knownFoodReads, expected() + listed(body));
         expect(expected(), greaterThan(10));
         // The flour leaves every cache: its row is resolved once all the same.
         dropFood(path, d.rowOf(db, r, d.at(r, a.flour0857)).fdcId!);
         knownFoodReads = 0;
-        await matchesBody(db, fixture, r);
-        expect(knownFoodReads, expected());
+        body = await matchesBody(db, fixture, r);
+        expect(knownFoodReads, expected() + listed(body));
         // The derivation alone (the compute's, the PUT's): its typed fast
         // path and its decided food share ONE read (v27: two on a food no
         // cache holds).

@@ -29009,7 +29009,11 @@ record's calories per 100 g as the totals count them — its energy, else
 sibling's (Foundation napa 2727583 → SR 169979) reads the SIBLING, 16 not 4 —
 from the same caches ALONE, never
 a fetch; null when nothing is picked or the record (or its sibling) is
-uncached, and on a typed food whose serving is in milliliters alone),
+uncached, on a record with none of those figures (Foundation "Salt, table,
+iodized" 746775; since 2026-12-27, 0 before), and on a typed food whose
+serving is in milliliters alone; since 2026-12-27 each USDA food of
+`candidates`, and of the food search's `items`, has the same key by the same
+rule, so the line's own food says one figure in both places),
 `portions` (the picked record's
 USDA household portions from the food-detail cache ALONE — reading them never
 fetches; empty when the detail was never fetched or nothing is picked — each
@@ -30206,7 +30210,9 @@ One that fails in the meantime is asked anew.
 ```
 
 Search USDA FoodData Central for a term and get ranked `{items: [{fdc_id,
-description, data_type, confidence}], query, cached, cached_at}` (USDA's top 8;
+description, data_type, confidence, kcal_per_100g}], query, cached,
+cached_at}` (USDA's top 8; `kcal_per_100g` as the matches GET's, absent on a
+typed food;
 `query` is what FDC was actually asked after normalization and rewrites,
 `cached` whether this answer was served from the search cache, `cached_at`
 when FDC was last asked it — the cache never expires on its own). Pass

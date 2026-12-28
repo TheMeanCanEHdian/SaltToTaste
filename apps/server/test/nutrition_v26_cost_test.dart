@@ -2843,7 +2843,11 @@ void review71() {
           return;
         }
         // The basis names 8 prints and the count (verify4 D1); the GET body
-        // within 2 % of the measured (MANY 922,897, BELOW 883,810).
+        // within 2 % of the measured (MANY 1,007,332, BELOW 967,858).
+        // RE-PIN (the kcal row, 2026-12-27): each listed USDA food now carries
+        // its `kcal_per_100g`, + 69,410 in both shapes. The literals before
+        // were MANY 922,897, BELOW 883,810; the answer had already grown to
+        // 937,922 and 898,448 (measured on b15ab54), inside the 2 %.
         final each = shape == 'MANY' ? '1/10000 teaspoon' : '1 teaspoon';
         final named = '${List.filled(8, each).join(' + ')} + … ($hits in all)';
         // RE-PIN (fix101 batch, v101, U13): was '(from step 1)' — the basis
@@ -2866,7 +2870,7 @@ void review71() {
         expect(basis.length, shape == 'MANY' ? 509 + 38 : 407 + 37);
         expect(
           jsonEncode(body).length,
-          lessThanOrEqualTo((shape == 'MANY' ? 922897 : 883810) * 1.02),
+          lessThanOrEqualTo((shape == 'MANY' ? 1007332 : 967858) * 1.02),
         );
       });
     }

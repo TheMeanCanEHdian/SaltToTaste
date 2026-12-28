@@ -223,6 +223,9 @@ String fmtAmount(double v) =>
 /// Calories with a thousands comma ("3,057").
 String kcalText(double v) => thousands(v.round());
 
+/// A food's calories per 100 g, on its row and beside a match with no amount.
+String _kcalPer100gText(double kcal) => '${kcal.round()} kcal per 100 g';
+
 /// A reference row's share (v41, the copy sheet): "{n} recipe" when the line
 /// counts in recipes, else "{share} of {title} ({line amount} of {yield
 /// amount})"; null when no share is read.
@@ -709,7 +712,7 @@ class CurrentMatch extends StatelessWidget {
     final amount = grams != null
         ? '${fmtAmount(grams)} g · ${gramSourceLabel(match.gramSource)}'
         : kcal != null
-        ? '${kcal.round()} kcal per 100 g'
+        ? _kcalPer100gText(kcal)
         : 'no amount';
     return Padding(
       padding: const EdgeInsets.only(top: 2),
@@ -1486,6 +1489,7 @@ class _FixPanelState extends State<FixPanel> {
           description: m.description ?? '(current match)',
           dataType: m.dataType ?? '',
           confidence: m.confidence,
+          kcalPer100g: m.kcalPer100g,
         ),
       ...m.candidates.where((c) => c.fdcId != m.fdcId),
     ];
@@ -2546,32 +2550,41 @@ class CandidateRow extends StatelessWidget {
                       )
                     : null,
               ),
-              // A typed food is no USDA answer: its chip stands where the
-              // source and the rank do, under a name too long to share a line.
-              if (candidate.isTyped)
-                Expanded(
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [name, sourceChip(candidate.dataType)],
-                  ),
-                )
-              else ...[
-                Expanded(child: name),
-                const SizedBox(width: 8),
-                Text(
-                  guess
-                      ? 'engine guess · '
-                            '${(candidate.confidence * 100).round()}% · not used'
-                      : isCurrent
-                      ? 'current · ${(candidate.confidence * 100).round()}%'
-                      : '${candidate.dataType} · '
-                            '${(candidate.confidence * 100).round()}%',
-                  style: const TextStyle(fontSize: 11, color: SaltColors.muted),
+              // The source, the rank and the calories stand beside the name,
+              // under one too long to share a line. A typed food is no USDA
+              // answer: its chip stands there instead.
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    name,
+                    if (candidate.isTyped)
+                      sourceChip(candidate.dataType)
+                    else
+                      Text(
+                        [
+                          if (guess)
+                            'engine guess'
+                          else if (isCurrent)
+                            'current'
+                          else
+                            candidate.dataType,
+                          '${(candidate.confidence * 100).round()}%',
+                          if (guess) 'not used',
+                          if (candidate.kcalPer100g case final kcal?)
+                            _kcalPer100gText(kcal),
+                        ].join(' · '),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: SaltColors.muted,
+                        ),
+                      ),
+                  ],
                 ),
-              ],
+              ),
             ],
           ),
         ),

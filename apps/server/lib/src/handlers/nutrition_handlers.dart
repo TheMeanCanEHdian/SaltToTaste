@@ -6,6 +6,7 @@ import 'package:salt_server/src/nutrition/bulk_job.dart';
 import 'package:salt_server/src/nutrition/engine.dart';
 import 'package:salt_server/src/nutrition/grams.dart';
 import 'package:salt_server/src/nutrition/matcher.dart';
+import 'package:salt_server/src/nutrition/nutrients.dart';
 import 'package:salt_server/src/nutrition/provider.dart';
 import 'package:salt_server/src/nutrition/typed_food.dart';
 import 'package:salt_server/src/services/nutrition_composite.dart';
@@ -132,6 +133,32 @@ Map<String, Object?> nutritionBody(
   };
 }
 
+/// `kcal_per_100g`: the calories 100 g of [food] counts, as the totals count
+/// them ([kcalPer100g]) — a food in [nutrientSiblings] by its sibling's
+/// nutrients (napa 2727583 counts 169979's 16, not its own 4.26). Null where
+/// nothing is known: no food, a sibling no cache holds, or a record with
+/// neither calories nor protein, fat or carbohydrate to work them out from (a
+/// table salt, which the totals add as 0); and on a typed food whose package
+/// prints no weight — per 100 mL is what it knows, and the panel's words have
+/// no place to say it. From the caches alone, never a request.
+double? _kcalPer100gOf(SaltDatabase db, FdcFood? food) {
+  final sibling = food == null ? null : nutrientSiblings[food.fdcId];
+  final counted = sibling == null ? food : knownFood(db, sibling);
+  if (counted == null || (counted.serving?.mlAsGrams ?? false)) {
+    return null;
+  }
+  return _caloriesFrom.any(counted.nutrientsPer100g.containsKey)
+      ? kcalPer100g(counted)
+      : null;
+}
+
+/// The numbers [kcalPer100g] reads.
+final Set<String> _caloriesFrom = {
+  for (final def in nutrientDefs)
+    if (const {'energy', 'protein', 'fat', 'carbs'}.contains(def.key))
+      ...def.fdcNumbers,
+};
+
 /// `GET /api/v1/nutrition/search` body: ranked FDC candidates for an
 /// admin-typed term, in the same shape as a line's `candidates` so the review
 /// sheet can reuse one row widget.
@@ -171,6 +198,10 @@ Future<Map<String, Object?>> foodSearchBody(
           'description': candidate.candidate.description,
           'data_type': candidate.candidate.dataType,
           'confidence': candidate.confidence,
+          'kcal_per_100g': _kcalPer100gOf(
+            db,
+            knownFood(db, candidate.candidate.fdcId),
+          ),
         },
     ],
     // The words FDC was actually asked (after normalization and rewrites),
@@ -249,6 +280,10 @@ Future<Map<String, Object?>> _lineSearchBody(
           'description': candidate.candidate.description,
           'data_type': candidate.candidate.dataType,
           'confidence': candidate.confidence,
+          'kcal_per_100g': _kcalPer100gOf(
+            db,
+            knownFood(db, candidate.candidate.fdcId, line: weighed),
+          ),
         },
     ],
     'query': key,
@@ -467,10 +502,6 @@ Future<Map<String, Object?>> matchesBody(
             resolved: row.fdcId == onRow?.id ? (food: onRow?.food) : null,
             memo: memo,
           );
-    // What the totals count for [food]: its [nutrientSiblings] record when
-    // it has one (null while that is uncached — a GET never fetches).
-    final sibling = food == null ? null : nutrientSiblings[food.fdcId];
-    final counted = sibling == null ? food : knownFood(db, sibling);
     // A held medium's line amount is what is poured away: no portion is
     // filled from it (Run 048: the sheet offered "Confirm · 36 g" of a
     // rinsed-off salt) — nor (v141, 2026-12-11) from a salt line counted at
@@ -488,16 +519,9 @@ Future<Map<String, Object?>> matchesBody(
       // The line's first unit amount as written ("4 stick"), else its bare
       // count ("8"); null when the line gives no amount.
       'line_amount': lineAmountText(weighed.amounts),
-      // The picked record's calories per 100 g, from the same cache: the
-      // fix sheet says it where a line has no amount yet. As the totals
-      // count them — a record in [nutrientSiblings] by its sibling's
-      // nutrients (napa 2727583 counts 169979's 16, not its own 4.26); null
-      // while the sibling is uncached (a GET never fetches), and on a typed
-      // food whose package prints no weight: per 100 mL is what it knows, and
-      // the sheet's words have no place to say it.
-      'kcal_per_100g': counted == null || (counted.serving?.mlAsGrams ?? false)
-          ? null
-          : kcalPer100g(counted),
+      // The picked record's ([_kcalPer100gOf]): the fix sheet says it where a
+      // line has no amount yet.
+      'kcal_per_100g': _kcalPer100gOf(db, food),
       // The picked record's cached portions, each with `fill`: the grams
       // the line's unit amount weighs on it when the portion names that
       // unit (4 × stick 113 g = 452), else null — always null on a held
@@ -628,6 +652,10 @@ Future<Map<String, Object?>> matchesBody(
             'description': ranked.candidate.description,
             'data_type': ranked.candidate.dataType,
             'confidence': ranked.confidence,
+            'kcal_per_100g': _kcalPer100gOf(
+              db,
+              knownFood(db, ranked.candidate.fdcId, line: weighed),
+            ),
           },
       ],
     });

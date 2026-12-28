@@ -454,6 +454,7 @@ void main() {
             expect(candidate.fdcId, entry['fdc_id']);
             expect(candidate.description, entry['description']);
             expect(candidate.dataType, entry['data_type']);
+            expect(candidate.kcalPer100g, entry['kcal_per_100g']);
             expect(candidate.confidence, entry['confidence']);
           }
 

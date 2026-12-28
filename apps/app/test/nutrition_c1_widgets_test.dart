@@ -2187,6 +2187,9 @@ void main() {
         final chicken = rulesLine(3);
         final cubit = _Recording(_state([chicken]));
         final match = await pumpLive(tester, ham, cubit);
+        // The foods' calories lengthen their rows in the test's font: the unit
+        // sits below the 600 px test surface until scrolled to.
+        await tester.ensureVisible(find.text('oz'));
         await tester.tap(find.text('oz'));
         await tester.pumpAndSettle();
         // The ham's 2,830.4 g (v43's AH-102 shank-half yield, 0.78) in
