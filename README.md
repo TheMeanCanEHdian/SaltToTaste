@@ -32,7 +32,8 @@ Docker container.
 - **Import.** Bring in a Recipe Extraction v1 corpus or a legacy
   SaltToTaste v0 data directory; the format is auto-detected.
 - **Backups.** Automatic tar.gz snapshots (library + database) daily and
-  before destructive operations, keeping the last 14.
+  before destructive operations, keeping the last 14. See
+  [Restoring a backup](#restoring-a-backup).
 
 ## Quick start (Docker)
 
@@ -116,6 +117,41 @@ All configuration is via environment variables:
 
 The USDA FoodData Central API key is set in the app (Settings →
 Nutrition), stored write-only — never in logs or the exported YAML.
+
+## Restoring a backup
+
+The app has no restore button. A backup (Settings → Library, or
+`<data>/backups/`) is a `.tar.gz` of `salt.db` and the recipe files under
+`library/`, by their paths from the data directory — and the images when it
+was made with them. Restoring is unpacking it, with the server stopped:
+
+```sh
+cd <data>                              # the data directory (DATA_DIR)
+rm -f salt.db salt.db-wal salt.db-shm  # the database and its write-ahead log
+rm -rf library/*/recipes               # the recipe files; images stay
+tar -xzf backups/<backup>.tar.gz
+```
+
+Then start the server. Everything saved after the backup is gone, so make a
+backup of the current state first if it may be wanted back. Unpacking into
+an empty directory works too; move `backups/` and each
+`library/<source>/images/` across afterwards.
+
+Do not unpack over the data directory as it stands: `tar` replaces files
+and deletes none.
+
+- A `salt.db-wal` left by a server that did not stop cleanly is read into
+  the restored `salt.db`, which then holds the later changes again.
+- The file of a recipe created after the backup stays, and the next start
+  adds that recipe back.
+
+**Older backups.** A backup whose listing has `@LongLink` entries
+(`tar -tzf <backup> | grep -c LongLink` prints more than 0) was written
+before long file names were fixed: `tar` cuts its recipe files' names at
+100 characters. Its `salt.db` is whole. Unpack that alone into an empty
+directory (`tar -xzf <backup> -C <empty dir> salt.db`) and start the server
+on it, which writes the recipe files again; then move `backups/` and the
+images across as above.
 
 ## Development
 

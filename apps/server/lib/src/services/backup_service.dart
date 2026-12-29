@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
 import 'package:logging/logging.dart';
@@ -53,7 +55,7 @@ String backupsDir(ServerConfig config) => '${config.dataDir}/backups';
 /// are excluded unless [includeImages] is set (a full manual backup).
 ///
 /// Memory is bounded by the LARGEST single archived file, not a fixed
-/// streaming bound: TarEncoder.add materializes one file's bytes per call
+/// streaming bound: each entry's bytes are materialized whole
 /// (the DB snapshot is the biggest, and it grows with the nutrition cache);
 /// only the gzip pass truly streams, reading the tar back from disk
 /// (review B20 — this comment once promised full streaming; size container
@@ -93,13 +95,11 @@ String createBackup({
   try {
     db.vacuumInto(snapshotPath);
 
-    // Entries are added one at a time (TarEncoder.add materializes a single
-    // file's bytes per call), so memory stays bounded by the largest file
-    // and no two file handles are open at once.
+    // Entries are added one at a time (each materializes a single file's
+    // bytes), so memory stays bounded by the largest file and no two file
+    // handles are open at once.
     final tarOut = OutputFileStream(tarPath);
-    final tar = TarEncoder()
-      ..start(tarOut)
-      ..add(ArchiveFile.bytes('salt.db', File(snapshotPath).readAsBytesSync()));
+    _addTarEntry(tarOut, 'salt.db', File(snapshotPath).readAsBytesSync());
     final libraryRoot = Directory(config.libraryDir);
     final prefixLength = '${libraryRoot.parent.path}/'.length;
     final entries = libraryRoot.existsSync()
@@ -114,10 +114,12 @@ String createBackup({
       if (relative.endsWith('.tmp')) {
         continue;
       }
-      tar.add(ArchiveFile.bytes(relative, file.readAsBytesSync()));
+      _addTarEntry(tarOut, relative, file.readAsBytesSync());
     }
-    tar.finish();
-    tarOut.closeSync();
+    // A tar ends with two blocks of zeros.
+    tarOut
+      ..writeBytes(Uint8List(1024))
+      ..closeSync();
 
     final tarIn = InputFileStream(tarPath);
     final gzOut = OutputFileStream(gzPath);
@@ -142,6 +144,41 @@ String createBackup({
 
   pruneBackups(config, keep: keep);
   return name;
+}
+
+/// Writes one file to the tar stream [out] under [name].
+///
+/// A name longer than 100 bytes does not fit the header's name field; every
+/// recipe YAML's path under `library/…/recipes/` is that long. Such an entry
+/// is preceded by a GNU long-name record: an entry named `././@LongLink` of
+/// type `L` whose content is the whole name and a NUL. `TarEncoder.add` of
+/// package:archive 4.0.9 wrote that record with type `0` and its size in
+/// characters, which only package:archive reads back: bsdtar (the macOS
+/// `tar`) and Python's tarfile cut each name to 100 bytes and unpacked the
+/// record as a file named `@LongLink` (review Run 104, O16), so the entries
+/// are written here. The TarEncoder of 4.3.0 writes type `L` itself.
+/// Pinned by test/backup_service_test.dart, which reads the archive with the
+/// system `tar`.
+void _addTarEntry(OutputStream out, String name, Uint8List content) {
+  final nameBytes = utf8.encode(name);
+  if (nameBytes.length > 100) {
+    final longName = Uint8List(nameBytes.length + 1)..setAll(0, nameBytes);
+    (TarFile()
+          ..filename = '././@LongLink'
+          ..typeFlag = 'L'
+          ..mode = 0
+          ..fileSize = longName.length
+          ..contentBytes = longName)
+        .write(out);
+  }
+  // Mode 0644 and the time of the backup, as TarEncoder wrote them.
+  (TarFile()
+        ..filename = name
+        ..mode = 0x1a4
+        ..lastModTime = DateTime.now().millisecondsSinceEpoch ~/ 1000
+        ..fileSize = content.length
+        ..contentBytes = content)
+      .write(out);
 }
 
 /// All backups, newest first.

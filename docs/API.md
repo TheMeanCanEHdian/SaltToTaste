@@ -823,6 +823,18 @@ Retention keeps the newest `BACKUP_RETENTION` (default 14) **per trigger**
 pool, so a bulk-delete session's burst of before-delete archives can never
 evict the scheduled history.
 
+The archive's entries are `salt.db` and the files under `library/`, named by
+their paths from the data directory. A path longer than 100 bytes — every
+imported recipe's file is — is preceded by a GNU long-name record
+(`././@LongLink`, type `L`), so that `tar -xzf` gives every file back under
+its whole name (2026-12-29: read so by bsdtar 3.5.3, which is the macOS
+`tar`, by Python's `tarfile` and by package:archive; GNU tar has not been run
+on one). Until then the record was written with type `0`, which only
+package:archive reads back: the other tools cut each such name to 100 bytes
+and unpacked the record as a file named `@LongLink`. The `salt.db` of such an
+archive is whole. The restore steps, and what to do with such an archive, are
+in the README under "Restoring a backup".
+
 A `POST` is recorded on the `auth` logger at `WARNING` with the acting admin
 and the archive name (`Backup created: <name> by <user> (id <n>)`), the same
 level as its download and delete siblings so the three read as one story

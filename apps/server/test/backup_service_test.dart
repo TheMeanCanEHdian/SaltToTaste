@@ -6,12 +6,22 @@ import 'package:logging/logging.dart';
 import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/services/backup_service.dart';
+import 'package:salt_server/src/services/import_service.dart';
 import 'package:salt_server/src/services/recipe_edit_service.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 import 'package:test/test.dart';
 
 import 'support/corpus.dart';
+
+/// Whether this machine has a `tar` command to read an archive back with.
+bool get _hasSystemTar {
+  try {
+    return Process.runSync('tar', ['--version']).exitCode == 0;
+  } on ProcessException {
+    return false;
+  }
+}
 
 /// P5 backup tests: archives carry the YAML library plus a usable database
 /// snapshot, images stay out unless asked for, retention prunes, and the
@@ -216,6 +226,125 @@ void main() {
       isNotEmpty,
     );
   });
+
+  test(
+    'the system tar unpacks a backup with every file under its whole path, '
+    'past 100 characters too (Run 104 O16)',
+    skip: _hasSystemTar ? false : 'no tar command on this machine',
+    () {
+      // An imported recipe's file sits under library/<source slug>/recipes/,
+      // and with the corpus's own source that path is 105 characters at its
+      // shortest (frico) — more than the 100 bytes of a tar header's name
+      // field. The yule log's file NAME alone is 102, so no split of the
+      // path into a directory and a name could hold it either.
+      const yuleLog =
+          '1160-caramel-espresso-yule-log-with-meringue-bracket-style-'
+          'mushrooms-and-chocolate-cr.yaml';
+      const recipeFiles = [
+        '0402-frico.yaml',
+        '0857-rich-chocolate-bundt-cake.yaml',
+        yuleLog,
+      ];
+      const heroName = '0857-rich-chocolate-bundt-cake-hero.jpg';
+      final sourceRoot = Directory.systemTemp.createTempSync('salt-backup-src');
+      final dataDir = Directory.systemTemp.createTempSync('salt-backup-long');
+      final unpacked = Directory.systemTemp.createTempSync('salt-backup-untar');
+      addTearDown(() {
+        for (final dir in [sourceRoot, dataDir, unpacked]) {
+          dir.deleteSync(recursive: true);
+        }
+      });
+      File(
+        '$corpusRoot/source.yaml',
+      ).copySync('${sourceRoot.path}/source.yaml');
+      Directory('${sourceRoot.path}/recipes').createSync();
+      Directory('${sourceRoot.path}/images').createSync();
+      for (final name in recipeFiles) {
+        File(
+          '$corpusRecipesDir/$name',
+        ).copySync('${sourceRoot.path}/recipes/$name');
+      }
+      File(
+        '$corpusImagesDir/$heroName',
+      ).copySync('${sourceRoot.path}/images/$heroName');
+
+      final longConfig = ServerConfig(
+        dataDir: dataDir.path,
+        logLevel: Level.WARNING,
+        trustProxy: false,
+      );
+      final longDb = SaltDatabase.open(longConfig.dbPath);
+      addTearDown(longDb.dispose);
+      final summary = importSourceRoot(
+        sourceRootPath: sourceRoot.path,
+        db: longDb,
+        config: longConfig,
+      );
+      expect(summary.imported, recipeFiles.length, reason: '$summary');
+
+      // Every file of the library, by its path from the data directory.
+      Map<String, List<int>> filesBelow(Directory root, String from) => {
+        for (final file in root.listSync(recursive: true).whereType<File>())
+          file.path.substring(from.length + 1): file.readAsBytesSync(),
+      };
+      final library = filesBelow(
+        Directory(longConfig.libraryDir),
+        dataDir.path,
+      );
+      final recipePaths = library.keys
+          .where((path) => path.contains('/recipes/'))
+          .toList();
+      expect(recipePaths, hasLength(recipeFiles.length));
+      expect(
+        recipePaths.map((path) => path.length),
+        everyElement(greaterThan(100)),
+        reason: 'the case under test: paths past the name field',
+      );
+      expect(
+        recipePaths.map((path) => path.split('/').last.length),
+        contains(greaterThan(100)),
+        reason: 'the case under test: a file name past the name field',
+      );
+      expect(library.keys.where((path) => path.contains('/images/')), [
+        endsWith('/images/$heroName'),
+      ]);
+
+      final name = createBackup(
+        db: longDb,
+        config: longConfig,
+        trigger: 'manual',
+        includeImages: true,
+      );
+      final archivePath = '${backupsDir(longConfig)}/$name';
+      final expected = ['salt.db', ...library.keys];
+
+      final listed = Process.runSync('tar', ['-tzf', archivePath]);
+      expect(listed.exitCode, 0, reason: '${listed.stderr}');
+      expect(
+        (listed.stdout as String).trim().split('\n'),
+        unorderedEquals(expected),
+      );
+
+      final extracted = Process.runSync('tar', [
+        '-xzf',
+        archivePath,
+        '-C',
+        unpacked.path,
+      ]);
+      expect(extracted.exitCode, 0, reason: '${extracted.stderr}');
+      final restored = filesBelow(unpacked, unpacked.path);
+      expect(restored.keys, unorderedEquals(expected));
+      for (final entry in library.entries) {
+        expect(restored[entry.key], entry.value, reason: entry.key);
+      }
+
+      // package:archive's own reader gives the same names.
+      final archive = TarDecoder().decodeBytes(
+        const GZipDecoder().decodeBytes(File(archivePath).readAsBytesSync()),
+      );
+      expect(archive.files.map((file) => file.name), unorderedEquals(expected));
+    },
+  );
 
   test('retention keeps only the newest backups', () {
     for (var i = 0; i < 3; i += 1) {
