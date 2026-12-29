@@ -698,7 +698,9 @@ Map<String, Object?> appliedJson(AppliedToOthers applied) => {
 /// fetch for a re-pick — since v142, 2026-12-11: except the un-skip FDC
 /// could serve that leaves an automatic row on a food, at confidence 1 or
 /// more, with no grams — a person's pick that cannot weigh the line, or an
-/// engine row of that shape — and "All" on the app's food ([_givenBack]),
+/// engine row of that shape — or, since 2026-12-29, that gives the line back
+/// to the app from a row skipped on the app's food or on no food — and "All"
+/// on the app's food ([_givenBack]),
 /// each of which runs one compute pass of the recipe, asking what that pass
 /// asks). With `apply_to_all: true`, also
 /// lands the decided food on every other recipe's undecided line of the same
@@ -1464,12 +1466,23 @@ Future<AppliedToOthers?> applyMatchOverride(
   // the budget spent) is not the un-skip's failure: the un-skip is written
   // above, so the PUT answers it, and the label the compute left stale
   // (`interrupted`) waits for the next Recompute.
+  // 2026-12-29 (KNOWN-GAPS v156, Run 109/110): so does every un-skip that
+  // gives the line back to the app (not [isDecidedRow]: no typed grams came
+  // back) from a row skipped on the app's food ([appsFood]) or on no food. A
+  // skip keeps what the matcher of its day read, no compute reads a skipped
+  // line, and a matcher change since reads the line otherwise
+  // (eggplant-parmesan|14, skipped under matcher 131: part-skim 170847 at
+  // 0.79 came back under 132, the label fresh, where a compute writes
+  // whole-milk 170846) — "weighed is already the compute's" above held only
+  // within one matcher. Never a row skipped on a person's food (a food, no
+  // mark): it comes back as before.
   if (skipped == false &&
       !unskipFailed &&
-      stored.status == 'auto' &&
-      stored.fdcId != null &&
-      stored.confidence >= 1 &&
-      stored.grams == null) {
+      (!isDecidedRow(stored) && (appsFood || stored.fdcId == null) ||
+          stored.status == 'auto' &&
+              stored.fdcId != null &&
+              stored.confidence >= 1 &&
+              stored.grams == null)) {
     try {
       await matchAndCompute(db, provider, recipe);
     } on NutritionProviderException {

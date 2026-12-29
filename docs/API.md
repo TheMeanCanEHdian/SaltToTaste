@@ -2597,7 +2597,8 @@ one-per-food memo (since v142, 2026-12-11: except the PUTs that run a
 whole compute, "All" (the match PUT's "The eaten part of a line") and the
 un-skip FDC could serve that leaves an `auto` row on a food, at
 confidence 1 or more, with no grams (a person's pick that cannot weigh the
-line, or an engine row of that shape: 30 in the library) — each asks what one compute pass of the recipe asks (a Recompute also
+line, or an engine row of that shape: 30 in the library), and since 2026-12-29 every un-skip that gives the line back to the app
+from a row skipped on the app's own food or on no food (the match PUT's `{skipped: false}`) — each asks what one compute pass of the recipe asks (a Recompute also
 computes a stale section or library child first), through the same memo:
 none when the recipe's searches and records are cached, as on the library,
 0 requests on each of the 36 the lane measured: 6 picks and those 30 engine
@@ -8894,7 +8895,9 @@ before → after)`.
   pepper pick reads 768.29 mg of sodium (379.85 before); 0 requests on each
   un-skip measured. Typed grams and a picked food that weighs the line are
   kept as before and run no compute; an un-skip FDC could not serve still
-  reads `underived`. THE GATE'S FIX: an FDC failure that stops that compute
+  reads `underived`. (2026-12-29: the un-skip of a row skipped on the app's own
+  food or on no food runs the compute too — the match PUT's
+  `{skipped: false}`.) THE GATE'S FIX: an FDC failure that stops that compute
   (an outage, no key, a rejected key, the budget spent) is caught — the
   un-skip is already written, so the PUT answers it and the label the compute
   left stale (`interrupted`) waits for a Recompute (the lane's verifier found
@@ -30047,7 +30050,38 @@ compute in the PUT, so the row and label are the compute's at once, e.g.
 crispy-thai-eggplant-salad|7 after a pick of 333281, a skip and an
 un-skip: 170457 149 g, 682.61 kcal a serving, complete (was: 333281 with no
 grams, 669.20, partial, until the next compute); an un-skip FDC could not
-serve still reads `underived` and runs none) — except a row whose grams a person typed
+serve still reads `underived` and runs none) (since 2026-12-29: also every
+un-skip that gives the line back to the app — no typed grams come back — from
+a row skipped on the app's own food or on no food: it runs the recipe's
+compute in the PUT too (nutrition_handlers.dart `applyMatchOverride`, where
+the rule is written). A skip keeps what the matcher of its day read, and no
+compute reads a skipped line; so after a matcher change the line came back as
+the older matcher had read it, under a label that read up to date, which no
+sweep of the stale recipes visits: eggplant-parmesan|14, skipped under
+matcher 131, the library updated to 132 and swept, then un-skipped, came back
+on part-skim SR 170847 at 0.79, 446.91 kcal a serving, where a compute writes
+whole-milk 170846 at 1.00, 471.10. Measured on copies, with stored USDA
+answers: each line matcher 132 reads otherwise was skipped under 131, the copy
+updated and swept, the line un-skipped — before, 13 of the library's 13 and 95
+of 95 of the 300 NYT Cooking recipes drawn after that batch's rules were
+chosen ("Matcher v156") came back as 131 read them; now none, and every row
+and label equals the plainly updated copy's (the library's 14,567 rows and
+1,342 labels; the 3,598 rows and 300 labels of the 300). The same
+13, skipped on the new build before the sweep reaches their recipes: 13
+before, none now. And within one matcher, on the updated library copy: each of
+the 14,562 lines that stand on the app's own row skipped and at once
+un-skipped, alone — every row is the row a compute writes, with no request and
+no label left stale, where 18 were not: the lines with no USDA match, which
+came back `auto` for `unmatched`. A row skipped on a person's food is outside
+this and comes back as before: with the ingredient's decision, the row the
+compute writes; with none (the library's five picked rows; "Stop using it"),
+`auto` on that food, which the next compute matches anew (docs/KNOWN-GAPS.md,
+the "eaten (2026-12-27)" line on "Stop using it"). A row skipped before
+2026-12-27 carries no mark of the app's food and comes back as before too; the
+library holds no skipped row. The cost is one compute of the recipe on top of
+the PUT, asking what that compute asks: on the 400-line cap shape
+(nutrition_v82_test.dart, CONFIRMED PARTS FREED) 4 plans, 844 record reads and
+30,777 mixing tests for 1, 409 and none, inside the cost bounds) — except a row whose grams a person typed
 (`gram_source: override`), which comes back as a grams edit leaves an
 `auto` row: `overridden` (`confirmed` with an eaten part, "The eaten part of a
 line"), their grams, no hold, counted — never an `auto`

@@ -3071,7 +3071,8 @@ void costShapes() {
   test(
     'CONFIRMED PARTS FREED: the same shape, the chicken |7 skipped, every '
     'M52 row confirmed, then un-skipped through the real PUT — since v148 '
-    'no part was held, so the PUT costs one plan; the next recompute quiet',
+    'no part was held, so the PUT costs one plan, and since 2026-12-29 the '
+    'compute it runs; the next recompute quiet',
     () async {
       final base = loadCorpusRecipe('0149-easier-fried-chicken.yaml');
       final own = [for (final g in base.ingredients) ...g.items];
@@ -3160,7 +3161,7 @@ void costShapes() {
       expect(seen, {
         'PUT': {
           'indexes': 1,
-          'plans': 1,
+          'plans': 4,
           // RE-PIN (since v144, 2026-12-16, lane A, the owner's ruling "Same
           // share"): + 6 record reads — the add-in arm weighs the flour
           // station's add-ins (|0 |3 |4 |5 |6 |9) on the PUT (measured; was
@@ -3169,10 +3170,14 @@ void costShapes() {
           // chicken was read as the row it was): one plan, no mixing test
           // — was 2 plans, 806 food reads, 30774 mixing tests, 1 coat-mix
           // memo (measured).
-          'knownFoodReads': 409,
-          'mixTests': null,
-          'memo:mixes': null,
-          'memo:coatMixes': null,
+          // RE-PIN (2026-12-29): the un-skip of a row skipped on the app's
+          // food runs the recipe's compute in the PUT (`applyMatchOverride`),
+          // so the PUT's counts are its own and that compute's — was 1 plan,
+          // 409 food reads, no mixing test, no memo (measured).
+          'knownFoodReads': 844,
+          'mixTests': 30777,
+          'memo:mixes': 30777,
+          'memo:coatMixes': 1,
         },
         'recompute': {
           'indexes': 1,

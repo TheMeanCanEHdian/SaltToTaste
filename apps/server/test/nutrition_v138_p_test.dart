@@ -281,7 +281,10 @@ void main() {
               plans,
             ),
             // RE-PIN (v146, 2026-12-16): was 41.92, 360.59.
-            ('4 overridden|171287|36.77|discarded|null', '338.83 complete', 1),
+            // RE-PIN (2026-12-29): 3 plans, the un-skip's one and those of
+            // the compute it now runs for a row skipped on the app's food
+            // (`applyMatchOverride`; measured; was 1).
+            ('4 overridden|171287|36.77|discarded|null', '338.83 complete', 3),
             reason: 'skipFirst: $skipFirst',
           );
         }

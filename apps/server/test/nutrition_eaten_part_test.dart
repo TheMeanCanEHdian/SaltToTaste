@@ -1521,6 +1521,52 @@ void main() {
   });
 
   group('corpus recipes', skip: skipIfNoCorpus, () {
+    // Run 109/110 (2026-12-29; `applyMatchOverride`'s compute after an
+    // un-skip): with no compute there, the older row comes back, the label
+    // fresh.
+    test('the mozzarella of Eggplant Parmesan (0407), line 14: an older '
+        'answer of the matcher, skipped, is after "Include again" the answer '
+        'of today', () async {
+      final k = await _Kitchen.of(
+        loadCorpusRecipe('0407-eggplant-parmesan.yaml'),
+      );
+      final now = k.row(14);
+      expect((now.fdcId, now.confidence, now.status), (170846, 1.0, 'auto'));
+      // SYNTHESIZED: the row as matcher 131 stored it on the library (the
+      // part-skim record, at 0.79), which today's matcher writes for no line.
+      k.db.upsertIngredientMatch(
+        now.copyWith(
+          fdcId: 170847,
+          description: 'Cheese, mozzarella, part skim milk',
+          confidence: 0.79166666666666674,
+        ),
+        layoutSeq: k.db.layoutSeqOf(k.recipe.id),
+      );
+      await k.put({'raw': now.raw, 'skipped': true}, 14);
+      expect((k.row(14).status, k.row(14).fdcId), ('skipped', 170847));
+      await k.put({'raw': now.raw, 'skipped': false}, 14);
+      final back = k.row(14);
+      expect((back.fdcId, back.confidence, back.status), (170846, 1.0, 'auto'));
+      expect(sameMatchRow(back, now), isTrue);
+      await k.expectSettled();
+    });
+
+    // The same compute, for a row skipped on no food (without it: `auto`).
+    test('the Old Bay of Maryland Crab Cakes (0288), line 3, which USDA has no '
+        'food for: skipped, it is after "Include again" the row a compute '
+        'writes', () async {
+      final k = await _Kitchen.of(
+        loadCorpusRecipe('0288-maryland-crab-cakes.yaml'),
+      );
+      final now = k.row(3);
+      expect((now.fdcId, now.status), (null, 'unmatched'));
+      await k.put({'raw': now.raw, 'skipped': true}, 3);
+      await k.put({'raw': now.raw, 'skipped': false}, 3);
+      expect(k.row(3).status, 'unmatched');
+      expect(sameMatchRow(k.row(3), now), isTrue);
+      await k.expectSettled();
+    });
+
     for (final (file, position, why) in [
       ('0304-chicken-fried-steaks.yaml', 0, 'a coat'),
       (

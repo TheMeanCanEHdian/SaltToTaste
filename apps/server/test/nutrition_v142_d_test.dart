@@ -4,8 +4,9 @@
 // `auto` row with NO grams (a pick of a food that cannot weigh the line, a
 // line-local salt-and-pepper pick) runs the recipe's compute in the PUT, so
 // the un-skip IS the compute's row (docs/API.md: "the row is what a compute
-// writes"). Neighbours: an engine row's and a typed-grams row's skip +
-// un-skip, and a decided pick that weighs its line, run no compute.
+// writes"). Neighbours: a typed-grams row's skip + un-skip, and a decided
+// pick that weighs its line, run no compute; an engine row's runs it too
+// since 2026-12-29 (a row skipped on the app's food: `applyMatchOverride`).
 //
 // D2 (KNOWN-GAPS v132): a recipe reading a LIBRARY sub-recipe whole reads
 // that child's stamp as it reads a section's ([staleSectionsReadBy]), so a
@@ -265,17 +266,22 @@ void main() {
       });
     }
 
-    // The neighbours: no compute in the PUT (one label write: its own).
+    // RE-PIN (2026-12-29): the engine row's un-skip runs the compute too (a
+    // row skipped on the app's food: an older matcher may have written it) —
+    // two label writes, the PUT's own and the compute's (was 1); no request.
     test(
-      'neighbour: broccoli-cheese-soup|6, the engine row (173468 6.01 g, '
-      'confidence 1), skip then un-skip: the row back, one label write',
+      'broccoli-cheese-soup|6, the engine row (173468 6.01 g, confidence 1), '
+      'skip then un-skip: the row back, two label writes, no request',
       () async {
         final w = await _walk(_broccoli, 6, [_skip, _unskip]);
         expect(w.unskipped, w.start);
         expect(w.unskipped, w.computed);
-        expect(w.unskipWrites, 1);
+        expect(w.unskipWrites, 2);
+        expect(w.unskipCalls, 0);
       },
     );
+
+    // The neighbours: no compute in the PUT (one label write: its own).
 
     test('neighbour: crispy-thai-eggplant-salad|7 typed 20 g, skip, un-skip: '
         '`overridden` 20 g kept, one label write', () async {
