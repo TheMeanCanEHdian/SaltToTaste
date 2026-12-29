@@ -1411,7 +1411,11 @@ void main() {
     // roasted) are recorded; the cashews' answer also lists 170571, recorded
     // before; each of the three differs from its hit in some digit
     // (measured): was 590, 449.
-    expect(compared, 593);
+    // RE-PIN (v156 gate, 2026-12-28): + the details of 748278 (canola oil) and
+    // 2705423 (Greek yogurt, low fat milk), hits in recorded searches and
+    // equal to them in every digit (measured): compared was 593, differ 452
+    // unchanged.
+    expect(compared, 595);
     expect(differ, 452);
   });
 

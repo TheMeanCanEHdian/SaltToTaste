@@ -29717,5 +29717,92 @@
     "description": "1 nut"
    }
   ]
+ },
+ "748278": {
+  "fdc_id": 748278,
+  "description": "Oil, canola",
+  "data_type": "Foundation",
+  "nutrients": {
+   "298": 94.5,
+   "323": 17.3,
+   "606": 6.61,
+   "645": 62.6,
+   "646": 25.3
+  },
+  "portions": [
+   {
+    "gram_weight": 90.9,
+    "amount": 100.0,
+    "unit": "milliliter",
+    "description": ""
+   }
+  ]
+ },
+ "2705423": {
+  "fdc_id": 2705423,
+  "description": "Yogurt, Greek, low fat milk, plain",
+  "data_type": "Survey (FNDDS)",
+  "nutrients": {
+   "203": 10.2,
+   "204": 1.36,
+   "205": 3.6,
+   "208": 67.0,
+   "269": 3.24,
+   "291": 0.0,
+   "301": 110.0,
+   "303": 0.07,
+   "304": 11.0,
+   "305": 135.0,
+   "306": 140.0,
+   "307": 36.0,
+   "320": 9.0,
+   "323": 0.04,
+   "328": 0.0,
+   "401": 0.0,
+   "404": 0.022,
+   "405": 0.278,
+   "406": 0.209,
+   "415": 0.063,
+   "418": 0.69,
+   "430": 0.1,
+   "432": 7.0,
+   "435": 7.0,
+   "601": 8.0,
+   "606": 0.726,
+   "645": 0.33,
+   "646": 0.048
+  },
+  "portions": [
+   {
+    "gram_weight": 245.0,
+    "amount": null,
+    "unit": null,
+    "description": "1 cup"
+   },
+   {
+    "gram_weight": 170.0,
+    "amount": null,
+    "unit": null,
+    "description": "1 6 oz container"
+   },
+   {
+    "gram_weight": 150.0,
+    "amount": null,
+    "unit": null,
+    "description": "1 container, NFS"
+   },
+   {
+    "gram_weight": 150.0,
+    "amount": null,
+    "unit": null,
+    "description": "Quantity not specified"
+   },
+   {
+    "gram_weight": 150.0,
+    "amount": null,
+    "unit": null,
+    "description": "1 5.3 oz container"
+   }
+  ]
  }
 }

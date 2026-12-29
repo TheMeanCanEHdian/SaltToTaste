@@ -6148,7 +6148,10 @@ void main() {
           // RE-PIN (M86 batch, v90, 958: 2685577 eggplant): was 451.58.
           // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the
           // v115 replay): was 445.95.
-          '446.91',
+          // RE-PIN (v156 gate, 2026-12-28): |14 "whole-milk or part-skim
+          // mozzarella" on the whole-milk SR 170846 (318 kcal a 100 g, was
+          // 170847's 254): 226.80 g × 0.64 ÷ 6 = +24.19: was 446.91.
+          '471.10',
         ), // replay partial 453.66 → partial 454.01
         (
           // RE-PIN (M82 batch, v84): was 475.17 (the replay 475.12 → 483.43).

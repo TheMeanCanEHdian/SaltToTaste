@@ -208,7 +208,8 @@ void main() {
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
     // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
     // RE-PIN (v154 gate, 2026-12-18): matcherVersion 131 (was 130).
-    expect(matcherVersion, 131);
+    // RE-PIN (v156 gate, 2026-12-28): matcherVersion 132 (was 131).
+    expect(matcherVersion, 132);
   });
   group(
     'v120 (M107: a counted piece beside a printed volume)',

@@ -126,7 +126,10 @@ const _oracle = [
     'discarded',
     'removed and discarded (step 3): 12 parsley stems — only the rest '
         'counted',
-    ('complete', 222.14, 659.42, '11/11'),
+    // RE-PIN (v156 gate, 2026-12-28): |7 "8 ounces cherry or grape tomatoes,
+    // halved" on the first food printed, SR 170457 (18 kcal a 100 g; the grape
+    // tomatoes 321360 have 27): was 222.14, 659.42.
+    ('complete', 217.03, 658.86, '11/11'),
   ),
 ];
 

@@ -204,10 +204,16 @@ void main() {
                 // RE-PIN (PB3 batch, v132): migration 024's `line_sums` is
                 // NULL on every existing row — pinned below, not dumped (was
                 // dumped as absent: no such column).
+                // RE-PIN (2026-12-28): migrations 026 and 027's `eaten_part`
+                // (NULL) and `apps_food` (0) on every existing row — pinned
+                // below, not dumped. This test runs only where snapshot 19
+                // is on disk, so it stood red unseen since 2026-12-27.
                 if (column != 'host_id' &&
                     column != 'held_on' &&
                     column != 'basis_set' &&
-                    column != 'line_sums')
+                    column != 'line_sums' &&
+                    column != 'eaten_part' &&
+                    column != 'apps_food')
                   '$column=${row[column]}',
             ].join('|'),
       ];
@@ -251,6 +257,15 @@ void main() {
             .select(
               'SELECT count(*) AS n FROM recipe_nutrition '
               'WHERE line_sums IS NOT NULL',
+            )
+            .first['n'],
+        0,
+      );
+      expect(
+        after
+            .select(
+              'SELECT count(*) AS n FROM ingredient_matches '
+              'WHERE eaten_part IS NOT NULL OR apps_food != 0',
             )
             .first['n'],
         0,

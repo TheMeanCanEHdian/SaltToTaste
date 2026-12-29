@@ -275,7 +275,8 @@ void main() {
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
     // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
     // RE-PIN (v154 gate, 2026-12-18): matcherVersion 131 (was 130).
-    expect(matcherVersion, 131);
+    // RE-PIN (v156 gate, 2026-12-28): matcherVersion 132 (was 131).
+    expect(matcherVersion, 132);
   });
   group('v121 (M108: measured step salt)', skip: skipIfNoCorpus, () {
     arms();
@@ -778,7 +779,12 @@ void property() {
       // from step 2: ¼ teaspoon … not counted: ¼ cup …"); the list dumped
       // on lane S's tree and lane X's and diffed line by line — those 2
       // lines, nothing else (was (301, 261)).
-      expect((food.length, other), (303, 259));
+      // RE-PIN (v156 gate, 2026-12-28): 2 more main lines are seasoning by the
+      // pattern, no food row among them — "Table salt and ground white pepper"
+      // (maryland-crab-cakes|6) and "Salt and coarsely ground white pepper"
+      // (thai-grilled-beef-salad|8); the food list is the same (was (303,
+      // 259)).
+      expect((food.length, other), (303, 261));
       expect(
         sha256.convert(utf8.encode(food.join('\n'))).toString(),
         // RE-PIN (P9b batch, v131): the list's hash with the 36 (was

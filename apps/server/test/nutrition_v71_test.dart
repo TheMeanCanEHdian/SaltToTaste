@@ -9542,7 +9542,12 @@ void main() {
       // (engine.dart `_asPrinted`) and so are no amount-less lines:
       // mechouia|11 "2 tablespoons juice" and chicken-schnitzel § "Apple-
       // Fennel Rémoulade" "1 tablespoon brine".
-      expect(weighed, 258);
+      // RE-PIN (v156 gate, 2026-12-28): 258 → 255 — three white-pepper lines
+      // are seasoning by the pattern: "Table salt and ground white pepper"
+      // (maryland-crab-cakes|6), "Salt and coarsely ground white pepper"
+      // (thai-grilled-beef-salad|8) and "Ground white pepper" (spanish-style-
+      // toasted-pasta-with-shrimp's aioli |5).
+      expect(weighed, 255);
       // RE-PIN (M83 batch, v85): 4 → 5 — B1a reads gazpacho|10's "each
       // portion with about 1 teaspoon olive oil" (× the serves).
       // RE-PIN (M89 batch, v92): 5 → 6 — the repeat arm reads pizza|12's

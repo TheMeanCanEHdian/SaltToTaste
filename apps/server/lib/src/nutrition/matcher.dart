@@ -240,7 +240,12 @@ const Map<String, String> _synonyms = {
 /// stored rows move (the panzanella's second step-printed salt, the
 /// oil-packed tuna on the light-tuna record), so every computed recipe reads
 /// stale at the deploy.
-const int matcherVersion = 131;
+/// v132: matcher v156 (the name batch) — how a line's searched name is built:
+/// 13 stored rows of the library move, 8 of them to another food (the first
+/// food of a choice a table knows: cherry or grape tomatoes, Parmesan or
+/// Pecorino Romano, …), 2 in confidence alone and 3 white-pepper lines to the
+/// seasoning rule row, so every computed recipe reads stale at the deploy.
+const int matcherVersion = 132;
 
 /// [text] (lowercased) with each accented letter folded as [normalizeItem]
 /// folds it (v41: the sub-recipe resolver's titles).
@@ -324,6 +329,20 @@ final RegExp _otherBrackets = RegExp(r'\[[^\]\n]*\]|\{[^}\n]*\}');
 @visibleForTesting
 int normalizeSteps = 0;
 
+/// v156: "crushed red pepper" with no "flakes" after it is the dried flake,
+/// not the vegetable ([normalizeItem] reads 'red pepper flakes'); "crushed red
+/// pepper flakes" says so itself. Whatever stands before the words: "of crushed
+/// red pepper", which the parser leaves of "Pinch of …", gets the name and key
+/// of the measured line, and a brand keeps its word before the flakes. Not
+/// when an "or" or "and" stands before them ("Aleppo pepper or crushed red
+/// pepper"): there the added word changes what the whole name ranks by
+/// (measured 2026-12-28 without this condition: of the 7 such lines of the two
+/// NYT draws, 4 counted lines fall under the gate and none gains a counted
+/// food).
+final RegExp _crushedRedPepper = RegExp(
+  r'\bcrushed\s+red\s+pepper\b(?!\s+flakes?\b)',
+);
+
 /// What `.` never matches: a line break.
 final RegExp _lineBreak = RegExp('[\n\r  ]');
 
@@ -360,6 +379,11 @@ String normalizeItem(String item) {
   // The grade of a curing salt is not an amount: "pink curing salt #1"
   // searched and keyed 'pink curing salt 1' (audit 3, A11).
   text = text.replaceAll(RegExp(r'(?<=curing salt)\s*#\s*\d+'), ' ');
+  // Before the loop below drops "crushed" as a prep word.
+  final flakes = _crushedRedPepper.firstMatch(text);
+  if (flakes != null && !_joinedKey.hasMatch(text.substring(0, flakes.start))) {
+    text = text.replaceRange(flakes.start, flakes.end, 'red pepper flakes');
+  }
   final raw = text.split(RegExp('[^a-z0-9%-]+'));
   final words = <String>[];
   for (var i = 0; i < raw.length; i++) {
@@ -792,36 +816,36 @@ bool asksFdc(String normalizedItem) =>
     !isWaterLike(normalizedItem) &&
     !isNonFood(normalizedItem);
 
-/// Seasoning a recipe adds "to taste": with no amount on the line it
-/// contributes nothing measurable, and FDC's search for it returns bell
-/// peppers and salted nuts. Such a line is confirmed as a deliberate
-/// no-match instead of sitting in the review queue forever. A line WITH an
-/// amount ("1 teaspoon table salt") is matched normally. v121 (M108,
-/// 2026-11-19): a salt spelling whose steps MEASURE salt the dish keeps is a
-/// food row on SR 173468 at those grams (engine.dart `measuredStepSalt`);
-/// the rule row stays for pepper and for every other salt line.
-const Set<String> seasoningToTasteItems = {
-  'salt',
-  'table salt',
-  'kosher salt',
-  'sea salt',
-  'flaky sea salt',
-  'flake sea salt',
-  'pepper',
-  'black pepper',
-  'ground pepper',
-  'ground black pepper',
-  'salt and pepper',
-  'salt and black pepper',
-  'salt and ground pepper',
-  'salt and ground black pepper',
-  'table salt and pepper',
-  'table salt and ground black pepper',
-  'kosher salt and pepper',
-  'kosher salt and ground black pepper',
+/// The words that say which salt or pepper a line means ([isSeasoningToTaste]).
+/// A closed set: any other word may name another food ("cayenne pepper", "red
+/// pepper", "garlic salt").
+const Set<String> _seasoningQualities = {
+  'table',
+  'kosher',
+  'sea',
+  'flaky',
+  'flake',
+  'ground',
+  'black',
+  'white',
+  'cracked',
 };
 
-/// Whether an amount-less line of [normalizedItem] is seasoning to taste —
+/// What joins the parts of a seasoning line.
+final RegExp _seasoningJoint = RegExp(' (?:and|or) ');
+
+/// Whether an amount-less line of [normalizedItem] is seasoning to taste.
+/// v156: it is when every part between "and" and "or" is only quality words
+/// ([_seasoningQualities]) followed by salt or pepper.
+///
+/// Such a line contributes nothing measurable, and FDC's search for it returns
+/// bell peppers and salted nuts: it is confirmed as a deliberate no-match
+/// instead of sitting in the review queue forever. A line WITH an amount ("1
+/// teaspoon table salt") is matched normally. v121 (M108, 2026-11-19): a salt
+/// line whose steps MEASURE salt the dish keeps is a food row on SR 173468 at
+/// those grams (engine.dart `measuredStepSalt`); the rule row stays for pepper
+/// and for every other salt line.
+///
 /// v44 (S6 a) also under the corpus typo "back pepper" ("Ground back
 /// pepper", mediterranean-chopped-salad's section) and with a purpose tail
 /// ("Table salt for poaching eggs", "… for cooking pasta"): the seasoning
@@ -829,7 +853,11 @@ const Set<String> seasoningToTasteItems = {
 /// also under the corpus typo "table alt" ("Table alt and pepper",
 /// brazilian-shrimp-and-fish-stew-moqueca|8).
 bool isSeasoningToTaste(String normalizedItem) =>
-    seasoningToTasteItems.contains(_seasoningItem(normalizedItem));
+    _seasoningItem(normalizedItem).split(_seasoningJoint).every((part) {
+      final words = part.split(' ');
+      return const {'salt', 'pepper'}.contains(words.removeLast()) &&
+          words.every(_seasoningQualities.contains);
+    });
 
 String _seasoningItem(String normalizedItem) => normalizedItem
     .replaceFirst(RegExp(r'\bback pepper$'), 'black pepper')
@@ -837,12 +865,11 @@ String _seasoningItem(String normalizedItem) => normalizedItem
     .replaceFirst(RegExp(r' for .+$'), '');
 
 /// v121 (M108, prep52 P9 E1): the salt a seasoning-to-taste item names —
-/// its [seasoningToTasteItems] spelling before " and " ('kosher salt' for
-/// "kosher salt and pepper"); null for a pepper line or any other item.
+/// its first part ('kosher salt' for "kosher salt and pepper"); null for a
+/// line that names its pepper first, or any other item.
 String? seasoningSaltOf(String normalizedItem) {
-  final item = _seasoningItem(normalizedItem);
-  final salt = item.split(' and ').first;
-  return seasoningToTasteItems.contains(item) && salt.endsWith('salt')
+  final salt = _seasoningItem(normalizedItem).split(_seasoningJoint).first;
+  return isSeasoningToTaste(normalizedItem) && salt.endsWith('salt')
       ? salt
       : null;
 }
@@ -2753,6 +2780,66 @@ const Set<String> noFdcRecordItems = {
   return entry == null ? null : (query: entry.$2, answer: entry.$1);
 }
 
+/// v156: the table entry whose key stands INSIDE [name], a name that is no key
+/// itself: the largest key whose words all stand in the name, when every other
+/// word only describes or is already said by the entry's target ("dried
+/// cavatappi pasta" is 'cavatappi', whose target says dry and pasta). Null
+/// when two largest keys answer differently, when the name joins foods, or
+/// when it holds a product's own prep word ([_formPhrases]). Read only for a
+/// line in doubt (engine `_keySearchOf`).
+({String query, String answer})? tableKeyIn(String name) {
+  if (_queryRewrites.containsKey(name) ||
+      _rankAs.containsKey(name) ||
+      _joinedName.hasMatch(name) ||
+      _formPhrases.any(name.contains)) {
+    return null;
+  }
+  final words = name.split(' ');
+  final set = {...words.map(_setWord)};
+  final rest = {
+    for (final word in words)
+      if (!_stopWords.contains(word) &&
+          !_prepWords.contains(word) &&
+          !_qualifierWords.contains(word) &&
+          !_describes(word))
+        _setWord(word),
+  };
+  var size = 0;
+  final found = <({String query, String answer})>{};
+  for (final (key, search) in _keySets) {
+    if (key.length < size ||
+        !set.containsAll(key) ||
+        !rest
+            .difference(key)
+            .every(search.query.split(' ').map(_setWord).contains)) {
+      continue;
+    }
+    if (key.length > size) {
+      size = key.length;
+      found.clear();
+    }
+    found.add(search);
+  }
+  return found.length == 1 ? found.single : null;
+}
+
+/// Every table key as the set of its words, with the search it names.
+final List<(Set<String>, ({String query, String answer}))> _keySets = [
+  for (final MapEntry(:key, :value) in _queryRewrites.entries)
+    if (!_joinedKey.hasMatch(key))
+      ({...key.split(' ').map(_setWord)}, (query: value, answer: value)),
+  for (final MapEntry(:key, :value) in _rankAs.entries)
+    if (!_joinedKey.hasMatch(key))
+      ({...key.split(' ').map(_setWord)}, (query: value.$2, answer: value.$1)),
+];
+
+/// A word as [tableKeyIn] compares it: number apart, and "dried" as FDC's
+/// "dry".
+String _setWord(String word) => word == 'dried' ? 'dry' : _keyWord(word);
+
+final RegExp _joinedKey = RegExp(r'\b(?:or|and)\b');
+final RegExp _joinedName = RegExp(r'\b(?:or|and|with|without|in)\b');
+
 /// The rank-as items ([_rankAs]), for the tests.
 @visibleForTesting
 Iterable<String> get rankAsKeys => _rankAs.keys;
@@ -2826,7 +2913,10 @@ String? leftAlternative(
 /// Only `lineSearchFor` reads it, and only for a line its own words leave
 /// in doubt or whose core the matcher maps (engine `_knownCore`): the key,
 /// the grams and every rule keep [normalizeItem]'s.
-String? coreItemOf(String item, {String raw = ''}) {
+///
+/// v156 ([choice]): a name that offers a choice is cut to its first food
+/// ([_firstFood]); without it only two capitalized names are ([_twoNames]).
+String? coreItemOf(String item, {String raw = '', bool choice = false}) {
   String cut(String text) {
     var t = _withoutParens(
       text.replaceAllMapped(_pluralMark, (m) => m[1]!),
@@ -2904,6 +2994,19 @@ String? coreItemOf(String item, {String raw = ''}) {
   // Two names before one food are its alternatives, and the first is the
   // one cooked ("Arborio or Carnaroli rice" reads "Arborio rice").
   var text = cut(item.replaceFirstMapped(_twoNames, (m) => m[1]!));
+  // A cut that names no food offers no choice of foods: it reads on below.
+  if (choice && namesFood(text)) {
+    final food = _firstFood(item);
+    final first = food == null ? '' : cut(food);
+    final kept = normalizeItem(text).split(' ');
+    // A first food this cut drops is a brand or a variety, not a food
+    // ("Diamond Crystal or Morton kosher salt"), unless a table names it.
+    if (headNounOf(normalizeItem(first)) != null &&
+        (_tableNames(normalizeItem(first)) ||
+            normalizeItem(first).split(' ').any(kept.contains))) {
+      text = first;
+    }
+  }
   if (!namesFood(text)) {
     final at = raw.indexOf(item);
     if (at < 0) {
@@ -2941,11 +3044,114 @@ String? coreItemOf(String item, {String raw = ''}) {
   // capitalized names, and counted "Cereal, wheat flakes"). A cut that keeps
   // that word keeps its core ("bone-in, skin-on chicken pieces"). Reach: 1
   // of the 18,326 lines (section lines included) of the four replay sets.
-  final food = RegExp(r'^\s*([^\s,]+),').firstMatch(item)?[1];
+  // v156: a first word that only describes ([_onlyDescribes]) is no such
+  // food, and the next is asked ("peeled, deveined jumbo shrimp").
+  final segments = item.split(',');
+  final food = segments
+      .take(segments.length - 1)
+      .map((segment) => segment.trimLeft())
+      .takeWhile((segment) => RegExp(r'^\S+$').hasMatch(segment))
+      .where((word) => !_onlyDescribes(word))
+      .firstOrNull;
   if (food != null && !core.split(' ').contains(normalizeItem(food))) {
     return null;
   }
   return core.isEmpty || core == normalizeItem(item) ? null : core;
+}
+
+/// v156: the first food of a printed [item] that offers a choice, on its own
+/// words, where the commas still stand: "mint, basil or cilantro leaves" is
+/// mint, "hazelnuts, walnuts or pecans" hazelnuts. A lone singular first word
+/// no table knows — and an animal, or an adjective a table names
+/// ([_adjectiveKeys]) — takes the words the next longer food has after its
+/// own first word: "black or pinto beans" is black beans. Null when [item]
+/// offers no choice, or its first food is a stand-in ([_standIns]).
+String? _firstFood(String item) {
+  final text = _withoutParens(
+    item.replaceAllMapped(_pluralMark, (m) => m[1]!),
+  ).replaceFirst(_coreTail, ' ').trim().split(RegExp(r'\s+')).join(' ');
+  if (!_orWord.hasMatch(text)) {
+    return null;
+  }
+  final foods = [
+    for (final part in text.split(_choiceJoint))
+      [
+        for (final word in part.split(' '))
+          if (!_qualifierWords.contains(word.toLowerCase())) word,
+      ].join(' '),
+  ].where((food) => normalizeItem(food).isNotEmpty).toList();
+  if (foods.length < 2) {
+    return null;
+  }
+  bool long(String food) => normalizeItem(food).contains(' ');
+  final first = foods.first;
+  final name = normalizeItem(first);
+  if (_standIns.contains(name)) {
+    return null;
+  }
+  if (long(first) ||
+      _keyWord(name) != name ||
+      _tableNames(name) &&
+          !_animals.contains(name) &&
+          !_adjectiveKeys.contains(name)) {
+    return first;
+  }
+  final next = foods.skip(1).where(long).firstOrNull;
+  if (next == null) {
+    // No longer food to take words from. One that is longer only in print may
+    // be what the first word describes ("cherry or other small tomatoes",
+    // "slivered or sliced almonds"): no guess is made.
+    return foods.skip(1).any((food) => food.contains(' ')) ? null : first;
+  }
+  final number = RegExp('^[^A-Za-z]');
+  final longer = next
+      .split(' ')
+      .where((word) => normalizeItem(word).isNotEmpty)
+      // Its own amount, a range too, is no word of it ("cumin or 1 teaspoon
+      // caraway seeds"), unless two numbers are the choice ("85 or 93 percent
+      // lean").
+      .skipWhile(
+        (word) =>
+            !number.hasMatch(name) &&
+            (number.hasMatch(word) ||
+                const {'to', 'about'}.contains(word.toLowerCase()) ||
+                _amountUnits.contains(word.toLowerCase())),
+      );
+  // A longer food that is the first one described, or a product of it, lends
+  // it nothing ("salt or kosher salt", "garlic or garlic paste"); neither does
+  // one that goes on to a second amount ("epazote or 8 to 10 sprigs cilantro
+  // plus 1 sprig oregano"). No word is said twice ("lime or Key lime juice").
+  bool said(String word) => _keyWord(normalizeItem(word)) == name;
+  return longer.isEmpty ||
+          said(longer.first) ||
+          said(longer.last) ||
+          longer.skip(1).any(number.hasMatch)
+      ? first
+      : [first, ...longer.skip(1).where((word) => !said(word))].join(' ');
+}
+
+/// Whether a table names the food [name]: a rewrite phrase or a rank-as item.
+bool _tableNames(String name) =>
+    _queryRewrites.containsKey(name) ||
+    _queryRewrites.containsValue(name) ||
+    _rankAs.containsKey(name);
+
+final RegExp _orWord = RegExp(r'\bor\b', caseSensitive: false);
+
+/// What stands between two foods of a choice: "or", "and/or", a comma (runs
+/// of spaces are one space there).
+final RegExp _choiceJoint = RegExp(
+  ' ?,? (?:and/)?or | ?, ?',
+  caseSensitive: false,
+);
+
+/// Whether a printed [word] is only prep or describing ("peeled", "jumbo",
+/// "flat-leaf"), never a food.
+bool _onlyDescribes(String word) {
+  final normalized = normalizeItem(word);
+  return normalized.isEmpty ||
+      _qualifierWords.contains(normalized) ||
+      _describes(normalized);
 }
 
 /// A tail that names no part of the food: examples, notes, substitutes, a
@@ -2986,11 +3192,20 @@ bool _describes(String word) {
       );
 }
 
-/// Taste words, which a hyphen pairs to describe a variety ("sweet-tart").
-const Set<String> _tasteWords = {'sweet', 'tart', 'sour', 'tangy'};
+/// Taste words, which a hyphen pairs to describe a variety ("sweet-tart");
+/// v156: and two that a hyphen pairs to say how a food tastes or was handled
+/// ("neutral-flavored", "well-stirred").
+const Set<String> _tasteWords = {
+  'sweet',
+  'tart',
+  'sour',
+  'tangy',
+  'neutral',
+  'well',
+};
 
-/// Qualifiers of age, ripeness, texture and choice, and the articles: how
-/// good or how ready the food is, never which food.
+/// Qualifiers of age, ripeness, texture, size, cleaning and choice, and the
+/// articles: how good or how ready the food is, never which food.
 const Set<String> _qualifierWords = {
   'aged',
   'ripe',
@@ -3009,6 +3224,13 @@ const Set<String> _qualifierWords = {
   // its cut reads the ruled 'unsweetened coconut milk'). Reach on v153's
   // caches: the coconut-milk lines of 5 Saffitz recipes, 0 ATK rows.
   'full-fat',
+  // v156: how a piece was cleaned, how big it is, how it breaks, how it was
+  // grown. Never "shelled": [_describes] reads this list inside a hyphen pair
+  // too, and "hard-shelled clams" are bought IN the shell.
+  'deveined',
+  'jumbo',
+  'flaky',
+  'heirloom',
 };
 
 /// Shape nouns: the piece a food is cut or sold in, after the food.
@@ -4697,22 +4919,37 @@ Iterable<String> get queryRewriteKeys => _queryRewrites.keys;
 /// (416) and molasses cookies (430).
 /// Energy as the totals count it: published (208, else 958, else 957), else
 /// 4/9/4 of protein (203), fat (204, else 298) and carbohydrate (205).
-bool agreeOnEnergy(List<FdcCandidate> records) {
-  if (records.length < 2) {
-    return true;
-  }
+/// v156 ([silent]): a record that publishes none of those (a Foundation record
+/// of minerals only: "Pasta, dry, enriched, spaghetti") has no voice in it. For
+/// a line in doubt only (engine `_coreLifts`): without it such a record counts
+/// 0, and a line already counted keeps the food it has ("extra-crunchy peanut
+/// butter"). A record that carries no figures at all counts 0 either way.
+bool agreeOnEnergy(List<FdcCandidate> records, {bool silent = false}) {
   final kcal = [
     for (final r in records)
-      if (r.nutrientsPer100g case final n?)
-        n['208'] ??
-            n['958'] ??
-            n['957'] ??
-            4 * (n['203'] ?? 0) +
-                9 * (n['204'] ?? n['298'] ?? 0) +
-                4 * (n['205'] ?? 0)
-      else
+      if (r.nutrientsPer100g case final n?) ...[
+        if (!silent ||
+            const [
+              '208',
+              '958',
+              '957',
+              '203',
+              '204',
+              '298',
+              '205',
+            ].any(n.containsKey))
+          n['208'] ??
+              n['958'] ??
+              n['957'] ??
+              4 * (n['203'] ?? 0) +
+                  9 * (n['204'] ?? n['298'] ?? 0) +
+                  4 * (n['205'] ?? 0),
+      ] else
         0.0,
   ];
+  if (kcal.length < 2) {
+    return true;
+  }
   final high = kcal.reduce((a, b) => a > b ? a : b);
   final low = kcal.reduce((a, b) => a < b ? a : b);
   return high - low <= 0.15 * high;

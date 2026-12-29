@@ -321,7 +321,10 @@ const Map<String, (String, String, String)> _totals = {
   // compute): was 446.01.
   // RE-PIN (M102 batch, v115): the unbleached flour rows on 789951 (the v115
   // replay): was 2767.50.
-  _eggplant: ('partial', '446.97', '2770.30'), // replay 451.58; v86 452.38
+  // RE-PIN (v156 gate, 2026-12-28): |14 "8 ounces whole-milk or part-skim
+  // mozzarella cheese" on the first food printed, SR 170846 (318 kcal a 100 g;
+  // the part-skim 170847 has 254): 226.80 g × 0.64 ÷ 6 = +24.19: was 446.97.
+  _eggplant: ('partial', '471.16', '2770.30'), // replay 451.58; v86 452.38
 };
 
 /// The recorded cached answers (FixtureProvider) every Parmesan, Asiago and
@@ -379,7 +382,8 @@ void main() {
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
     // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
     // RE-PIN (v154 gate, 2026-12-18): matcherVersion 131 (was 130).
-    expect(matcherVersion, 131);
+    // RE-PIN (v156 gate, 2026-12-28): matcherVersion 132 (was 131).
+    expect(matcherVersion, 132);
   });
 
   test("the four rank-as reads: the cached 'parmesan cheese' answer under "

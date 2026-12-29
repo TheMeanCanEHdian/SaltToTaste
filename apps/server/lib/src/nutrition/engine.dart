@@ -15895,7 +15895,8 @@ bool _potSaltPrint(
 ) => _printsAmountOf(recipe, _saltLinesOf(recipe, index, position).pots, p);
 
 /// v142 (B1, B2): whether print [p] is exactly the first amount of one of
-/// [recipe]'s [lines] (positions; each with an amount) — quantity and unit.
+/// [recipe]'s [lines] (positions) — quantity and unit. v156: a line that
+/// prints no amount cannot own an amount printed in a step.
 bool _printsAmountOf(Recipe recipe, List<int> lines, _Print p) {
   if (lines.isEmpty) {
     return false;
@@ -15906,8 +15907,9 @@ bool _printsAmountOf(Recipe recipe, List<int> lines, _Print p) {
   }
   final all = nutritionLines(recipe);
   return lines.any((k) {
-    final own = all[k].amounts.first;
-    return own.quantity == printed.first.quantity &&
+    final own = all[k].amounts.firstOrNull;
+    return own != null &&
+        own.quantity == printed.first.quantity &&
         own.unit == printed.first.unit;
   });
 }
@@ -24756,18 +24758,66 @@ Future<List<FdcCandidate>> _cachedSearch(
     return rankAs;
   }
   final chosen = _wholeOrSplit(db, normalized, key);
-  // name-clean: a line its own words leave in doubt reads its core
-  // ([coreItemOf]) when the core's stored answer clears the gate and ranks
-  // above it. A line already counted moves only to a known core
-  // ([_knownCore]).
-  final core = line == null ? null : coreSearchOf(line);
-  if (core == null || core.answer == chosen.answer) {
+  // name-clean: a line reads the first of its second readings
+  // ([_coreReadings]: which lines have any) whose stored answer lifts it.
+  if (line == null || !_readsSecond(line, chosen)) {
     return chosen;
   }
-  final top = _topLineConfidence(db, chosen, line!);
-  if (top != null && top >= confidenceGateFloor && !_knownCore(line)) {
-    return chosen;
+  final top = _topLineConfidence(db, chosen, line);
+  for (final core in _coreReadings(line, chosen, top)) {
+    if (_coreLifts(db, core, line, top ?? 0)) {
+      return core;
+    }
   }
+  return chosen;
+}
+
+/// The second readings of [line], in the order they are tried, when its own
+/// words' search [own] tops at [top] (null: never searched, the core alone).
+///   - In doubt: the core ([coreItemOf]), then the table key standing inside
+///     the name ([_keySearchOf]). Of a choice, only a table key inside its
+///     first food, not that food whole (but for two capitalized names,
+///     "Carnaroli or Arborio rice": [coreItemOf]): no cheap test told the
+///     wrong foods the whole one let in from the right ones ("kidney beans or
+///     chickpeas" on kidney beans with fat added, "broth or water" on fish
+///     broth).
+///   - Already counted: a known core only ([_knownCore]), the first food of a
+///     choice before the core of the whole name.
+///
+/// In doubt a reading that ranks the line's own answer by other words is one
+/// too ("vine-ripened tomatoes" and the key 'ripe tomatoes' share an answer).
+List<({String query, String answer})> _coreReadings(
+  IngredientLine line,
+  ({String query, String answer}) own,
+  double? top,
+) {
+  final doubt = top != null && top < confidenceGateFloor;
+  return {
+    if (top != null && !doubt) ...[
+      for (final choice in const [true, false])
+        if (_knownCore(line, choice: choice))
+          ?coreSearchOf(line, choice: choice),
+    ] else ...[
+      ?coreSearchOf(line),
+      if (doubt) ?_keySearchOf(line),
+    ],
+  }.where((core) => doubt ? core != own : core.answer != own.answer).toList();
+}
+
+/// Whether [line] has a second reading at all, in doubt or counted: what
+/// spares a line without one the ranking of its own answer.
+bool _readsSecond(IngredientLine line, ({String query, String answer}) own) =>
+    _coreReadings(line, own, 0).isNotEmpty ||
+    _coreReadings(line, own, 1).isNotEmpty;
+
+/// Whether the stored answer of [core], a second reading of [line], clears the
+/// gate, ranks above [top] and names one food.
+bool _coreLifts(
+  SaltDatabase db,
+  ({String query, String answer}) core,
+  IngredientLine line,
+  double top,
+) {
   final ranked = _rankedLine(db, core, line);
   final topCore = ranked?.firstOrNull?.confidence;
   // name-judge: a core that ties foods its cut words would have told apart
@@ -24777,15 +24827,13 @@ Future<List<FdcCandidate>> _cachedSearch(
   // A core whose top record files its head noun under another food
   // ("Rice crackers" for 'rice') names no record of it ([namesHeadAsFood]).
   return topCore != null &&
-          topCore >= confidenceGateFloor &&
-          topCore > (top ?? 0) &&
-          agreeOnEnergy([
-            for (final r in ranked!)
-              if (r.confidence >= topCore - 1e-9) r.candidate,
-          ]) &&
-          namesHeadAsFood(core.query, ranked.first.candidate.description)
-      ? core
-      : chosen;
+      topCore >= confidenceGateFloor &&
+      topCore > top &&
+      agreeOnEnergy([
+        for (final r in ranked!)
+          if (r.confidence >= topCore - 1e-9) r.candidate,
+      ], silent: top < confidenceGateFloor) &&
+      namesHeadAsFood(core.query, ranked.first.candidate.description);
 }
 
 /// v154 (lane records R2): whether [line]'s core ([coreItemOf]) is a food
@@ -24798,17 +24846,25 @@ Future<List<FdcCandidate>> _cachedSearch(
 /// not the FNDDS drink "Coconut milk" at 0.50).
 /// Reach on v153's caches: the Saffitz coconut-milk lines, and 1 ATK row
 /// whose record stays (cherry tomatoes, 0.53 → 0.85).
-bool _knownCore(IngredientLine line) {
-  final core = coreItemOf(lineItemOf(line), raw: line.read);
+///
+/// v156 ([choice]): a line already counted reads the first food of the choice
+/// it offers ([coreItemOf]'s `choice`) when a table knows that food: "1 ounce
+/// Parmesan or Pecorino Romano cheese" (Herb-Crusted Pork Roast) counts the
+/// Parmesan printed first, not the Romano its whole phrase ranks.
+bool _knownCore(IngredientLine line, {bool choice = false}) {
+  final core = coreItemOf(lineItemOf(line), raw: line.read, choice: choice);
   return core != null &&
       (rankAsFor(core) != null || searchQueryFor(core) != core);
 }
 
 /// name-clean: the (rank words, answer) [line]'s core reads — the cut
 /// ([coreItemOf]) through the same rank-as and rewrite tables as any item;
-/// null when the cut changes nothing.
-({String query, String answer})? coreSearchOf(IngredientLine line) {
-  final core = coreItemOf(lineItemOf(line), raw: line.read);
+/// null when the cut changes nothing. [choice]: as [coreItemOf]'s.
+({String query, String answer})? coreSearchOf(
+  IngredientLine line, {
+  bool choice = false,
+}) {
+  final core = coreItemOf(lineItemOf(line), raw: line.read, choice: choice);
   // "pepper" alone is the pantry's black pepper; as what a cut leaves of a
   // named kind ("1 small Anaheim pepper") it names no food.
   if (core == null || core == 'pepper' || !asksFdc(core)) {
@@ -24819,6 +24875,18 @@ bool _knownCore(IngredientLine line) {
   // A core that names no food ("with thyme") is never read
   // ([namesHeadAsFood]): nothing is asked for it.
   return headNounOf(search.query) == null ? null : search;
+}
+
+/// v156: the search of the table key standing inside [line]'s name
+/// ([tableKeyIn]) — its core's, where a choice reads its first food, or its own
+/// words' when [coreItemOf] gives none (nothing to cut, or a cut it refuses).
+/// Only for a line in doubt ([_coreReadings]).
+({String query, String answer})? _keySearchOf(IngredientLine line) {
+  final item = lineItemOf(line);
+  final name =
+      coreItemOf(item, raw: line.read, choice: true) ?? normalizeItem(item);
+  final search = asksFdc(name) ? tableKeyIn(name) : null;
+  return search == null || headNounOf(search.query) == null ? null : search;
 }
 
 ({String query, String answer}) _wholeOrSplit(
@@ -24866,11 +24934,12 @@ bool _knownCore(IngredientLine line) {
       : whole;
 }
 
-/// name-clean: [lineSearchFor] for the compute, which may ask: a line in
-/// doubt on its own stored answer has its core searched once, so the
-/// cache-only readers after it read the same answer. A failed ask fails the
-/// compute, as any search of a line does (a search's failure is every
-/// request's: the recipe stays stale and the next compute asks again).
+/// name-clean: [lineSearchFor] for the compute, which may ask: a line's second
+/// readings ([_coreReadings]) are each searched once, in order, until one
+/// lifts it, so the cache-only readers after it read the same answer. A
+/// failed ask fails the compute, as any search of a line does (a search's
+/// failure is every request's: the recipe stays stale and the next compute
+/// asks again).
 Future<({String query, String answer})> _coreSearched(
   SaltDatabase db,
   NutritionProvider provider,
@@ -24879,21 +24948,26 @@ Future<({String query, String answer})> _coreSearched(
 ) async {
   final key = lineKeyOf(line);
   final search = lineSearchFor(db, normalized, key);
-  final core = coreSearchOf(line);
-  if (core == null ||
-      search.answer == core.answer ||
-      noFdcRecordItems.contains(normalized)) {
+  if (!_readsSecond(line, search) || noFdcRecordItems.contains(normalized)) {
     return lineSearchFor(db, normalized, key, line: line);
   }
   // The line's own words are asked first, as the compute asks them, even
-  // when its core's answer is already stored: the core is asked, and read,
-  // only for a line they leave in doubt or a known core ([_knownCore]).
+  // when its core's answer is already stored: which second readings it has
+  // hangs on how they rank.
   await _cachedSearch(db, provider, search.answer);
   final top = _topLineConfidence(db, search, line);
-  if (top == null || (top >= confidenceGateFloor && !_knownCore(line))) {
+  final readings = top == null
+      ? const <({String query, String answer})>[]
+      : _coreReadings(line, search, top);
+  if (readings.isEmpty) {
     return search;
   }
-  await _cachedSearch(db, provider, core.answer);
+  for (final core in readings) {
+    await _cachedSearch(db, provider, core.answer);
+    if (_coreLifts(db, core, line, top!)) {
+      break;
+    }
+  }
   return lineSearchFor(db, normalized, key, line: line);
 }
 

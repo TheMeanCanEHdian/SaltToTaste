@@ -71,7 +71,8 @@ void main() {
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
     // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
     // RE-PIN (v154 gate, 2026-12-18): matcherVersion 131 (was 130).
-    expect(matcherVersion, 131);
+    // RE-PIN (v156 gate, 2026-12-28): matcherVersion 132 (was 131).
+    expect(matcherVersion, 132);
   });
   synthesized();
   group(
@@ -1270,7 +1271,11 @@ const _ownMention = {
 // "not counted: ¼ cup the steps leave out of the food" (the brine); the main
 // line list dumped on both trees and diffed line by line — those 2 lines,
 // nothing else (was (600, 325, 325, 40, 10, 36, 31)).
-const _census = (600, 327, 327, 41, 11, 34, 32);
+// RE-PIN (v156 gate, 2026-12-28): 2 more seasoning salt lines by the pattern
+// — "Table salt and ground white pepper" (maryland-crab-cakes|6) and "Salt
+// and coarsely ground white pepper" (thai-grilled-beef-salad|8) — neither
+// measured by its steps (was (600, 327, 327, 41, 11, 34, 32)).
+const _census = (602, 327, 327, 41, 11, 34, 32);
 
 /// RE-PIN (v140 batch, 2026-12-11, lane K, the owner's ruling 1): (c)'s
 /// cooking-water prints counted at a kept share or in full (measured).

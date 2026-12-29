@@ -944,7 +944,10 @@ void persons() {
     // RE-PIN (M86 batch, v90, 958: 2685577 eggplant): was 2709.63.
     // RE-PIN (M102 batch, v115): its |5 unbleached flour on 789951 — the
     // coat's parts re-solve (this test's compute): was 2676.06.
-    expect(_energy(db, r.id).toStringAsFixed(2), '2681.84');
+    // RE-PIN (v156 gate, 2026-12-28): its |14 "whole-milk or part-skim
+    // mozzarella" on the whole-milk SR 170846 (318 kcal a 100 g, was 170847's
+    // 254): 226.80 g × 0.64 = +145.15: was 2681.84.
+    expect(_energy(db, r.id).toStringAsFixed(2), '2826.99');
     await _put(db, fdc, r.id, 0, {'confirmed': true});
     expect(
       _sig(_row(db, r.id, 0)),
@@ -957,7 +960,10 @@ void persons() {
     // RE-PIN (M86 batch, v90, 958: 2685577 eggplant): was 2709.63.
     // RE-PIN (M102 batch, v115): its |5 unbleached flour on 789951 — the
     // coat's parts re-solve (this test's compute): was 2676.06.
-    expect(_energy(db, r.id).toStringAsFixed(2), '2681.84');
+    // RE-PIN (v156 gate, 2026-12-28): its |14 "whole-milk or part-skim
+    // mozzarella" on the whole-milk SR 170846 (318 kcal a 100 g, was 170847's
+    // 254): 226.80 g × 0.64 = +145.15: was 2681.84.
+    expect(_energy(db, r.id).toStringAsFixed(2), '2826.99');
     await _settled(db, fdc, r.id);
     // The gate in `derivedFor`: the confirmed eggplant derives with no plan
     // of its own — the GET plans once (routed to the plan: twice).
@@ -976,7 +982,10 @@ void persons() {
     // RE-PIN (M86 batch, v90, 958: 2685577 eggplant): was 2709.63.
     // RE-PIN (M102 batch, v115): its |5 unbleached flour on 789951 — the
     // coat's parts re-solve (this test's compute): was 2676.06.
-    expect(_energy(db, r.id).toStringAsFixed(2), '2681.84');
+    // RE-PIN (v156 gate, 2026-12-28): its |14 "whole-milk or part-skim
+    // mozzarella" on the whole-milk SR 170846 (318 kcal a 100 g, was 170847's
+    // 254): 226.80 g × 0.64 = +145.15: was 2681.84.
+    expect(_energy(db, r.id).toStringAsFixed(2), '2826.99');
     await _settled(db, fdc, r.id);
   });
 

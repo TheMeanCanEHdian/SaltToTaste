@@ -2013,9 +2013,12 @@ const Set<String> _quantityWords = {
 
 /// Flake, flaky, flaked, coarse(-grind) and Maldon sea salt, and sea salt
 /// flakes, in the salt's own words (Run 049: "flaky Maldon sea salt", "sea
-/// salt flakes", "coarse-grind sea salt" weighed as table salt).
+/// salt flakes", "coarse-grind sea salt" weighed as table salt). v156: flake,
+/// flaky, flaked and Maldon salt pack like flaky sea salt without the word
+/// "sea" too ("2 teaspoons flaky salt"); "coarse salt" is not read here.
 final RegExp _packsLikeKosher = RegExp(
   r'\b(?:(?:(?:flak(?:e|y|ed)|coarse(?:-grind)?|maldon)\s+)+sea\s+salt|'
+  r'(?:(?:flak(?:e|y|ed)|maldon)\s+)+salt|'
   r'sea\s+salt\s+flakes)\b',
 );
 

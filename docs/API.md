@@ -3005,6 +3005,8 @@ since matcher v18 only when that salt is the line's own food, nothing but
 its amounts before it, so "3 tablespoons unsalted butter, melted, plus
 flaky sea salt" weighs the butter at its own density, and the plus part of
 "1 tablespoon plus 1 teaspoon coarse sea salt" is kosher too, 14.2 g;
+since matcher v156 (2026-12-28) flake, flaky, flaked and Maldon salt weigh so
+without the word "sea" too: "2 teaspoons flaky salt" is 7.1 g;
 since matcher v19 a quantity word in its amount — heaping, heaped, scant,
 rounded, generous, level, about — is still its amount's: "1 heaping
 tablespoon flaky sea salt"); `whole grain mustard` and `whole-grain mustard` → `mustard
@@ -5750,6 +5752,84 @@ invariant the dual-fleet review found broken on a non-corpus input:
 - **F11 — the bird is the host's first turkey line WITH a printed
   weight**; a weight-less turkey line before it is passed over.
 
+**Matcher v156 (2026-12-28; the name batch — the "Next" of
+docs/NUTRITION-MATCHER-PLAN.md after the test on NYT Cooking: eight rules, four
+of them (3 to 6) on the name a line is searched under, built under the standing
+authorization of 2026-10-07. matcherVersion 131 → 132: every computed label
+reads stale until it is computed again; the server's engine.dart, matcher.dart
+and grams.dart only; no new sentence on screen, no app file, no migration
+(`user_version` stays 27), no endpoint, no shared contract golden, no new
+package; NOT deployed).** Each rule is written once, as the comment of the
+function named; a bullet says what it does and points there. Where a rule
+changed an older sentence of this file, that sentence carries a note "since
+v156, 2026-12-28". What the rules do not read is in docs/KNOWN-GAPS.md (the
+lines tagged v156); how they were tried, judged and reviewed before the merge
+is in docs/IMPLEMENTATION.md.
+
+- **1 — a line that prints no amount owns no step's amount** (engine.dart
+  `_printsAmountOf`). When a step prints an amount of salt ("1 tablespoon
+  salt"), a salt line that prints none is passed over as its possible owner.
+  Two NYT Cooking recipes that stopped the engine with "Bad state: No element"
+  (docs/IMPLEMENTATION.md, the test of 2026-12-28) now get a label.
+- **2 — seasoning to taste by pattern, not by a list of spellings**
+  (matcher.dart `isSeasoningToTaste`, `seasoningSaltOf`,
+  `_seasoningQualities`). An amount-less line is seasoning to taste when every
+  part between "and" and "or" is quality words followed by salt or pepper:
+  "Flaky salt and freshly ground black pepper", "Fine sea salt or kosher salt",
+  "Sea salt and black pepper", "Ground white pepper". Such a line is the rule
+  row "Seasoning to taste — no measurable amount", or, where it names a salt
+  first and its steps measure salt the dish keeps, a food row on "Salt, table"
+  at those grams (`measuredStepSalt`, as since v121). Another spice beside the
+  salt keeps the line a food ("Table salt and cayenne pepper").
+- **3 — "crushed red pepper" is the dried flake** (matcher.dart
+  `_crushedRedPepper`, read by `normalizeItem`). Without "flakes" after them
+  the words are read as "red pepper flakes", for the search, the grams and the
+  item key alike, whatever stands before them, but not when an "or" or "and"
+  stands before them ("Aleppo pepper or crushed red pepper" keeps its name). No
+  library line prints the words without "flakes" after them; 138 lines of the
+  1,300 NYT Cooking files do, and 115 of them are read as the flakes.
+- **4 — more words that only describe leave the name's core** (matcher.dart
+  `coreItemOf`, `_qualifierWords`, `_tasteWords`, `_describes`,
+  `_onlyDescribes`): deveined, jumbo, flaky and heirloom, and neutral and well
+  as a half of a hyphen pair. "1 pound peeled and deveined jumbo shrimp, tails
+  on or off" counts the shrimp.
+- **5 — a counted line reads the first food of the choice it offers, when a
+  table knows that food and its answer ranks above the line's own**
+  (matcher.dart `coreItemOf`'s `choice`, `_firstFood`; engine.dart
+  `_knownCore`, `_coreReadings`). "1 ounce Parmesan or Pecorino Romano cheese"
+  counts the Parmesan, "8 ounces whole-milk or part-skim mozzarella" the
+  whole-milk block, "12 ounces cherry or grape tomatoes" red ripe tomatoes. A
+  line in doubt does not read the whole first food of its choice (but for two
+  capitalized names, as before: "Carnaroli or Arborio rice"), only a table key
+  inside it (rule 6), and a first food no table knows changes nothing: the
+  batch is no answer to choices of foods.
+- **6 — a line in doubt reads the table key that stands inside its name**
+  (matcher.dart `tableKeyIn`; engine.dart `_keySearchOf`), after its core and
+  under the same guards: "8 ounces short pasta, such as shells, campanelle,
+  cavatappi or fusilli" and "1 pound dried cavatappi pasta (or another hollow
+  pasta such as elbows)" count "Pasta, dry, enriched". A counted line does not
+  read it: "1 cup plain full-fat Greek yogurt" keeps its own answer.
+- **7 — a tied record whose figures hold no energy, protein, fat or
+  carbohydrate has no voice, for a line in doubt** (matcher.dart
+  `agreeOnEnergy`'s `silent`; engine.dart `_coreLifts`). A Foundation record of
+  minerals only no longer breaks the tie at the top of a second reading. A line
+  already counted keeps the older check, and a record that carries no figures
+  at all counts 0 either way.
+- **8 — flaky salt weighs like flaky sea salt** (grams.dart `_packsLikeKosher`,
+  `packsLikeKosherSalt`): flake, flaky, flaked and Maldon salt without the word
+  "sea" too. "2 teaspoons flaky salt" is 7.1 g.
+
+Reach, counted from stored USDA answers on today's code against this code
+(docs/IMPLEMENTATION.md has the method and the judging). The library: 13 of
+14,567 rows move, no label changes between complete and incomplete, 8 labels
+change calories (one of them a section's), by 145.2 kcal for the whole recipe
+at most; replayed from the standard base, both orders, its recompute asks USDA
+for nothing (the reference set v156). The recipe sets of the two earlier tests
+(54 and 57 recipes, two of them in both; 1,034 rows): 3 rows move. The first
+300 NYT Cooking recipes: 112 rows move and 36 are new (the two recipes that
+stopped the engine), complete labels 83 → 100 of 298 → 300. The 300 drawn
+afterwards: 95 rows move, complete labels 90 → 100.
+
 **Matcher v155 (2026-12-18; the frying-oil wording, one of three small
 changes that the owner's answers of 2026-12-18 started and the only one of
 the three that reaches more than one recipe — the other two were built and
@@ -5808,7 +5888,9 @@ it does and point there.
   (ChefSteps; stored whole by the import) was cut to 'flake' and, in v153,
   counted "Cereal, wheat flakes" at 0.86; it reads its own words again and
   stays in doubt (0.32), flagged. A comma-first item whose cut keeps that
-  word keeps its core ("bone-in, skin-on chicken pieces").
+  word keeps its core ("bone-in, skin-on chicken pieces"). (Since v156,
+  2026-12-28: a first word that only describes is no such food, and the next
+  is asked: "peeled, deveined jumbo shrimp" keeps `shrimp`.)
 - **U — "un-X" is USDA's "not X"** (matcher.dart `rankCandidates`). In the
   ranker's coverage, a query word "un" + X is covered by a record that says
   "not X": "dried unsweetened shredded coconut" counts SR 170170 "Nuts,
@@ -5827,7 +5909,9 @@ it does and point there.
   counted the FNDDS drink "Coconut milk" at 0.50; its core 'unsweetened
   coconut milk' is the ruled canned SR 170173 at 1.00. A core
   that ranks below the own words is not read ("full-fat cottage cheese"
-  keeps Foundation 2346384 at 0.96).
+  keeps Foundation 2346384 at 0.96). (Since v156, 2026-12-28: before that
+  core such a line reads the first food of the choice it offers, by the same
+  rule: "1 ounce Parmesan or Pecorino Romano cheese" counts the Parmesan.)
 - **E — "European-style" is no word of the search** (matcher.dart
   `_stopWords`). The word names how a butter is made, and USDA files no
   butter record by it; with the word kept, FDC's recorded answers to "European-style
@@ -6028,7 +6112,10 @@ may be `own_group` (L). What the rules do not read is in docs/KNOWN-GAPS.md.
   "-ed" (small, large, coarse, thin, …), one of those words, a count noun
   (leaf, clove, …) or a taste (sweet, tart, sour, tangy): "extra-large",
   "flat-leaf", "coarse-ground", "sweet-tart" go, "whole-milk", "low-sodium",
-  "sun-dried", "thick-cut" stay; and, in an item not in Title Case, a last
+  "sun-dried", "thick-cut" stay (since v156, 2026-12-28, also the words
+  deveined, jumbo, flaky and heirloom, and neutral and well as a half of a
+  pair: "neutral-flavored", "well-stirred"); and, in an item not in Title
+  Case, a last
   chunk(s), cube(s), piece(s), slice(s), strip(s), filet(s), fillet(s) or dice
   after a kept word ("salmon fillets" is salmon; "Salmon Fillets" stays). Two
   names, each a capital and then lowercase letters only, joined by "or" at the
@@ -6052,27 +6139,39 @@ may be `own_group` (L). What the rules do not read is in docs/KNOWN-GAPS.md.
   "A or B" split an item gets), and only a line its own words leave in doubt
   reads it — the top of its own stored answer, ranked under its own words with
   its can, skin and unbleached flags, under the 0.5 gate, or no answer stored;
-  a rank-as item never does. It reads the core's stored answer — ranked under
+  a rank-as item never does (since v156, 2026-12-28: a line its own words
+  already count reads, where a table knows the food and its answer ranks above,
+  the first food of the choice it offers, then its core; the core so since
+  v154, "Matcher v154", K). It reads the core's stored answer — ranked under
   the core's words with the line's can, skin and unbleached flags — only when
   that answer's top clears the gate, the records tied at that top agree on
   energy (by the totals' formula on the figures the stored answer carries:
   published energy 208, else 958, else 957, else 4/9/4 of protein 203, fat 204
   — NLEA 298 where 204 is absent — and carbohydrate 205; the lowest within 15
-  % of the highest; a record with no figures counts 0), and the top record
+  % of the highest; a record with no such figure counts 0 — since v156,
+  2026-12-28, for a line in doubt a record whose figures hold none of these
+  has no voice, while one that carries no figures at all still counts 0 for
+  every line), and the top record
   names the head noun of the words the core is ranked under (the core after
   the rewrite and rank-as tables) as its food: in one comma segment that holds
   the head, the head is the last word, or the segment ends in those words'
   last word, or the head stands just before "seed", "root" or "nut" (or their
   plurals) ("Rice crackers" does not name rice). Otherwise the line keeps its
-  own answer and stays in doubt. "1 pound extra-large shrimp …" (paella|0)
-  reads `shrimp raw`, SR 175179 at 0.953 (its own words: "Shrimp, NFS",
+  own answer and stays in doubt (since v156, 2026-12-28: after it reads, under
+  the same guards, the table key that stands inside its name, `tableKeyIn`:
+  "8 ounces short pasta, such as shells, …" counts "Pasta, dry, enriched").
+  "1 pound extra-large shrimp …" (paella|0) reads `shrimp raw`, SR 175179 at
+  0.953 (its own words: "Shrimp, NFS",
   0.357). "Neutral oil for the sheet pan" (another site's print) reads
   `neutral oil`: its seven oils tied at 0.525, six of which publish fat only
   as 298 and no energy, agree (833 to 851 kcal in 100 g), and the line counts
   on Foundation 748278 "Oil, canola" (its own words: "Potatoes, hash brown,
   refrigerated, prepared, pan-fried in canola oil", 0.217). The compute asks
   the line's own words first, even when the core's answer is stored, and the
-  core's only when its own answer leaves it in doubt. A failed ask of the
+  core's only when its own answer leaves it in doubt (since v156, 2026-12-28:
+  then, still in doubt, the table key's inside its name; and for a line its own
+  words count, the first food of its choice and then its core, where a table
+  knows them — such a core since v154). A failed ask of the
   line's own words or of its core fails the compute, whatever the failure (on
   FDC a search's failure is every request's: no key, the budget, an outage):
   the recipe stays stale, and its next compute asks again. The matches GET
@@ -6693,7 +6792,8 @@ lines of docs/KNOWN-GAPS.md.
   tool/panel_fills.tsv). Plain or whole-milk mozzarella, named alone and not
   called fresh, counts on SR 170846, "Cheese, mozzarella, whole milk, low
   moisture" ("whole-milk or part-skim", eggplant-parmesan|14, stays on
-  part-skim 170847): the book asks for "low-moisture, shrink-wrapped
+  part-skim 170847; since v156, 2026-12-28, it counts on 170846, the kind its
+  choice names first): the book asks for "low-moisture, shrink-wrapped
   mozzarella" (tomato-and-mozzarella-tart) and "a block cheese, not fresh
   mozzarella" (cast-iron-pan-pizza). A line that says fresh stays on SR
   170845, whole milk: "fresh" before "mozzarella" or "whole-milk" is now part
@@ -10812,7 +10912,8 @@ section cites symbols, never a line number.)**
   "flake", "flaky", "coarse" or "sea" are on records whose portions carry no
   unit (128 at the owner gate's count: 127 on 173468 "Salt, table" and one,
   "Salt and coarsely ground white pepper", on 170933 "Spices, pepper,
-  white"): the replay is byte-identical to the v131 set, so no reference set
+  white") (since v156, 2026-12-28: that line is seasoning to taste and stands
+  on no food): the replay is byte-identical to the v131 set, so no reference set
   is written and the stamp stays. THE DEPLOY NOTE: a decision stored BEFORE this change is
   re-derived at its recipe's next MATCH pass (`matchAndCompute`), not by
   `recomputeTotals` alone; until then the matches GET can show the new grams
@@ -17386,7 +17487,10 @@ counts — never a line number.)**
   step-print reader never saw a salt line whose steps print "1 teaspoon salt".
   Now an amount-less seasoning line whose item names salt (`seasoningSaltOf`:
   the set's spelling before " and " — "kosher salt" for "Kosher salt and
-  pepper"; the corpus typo "table alt" mended in `_seasoningItem` beside v44's
+  pepper"; since v156, 2026-12-28, there is no set of spellings but a pattern,
+  written at `isSeasoningToTaste`, and this is its first part, before " and "
+  or " or "; the corpus typo "table alt" mended in `_seasoningItem` beside
+  v44's
   "back pepper") is read by R-H1 with the FORM `salt` (`_readHeadsOf`; "Table
   salt and ground black pepper" heads at `pepper`), guard (i) counted by
   NAMING (`_saltNamedElsewhere`: no other line of the scope names salt,
@@ -17565,7 +17669,9 @@ counts — never a line number.)**
   set stay where they were (ultimate-cream-of-tomato-soup|10 "Table salt and
   cayenne pepper", maryland-crab-cakes|6 "Table salt and ground white pepper",
   thai-grilled-beef-salad|8 "Salt and coarsely ground white pepper": not
-  seasoning lines, unchanged rows). In sections no host routes to (never
+  seasoning lines, unchanged rows; since v156, 2026-12-28, the two white-pepper
+  lines are seasoning lines, on the rule row, and the cayenne line stays on
+  173468 "Salt, table"). In sections no host routes to (never
   computed) 13 lines would read a step. A "salt and pepper" line counts its
   salt only; its pepper half stays uncounted (STATED; the design measured 53
   rows, 183.3 kcal of pepper prints).
@@ -17744,7 +17850,9 @@ counts — never a line number.)**
   inflections, the batter arm, the search path, and `seasoningSaltOf`'s
   `endsWith` → `contains`); eight are killed by the synthesized pins above;
   the ninth is EQUIVALENT by construction (every salt part of
-  `seasoningToTasteItems` ends with "salt"), stated, not counted. Verifier
+  `seasoningToTasteItems` ends with "salt"; since v156, 2026-12-28, that set
+  is gone, and every part of the pattern in its place ends with "salt" or
+  "pepper"), stated, not counted. Verifier
   round 1 (D1): a 45th, the line-level medium ask → `true`, passed the v121
   file and reads the same on all 677 amount-less corpus seasoning lines (the
   verifier's class probe, main and sections); it is
@@ -26181,7 +26289,8 @@ pork-tenderloin's Porcini and Artichoke Stuffing 380.49 → 372.26). On the
 111 rows sodium falls 75,448 → 50,666 mg (−32.8 %) and carbohydrate 534.60
 → 138.85 g (−74.0 %). Not reached: the rind rows (already on 170848) and
 "Parmesan or Pecorino Romano cheese" (its item is no key: SR 171249
-Romano). Both records publish 208 — no interplay with the energy order
+Romano; since v156, 2026-12-28, it counts on 170848, the Parmesan its choice
+names first). Both records publish 208 — no interplay with the energy order
 (Q2). No stored person decision names 325036 or 170848 (snapshot 29 holds
 none); a stored choice of 325036 would stay.
 Calibration (reported, never fitted; this batch / M82–M85 from v82): a5
@@ -29164,7 +29273,9 @@ equipment or water line's — are rewritten whenever the rule changes (a
 person's confirm of a food, or a skip, is never).
 
 A line with no amount whose item is seasoning to taste — salt, pepper,
-"salt and pepper" and their common spellings — is confirmed as a deliberate
+"salt and pepper" and their common spellings (since v156, 2026-12-28: salt or
+pepper under any of a closed set of quality words, alone or joined by "and" or
+"or": "Matcher v156", 2) — is confirmed as a deliberate
 no-match ("Seasoning to taste — no measurable amount"), like water: it
 contributes nothing measurable, and FDC's search for it returns vegetables
 and salted nuts. A seasoning line WITH an amount is matched normally.

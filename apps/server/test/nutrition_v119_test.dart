@@ -146,7 +146,10 @@ const _moved = [
   '0533-teriyaki-stir-fried-beef-with-green-beans-and-shiitakes.yaml|13\t2346400\tBeans, snap, green, raw\tauto\t\tweight\t0.970000\t299.37\t100.49\tfrom 12 ounce × 0.88 edible · approximate (USDA AH-102 item 200: beans, snap, green and wax, raw, whole → trimmed, ready to cook 88 % (62–97))',
   '0399-tomato-and-mozzarella-tart.yaml|3\t2709719\tTomatoes, raw\tauto\t\tweight\t0.910000\t199.58\t39.92\tfrom 1/2 pound × 0.88 edible · approximate (USDA AH-102 item 2541: tomatoes, raw, whole → cored and trimmed 88 % (88–88))',
   '0428-ultimate-shrimp-scampi.yaml|2\t175179\tCrustaceans, shrimp, raw\tauto\t\tweight\t0.953333\t551.11\t468.45\tfrom 1 1/2 pound × 0.81 edible · approximate (USDA AH-102 item 2333: shrimp, headless, in shell → shelled, deveined 81 % (77–82))',
-  '1186-ultimate-veggie-burgers.yaml|8\t1999629\tMushrooms, white button\tauto\t\tweight\t0.666667\t439.98\t109.44\tfrom 1 pound × 0.97 edible · approximate (USDA AH-102 item 1507: mushrooms, raw, whole, good quality → trimmed 97 % (87–100))',
+  // RE-PIN (v156 gate, 2026-12-28): "1 pound cremini or white mushrooms" on the
+  // first food printed (was 1999629 "Mushrooms, white button" at 0.666667,
+  // 109.44 kcal); the grams and the basis stay.
+  '1186-ultimate-veggie-burgers.yaml|8\t168434\tMushrooms, brown, italian, or crimini, raw\tauto\t\tweight\t1.000000\t439.98\t96.80\tfrom 1 pound × 0.97 edible · approximate (USDA AH-102 item 1507: mushrooms, raw, whole, good quality → trimmed 97 % (87–100))',
   '1103-upside-down-tomato-tart.yaml|7\t2709719\tTomatoes, raw\tauto\t\tweight\t0.910000\t798.32\t159.66\tfrom 2 pound × 0.88 edible · approximate (USDA AH-102 item 2541: tomatoes, raw, whole → cored and trimmed 88 % (88–88))',
   '0018-wild-rice-and-mushroom-soup.yaml|9\t168434\tMushrooms, brown, italian, or crimini, raw\tauto\t\tweight\t1.000000\t439.98\t96.80\tfrom 1 pound × 0.97 edible · approximate (USDA AH-102 item 1507: mushrooms, raw, whole, good quality → trimmed 97 % (87–100))',
 ];
@@ -352,7 +355,8 @@ void main() {
     // RE-PIN (v151 gate, 2026-12-17): matcherVersion 129 (was 128).
     // RE-PIN (v153 gate, 2026-12-17): matcherVersion 130 (was 129).
     // RE-PIN (v154 gate, 2026-12-18): matcherVersion 131 (was 130).
-    expect(matcherVersion, 131);
+    // RE-PIN (v156 gate, 2026-12-28): matcherVersion 132 (was 131).
+    expect(matcherVersion, 132);
   });
   group(
     'v119 (M106: shell and produce refuse)',

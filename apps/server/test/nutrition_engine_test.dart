@@ -189,8 +189,30 @@ void main() {
       for (final key in queryRewriteKeys) {
         expect(normalizeItem(key), key, reason: 'dead rewrite key: $key');
       }
-      for (final item in seasoningToTasteItems) {
+      // The seasoning spellings the library prints: each is its own
+      // normalized form, and seasoning to taste.
+      for (final item in const [
+        'salt',
+        'table salt',
+        'kosher salt',
+        'sea salt',
+        'flaky sea salt',
+        'flake sea salt',
+        'pepper',
+        'black pepper',
+        'ground pepper',
+        'ground black pepper',
+        'salt and pepper',
+        'salt and black pepper',
+        'salt and ground pepper',
+        'salt and ground black pepper',
+        'table salt and pepper',
+        'table salt and ground black pepper',
+        'kosher salt and pepper',
+        'kosher salt and ground black pepper',
+      ]) {
         expect(normalizeItem(item), item, reason: 'dead seasoning item: $item');
+        expect(isSeasoningToTaste(item), isTrue, reason: item);
       }
       // A rewritten query re-submitted as a search (the sheet's "Search live"
       // re-asks the line's own query) must land under the same cache key.
