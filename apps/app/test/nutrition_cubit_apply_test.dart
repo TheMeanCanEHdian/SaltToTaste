@@ -36,6 +36,14 @@ class _Adapter implements HttpClientAdapter {
   /// Every PUT's path, in order (its last segment is the position).
   final List<String> putPaths = [];
 
+  /// Every read of the label (`GET …/nutrition`), by its path, in order.
+  final List<String> labelGets = [];
+
+  /// The label's sodium a serving (null: the golden's own). Synthesized — a
+  /// stated exception: the fake cannot stage the server computing a label
+  /// anew; the body is the golden's own, this one figure moved.
+  double? sodium;
+
   /// A save since the rows were read, as the recipe's line texts by position
   /// (null: the golden's own). Synthesized — a stated exception: only ever a
   /// reordering or a deletion of the golden's own real lines, no new text.
@@ -186,11 +194,12 @@ class _Adapter implements HttpClientAdapter {
       );
     }
     if (path.endsWith('/nutrition')) {
-      return ResponseBody.fromString(
-        jsonEncode(golden('nutrition')),
-        200,
-        headers: headers,
-      );
+      labelGets.add(path);
+      final body = golden('nutrition');
+      if (sodium != null) {
+        ((body['per_serving'] as Map)['sodium'] as Map)['amount'] = sodium;
+      }
+      return ResponseBody.fromString(jsonEncode(body), 200, headers: headers);
     }
     return ResponseBody.fromString('{}', 404, headers: headers);
   }
@@ -301,6 +310,30 @@ void main() {
 
     cubit.dismissReceipt();
     expect(cubit.state.applied, isNull);
+  });
+
+  // One of the other lines can be in a sub-recipe of the recipe on the page,
+  // and then the server computes this page's label anew (measured on the
+  // library, 2026-12-23: guay tiew tom yum goong's fish sauce applied to 33
+  // lines, one of them in its own Nam Prik Pao: 3634 → 3706 mg of sodium a
+  // serving). The label moved here is the golden's, by that much.
+  test("an apply reads the page's own label again and shows it", () async {
+    await boot(others: 41);
+    final line = flour();
+    await cubit.override(line.position, raw: line.raw, fdcId: 123456);
+    await pumpEventQueue();
+    final before = cubit.state.nutrition!.perServing['sodium']!.amount;
+    adapter.labelGets.clear();
+    adapter.sodium = before + 72;
+
+    await cubit.applyToAll();
+    await pumpEventQueue();
+
+    expect(adapter.labelGets, [
+      '/api/v1/recipes/rich-chocolate-bundt-cake/nutrition',
+    ]);
+    expect(cubit.state.nutrition!.perServing['sodium']!.amount, before + 72);
+    expect(cubit.state.applied, isNotNull);
   });
 
   // v103 U9 (Run 076 OC1): the resend carries the picked section in the

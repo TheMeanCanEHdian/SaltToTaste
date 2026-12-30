@@ -1095,6 +1095,15 @@ class NutritionCubit extends Cubit<NutritionState> {
         error: newer != null && kept == null ? _withdrawn(newer) : null,
       ),
     );
+    // One of the other lines may be in a sub-recipe of this recipe, whose
+    // label then moved too. One that cannot be read stays as it was, and is
+    // read when the sheet next opens ([loadMatches]).
+    _labelStale = true;
+    try {
+      await _readLabel();
+    } on RepositoryException {
+      // Nothing failed that the person asked for.
+    }
   }
 
   /// Run 095 U30: stops using the food decision of row [position]'s
