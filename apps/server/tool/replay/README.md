@@ -1,7 +1,7 @@
 # The replay harness — the proof kit of the matcher batches and the simplification series
 
 Committed in R0 of the simplification series (2026-10-27, the owner's Q18 ruling: the series' only
-proof must outlive a scratchpad). The snapshot it runs on stays LOCAL (`.claude/diag/…/snapNN.db`,
+proof must outlive a scratchpad). The snapshot it runs on stays LOCAL (`.diag/…/snapNN.db`,
 gitignored; a key-stripped, session-free copy of the live DB — never the live `apps/server/.data`).
 
 - `rp43.dart` — the cache-only replay (its header documents every TSV column). Run from `apps/server`
@@ -15,7 +15,7 @@ gitignored; a key-stripped, session-free copy of the live DB — never the live 
   `--reverse-parents`, `cmp` main == rev (the five cmps chained with `&&`: the echo prints only when all five agree — v104 U21), `cmp` every TSV and the buckets against the reference set
   `<prev-prefix>_{rows,recs,sections,calls,notes}.tsv` + `_bucket.out`, then the attribution.
   The reference = the previous batch's set on its replay snapshot (the simplification series' was the v82
-  set, `.claude/diag/2026-10-09/v82_*` on snapshot 29; at v104 it is v103's, `v103_*` on snapshot 32): a
+  set, `.diag/2026-10-09/v82_*` on snapshot 29; at v104 it is v103's, `v103_*` on snapshot 32): a
   refactor batch reproduces it byte for byte, a matcher batch differs on exactly its stated rows.
 - `panel_digest.sh [--stamp same|bumped] <a.db> <b.db> [moving-key …]` (v123, batch PB1) — the label's
   whole panel on two replayed databases (the TSVs carry energy only): (1) every totals key's library sum,

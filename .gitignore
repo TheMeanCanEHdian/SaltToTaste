@@ -17,6 +17,8 @@ apps/server/.build_inputs
 
 # Local Claude Code config/state
 .claude/
+# The local archive of diagnostic kits (no slash: a link of this name is ignored too)
+.diag
 
 # macOS Finder metadata
 .DS_Store

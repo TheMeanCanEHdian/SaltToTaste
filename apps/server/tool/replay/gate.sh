@@ -2,7 +2,7 @@
 # The series gate replay: usage gate.sh <gate-dir> <snapshot.db> <prev-prefix>
 #   <prev-prefix> names the reference TSVs <prev-prefix>_{rows,recs,sections,notes}.tsv
 #   (the previous batch's set on its snapshot — v103 on snapshot 32 at v104:
-#   .claude/diag/2026-10-09/v103). Fresh snapshot copies, rp43 main and
+#   .diag/2026-10-09/v103). Fresh snapshot copies, rp43 main and
 #   --reverse-parents, cmp main == rev, cmp against the reference, attribution, buckets.
 set -eu; setopt null_glob
 R=${0:A:h:h:h:h:h}; T=$R/apps/server/tool/replay; G=$1; SNAP=$2; PREV=$3; PK=$R/.dart_tool/package_config.json

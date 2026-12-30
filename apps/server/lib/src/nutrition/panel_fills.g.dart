@@ -2,10 +2,10 @@
 // Regenerate (from apps/server):
 //   dart run tool/gen_panel_fills.dart
 //   --tsv tool/panel_fills.tsv
-//   --raw-dir ../../.claude/diag/2026-11-17/live57_raw
-//   --raw-dir ../../.claude/diag/2026-11-20/live58_raw
-//   --raw-dir ../../.claude/diag/2026-11-20/live59_raw
-//   --raw-dir ../../.claude/diag/2026-12-11/live60_raw
+//   --raw-dir ../../.diag/2026-11-17/live57_raw
+//   --raw-dir ../../.diag/2026-11-20/live58_raw
+//   --raw-dir ../../.diag/2026-11-20/live59_raw
+//   --raw-dir ../../.diag/2026-12-11/live60_raw
 //   --out lib/src/nutrition/panel_fills.g.dart
 // 187 lines; 462 raw files read, 0 skipped; 161 fill ids.
 

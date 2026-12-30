@@ -13,7 +13,7 @@
 // (`_vesselNouns`; the tail `_vesselTail` / `_vesselTailOf`, the part rule
 // `_vesselParts` a subset of the list, the object `_scrapedVessel`).
 //
-// The N cases are the kit's (.claude/diag/2026-11-20/m111/kit/cases.tsv,
+// The N cases are the kit's (.diag/2026-11-20/m111/kit/cases.tsv,
 // 122 = N-R1 80 + N-R2 42): 120 synthesized rule-shape recipes — a STATED
 // exception (Q-REP5: no corpus scope holds the shape with a rinse; each
 // comment names the corpus sentence its wording follows) — and two corpus

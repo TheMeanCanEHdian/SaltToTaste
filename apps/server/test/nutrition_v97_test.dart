@@ -5,7 +5,7 @@
 // analytical SR 170698 "Fast foods, potato, french fried in vegetable oil";
 // it is now READ from FNDDS 2709458 "Potato, french fries, from fresh,
 // fried" (`_friesFried`, engine.dart): its inputFoods (live step L51 #2,
-// .claude/diag/2026-10-29/live51_raw/2709458.json) list, per 100 g of
+// .diag/2026-10-29/live51_raw/2709458.json) list, per 100 g of
 // fries, 50 g 11674 "Potatoes, baked, flesh and skin, without salt", 50 g
 // 11363 "Potatoes, baked, flesh, without salt", 15 g "Vegetable oil, NFS"
 // and 0.4 g salt. The baked potato is brought to raw by carbohydrate on two

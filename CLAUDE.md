@@ -63,6 +63,14 @@ decision deviates from the plan).
   implementing any significant screen in Flutter.
 - **Ask the user** when choosing between packages.
 - High-effort code review after every phase.
+- **Local archive** — `.diag/` at the top of the repository holds the kits of
+  past work: notes, scripts, snapshots, reference sets, raw USDA answers. Git
+  ignores it and nothing backs it up. Only the main checkout has it: a session
+  in a worktree reads and writes it at the main checkout's path, because a
+  `.diag` made in a worktree is lost with the worktree. New kits go to
+  `.diag/<date>/<name>/`, never under `.claude/`: the desktop app copies all of
+  `.claude` into every session worktree. It was `.claude/diag` until
+  2026-12-30; a finished kit may still say so (see `.diag/README.md`).
 - **Known gaps** — `docs/KNOWN-GAPS.md` lists the limits knowingly left (the
   owner's rulings of 2026-12-03): a bug that needs a recipe wording no library
   recipe has, and a weakness in our own tests while the app is right, are a
@@ -94,7 +102,7 @@ dart pub get                                  # workspace root — resolves all 
 cd packages/salt_shared && dart run build_runner build   # regen *.mapper.dart after model changes
 cd packages/salt_shared && dart test          # includes the 1,198-file corpus golden test
 cd apps/app && python3 tool/gen_lucide_catalog.py  # regen lucide_catalog.g.dart (tag-icon vocabulary) after a forui/forui_assets upgrade
-cd apps/server && dart run tool/gen_panel_fills.dart --tsv tool/panel_fills.tsv --raw-dir ../../.claude/diag/2026-11-17/live57_raw --raw-dir ../../.claude/diag/2026-11-20/live58_raw --raw-dir ../../.claude/diag/2026-11-20/live59_raw --raw-dir ../../.claude/diag/2026-12-11/live60_raw --out lib/src/nutrition/panel_fills.g.dart  # regen the panel-fill table after a tool/panel_fills.tsv change; needs the .claude/diag raw archive (live57_raw, live58_raw, live59_raw, live60_raw)
+cd apps/server && dart run tool/gen_panel_fills.dart --tsv tool/panel_fills.tsv --raw-dir ../../.diag/2026-11-17/live57_raw --raw-dir ../../.diag/2026-11-20/live58_raw --raw-dir ../../.diag/2026-11-20/live59_raw --raw-dir ../../.diag/2026-12-11/live60_raw --out lib/src/nutrition/panel_fills.g.dart  # regen the panel-fill table after a tool/panel_fills.tsv change; needs the .diag raw archive (live57_raw, live58_raw, live59_raw, live60_raw)
 cd apps/app && python3 tool/gen_logo_assets.py     # after editing assets/images/logo.svg: re-adds the currentColor
                                                    # tint hook (colorFilter blanks on CanvasKit) + regens web/favicon.svg
                                                    # and the PWA icons in web/icons (rasterised with macOS qlmanage;

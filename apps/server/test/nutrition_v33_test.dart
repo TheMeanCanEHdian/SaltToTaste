@@ -10,7 +10,7 @@ import 'support/corpus.dart';
 import 'support/fdc_fixtures.dart';
 
 /// Matcher v33: the dredge-reach ruling (the owner, 2026-10-03, on the
-/// dredge survey's option 1 — `.claude/diag/2026-10-01/prep30/dredge.md`):
+/// dredge survey's option 1 — `.diag/2026-10-01/prep30/dredge.md`):
 /// a reachable dredge is held `coating` in ANY cooking class whose
 /// directions leave an excess of the coat, and still whenever the recipe
 /// fries; a coat wholly eaten stays counted. Every pin is a real corpus

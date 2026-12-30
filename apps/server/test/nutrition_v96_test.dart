@@ -3,7 +3,7 @@
 // the owner 2026-10-29; zero requests). NEW `_browningFatShare` (its OWN
 // constant, never `_panFatShare`) = FNDDS 2705972 "Chicken breast, sauteed,
 // skin not eaten"'s oil per gram of RAW breast: its inputFoods (L51 #1,
-// .claude/diag/2026-10-29/live51_raw/2705972.json) are 98 g 24122131
+// .diag/2026-10-29/live51_raw/2705972.json) are 98 g 24122131
 // "Chicken breast, baked, broiled, or roasted, skin not eaten, from raw" and
 // 2 g 82101000 "Vegetable oil, NFS"; the 98 g brought to raw by protein on
 // prep47's pair (p3_read_figures.md row 27, `_breastFried`'s 104.76): FNDDS

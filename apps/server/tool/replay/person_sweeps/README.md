@@ -3,9 +3,9 @@
 The ONLY proof of every person-path (M52 Confirm / pick / skip / typed-grams) invariant:
 stored == recomputeTotals == a full matchAndCompute, and the GET's grams and hold == stored, through the
 REAL PUT. The corpus replay (rp43) holds 0 decisions and 0 person M52 rows, so it proves nothing here.
-Each script settles a FRESH copy of the batch's replay snapshot (snapshot 29 .claude/diag/2026-10-25/snap29.db
-for v82–v89, snapshot 30 .claude/diag/2026-10-29/snap30.db for v90–v98, snapshot 32
-.claude/diag/2026-11-02/snap32.db from v100) by two computes of the recipes holding an `auto` M52-class row
+Each script settles a FRESH copy of the batch's replay snapshot (snapshot 29 .diag/2026-10-25/snap29.db
+for v82–v89, snapshot 30 .diag/2026-10-29/snap30.db for v90–v98, snapshot 32
+.diag/2026-11-02/snap32.db from v100) by two computes of the recipes holding an `auto` M52-class row
 (268 on each), then sweeps under a NoNet provider (every FDC request throws; `calls` must stay 0). Run them
 with `run.sh <swN.dart> <tree> <snap> <workdir> <nshards>` (12 shards; each shard reads its own APFS clone of
 the settled DB); sw3 has its own `run_sw3.sh`, sw10 runs alone (below). The per-script runners the table's
@@ -27,10 +27,10 @@ second column once named (run_sw4/run_sw5/shard_sw5/run_sw6_sw7/run_sw8.sh) were
 | sw13.dart (+ run.sh; classes in each DIV line) | fix106 (v106 U9) | the two person arms sw3–sw12 never ran: (a) the RECIPE-PICK APPLY — per routed item key (its first main-recipe row with child_recipe_id) a PUT {raw, child[, section], apply_to_all} ('pick') and the same with share 0.5 ('share'), then for every target recipe stored vs `recomputeTotals` vs a fresh compute vs the GET's rows (classes recompute- / compute- / get-ne-stored); (b) the DECIDED MULTI-PART HOLD — per auto row with parts, per part: PUT {raw, confirmed}, the part dropped from both caches (sw9's form), 3 computes under NoNet (a `food_unavailable` hold forms), the caches restored, compute, compute again (classes held-on-ne-part, not-healed, again-moved); snapshot 32 | base eb9614c and 5e6b4d7: settled 97 (a second pass moves 0), 170 combos (apply 128 = 64 keys × 2 — 126 reach no other row (applied 0/0), 2 the pie-dough key's 3 recipes / 3 lines; hold 42 = 21 rows × 2 parts), 0 divergent, 0 refused, 0 errors; calls 0 on (a), (b)'s held pass asks the dropped part (the deliberate fault: 3 or 6) | v106: the same 170 COMBO / ROW / DIV lines byte-identical to both bases; its own negative (a scratch copy of eb9614c's engine: the apply's share halved and its totals write skipped, `_heldOnOf` ignoring the caches) → 23 divergent (A recompute-ne-stored 2, B held-on-ne-part 21); v107 (fix107, U4) adds (b′) THE PAIR RULE'S DECIDED PARTIAL — per auto row whose parts carry role 'juice' (rule B1's peel plus juice: 0142\|8, 0536\|3, 0860\|2, 0861\|5, 0989\|1), its juice: (b)'s sequence, the juice ARRIVING through `cachedFood` (the real `unholdOn` path) and read before the next compute (classes held-not-no-record, not-reopened; tags `P\|…`): base 069fe70 and 5e6b4d7 175 combos (identical line sets), 1 divergent (P 0536\|3: held `second_food`, never re-opened); v107 175, 0 divergent — the 170 (a) / (b) combos 0 divergent both, their lines identical but B 0536\|3's held pass (second_food / calls 0 → food_unavailable on 169098 / calls 3, the deliberate fault asked); v108 (fix108, V3) adds (b″) THE PICK ON A PAIR LINE with its measured control: 180 combos = 175 + 5 picks, base b885baf 5 divergent (all Q), v108 0 — the v108 paragraph below |
 | sw14.dart (one process, no run.sh; v128 YL1) | fix128 (the YL1 kit's sw14_basis.dart, lint-clean) | THE ADMIN'S SERVING-COUNT STEPPER: on a `.backup` copy of the tree's own replay database, per main recipe × N in {1, stored + 1}: the PUT's `rebaseNutrition`, the GET body, two plain recomputes and their bodies (basis/kind/unit/kcal), checks SURVIVES (all three bases N), TOTALS (byte-identical), KCAL (= energy / N at 2 dp), ROWS (ingredient_matches unchanged), then the row restored from its saved copy | base cb09510 (v127) on its G0: 2,396 combos, failing 0 | v128 on its G1: 2,396 combos, failing 0; base vs tip with the unit field masked: equal on every recipe but the nine G5 moves (their N sets differ: base {1, 3/4/5}, tip {1, 2}); tip units: per_batch 'batch' 1,184, per_batch 'loaf' 12 (the 11 one-loaf recipes and lemon-pound-cake at N 1), null 1,200; both copies' recipe_nutrition and ingredient_matches equal their source after the sweep |
 
-GATE-P of the simplification ledger (.claude/diag/2026-10-26/simplification/audit/ledger.md) = sw5 + sw6 + sw7 +
+GATE-P of the simplification ledger (.diag/2026-10-26/simplification/audit/ledger.md) = sw5 + sw6 + sw7 +
 sw8 on base and tip of every person-path refactor batch: 0 divergent on both, and the owner's two v82 mutants
 (`held: plan?.held ?? false` → `false`; `_readsCoatHold` without `!_coatedFoodRow`) still die.
-Round reports: .claude/diag/2026-10-26/review67/v82_fixer_reports/{verify3..verify6,closer4,closer5}.md.
+Round reports: .diag/2026-10-26/review67/v82_fixer_reports/{verify3..verify6,closer4,closer5}.md.
 
 v83 (batch M81, 2026-10-27): GATE-P on base 4325a3d and on v83 — sw5 31,141, sw6 36,828, sw7 1,833, sw8
 55,893 combos, 0 divergent, 0 refused, 0 errors on both (12 shards each, run.sh); + sw9 and sw10 above.
@@ -42,7 +42,7 @@ snapshot-29 copies) — sw5 31,229, sw6 36,916, sw7 1,839, sw8 56,043 combos, 0 
 both, calls 0.
 
 v96 (batch M94, 2026-10-30; docs/API.md "Matcher v96"): GATE-P on base f912190 and on v96 (12 shards, fresh
-snapshot-30 copies, .claude/diag/2026-10-29/snap30.db) — base sw5 31,229,
+snapshot-30 copies, .diag/2026-10-29/snap30.db) — base sw5 31,229,
 sw6 36,916, sw7 1,839, sw8 56,043; the tip sw5 31,757, sw6 37,444, sw7 1,875, sw8 56,943 combos; 0 divergent, 0
 refused, calls 0 on both. Those sweeps reach 13 of the 21 moved recipes; sw8r.dart (above) the 21: settled 21, a
 second pass moves 0, base 3,858 / tip 5,433 combos, 0 / 0, calls 0.
@@ -52,7 +52,7 @@ fresh snapshot-30 copies) — sw5 31,757, sw6 37,444, sw7 1,875, sw8 56,943 and 
 refused on both, calls 0; settled 268 (sw8r 21), a second pass moves 0.
 
 v100 (batch M97, 2026-11-02; docs/API.md "Matcher v100"): GATE-P on base e3a4ed2 and on v100 (12 shards, fresh
-snapshot-32 copies, .claude/diag/2026-11-02/snap32.db) — base sw5 31,757, sw6 37,444, sw7 1,875, sw8 56,943, sw8r
+snapshot-32 copies, .diag/2026-11-02/snap32.db) — base sw5 31,757, sw6 37,444, sw7 1,875, sw8 56,943, sw8r
 5,433; the tip sw5 31,713, sw6 37,400, sw7 1,872, sw8 56,868, sw8r 5,358 combos; plus sw8s = sw8r.dart with its
 `_v96Slugs` = ['spaghetti-and-meatballs'] and the `!= 21` check `!= 1` (the one v100 reach recipe outside the 21;
 not committed — the two-line edit above): base 48, tip 123. 0 divergent, 0 refused, 0 errors, calls 0 on both;

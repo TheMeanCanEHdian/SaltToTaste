@@ -1,6 +1,6 @@
 // Matcher v102 (batch M98 at the base 78e9aad; matcherVersion 95 unchanged —
 // a write-path batch moves no corpus row). The spec:
-// .claude/diag/2026-11-04/m98/design/design_v2.md §2. R1: a PUT that stores
+// .diag/2026-11-04/m98/design/design_v2.md §2. R1: a PUT that stores
 // a key's decision settles its OWN recipe — every other undecided line of
 // the key written as the compute's decided branch writes it
 // ([settleKeyInRecipe] over [decidedKeyRowFor], the un-skip's decided-key

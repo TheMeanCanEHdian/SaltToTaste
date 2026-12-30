@@ -2794,7 +2794,7 @@ double _ethanolByHand(FdcFood f) {
 }
 
 /// A raw FDC detail's nutrient [number] (test/fixtures/fdc_raw, the live
-/// M53 answers copied JSON-equal from .claude/diag/2026-10-07/live47_raw).
+/// M53 answers copied JSON-equal from .diag/2026-10-07/live47_raw).
 double _raw(Map<String, dynamic> food, String number) =>
     ((food['foodNutrients'] as List).cast<Map<String, dynamic>>().firstWhere(
               (n) => (n['nutrient'] as Map)['number'] == number,

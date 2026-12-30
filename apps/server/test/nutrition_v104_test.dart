@@ -1,6 +1,6 @@
 // Matcher v104 (batch fix104 at the base 9836d4e; matcherVersion 96 → 97) —
 // the fixes of dual-fleet review Run 077/078 over v98–v103, union U1–U25
-// (.claude/diag/2026-11-06/review077/union_R.md; the rulings in
+// (.diag/2026-11-06/review077/union_R.md; the rulings in
 // fix104/brief.md). Every pin is a real corpus recipe through the real
 // compute / PUT on the recorded fixtures or a snapshot-32 record; each
 // STATED synthesized input names its exception and its corpus source.

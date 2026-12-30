@@ -3,7 +3,7 @@
 // records fetched at live step L53, 2026-11-02). The O4 uptake of fried
 // sweet potato read the potato's FNDDS 2709458 as a stand-in (12.51 %); it
 // now READS its own record, FNDDS 2709712 "Sweet potato fries, from fresh"
-// (`_sweetFries`, engine.dart): its inputFoods (.claude/diag/2026-11-02/
+// (`_sweetFries`, engine.dart): its inputFoods (.diag/2026-11-02/
 // live53_raw/2709712.json) list, per 100 g of fries, 100 g 99997340 "Sweet
 // potato, cooked, as ingredient", 10 g "Vegetable oil, NFS" and 0.4 g salt.
 // The cooked input is brought to raw by carbohydrate on two cached hits,

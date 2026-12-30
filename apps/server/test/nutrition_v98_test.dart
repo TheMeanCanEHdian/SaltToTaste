@@ -1,7 +1,7 @@
 // Matcher v98 (the dual-fleet Run 071/072 fixes over the prep51 chain v83–v97;
 // matcherVersion 92 UNCHANGED — no corpus row moves: the replay of snapshot
 // 30 is byte-identical to the v97 set; zero requests; server only). The
-// spec: .claude/diag/2026-10-31/review071/union_P.md (P1–P8 + RECORDED).
+// spec: .diag/2026-10-31/review071/union_P.md (P1–P8 + RECORDED).
 // P1 / P6: two hash terms (every line's `prep`; the sections' yields of a
 // recipe holding a reference line) — every stamp stales once, no row moves. P2: `_repeatWith`'s
 // count bounded (`\d{1,3}`), the fallback null-safe. P3: the matches GET

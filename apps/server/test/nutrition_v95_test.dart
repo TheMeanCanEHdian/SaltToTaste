@@ -3,7 +3,7 @@
 // 2026-10-29; zero requests). `_panFatShare` (engine.dart) was FNDDS
 // 2705980's own oil per raw breast (2 g per 125.77 g = 1.5902 %); it is now
 // derived from two FNDDS recipes, both already in the tree and on disk
-// (.claude/diag/2026-10-07/live47_raw/2705975.json, live55_raw/
+// (.diag/2026-10-07/live47_raw/2705975.json, live55_raw/
 // 2705980.json): 2705975 "Chicken breast, fried, coated, prepared skinless,
 // coating eaten, from raw" — 7 g "Vegetable oil, NFS" (82101000) per 15 g
 // breading (99995000) — at 2705980 "Chicken breast, baked, coated, skin /

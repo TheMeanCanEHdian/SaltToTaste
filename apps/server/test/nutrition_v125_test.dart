@@ -1240,7 +1240,7 @@ void main() {
     });
 
     // THE REGENERATION TEST: the committed header's own command, run when
-    // the raw archive it names is on this machine (.claude/ is git-ignored:
+    // the raw archive it names is on this machine (.diag/ is git-ignored:
     // the main checkout only) — a BYTE comparison.
     final header = File(
       'lib/src/nutrition/panel_fills.g.dart',

@@ -18,7 +18,7 @@
 // Real corpus recipes over recorded real FDC answers (FixtureProvider;
 // entries added --from-db from snapshot 19), never the network. Each
 // unchanged row's values are the owner's v43 replay row
-// (.claude/diag/2026-10-06/v43_rows.tsv). Synthesized inputs, each a
+// (.diag/2026-10-06/v43_rows.tsv). Synthesized inputs, each a
 // stated negative path: a host with NO section of its own reading
 // another's "Spice Rub" (the N8 guard: no corpus line names a title two
 // other hosts carry).

@@ -1,5 +1,5 @@
 // The Recipe review detail line (the approved mockup
-// .claude/diag/2026-12-04/mockups/review-detail-line.html, option A; the
+// .diag/2026-12-04/mockups/review-detail-line.html, option A; the
 // owner's ruling of 2026-12-04, "all recommended"): each problem is its own
 // row in the tile — the chip, then the server's `detail` in grey beside it,
 // in the server's order; every category shows its detail; a long detail

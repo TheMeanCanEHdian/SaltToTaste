@@ -1,6 +1,6 @@
 # Simplification ledger (the nutrition engine, 2026-10-27)
 
-The read-only over-engineering audit of the tree at fab9f0f (matcher v82): eight lenses, a critic re-measuring every claim, a synthesizer ranking the ledger into replay-gated batches. **Owner ruling 2026-10-27: go with the synthesizer's recommendations (§5's Q1–Q20 all stand as written there); run R0 through R5 first.** The lens reports, the critique and the census scripts are archived locally under `.claude/diag/2026-10-26/simplification/audit/`. Verbatim below.
+The read-only over-engineering audit of the tree at fab9f0f (matcher v82): eight lenses, a critic re-measuring every claim, a synthesizer ranking the ledger into replay-gated batches. **Owner ruling 2026-10-27: go with the synthesizer's recommendations (§5's Q1–Q20 all stand as written there); run R0 through R5 first.** The lens reports, the critique and the census scripts are archived locally under `.diag/2026-10-26/simplification/audit/`. Verbatim below.
 
 # SIMPLIFICATION AUDIT — THE LEDGER (synthesizer, READ-ONLY, tree fab9f0f = matcher v82, matcherVersion 78)
 
@@ -43,11 +43,11 @@ L1-9⊃L3-4, L2-3⊃L5-9, L2-8⊃L4-11, L4-2⊃L3-1's noun, L4-1⊃L5-1, L6-6⊃
 - servingBasis: 19 `servingBasis:` hits in 9 test files, 4 of them L6-9's upsert seeds → ≤ 15 recomputeTotals calls in
   6 files (critic 12–13; immaterial).
 - Person sweeps: sw3 / sw4 / sw5 / sw6 (c5 and v5, both 8,127 B) / sw7 / sw8 exist ONLY under scratchpad/fix82;
-  .claude/diag/harness/ has no person_sweeps/ (L6-13 precondition still open).
+  .diag/harness/ has no person_sweeps/ (L6-13 precondition still open).
 
 ## The gates every item's PROOF names (defined once)
 - GATE-R (every refactor batch): (1) step zero on the batch's base — rp43 + bucket_v12 on a FRESH SNAPSHOT 29 copy
-  (`PRAGMA journal_mode=DELETE` first) reproduce .claude/diag/2026-10-09/v82_{rows,recs,sections,calls}.tsv +
+  (`PRAGMA journal_mode=DELETE` first) reproduce .diag/2026-10-09/v82_{rows,recs,sections,calls}.tsv +
   v82_bucket.out byte for byte (they stay the reference for the whole series, since every batch is byte-identical);
   (2) after — the same, main AND --reverse-parents, cmp identical; calls 0, staleAfter 0, sectionsStale 0, kcalCheck
   208, sections 144 (14,567 rows, 1,342 bulkScope ids); (3) the full suites: server on the LIVE corpus
@@ -305,13 +305,13 @@ L8-4 the mutant log m_eatenOrder.log as the "before" (killed only by v27_cost 21
   regeneration per suite instead of hand-editing ~1,500 tabled rows (L7's measured reason).
 
 ### §1g Enablers (no lib / test change; do FIRST — R0)
-- L6-13 archive sw3–sw8 + run.sh / shard.sh (54,937 B, scratchpad-only) to .claude/diag/harness/person_sweeps/ with a
+- L6-13 archive sw3–sw8 + run.sh / shard.sh (54,937 B, scratchpad-only) to .diag/harness/person_sweeps/ with a
   README line each (spec, base tree, base divergence): the ONLY proof of every person-path item.
 - L3-12 + §0's correction: give rp43 a SEPARATE `--notes=notes.tsv` dump (holdNoteOf per row) so rows.tsv stays
   cmp-identical to v82_rows.tsv; take its baseline from fab9f0f; GATE-N reads it.
 - The audit's own proof kit, equally scratchpad-only: L5work (census replicas l5Tag / l5TagSkip / strain, self-checked
   0 mismatches on 14,567 lines), L8work (rp43 under --branch-coverage, test_cov.sh, who.py / armwho.py, mutate.py),
-  l4census, critic/*.py, L7tools, synth/*, and L1–L8.md + critique.md + this ledger → .claude/diag/2026-10-27/simp/
+  l4census, critic/*.py, L7tools, synth/*, and L1–L8.md + critique.md + this ledger → .diag/2026-10-27/simp/
   (the 2026-10-15 wipe lost the harness once).
 
 ## §2 THE REFACTOR SERIES (small, one subsystem each; every batch GATE-R + its adds; each base = the previous tip;

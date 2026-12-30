@@ -3684,7 +3684,7 @@ RE-RULES Y11 (2026-10-06, "bacon keeps 0.403") and v40's "the wider bacon
 lines a person's".** (1) **Rule B1's yield:** the cooked bacon is the raw
 weight × **0.33**, USDA Agriculture Handbook 102 item 1981 "bacon, sliced,
 all methods → cooked 33 % (18–43)" (transcribed in
-`.claude/diag/2026-10-06/ah102_produce_meat.md`); the rendered fat follows
+`.diag/2026-10-06/ah102_produce_meat.md`); the rendered fat follows
 by the same fat balance on the two records the row is counted on, 168277's
 fat less the cooked part's: 0.3713 − 0.33 × 0.351 = **0.2555** g a raw gram
 (0.2299 at 0.403). The cost, stated: on 168322's composition 0.33 keeps
@@ -3861,7 +3861,7 @@ AMENDS the discarded-media zero for frying oil, whose reason was "no
 source gives a fraction".** USDA's FNDDS fried and baked coated recipes
 give one: their `inputFoods` (breading 99995000, vegetable oil, the meat),
 read at the live steps M53 and M55 (the running live total 137; snapshot
-22), are transcribed in `.claude/diag/2026-10-07/prep47/p3_read_figures.md`
+22), are transcribed in `.diag/2026-10-07/prep47/p3_read_figures.md`
 — every k and u below is that table's READ figure unless marked derived
 (an analytical SR record with no `inputFoods`). The engine rewrites the
 coat and frying-oil rows it weighs — its OWN (`auto`) rows and a person's
@@ -5977,7 +5977,7 @@ it does and point there.
   as any count with no weight does.
 
 **In the library** The cache-only replay of the whole library moves 2 stored rows against the v153 reference set and no label: cherry-tomato-salad-with-feta-and-olives|0 "2 pints ripe cherry tomatoes, quartered (about 4 cups)", its confidence alone (0.53 → 0.85, the same record and grams: its core 'cherry tomatoes' is a rewrite key, so a known food, rule K), and croissants|0 "24 tablespoons European-style unsalted butter, very cold, plus 3 tablespoons unsalted butter at room temperature", its item key alone ('european-style without salt butter' → 'without salt butter', rule E; the same record, grams and confidence). The label panel and the library digest are those of v153 (767,784.98 kcal a serving summed, 1,881,874.9 g, 1,342 labels; 1,229 complete, 113 partial). **In the other sources' recipes**
-(cache-only replays of the final tree against v153; `.claude/diag/2026-12-18/v154/merge/r2`): Claire Saffitz's two books with their printed grams hidden (207 recipes, 210 stored labels): 18 rows and 15 labels move, complete labels 118 → 121; the set of the studied recipes (74 recipes: the 50 studied, the 12 library recipes beside them and 12 more that the set holds; 77 stored labels): 5 rows, 5 labels, complete 49 → 50; the set of the first exam (54 recipes: its 42 and 12 more that the set holds; 54 stored labels): 8 rows, 8 labels, complete 24 → 25. No replay asks USDA anything.
+(cache-only replays of the final tree against v153; `.diag/2026-12-18/v154/merge/r2`): Claire Saffitz's two books with their printed grams hidden (207 recipes, 210 stored labels): 18 rows and 15 labels move, complete labels 118 → 121; the set of the studied recipes (74 recipes: the 50 studied, the 12 library recipes beside them and 12 more that the set holds; 77 stored labels): 5 rows, 5 labels, complete 49 → 50; the set of the first exam (54 recipes: its 42 and 12 more that the set holds; 54 stored labels): 8 rows, 8 labels, complete 24 → 25. No replay asks USDA anything.
 On the studied recipes — not a score, since the rules were written from
 them — the label's energy is within 15 % of the readers' figure on 36 of the 50 studied recipes (v153: 34; per serving 34 where 33; complete 23 where 22), and on 26 of the 42 recipes of the first exam (v153: 24, v151: 22; per serving 24 where 23; complete 18 where 17; sodium within 25 % on 24 of 41 where 25). The exam that counts, 42 recipes
 nobody has studied, is run after this commit (docs/NUTRITION-MATCHER-PLAN.md,
@@ -9555,7 +9555,7 @@ command) and "Matcher v121" (the `_lostSaltPrint` arms).
   line).** One line of apps/server/tool/panel_fills.tsv: SR 175179
   "Crustaceans, shrimp, raw" ← SR 174210 "Crustaceans, shrimp, mixed species,
   raw (may contain additives to retain moisture)", grade `variant`; the table
-  is regenerated with a fourth raw folder, .claude/diag/2026-12-11/live60_raw
+  is regenerated with a fourth raw folder, .diag/2026-12-11/live60_raw
   (the one USDA request of the batch, L60, raw_174210.json), and holds 185
   entries and 161 fill ids. The two records are the same food; they differ by
   the moisture additive, which shows in sodium (566 against 119 mg per 100 g)
@@ -9860,7 +9860,7 @@ note; B — `GET /healthz`, "Serving & deployment behavior", `POST
 - **G1 — fava beans in the pod are weighed shelled.** `produceYields` gains
   the in-pod record 168574: a weight whose tail says "shelled" counts × 0.34
   (USDA AH-102 item 407, "broadbeans, raw → shelled beans 34 % (31–36)", the
-  transcription .claude/diag/2026-11-17/ah102/ah102_produce_p7.md).
+  transcription .diag/2026-11-17/ah102/ah102_produce_p7.md).
   fava-beans-with-artichokes-asparagus-and-peas|3 "1 pound fava beans,
   shelled (1 cup)": 453.59 → 154.22 g; its label 165.65 → 121.74 kcal a
   serving. The library's one row on the record. STATED: the composition
@@ -9959,7 +9959,7 @@ SNAPW2): against the v134 reference set exactly 15 rows and 15 labels
 differ — the twelve and the three above — sections, calls (0) and notes
 identical, buckets identical, main == reversed; digest 768357.78 | 1881992.0
 | 1342 → 768212.7 | 1881426.8 | 1342. The new reference set is
-`.claude/diag/2026-10-09/v138_*` (panel md5 44f4b27e…, sums 951e3f07…).
+`.diag/2026-10-09/v138_*` (panel md5 44f4b27e…, sums 951e3f07…).
 The gate's probe drove the four lanes together through the shipped write
 paths (`owner_v138.dart`, on copies of the deployed library and of the
 replayed one, 0 requests). On the deployed library's copy, Recompute jobs
@@ -10176,9 +10176,9 @@ stored row and no label moves; engine.dart, bulk_job.dart, salt_database.dart,
 nutrition_handlers.dart, the five save paths, the serving-basis route and the
 app's nutrition_label.dart; no migration, no new string, no FDC request, no
 salt_shared lib file, no contract golden moves; NOT deployed. THE SPEC is the
-review's union table .claude/diag/2026-12-03/review095/runlog_095.md (U1–U56),
+review's union table .diag/2026-12-03/review095/runlog_095.md (U1–U56),
 the measure files fix/measure_m1.md and measure_m3.md beside it and the briefs
-.claude/diag/2026-12-04/step3/briefs/. This section cites symbols, never a line
+.diag/2026-12-04/step3/briefs/. This section cites symbols, never a line
 number.)**
 
 - **THE RULINGS.** The owner's, 2026-12-04: "No figure" (U15 + U17 — a recipe
@@ -10585,7 +10585,7 @@ engine.dart, grams.dart, matcher.dart, nutrition_handlers.dart and
 salt_database.dart; no migration, no new string, no FDC request, no app or
 salt_shared lib file — ten shared contract goldens move; NOT deployed. THE
 SPEC is the review's union table
-.claude/diag/2026-12-03/review095/runlog_095.md (U1–U56), the three measure
+.diag/2026-12-03/review095/runlog_095.md (U1–U56), the three measure
 files fix/measure_m1.md, measure_m2.md and measure_m3.md beside it and the
 briefs fix/f3/briefs/. This section cites symbols, never a line number.)**
 
@@ -10750,7 +10750,7 @@ briefs fix/f3/briefs/. This section cites symbols, never a line number.)**
 - **U9 — the undrawn entries carry no share (docs only):** stated at the
   nutrition GET, above.
 - **THE VERSION AND THE REPLAY (the owner gate,
-  .claude/diag/2026-12-04/v134/owner/).** matcherVersion 115 stales every
+  .diag/2026-12-04/v134/owner/).** matcherVersion 115 stales every
   stored row, so the deploy's bulk sweep re-matches all 1,342 stored ids
   (1,198 recipes, 144 sections) with no FDC request. The replay of the base
   2aa180c on the snapshot equals the v131 reference set on every check; the
@@ -10809,7 +10809,7 @@ NO stored row, rec, section, note, call, bucket, panel value or line sum
 moves on the replay snapshot — person paths only; engine.dart and grams.dart;
 no migration, no handler, no app or salt_shared file, no new string, no FDC
 request; NOT deployed: one deploy at the very end. THE SPEC is the brief
-.claude/diag/2026-11-29/pg1/brief.md with its proposal.md, critique.md and
+.diag/2026-11-29/pg1/brief.md with its proposal.md, critique.md and
 the orchestrator's rulings orchestrator_rulings.md (R1–R7, RB1–RB9). This
 section cites symbols, never a line number.)**
 
@@ -10962,7 +10962,7 @@ section cites symbols, never a line number.)**
   live build is v111, every live id is stale for stamp 114 and the deploy's
   sweep re-matches it.
 - **THE GATE** (the fixer's, on SNAPW2 — md5 49dfe763… — base a63439c
-  against the tip; reports under .claude/diag/2026-11-29/pg1/out/): G0 and
+  against the tip; reports under .diag/2026-11-29/pg1/out/): G0 and
   G1 each replay both orders byte-identical, calls 0, equal to the v131 set
   in rows, recs, sections, calls, notes and buckets; each panel dump 38,611
   lines, md5 07697b91fee29d3574c9eb6a2503f6a3; each `line_sums` of the main
@@ -11064,7 +11064,7 @@ section cites symbols, never a line number.)**
   +712 at a63439c); the analyzers clean; `dart format` changes none of the six
   changed or new Dart files; the four changed or new test files load without
   the corpus (+30 ~230).
-- **THE OWNER GATE** (2026-11-30; .claude/diag/2026-11-29/pg1/owner/).
+- **THE OWNER GATE** (2026-11-30; .diag/2026-11-29/pg1/owner/).
   Re-based on 3e18d04, an app-only commit (its server tree is a63439c's): the
   returned tree's diff cmp-identical to verifier round 2's saved patch, the
   lib diff to the measured patch. HAND EDITS, tests and docs only — no lib
@@ -11163,9 +11163,9 @@ deploy at the very end. THE SPEC: the owner's answer of 2026-11-23 ("go with
 your recommendations": 1A, 2A, 3A, 4A, 5A, each as the page words its option
 A) to the label-line marks page, copied byte for byte to
 docs/mockups/label-line-marks.html (md5 075120a6b53ee9632a2a04368797192f);
-the brief .claude/diag/2026-11-28/pb3_rebase/brief.md (rulings R0–R9, Q1–Q7)
+the brief .diag/2026-11-28/pb3_rebase/brief.md (rulings R0–R9, Q1–Q7)
 and the orchestrator's re-base rulings
-.claude/diag/2026-11-28/pb3_rebase/orchestrator_rulings_rebase.md (RB1–RB5).
+.diag/2026-11-28/pb3_rebase/orchestrator_rulings_rebase.md (RB1–RB5).
 This section cites symbols, never a line number.)**
 
 - **THE OWNER'S RULING (2026-11-23).** (1A) "≥" on a line when ingredients
@@ -11372,7 +11372,7 @@ This section cites symbols, never a line number.)**
   recompute writes them, children before parents.
 - **The owner gate (2026-11-28).** NO NEW REFERENCE SET: the tip replays to the
   v131 set byte for byte, so v131's stays the reference; the tip's stored sums
-  are kept beside it for the next gate (.claude/diag/2026-10-09/v132_sums.tsv:
+  are kept beside it for the next gate (.diag/2026-10-09/v132_sums.tsv:
   one line per stored id, 1,342 lines, md5 ce35790d6be4e0dcb2aa155e615df525,
   the same from both replay orders). The returned tree's diff cmp-identical to
   verifier round 1's saved patch (2,048 lines), and the two new test files by
@@ -11873,9 +11873,9 @@ replay snapshot, sodium and four minerals only — no energy figure moves;
 engine.dart and matcher.dart; no migration, no table, no app code, no FDC
 request (nine searches and one detail of the batch's recipes recorded from
 the snapshot into the fixtures). THE SPEC is the brief
-.claude/diag/2026-11-23/p9b/brief/brief.md and the orchestrator's rulings
-.claude/diag/2026-11-23/p9b/orchestrator_rulings.md (R1–R9) and
-.claude/diag/2026-11-23/p9b/brief/orchestrator_rulings_brief.md (Q1–Q4).
+.diag/2026-11-23/p9b/brief/brief.md and the orchestrator's rulings
+.diag/2026-11-23/p9b/orchestrator_rulings.md (R1–R9) and
+.diag/2026-11-23/p9b/brief/orchestrator_rulings_brief.md (Q1–Q4).
 This section cites symbols, never a line number.)**
 
 - **THE ORCHESTRATOR'S RULINGS ON THE PREP (R1–R9, 2026-11-23, under the
@@ -11892,7 +11892,7 @@ This section cites symbols, never a line number.)**
   batch (a pick's null grams, FOUND ON THE WAY below), Q3 = accept (the
   stored `totals` key order, below), Q4 = synthesized pins (R6 (g)).
 - **THE OWNER'S ANSWER OF 2026-11-23 (item 6 of
-  .claude/diag/2026-11-21/prep54/owner_rulings.md), word for word: "go with
+  .diag/2026-11-21/prep54/owner_rulings.md), word for word: "go with
   your recommendations"** — to the divided-salt wording page, version 2
   (docs/mockups/v130-divided-salt-copy.html), option A. On the eight BRINE
   rows of this batch the amount line ends `· not counted: {amounts} the
@@ -12098,7 +12098,7 @@ This section cites symbols, never a line number.)**
   whatever the amount, so every counted print of the line goes with it (its
   6,255 variants of corpus recipes: 153 drop a print to one, every print
   dropped in each). The two-ending line was drawn for the owner on 2026-11-24,
-  for information (.claude/diag/2026-11-24/p9b_two_media/mockup.html: "one
+  for information (.diag/2026-11-24/p9b_two_media/mockup.html: "one
   ending per reason"); both are told with this batch's report and before the
   deploy.
 - **FOUND ON THE WAY, not this batch's (Q2).** A person's PICK on an
@@ -12322,7 +12322,7 @@ This section cites symbols, never a line number.)**
   NoNet, calls 0; every sweep classed by
   `kit/gatep_classify.py` base vs tip against the 36 and the 17 rule rows and
   the five keys; each sweep's sets kept under
-  .claude/diag/2026-11-23/p9b/build/gatep/{base,tip}/<sw>/):** sw5 (33,111
+  .diag/2026-11-23/p9b/build/gatep/{base,tip}/<sw>/):** sw5 (33,111
   lines a side), sw6 (39,040), sw7 (1,962), sw8 (59,358), sw8r (5,445), sw9
   (188), sw10 (its SUMMARY "census=159 roundtrip=159 divergent=0 typed
   roundtrip=159 typed divergent=0" both, sw10.tsv 319 lines `cmp`-equal),
@@ -12362,7 +12362,7 @@ This section cites symbols, never a line number.)**
   the JSON text.
 - **The owner gate (2026-11-25 to 2026-11-28).** THE REFERENCE SET IS NOW
   v131's — the gate's own replay of the gated tree:
-  `.claude/diag/2026-10-09/v131_{rows,recs,sections,calls,notes}.tsv`,
+  `.diag/2026-10-09/v131_{rows,recs,sections,calls,notes}.tsv`,
   `v131_bucket.out` and `v131_panel.tsv` (38,611 lines, md5
   07697b91fee29d3574c9eb6a2503f6a3). THE TREE as returned: `git diff 8e86d7a`
   is cmp-identical to verifier round 4's saved patch (170,606 B: 40 changed
@@ -12521,7 +12521,7 @@ This section cites symbols, never a line number.)**
   H1 and H2, and once more with H3: every TSV, the buckets and the panel dump
   cmp-equal to the returned tree's (the digest `--stamp same`: 0 and 0) — the
   hand edits move no stored value. A MODEL OF THE GATE'S OWN
-  (.claude/diag/2026-11-23/p9b/owner/compare_p9b.py; no kit code). THE 36 READ
+  (.diag/2026-11-23/p9b/owner/compare_p9b.py; no kit code). THE 36 READ
   BY HAND FIRST (hand_audit_36.txt: each row's salt sentences from the corpus
   YAML beside its basis): every dropped amount goes into drained water or a
   brine but the two STATED rows', every counted amount into the food. Then by
@@ -13271,12 +13271,12 @@ unheld, the medium's 0 g, and its basis says what was left out; six rows in
 six recipes move on the replay snapshot, sodium and four minerals only — no
 energy figure moves; engine.dart and matcher.dart; no migration, no table, no
 app code, no FDC request. THE SPEC is the brief
-.claude/diag/2026-11-21/m112/brief.md and the orchestrator's rulings
-.claude/diag/2026-11-21/m112/orchestrator_rulings.md (OQ1–OQ9, Q10, Q11).
+.diag/2026-11-21/m112/brief.md and the orchestrator's rulings
+.diag/2026-11-21/m112/orchestrator_rulings.md (OQ1–OQ9, Q10, Q11).
 This section cites symbols, never a line number.)**
 
 - **THE OWNER'S RULING, 2026-11-21 (recorded as item 4 of
-  .claude/diag/2026-11-21/prep54/owner_rulings.md), quoted word for word.**
+  .diag/2026-11-21/prep54/owner_rulings.md), quoted word for word.**
   Asked "in six recipes the steps split one salt line between discarded
   cooking water (or a salt bed / ice bath) and the dish … Today that row is
   held for review and none of it is on the label. Should the dish's written
@@ -13386,8 +13386,8 @@ This section cites symbols, never a line number.)**
   grams, unheld); and a person's Confirm or pick on one no longer shows "eaten
   part counted after your confirm" / "… pick" (no hold resolves; a string
   removed, none added).
-- **THE GATE on SNAPW2 (.claude/diag/2026-11-20/pb2a/snap33w2.db, md5
-  49dfe763…), against v128's set (`.claude/diag/2026-10-09/v128_*`).** G0 the
+- **THE GATE on SNAPW2 (.diag/2026-11-20/pb2a/snap33w2.db, md5
+  49dfe763…), against v128's set (`.diag/2026-10-09/v128_*`).** G0 the
   base e570ccb and G1 the tip, each both orders byte-identical, calls 0. G0 ==
   v128's set byte for byte (rows, recs, sections, calls, notes, buckets) and
   its panel dump is v128's (38,610 lines, md5
@@ -13536,7 +13536,7 @@ This section cites symbols, never a line number.)**
   after the sweep; a person's decision on any of the six rows stays a
   decision.
 - **The owner gate (2026-11-24).** THE REFERENCE SET IS NOW v130's — the gate's
-  own G1: `.claude/diag/2026-10-09/v130_{rows,recs,sections,calls,notes}.tsv`,
+  own G1: `.diag/2026-10-09/v130_{rows,recs,sections,calls,notes}.tsv`,
   `v130_bucket.out` and `v130_panel.tsv` (38,610 lines, md5
   6a41971c1ccd48c40e7ab06a5406ee09). THE TREE as returned: `git diff e570ccb`
   is cmp-identical to verifier round 1's saved patch (112,080 B: 52 changed
@@ -13550,7 +13550,7 @@ This section cites symbols, never a line number.)**
   and 30 panel lines, and is cmp-equal to the fixer's saved G1 and panel;
   replayed again after the comment edit: every TSV, the buckets and the panel
   dump equal to the v130 set. A MODEL OF THE GATE'S OWN
-  (.claude/diag/2026-11-21/m112/owner/compare_m112.py — written from the
+  (.diag/2026-11-21/m112/owner/compare_m112.py — written from the
   owner's ruling and the approved page, no kit code): the six rows and their
   tails read off the page — each row's basis is its old basis plus the clause,
   6 of 6, its hold gone, its grams and record unchanged; each recipe reads
@@ -13743,8 +13743,8 @@ count, and a step spells a head with its accent as the ingredient does: two
 robustness rules; matcherVersion unchanged (111): no row, rec, section, note,
 call, bucket or panel value moves on the replay snapshot; no migration, no API
 key, no app code, no FDC request, no golden move. THE SPEC is the brief
-.claude/diag/2026-11-22/m113/brief.md and the orchestrator's rulings
-.claude/diag/2026-11-22/m113/orchestrator_rulings.md (Q1–Q5; Q6 was ruled at
+.diag/2026-11-22/m113/brief.md and the orchestrator's rulings
+.diag/2026-11-22/m113/orchestrator_rulings.md (Q1–Q5; Q6 was ruled at
 the owner gate), under the owner's standing matcher authorization of
 2026-10-07. This section cites symbols, never a line number.)**
 
@@ -13840,7 +13840,7 @@ the owner gate), under the owner's standing matcher authorization of
   case the base printed ("2 tablespoons crème fraîche is used outside the
   dredge, eaten", never "creme fraiche").
 - **RULE B — THE SITES LEFT, and why (the writer's census,
-  .claude/diag/2026-11-22/m113/notes.md §2, §5).** `_yieldOilFlag`'s
+  .diag/2026-11-22/m113/notes.md §2, §5).** `_yieldOilFlag`'s
   `contains('towel')` and `_baconKept`'s step text (fixed ASCII words, no
   head); `_discardedMediumBody`'s raw steps (`steps = index.raw`), read by
   four fixed-word tests — `stepSays`'s `what` pattern (`_brineStep`,
@@ -13946,7 +13946,7 @@ the owner gate), under the owner's standing matcher authorization of
   wall), v27 cost +11 (11 s, 12 s), v26 cost +93 (05:21, 322 s; 06:11, 373 s)
   — every `ms < backstopMs` (10,000 ms) and every count bound passes on both;
   no count bound moves (no new reader).
-- **THE GATE on SNAPW2 (.claude/diag/2026-11-20/pb2a/snap33w2.db, md5
+- **THE GATE on SNAPW2 (.diag/2026-11-20/pb2a/snap33w2.db, md5
   49dfe763d284f31d964383b3b063bde8 before and after).** The base and the tip
   each replay both orders byte-identical, calls 0 (0 bytes); rows, recs,
   sections, calls, notes and buckets equal the v128 set on both (`rows
@@ -14011,7 +14011,7 @@ the owner gate), under the owner's standing matcher authorization of
   still exits 0 on its 561 rows, its output cmp-equal to the batch's (its model
   predates Q6; none of its rows has the form). TWO PROBES OF THE GATE'S OWN (no
   kit code, the shipped API alone). (A) THE SERVINGS PROBE
-  (.claude/diag/2026-11-22/m113/owner/owner_servings.dart, one file run by the
+  (.diag/2026-11-22/m113/owner/owner_servings.dart, one file run by the
   base and by the tip): on the 260 distinct servings texts of the corpus YAML
   (recipes and subsections, a census of the gate's own) the whole count, the
   yield count, the serves count, the unit, the words, the default basis, its
@@ -14114,9 +14114,9 @@ approved on 2026-11-21 — groups 1–4 "Approve as shown", group 5 "A · Per
 batch" — docs/mockups/per-loaf-label.html, a byte-identical copy of the
 approved page; matcherVersion unchanged (111): no row, section, note, call
 or bucket moves and no total moves — the serving basis of nine recipes
-does. THE SPEC is the brief .claude/diag/2026-11-21/perloaf/brief.md and
+does. THE SPEC is the brief .diag/2026-11-21/perloaf/brief.md and
 the orchestrator's rulings
-.claude/diag/2026-11-21/perloaf/orchestrator_rulings.md (Q1–Q8, O1–O5).
+.diag/2026-11-21/perloaf/orchestrator_rulings.md (Q1–Q8, O1–O5).
 salt_shared's yield helpers, the server's default rule G5, the person flag
 (migration 023) and rule U, two additive GET keys, the app's label rule W.
 This section cites symbols, never a line number.)**
@@ -14315,7 +14315,7 @@ This section cites symbols, never a line number.)**
   build` compiles the server and `flutter build web` the app (an app built
   before the server reads the two keys as null: the plain serving label).
 - **The owner gate (2026-11-22).** A NEW REFERENCE SET is written, the recs
-  moving: .claude/diag/2026-10-09/v128_{rows,recs,sections,calls,notes}.tsv,
+  moving: .diag/2026-10-09/v128_{rows,recs,sections,calls,notes}.tsv,
   v128_bucket.out and v128_panel.tsv — rows, sections, calls, notes, the
   buckets and the panel byte-identical to v125's (the panel 38,610 lines, md5
   34be628a110e3b7f339db783dc485608), the recs differing from v125's on the nine
@@ -14333,7 +14333,7 @@ This section cites symbols, never a line number.)**
   T and 185 S lines on eight of the nine (in R2 (a)'s order of the nine 25 / 25
   / 26 / 23 / 29 / 5 / 25 / 0 / 27), (3) 9, (3b) 0 / 0, (3c) 0 of 1,342; G1's
   database reads `user_version` 23 and `basis_set` 0 on all 1,342 rows. A PROBE
-  OF THE GATE'S OWN (.claude/diag/2026-11-21/perloaf/owner/owner_yl1.dart — no
+  OF THE GATE'S OWN (.diag/2026-11-21/perloaf/owner/owner_yl1.dart — no
   kit code, the shipped API alone, so the one file compiles on the base and on
   the tip; each tree on a `.backup` copy of the gate's own replayed database;
   no provider at all) and a MODEL OF THE GATE'S OWN (compare_yl1.py: G5, rule U
@@ -14594,11 +14594,11 @@ This section cites symbols, never a line number.)**
 **Matcher v127 (batch M110 — the review card of a meat the recipe cooks and
 then discards; matcherVersion unchanged (111): no stored row, rec, section,
 note, bucket or panel value moves. THE SPEC is the brief
-.claude/diag/2026-11-21/m110/brief.md with its notes and the orchestrator's
-rulings (.claude/diag/2026-11-21/m110/orchestrator_rulings.md Q1–Q6;
-.claude/diag/2026-11-19/m110/orchestrator_rulings.md items 1–5), built on
+.diag/2026-11-21/m110/brief.md with its notes and the orchestrator's
+rulings (.diag/2026-11-21/m110/orchestrator_rulings.md Q1–Q6;
+.diag/2026-11-19/m110/orchestrator_rulings.md items 1–5), built on
 the OWNER'S APPROVAL of 2026-11-21 ("Approve all four (Recommended)") of the
-corrected card .claude/diag/2026-11-19/mockups/v122-removed-copy.v3.html
+corrected card .diag/2026-11-19/mockups/v122-removed-copy.v3.html
 section 3. One engine helper, one optional key on the matches GET, two
 server strings derived per GET, the app's card strings; no migration, no
 stored column, no hold code, no FDC request. This section cites symbols,
@@ -14700,7 +14700,7 @@ grep commands and hit counts — never a line number.)**
   body, which carries no key — left as it is (Q1; a new wording there is a
   mockup first); no hold code, `holdActions`, `mediumHolds`, queue SQL or
   body, bucket, stored column or matcherVersion.
-- **THE GATE (on SNAPW2, .claude/diag/2026-11-20/pb2a/snap33w2.db, md5
+- **THE GATE (on SNAPW2, .diag/2026-11-20/pb2a/snap33w2.db, md5
   49dfe763d284f31d964383b3b063bde8):** the base and the tip replays, each
   main == `--reverse-parents`, rows / recs / sections / calls / notes and
   the buckets == the v125 set, calls 0, 0 person rows; `panel_digest.sh
@@ -14801,7 +14801,7 @@ grep commands and hit counts — never a line number.)**
   of the approved v3 table; the v3 Proposed card's line equals S1 + ". " + S2
   and its two buttons are "Enter edible grams" and "Skip, discarded"; the
   committed mockup's section 3 differs from v3's in its Correction note alone.
-  A PROBE OF THE GATE'S OWN (.claude/diag/2026-11-21/m110/owner/owner_m110.dart
+  A PROBE OF THE GATE'S OWN (.diag/2026-11-21/m110/owner/owner_m110.dart
   — no kit code, the shipped API alone, so the one file compiles on the base
   and on the tip; each tree on a `.backup` copy of the gate's own replayed
   database; a provider that counts and throws: calls 0): (A) THE WHOLE-LIBRARY
@@ -14917,12 +14917,12 @@ grep commands and hit counts — never a line number.)**
 **Matcher v126 (batch M111, the engine tightening the v122 owner gate
 scheduled — the rinsed-cure application names the food; the scrape note's
 vessel test is one word-bound list; NO matcherVersion bump: no row moves.
-THE SPEC is the brief .claude/diag/2026-11-20/m111/brief.md (re-based on
+THE SPEC is the brief .diag/2026-11-20/m111/brief.md (re-based on
 66bd27c, with the orchestrator's rulings
-.claude/diag/2026-11-20/m111/orchestrator_rulings.md Q1–Q13, QA–QD, Q-ANT1–3,
+.diag/2026-11-20/m111/orchestrator_rulings.md Q1–Q13, QA–QD, Q-ANT1–3,
 Q-REP1–2, and its rulings of 2026-11-21 on Q-REP3–5 and OQ1, OQ3–OQ5, each
 the brief's recommendation adopted);
-the censuses .claude/diag/2026-11-20/m111/census/{cure,scrape}/. engine.dart
+the censuses .diag/2026-11-20/m111/census/{cure,scrape}/. engine.dart
 alone — `_appliesCure` and its one caller in `_rinsedCureLines`, two new
 helpers, and `_scrapedOffLines`' two vessel tests; no other lib, tool,
 matcher or app line, no migration, no table, no FDC request, no
@@ -15081,9 +15081,9 @@ number.)**
   as 0 g" 2 → 2; `_namedHeadsAt` 5 → 10 (its memo unchanged; the walk now
   reads it for the sentence and the one before). matcher.dart, the app, the
   tools and the fixtures: no diff.
-- **THE GATE (on SNAPW2, .claude/diag/2026-11-20/pb2a/snap33w2.db, md5
+- **THE GATE (on SNAPW2, .diag/2026-11-20/pb2a/snap33w2.db, md5
   49dfe763d284f31d964383b3b063bde8 at the start and the end; against the
-  v125 set .claude/diag/2026-10-09/v125_*):** G0, the base 66bd27c (its own
+  v125 set .diag/2026-10-09/v125_*):** G0, the base 66bd27c (its own
   worktree and `dart pub get`), and G1, the tip — each `gate.sh` on fresh
   copies, main == rev, rows / recs / sections / calls (0 bytes) / notes
   == the reference, rows differing 0, recs differing 0, buckets == the
@@ -15092,7 +15092,7 @@ number.)**
   sum identical (no `*` line), 0 T and 0 S lines, (3) 0, (3b) 0 / 0, (3c) 0
   of 1342 — PASS; G1's panel dump 38,610 lines, md5
   34be628a110e3b7f339db783dc485608, `cmp`-equal to v125_panel.tsv. THE
-  CORPUS SENTENCE CHECK (the kit .claude/diag/2026-11-20/m111/kit, its
+  CORPUS SENTENCE CHECK (the kit .diag/2026-11-20/m111/kit, its
   probe copied into each tree's tool/ and removed after; never committed):
   `sentence_check.py <tip> --base <base>` PASS — scopes identical (1,878),
   216 of 216 cases (OG 76, B 18, N 122), 143 of 143 sentences (46 cure, 97
@@ -15249,7 +15249,7 @@ number.)**
   ("Spread yogurt mixture over serving platter.", 0049) or a ruled fail-CLOSED
   limit ("Rub the skin with the oil and season with pepper.", 0145). A
   DIFFERENTIAL TEST OF THE GATE'S OWN (no kit code;
-  .claude/diag/2026-11-20/m111/owner/fuzz): 292,000 randomized recipes —
+  .diag/2026-11-20/m111/owner/fuzz): 292,000 randomized recipes —
   210,000 cure and 82,000 scrape, three seeded sets of 42,000, 160,000 and
   90,000 built from the rules' own tokens (the rub and spread forms, the preps,
   determiners, parts, food and line heads, "," and ";", the vessel nouns, reach
@@ -15366,11 +15366,11 @@ number.)**
 **Matcher v125 (batch PB2b, prep53 — the panel fill: a same-food record's
 number where a record publishes none; the third label batch; matcherVersion
 110 → 111. THE SPEC is the orchestrator's rulings
-.claude/diag/2026-11-20/pb2/orchestrator_rulings.md (THE SPLIT, "v125 =
+.diag/2026-11-20/pb2/orchestrator_rulings.md (THE SPLIT, "v125 =
 PB2b"; RULINGS ON THE FINALIZED TABLE; RULINGS ON THE PB2b FIRST DRAFT; OQ3
 DONE; RULINGS ON THE RE-BASED PB2b BRIEF) and the brief
-.claude/diag/2026-11-20/pb2b/brief.md (re-based on 0dfd147; it wins over the
-design .claude/diag/2026-11-17/prep53/final/design_v2.md §1 D4–D12, §2.4–§2.7,
+.diag/2026-11-20/pb2b/brief.md (re-based on 0dfd147; it wins over the
+design .diag/2026-11-17/prep53/final/design_v2.md §1 D4–D12, §2.4–§2.7,
 §4 PB2, written on v114). engine.dart (`withPanelFill` and its two sites),
 nutrients.dart (`panelFillKeys`, `PanelFill`), fdc_provider.dart (the shared
 raw-dir loop), matcher.dart (`matcherVersion` alone), the GENERATED
@@ -15457,7 +15457,7 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   VALID INPUT DID NOT CHANGE, shown before anything else was built:
   nutrition_v123_test.dart UNEDITED, 20 of 20 green; the widening re-run by
   the changed tool on a fresh SNAPW copy with the thirteen dirs of
-  .claude/diag/2026-11-20/pb1/out/rawdirs.args and `--numbers 606,605` →
+  .diag/2026-11-20/pb1/out/rawdirs.args and `--numbers 606,605` →
   exit 0, stderr empty, the copy's FILE md5 49dfe763d284f31d964383b3b063bde8
   and DUMP md5 93e1034f651704c66a1623780ad4c794 (SNAPW2's), its stdout
   `cmp`-identical to the v124 tool's (md5 e35ce533e1f2edf5cb6c519a9ca978e2,
@@ -15466,13 +15466,13 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   `cmp`-identical (md5 8248cdecafce3c0dbe4256ea24d89a0e). ON INVALID INPUT IT
   CHANGED (RULED OQ-R5): what died uncaught (exit 255) now exits 64 / 65 / 66.
 - **THE TABLE** — `apps/server/tool/panel_fills.tsv` (a byte copy of the
-  closed table .claude/diag/2026-11-20/pb2b/table/panel_fills.tsv, md5
+  closed table .diag/2026-11-20/pb2b/table/panel_fills.tsv, md5
   97a2405f184b10bfbac6008c02324b6e): 184 lines, no header, sorted by own id,
   FIVE tab-separated columns `own_id fill_id grade own_description reason`
   (the 4th copied once from SNAPW2's cache — RULED Q1 — since the generator
   reads no database); grades 78 exact, 48 parent, 58 variant; 160 distinct
   fill ids; 0 `self` lines (RULED Q8: refused). The 112 NONE rulings stay in
-  .claude/diag/2026-11-20/pb2b/table/none.tsv, read by no code. (since v140,
+  .diag/2026-11-20/pb2b/table/none.tsv, read by no code. (since v140,
   2026-12-11: 185 lines — one added, 175179 "Crustaceans, shrimp, raw" ←
   174210 "Crustaceans, shrimp, mixed species, raw (may contain additives to
   retain moisture)", variant, the owner's ruling "Shrimp only" reversing
@@ -15500,14 +15500,14 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   `--out` line is always `lib/src/nutrition/panel_fills.g.dart`, whatever
   `--out` the run was given):
   `cd apps/server && dart run tool/gen_panel_fills.dart --tsv
-  tool/panel_fills.tsv --raw-dir ../../.claude/diag/2026-11-17/live57_raw
-  --raw-dir ../../.claude/diag/2026-11-20/live58_raw --raw-dir
-  ../../.claude/diag/2026-11-20/live59_raw --out
+  tool/panel_fills.tsv --raw-dir ../../.diag/2026-11-17/live57_raw
+  --raw-dir ../../.diag/2026-11-20/live58_raw --raw-dir
+  ../../.diag/2026-11-20/live59_raw --out
   lib/src/nutrition/panel_fills.g.dart` — "184 lines; 461 raw files read, 0
   skipped; 160 fill ids." (the same command is CLAUDE.md's one Commands line,
   RULED Q4). Never edited by hand: a wrong entry is a wrong TSV line or a
   wrong raw. (since v140, 2026-12-11: the command gains a fourth `--raw-dir
-  ../../.claude/diag/2026-12-11/live60_raw` after live59_raw — the one raw
+  ../../.diag/2026-12-11/live60_raw` after live59_raw — the one raw
   of 174210, fetched that day — and the header reads "185 lines; 462 raw
   files read, 0 skipped; 161 fill ids."; the new entry is `175179:
   PanelFill(174210, 1.01, {…})`, of which only `'291': 0`, `'269': 0` and
@@ -15516,12 +15516,12 @@ section cites symbols, grep commands and hit counts — never a line number.)**
 - **THE GENERATOR `tool/gen_panel_fills.dart`** — RAW FILES ALONE (ruled: no
   database, no cached detail, no hit): the TSV and the raw details of every
   `--raw-dir` through `readRawDetails`. The committed run reads RAW3, the
-  three archive dirs .claude/diag/2026-11-17/live57_raw (L57),
+  three archive dirs .diag/2026-11-17/live57_raw (L57),
   2026-11-20/live58_raw (L58) and 2026-11-20/live59_raw (L59) — 461 details,
   461 ids; each of the 160 fill ids has ONE raw there (live58 119, live59 40,
   live57 1: 325036 "Cheese, parmesan, grated"); never
   test/fixtures/fdc_raw (later batches add raws there). (since v140,
-  2026-12-11: plus .claude/diag/2026-12-11/live60_raw (L60, one detail,
+  2026-12-11: plus .diag/2026-12-11/live60_raw (L60, one detail,
   raw_174210.json) — 462 details, 462 ids, 161 fill ids each with ONE raw.)
   Imports nutrients.dart and fdc_provider.dart, never engine.dart. TWENTY-TWO REFUSALS, nothing
   written on any: P1 an unknown argument, P2 no `--tsv`, P3 no `--raw-dir`, P4
@@ -15554,7 +15554,7 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   187 and 184.)
   THE REGENERATION TEST re-runs the header's own command and compares the two
   files BYTE for byte — where the archive the header names exists (the main
-  checkout: `.claude/` is git-ignored, so it SKIPS in a worktree or on CI,
+  checkout: `.diag/` is git-ignored, so it SKIPS in a worktree or on CI,
   "the raw archive is not on this machine"). Where the archive is absent the
   test cannot prove the other 181 entries equal their raws: the GATE proved
   it once (`fill_check.py --gdart`: 184 entries of 184, 0 differing).
@@ -15600,7 +15600,7 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   rose-sangria#Simple Syrup) — none raised by the fill.
 - **THE GATE** (the replay TSVs carry energy only: the panel digest and
   `fill_check.py` ARE the gate; `zsh apps/server/tool/replay/gate.sh <dir>
-  .claude/diag/2026-11-20/pb2a/snap33w2.db .claude/diag/2026-10-09/v124`,
+  .diag/2026-11-20/pb2a/snap33w2.db .diag/2026-10-09/v124`,
   fresh copies, main + `--reverse-parents` cmp-identical, calls 0, one at a
   time). G0 — the BASE 0dfd147 on SNAPW2: rows, recs, sections, calls, notes
   and buckets == the v124 set; its panel dump 38,536 lines, md5
@@ -15620,7 +15620,7 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   1,032, trans 761, cholesterol 105, sodium 604, fiber 549, sugars 969,
   vitamin_d 358, calcium 604, iron 604, potassium 605) and 5,977 S lines
   (895, 736, 105, 604, 549, 949, 358, 604, 572, 605); (3) 0; (3b) 0 / 0; (3c)
-  1342 of 1342. `python3 -I .claude/diag/2026-11-20/pb2b/kit/fill_check.py
+  1342 of 1342. `python3 -I .diag/2026-11-20/pb2b/kit/fill_check.py
   apps/server/tool/panel_fills.tsv <G0> <G1> --gdart
   apps/server/lib/src/nutrition/panel_fills.g.dart` → exit 0: (A) 13,420 (id,
   key) pairs equal to the model, 0 differing, 75 routing ids chained (each
@@ -15632,7 +15632,7 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   34be628a110e3b7f339db783dc485608 — the reference the owner's gate wrote
   equals it. `invariants.py` on the tip's engine.dart and SNAPW2: FAILS 0.
 - **THE REFERENCE PB2b LEAVES** (written by the owner's gate under
-  .claude/diag/2026-10-09/, from its own G1): the v125 TSV set —
+  .diag/2026-10-09/, from its own G1): the v125 TSV set —
   `v125_rows.tsv`, `v125_recs.tsv`, `v125_sections.tsv`, `v125_calls.tsv`,
   `v125_notes.tsv` and `v125_bucket.out`, the gated tip replayed on SNAPW2,
   each file byte-identical to v124's — and `v125_panel.tsv` (the kit's
@@ -15696,7 +15696,7 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   L-c 65 and the no-value refusal on both forms (64); L-d is v123's own pin.
 - **MUTANTS** (each on a snapshot copy of its file, a literal anchor of count
   exactly 1, the diff saved before the run, restored by copy + cmp + md5 from
-  a signal-trapped driver; .claude/diag/2026-11-20/pb2b/out/mut/ and
+  a signal-trapped driver; .diag/2026-11-20/pb2b/out/mut/ and
   out/c1/): 88 mutants: 86 KILLED (85 by a value, one by a throw — below), 2
   SURVIVED (stated below). FOUR first spellings were INVALID, compile errors
   and never kills, and were re-spelled: L-b's (removing the catch broke the
@@ -15827,7 +15827,7 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   values 0 and 0; the panel dumps: G0 38,536 lines, md5
   c7e8fc0c086cc231846aa575958e59cc == `v124_panel.tsv`; G1 38,610 lines, md5
   34be628a110e3b7f339db783dc485608 == the fixer's. A WHOLE-PANEL MODEL OF THE
-  GATE'S OWN (.claude/diag/2026-11-20/pb2b/owner/orch_fill.py — no kit code and
+  GATE'S OWN (.diag/2026-11-20/pb2b/owner/orch_fill.py — no kit code and
   no agent's script: the row filter read from `recomputeTotals`, the defs and
   `nutrientSiblings` parsed from the source, the table from the TSV, every fill
   value from RAW3's raws; written and smoke-run on the base before the build
@@ -15855,7 +15855,7 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   merged: 0", "differs: 0" and "rule rows with no raw: 0" — the two later dirs
   merge nothing and refuse nothing on the replay base. SNAPW's and SNAPW2's
   md5s unchanged at the end, no `-wal` / `-shm` beside either. ELEVEN MUTANTS
-  run by the gate (.claude/diag/2026-11-20/pb2b/owner/mut/gen.py: ten of its
+  run by the gate (.diag/2026-11-20/pb2b/owner/mut/gen.py: ten of its
   own, none a repeat of the batch's 88 or the verifiers', and the batch's
   stated survivor (2) again), each diff read before its result, against
   nutrition_v125_test.dart, nutrition_v124_test.dart and
@@ -15891,7 +15891,7 @@ section cites symbols, grep commands and hit counts — never a line number.)**
   are closed by the table tests (no key a sibling key or target; every number
   one of the ten defs'); (f) moves a comment line alone. THE FILL'S MEASURED
   ERROR (the orchestrator's calibration,
-  .claude/diag/2026-11-20/pb2b/orch/calib.py on SNAPW2's cached details and
+  .diag/2026-11-20/pb2b/orch/calib.py on SNAPW2's cached details and
   RAW3 — for each table line and key that the OWN record publishes and its fill
   publishes too, a key the rule never fills, the fill's value ÷ the own's;
   pairs, median, share within ±25 %): saturated 67, 1.000, 88 %; trans 17,
@@ -15941,10 +15941,10 @@ section cites symbols, grep commands and hit counts — never a line number.)**
 **Matcher v124 (batch PB2a, prep53 — a negative published amount reads as 0;
 the cached details carry their own saturated and trans fat; the second label
 batch; matcherVersion 109 → 110. THE SPEC is the orchestrator's rulings
-.claude/diag/2026-11-20/pb2/orchestrator_rulings.md (THE SPLIT, "v124 = PB2a":
-PART N and PART M) and the census .claude/diag/2026-11-20/pb2/census/code/
+.diag/2026-11-20/pb2/orchestrator_rulings.md (THE SPLIT, "v124 = PB2a":
+PART N and PART M) and the census .diag/2026-11-20/pb2/census/code/
 (neg.md, neg.tsv, code.md), re-based on a410832 by the PB2a brief
-(.claude/diag/2026-11-20/pb2a/brief.md, which wins where they differ; its
+(.diag/2026-11-20/pb2a/brief.md, which wins where they differ; its
 changes.md §5 corrects the census's "fall-through" mutant). engine.dart (one
 statement of `recomputeTotals`'s `add`) and matcher.dart (`matcherVersion`
 alone); PART M is DATA (PB1's committed tool and recorder, unchanged); no
@@ -16015,12 +16015,12 @@ never a line number.)**
   FDC's trailing space) 0.557, 0.003 — 0 rows, `publishesNothing` still true
   (no energy, no 203 / 204 / 205). Cost: 1.10 s real, 473,464,832 B max RSS,
   one transaction of 4 UPDATEs.
-- **SNAPW2** = .claude/diag/2026-11-20/pb2a/snap33w2.db: SNAPW
-  (.claude/diag/2026-11-20/pb1/snap33w.db, file md5
+- **SNAPW2** = .diag/2026-11-20/pb2a/snap33w2.db: SNAPW
+  (.diag/2026-11-20/pb1/snap33w.db, file md5
   617a90959e1ac695e8b8455a0a26fe14, dump md5 5960c9ea1db909516b6ea677a2c847bb,
   unchanged before and after) copied, `PRAGMA journal_mode=DELETE`, the tool
   once with `--numbers 606,605` and the thirteen dirs of
-  .claude/diag/2026-11-20/pb1/out/rawdirs.args (the twelve archive dirs in the
+  .diag/2026-11-20/pb1/out/rawdirs.args (the twelve archive dirs in the
   SNAPW order and apps/server/test/fixtures/fdc_raw) — "rows merged: 4" — then
   once more: "rows merged: 0", md5 unchanged. FILE MD5
   **49dfe763d284f31d964383b3b063bde8**; `sqlite3 "file:snap33w2.db?mode=ro"
@@ -16030,13 +16030,13 @@ never a line number.)**
   `widen_check_n.py --numbers 606,605` (the kit, read-only) PASS: "rows the
   raws say to merge: 4 | rows written: 4 | user_version 22 / 22 | sqlite_master
   rows 59 / 59 | problems: 0" (each written row = its old row plus exactly
-  [606, 605] in that order). .claude/diag/2026-11-20/live58_raw is NOT among
+  [606, 605] in that order). .diag/2026-11-20/live58_raw is NOT among
   the dirs: none of its 133 ids has a cached detail row and the tool never
   inserts, so adding it merges the same 4 (measured by the brief). RULED: FROM
   PB2a ON SNAPW2 IS THE REPLAY BASE of every later batch; SNAPW stays
   untouched; nothing writes SNAPW2 again (gate.sh copies it).
 - **THE REFERENCE PB2a LEAVES** (written by the owner's gate under
-  .claude/diag/2026-10-09/, from its own G2): the v124 TSV set —
+  .diag/2026-10-09/, from its own G2): the v124 TSV set —
   `v124_rows.tsv`, `v124_recs.tsv`, `v124_sections.tsv`, `v124_calls.tsv`,
   `v124_notes.tsv` and `v124_bucket.out`, the gated tip replayed on SNAPW2,
   each file byte-identical to v123's — and `v124_panel.tsv` (the kit's
@@ -16205,7 +16205,7 @@ never a line number.)**
   rows merged per number (on snapshot 33: 269.3 75, 606 4, 605 4), `differs`
   (expected 0), the revisions (never applied), the rule rows with no raw. (5)
   The rule rows with no raw are fetched by the ORCHESTRATOR (paced as L57,
-  archived under .claude/diag/<date>/live<NN>_raw/), then the dry run again
+  archived under .diag/<date>/live<NN>_raw/), then the dry run again
   until (d) is empty. (6) The merge without `--dry-run`, then once more (it
   must merge 0); compare DUMP md5s, never file md5s (one run of `269.3,606,605`
   from snapshot 33 gives SNAPW2's dump md5 93e1034f… and another file md5,
@@ -16235,7 +16235,7 @@ never a line number.)**
   `widen_check_n.py` PASS on it and on SNAPW2; SNAPW's and SNAPW2's md5s
   unchanged at the end, no `-wal` / `-shm` beside either. EVERY MOVED ID READ
   AGAINST ITS LINES by a script of the gate's own that uses no kit code
-  (.claude/diag/2026-11-20/pb2a/owner/orch_check.py, on the gate's three
+  (.diag/2026-11-20/pb2a/owner/orch_check.py, on the gate's three
   databases): the cache holds 7 negative (record, number) pairs, every one 205;
   31 ids move G1 → G2, in `carbs` alone, each by exactly its ONE counted row on
   a negative record — grams × |205| / 100 within 1e-9, +90.392712 g in all
@@ -16305,9 +16305,9 @@ never a line number.)**
 
 **Matcher v123 (batch PB1, prep53 — Total Sugars from Foundation records; the
 first label batch, after the prep52 chain; matcherVersion 108 → 109. THE SPEC
-is the prep53 design .claude/diag/2026-11-17/prep53/final/design_v2.md
+is the prep53 design .diag/2026-11-17/prep53/final/design_v2.md
 §2.1–§2.3 and §4 PB1, re-based on 05bb896 by the PB1 brief
-(.claude/diag/2026-11-20/pb1/brief.md, which wins where they differ), under
+(.diag/2026-11-20/pb1/brief.md, which wins where they differ), under
 the owner's prep53 answers of 2026-11-17 (OQ1: fiber reads 291 ALONE — 293 is
 not mapped; OQ3: no Added Sugars; one deploy at the very end).
 fdc_provider.dart, provider.dart, nutrients.dart, matcher.dart
@@ -16320,7 +16320,7 @@ hit counts — never a line number.)**
   numbers the map reads, so a record holding 269.3 and no 269 gave the label
   no sugars (Foundation 746784 "Sugars, granulated", 99.8 g / 100 g, read 0
   g). L56 / L57 (2026-11-17, the raw details archived under
-  .claude/diag/2026-11-17/live56_raw/ and live57_raw/): 269.3 on 75 of 209
+  .diag/2026-11-17/live56_raw/ and live57_raw/): 269.3 on 75 of 209
   Foundation raws and 0 of 88 SR Legacy; both 269 and 269.3 on two — 1750340
   "Apples, fuji, with skin, raw" (13.33 / 13.332) and 1750342 "Apples, granny
   smith, with skin, raw" (10.65 / 10.651).
@@ -16420,7 +16420,7 @@ hit counts — never a line number.)**
   nutrition_v123_test.dart's twenty tests green unedited before the engine
   changed, its fifteen R1 / R2 tests unedited since; the widening re-run
   byte-identical).
-- **THE WIDENED SNAPSHOT SNAPW** = .claude/diag/2026-11-20/pb1/snap33w.db,
+- **THE WIDENED SNAPSHOT SNAPW** = .diag/2026-11-20/pb1/snap33w.db,
   made ONCE by the tool on a copy of snapshot 33 (md5
   c9700138e5be0f6935e33310759560b3, unchanged before and after), journal mode
   DELETE, with the twelve archive dirs (2026-10-07/live47_raw,
@@ -16447,10 +16447,10 @@ hit counts — never a line number.)**
   REPLAY BASE of every later batch; snapshot 33 stays untouched; nothing
   writes SNAPW again (gate.sh copies it).
   DATED NOTE (2026-11-20, PB2a): from PB2a on the replay base is SNAPW2
-  (.claude/diag/2026-11-20/pb2a/snap33w2.db = SNAPW plus each cached
+  (.diag/2026-11-20/pb2a/snap33w2.db = SNAPW plus each cached
   detail's own 606 / 605; "Matcher v124"); SNAPW stays untouched.
 - **THE REFERENCE PB1 LEAVES** (written by the owner's gate under
-  .claude/diag/2026-10-09/): `v123_{rows,recs,sections,calls,notes}.tsv` +
+  .diag/2026-10-09/): `v123_{rows,recs,sections,calls,notes}.tsv` +
   `v123_bucket.out`, the tip replayed on SNAPW — byte-identical to v122's —
   PLUS `v123_panel.tsv` (the kit's `panel_dump.sh <G2 rp_main.db> <out>`:
   every recipe and section id's every totals key at 4 dp, sorted); the fixer's
@@ -16665,7 +16665,7 @@ hit counts — never a line number.)**
   `differs` (expected 0), the revisions (never applied), the rule rows with no
   raw. (5) The rule rows with no raw are fetched by the ORCHESTRATOR — one
   live request each, paced as L57, the raws archived under
-  .claude/diag/<date>/live<NN>_raw/ — then the dry run again until (d) is
+  .diag/<date>/live<NN>_raw/ — then the dry run again until (d) is
   empty. (6) The merge without `--dry-run`, then once more (it must merge 0).
   DATED NOTE (2026-11-20, PB2a): from v124 on, step (4) — the one step that
   carries the numbers — reads `--numbers 269.3,606,605` (step (6) is the
@@ -16715,7 +16715,7 @@ hit counts — never a line number.)**
   own G1 and G2 databases exit 0: (A) 1267 equal, 0 differing; (B) 38534 pairs,
   0 mismatches; (C) 0. `panel_dump.sh` on the gate's G2: 38,534 lines, md5
   7a67b32f27e3a7c59f08185393bf3050 — the fixer's — written as
-  .claude/diag/2026-10-09/v123_panel.tsv beside the v123 set. SNAPW's file md5
+  .diag/2026-10-09/v123_panel.tsv beside the v123 set. SNAPW's file md5
   and dump md5 and snapshot 33's md5 measured before the replays and again
   after the gate's runs: unchanged. THE WIDENING REPEATED by the final tree's
   tool on a fresh snapshot-33 copy (journal mode DELETE, the thirteen dirs in
@@ -16829,7 +16829,7 @@ v116 passage "THE THREE SPELLING KEYS" (`grep -c "THE THREE SPELLING KEYS"
 docs/API.md` → 3: the passage and this block's two mentions) and v119's
 STATED sentence on
 quick-cooked-tough-greens|1; PART C's the design pass archived at
-.claude/diag/2026-11-19/cure/ (ruling.md C1–C8 over proposal.md, critique.md
+.diag/2026-11-19/cure/ (ruling.md C1–C8 over proposal.md, critique.md
 and variants.md — a pass that ran python only: every figure below is this
 batch's replay, not the port's) and the owner-approved wording
 `docs/mockups/v121-removed-copy.html` string 1. RULED by the orchestrator
@@ -17501,7 +17501,7 @@ and hit counts — never a line number.)**
   171533, 174518 — is cached in snapshot 33).
 
 **Matcher v121 (batch M108, prep52 P9 E1 — measured step salt behind the
-seasoning zero rule; matcherVersion 106 → 107. The spec .claude/diag/
+seasoning zero rule; matcherVersion 106 → 107. The spec .diag/
 2026-11-16/prep52/design_v2.md "P9 — measured step salt behind the seasoning
 zero rule" (E1 only; E2 is the owner's OQ5, asked 2026-11-18 and not answered:
 NOT built — DATED NOTE (v130, 2026-11-23): answered 2026-11-21, built in
@@ -17711,7 +17711,7 @@ counts — never a line number.)**
   salt only; its pepper half stays uncounted (STATED; the design measured 53
   rows, 183.3 kcal of pepper prints).
 - **THE TRUTH THE GATE ASSERTS (Q2, Q3).** Every counted row checked against
-  the ruling pass's adjudication (`.claude/diag/2026-11-16/prep52/m108/rule/
+  the ruling pass's adjudication (`.diag/2026-11-16/prep52/m108/rule/
   adjudicated.tsv`, two independent readers per row, `out2/kit/q2.py`): 128
   rows EATEN at their whole reading; 12 rows at exactly the prints their split
   calls eaten; 3 EATEN rows at fewer prints (an undercount, every counted
@@ -17967,7 +17967,7 @@ counts — never a line number.)**
   +3,702 ~4 (the owner's base figure +3,667 ~4 plus the 35 tests of
   nutrition_v121_test.dart — the batch's 34 and the owner gate's one; the base worktree measured +3,666 ~5, its extra
   skip v44's "no snapshot 19 here" — the snapshot lives under the main
-  checkout's gitignored .claude/diag), salt_shared +265, app +674; `dart
+  checkout's gitignored .diag), salt_shared +265, app +674; `dart
   analyze` (apps/server, tool/replay included; packages/salt_shared) and
   `flutter analyze` clean; the 36 changed or new server test files load
   without the corpus (`SALT_CORPUS_DIR=/nonexistent`: +198 ~637, 0 "Failed to
@@ -18026,7 +18026,7 @@ counts — never a line number.)**
   detail is cached).
 
 **Matcher v120 (batch M107, prep52 P8 — a counted piece beside a printed
-volume; matcherVersion 105 → 106. The spec .claude/diag/2026-11-16/prep52/
+volume; matcherVersion 105 → 106. The spec .diag/2026-11-16/prep52/
 design_v2.md "P8 — a counted piece beside a printed volume" (S4), the
 rulings in the M107 brief (R1: the design's OQ2 = (b), RULED BY THE
 ORCHESTRATOR under the owner's standing matcher authorization, 2026-11-18,
@@ -18412,11 +18412,11 @@ number.)**
   cached on snapshot 33). The chain ships with one deploy at its very end.
 
 **Matcher v119 (batch M106, prep52 P7 — shell and produce refuse;
-matcherVersion 104 → 105. The spec .claude/diag/2026-11-16/prep52/
+matcherVersion 104 → 105. The spec .diag/2026-11-16/prep52/
 design_v2.md "P7 — shell and produce refuse" (S5, S6), the rulings in the
 M106 brief (R1: S5 as designed; R2: S6 = the design's four on-disk rows (a)
 plus seven rows of the re-obtained USDA AH-102 (b), transcribed in
-.claude/diag/2026-11-17/ah102/ah102_produce_p7.md; (c) four records ruled
+.diag/2026-11-17/ah102/ah102_produce_p7.md; (c) four records ruled
 to stay gross). Blind accuracy audit 7 found weights counted gross where the
 line says the cook removes a part. grams.dart's yield tables and readers
 only: one alternation added to `boughtInShell`, read by `buysRefuse`; new
@@ -18450,7 +18450,7 @@ never a line number.)**
   its tail); a record with no row read gross. The change: eleven rows (the
   table under "Produce (Y8, `produceYields`)" holds them, marked v119), each
   flagged "USDA AH-102 item N: <before> → <after> NN % (range)":
-  - (a), figures in .claude/diag/2026-10-06/ah102_produce_meat.md, item
+  - (a), figures in .diag/2026-10-06/ah102_produce_meat.md, item
     numbers read on the re-obtained scan (printed pp. 62, 67, 80): kale
     323505 'stemmed' 0.64 (item 1305, untrimmed → leaves without stems; no
     range printed); edible-podded peas 170010 'trimmed|strings
@@ -18733,7 +18733,7 @@ never a line number.)**
   chain ships with one deploy at its very end.
 
 **Matcher v118 (batch M105, prep52 P6 — portion and density figures;
-matcherVersion 103 → 104. The spec .claude/diag/2026-11-16/prep52/
+matcherVersion 103 → 104. The spec .diag/2026-11-16/prep52/
 design_v2.md "P6 — portion and density figures" (W4, S8a, S8c, S8b, S7a),
 the rulings in the M105 brief (R2: S8b at the Branded labels' teaspoon;
 R3: S7a on SR 173474's spoon; R4: S8c on the corpus's print; R5: W4 and
@@ -18989,7 +18989,7 @@ never a line number.)**
   sweep recomputes (the replay's calls 0) once the live DB holds L55's
   SEED — the 8 details (172934, 2646173, 170903, 2708202, 789951, 173474,
   172183, 172184), the 4 engine searches and their index rows, INSERT OR
-  IGNORE from snapshot 33 (.claude/diag/2026-11-16/live55/README.txt); this
+  IGNORE from snapshot 33 (.diag/2026-11-16/live55/README.txt); this
   batch reads 173474 (S7a); 174913, 169231, 169599, 171893 and 173475 are
   cached already. Without the seed the first whole-leaf mint line asks FDC
   for 173474 once (`gramsFor`, as a fine-cut sibling). No migration, no app
@@ -18997,7 +18997,7 @@ never a line number.)**
   end.
 
 **Matcher v117 (batch M104, prep52 P5 — the strain and discard step
-readers; matcherVersion 102 → 103. The spec .claude/diag/2026-11-16/prep52/
+readers; matcherVersion 102 → 103. The spec .diag/2026-11-16/prep52/
 design_v2.md "P5 — strain and discard step readers" (S1a, S1b, W1-D, W1-E
 and the browning-fat dependent), the rulings in the M104 brief. Blind
 accuracy audit 7 found lines the steps strain out or discard still counted.
@@ -19264,7 +19264,7 @@ counts — never a line number.)**
 the two all-purpose flour kinds; matcherVersion 101 → 102. The owner's
 ruling of 2026-11-17 on v115's shared decision key (R6 below): a decision
 on a line naming `unbleached` is to reach the lines naming it, a decision on
-a plain line the plain lines. The spec .claude/diag/2026-11-17/keysplit/
+a plain line the plain lines. The spec .diag/2026-11-17/keysplit/
 final/design_v2.md §1–§9 (its Appendix A not built), the rulings in the
 M103 brief. Replayed on SNAPSHOT 33, both orders byte-identical, calls 0.
 No migration. This section cites symbols, grep commands and hit counts —
@@ -19656,7 +19656,7 @@ never a line number.)**
 
 **Matcher v115 (batch M102, prep52 P4 — "unbleached all-purpose flour" on
 the unbleached record; matcherVersion 100 → 101. The spec
-.claude/diag/2026-11-16/prep52/design_v2.md "P4 — unbleached all-purpose
+.diag/2026-11-16/prep52/design_v2.md "P4 — unbleached all-purpose
 flour", the rulings in the M102 brief. 172 corpus lines name "unbleached
 all-purpose flour"; `unbleached` is a `_stopWords` member, so their item and
 key are `all-purpose flour` (changed 2026-11-17, matcher v116: the DECISION
@@ -19950,7 +19950,7 @@ never a line number.)**
   recomputes them (789951's detail is cached since L55 and is on the live
   seeding list). No migration.
 - **The owner gate** (2026-11-17; archive
-  `.claude/diag/2026-11-16/prep52/m102/owner/`): the replay re-run —
+  `.diag/2026-11-16/prep52/m102/owner/`): the replay re-run —
   byte-identical to verifier round 2's set (rows, recs, sections, calls,
   notes, buckets), calls 0. Every one of the 203 differing rows classified
   and derived again by an independent script (`hand.py`): the 172 named
@@ -20006,7 +20006,7 @@ never a line number.)**
   without the corpus.
 
 **Matcher v114 (batch M101, prep52 P3 — egg parts, each on its own record;
-matcherVersion 99 → 100. The spec .claude/diag/2026-11-16/prep52/design_v2.md
+matcherVersion 99 → 100. The spec .diag/2026-11-16/prep52/design_v2.md
 "P3 — egg parts", the rulings in the M101 brief: the OWNER ruled 2026-11-16
 (asked in chat, the recommended option) "Split, with new label", which
 REVERSES the owner's checkpoint-5 answer (the egg sum); OQ10's basis text,
@@ -20435,7 +20435,7 @@ number.)**
   recomputes (the three egg details are cached). No migration.
 
 **Matcher v113 (batch M100, prep52 P2 — record choice; matcherVersion
-98 → 99. The spec .claude/diag/2026-11-16/prep52/design_v2.md "P2 — record
+98 → 99. The spec .diag/2026-11-16/prep52/design_v2.md "P2 — record
 choice" (W6, W2a, W2b, W9a, W9b, W7a, W7b, S14′, L368, and W3 on OQ1), the
 rulings in the M100 brief (the orchestrator's, under the owner's standing
 authorization 2026-10-07; W3 ruled yes). Blind accuracy audit 7: "sweet
@@ -20875,7 +20875,7 @@ never a line number.)**
   migration.
 
 **Matcher v112 (batch M99, prep52 P1 — poultry edible share; matcherVersion
-97 → 98. The spec .claude/diag/2026-11-16/prep52/design_v2.md "P1 — poultry
+97 → 98. The spec .diag/2026-11-16/prep52/design_v2.md "P1 — poultry
 edible share" (W1-A, W1-B, W1-C, the W1 dependent), the rulings in the M99
 brief (the orchestrator's, under the owner's standing authorization
 2026-10-07). Blind accuracy audit 7's largest error, coq au Riesling +63.7 %
@@ -20898,7 +20898,7 @@ never a line number.)**
   10⁴ = **0.4399**, meat (27×65 + 19×59 + 17×55) / 10⁴ = **0.3811** —
   USDA AH-102 item 583's carcass shares (breast 27, thighs 19, drumsticks
   17) × items 584 / 586 / 585 (meat and skin 74 / 70 / 63 %, meat 65 / 59 /
-  55 %), as transcribed in .claude/diag/2026-10-06/ah102_poultry.md. The
+  55 %), as transcribed in .diag/2026-10-06/ah102_poultry.md. The
   part reaches the grams path as `resolveGrams`' `birdPart` (`grep -c
   birdPart grams.dart` → 7, engine.dart → 2; only `lineGrams` passes it, as
   `stepsPeel`): where the record's species has the row (`ah102YieldOf`'s
@@ -21095,7 +21095,7 @@ never a line number.)**
 
 **Matcher v111 (batch fix111; matcherVersion 97 UNCHANGED — the fixes of
 dual-fleet review Run 091/092 over v110, union Y1–Y9, the spec
-.claude/diag/2026-11-15/review091/union_Y.md, the rulings in fix111_brief.md
+.diag/2026-11-15/review091/union_Y.md, the rulings in fix111_brief.md
 (the orchestrator's, under the owner's standing authorization 2026-10-07);
 Y6 and Y5 lie outside the matcher and are flagged to the owner (RULED
 2026-11-16: both KEPT as shipped); Y8 (the
@@ -21498,7 +21498,7 @@ line number.)**
 
 **Matcher v110 (batch fix110; matcherVersion 97 UNCHANGED — the fixes of
 dual-fleet review Run 089/090 over v109, union X1–X8, the spec
-.claude/diag/2026-11-14/review089/union_X.md, the rulings in fix110_brief.md
+.diag/2026-11-14/review089/union_X.md, the rulings in fix110_brief.md
 (the orchestrator's, under the owner's standing authorization 2026-10-07);
 X6 DECLINED (the lock group's 2.4 s bound would fail the real code under a
 stall); X8 (the kits, the review bundle) is the orchestrator's. No migration;
@@ -21814,7 +21814,7 @@ never a line number.)**
 
 **Matcher v109 (batch fix109; matcherVersion 97 UNCHANGED — the fixes of
 dual-fleet review Run 087/088 over v108 and the search worker lifecycle, union
-W1–W19, the spec .claude/diag/2026-11-11/review087/union_W.md, the rulings in
+W1–W19, the spec .diag/2026-11-11/review087/union_W.md, the rulings in
 fix109_brief.md (the orchestrator's, under the owner's standing authorization
 2026-10-07); W2, W18 and W19 (the deploy kit, the mutant runner, the review
 bundle) are the orchestrator's, fixed outside this batch. No migration; NO
@@ -22274,7 +22274,7 @@ symbols, grep commands and hit counts — never a line number.)**
 **Search worker lifecycle (2026-11-09, closed 2026-11-11, after v108 — the
 search_isolate_wiring_test flake the v108 section names as a follow-up, one
 test with two symptoms; no matcher change, no migration, no endpoint or
-response change. The evidence: .claude/diag/2026-11-09/wiring-flake/. This
+response change. The evidence: .diag/2026-11-09/wiring-flake/. This
 section cites symbols, grep commands and counts — never a line number.)**
 - **A killed search worker is waited for.** `Isolate.kill` only REQUESTS a
   death. `IsolateSearchService.dispose()` used to return at once after an
@@ -22571,7 +22571,7 @@ section cites symbols, grep commands and counts — never a line number.)**
 
 **Matcher v108 (batch fix108; matcherVersion 97 UNCHANGED — the fixes of
 dual-fleet review Run 085/086 over v107, union V1–V13, the spec
-.claude/diag/2026-11-09/review085/union_V.md, the rulings in fix108_brief.md
+.diag/2026-11-09/review085/union_V.md, the rulings in fix108_brief.md
 (the orchestrator's, under the owner's standing authorization 2026-10-07); no
 migration; NO corpus row moves — the replay on snapshot 32 is byte-identical
 to the v107 set and the salt_shared corpus golden is byte-identical. V13 (the
@@ -22937,7 +22937,7 @@ symbols, grep commands and hit counts — never a line number.)**
 
 **Matcher v107 (batch fix107; matcherVersion 97 UNCHANGED — the fixes of
 dual-fleet review Run 083/084 over v106, union U1–U11, the spec
-.claude/diag/2026-11-07/review083/union_U.md, the rulings in fix107/brief.md
+.diag/2026-11-07/review083/union_U.md, the rulings in fix107/brief.md
 (the orchestrator's, under the owner's standing authorization 2026-10-07); no
 migration; NO corpus row moves — the replay on snapshot 32 is byte-identical
 to the v106 set and the salt_shared corpus golden is byte-identical).**
@@ -23191,7 +23191,7 @@ either resolver).
 
 **Matcher v106 (batch fix106; matcherVersion 97 UNCHANGED — the fixes of
 dual-fleet review Run 081/082 over v105, union U1–U13, the spec
-.claude/diag/2026-11-07/review081/union_T.md, the rulings in fix106/brief.md
+.diag/2026-11-07/review081/union_T.md, the rulings in fix106/brief.md
 (the orchestrator's, under the owner's standing authorization 2026-10-07); no
 migration; NO corpus row moves — the replay on snapshot 32 is byte-identical
 to the v105 set and the salt_shared corpus golden is byte-identical).**
@@ -23446,7 +23446,7 @@ to the v105 set and the salt_shared corpus golden is byte-identical).**
 
 **Matcher v105 (batch fix105; matcherVersion 97 UNCHANGED — the fixes of
 dual-fleet review Run 079/080 over v104, union U1–U14, the spec
-.claude/diag/2026-11-06/review079/union_S.md, the rulings in fix105/brief.md
+.diag/2026-11-06/review079/union_S.md, the rulings in fix105/brief.md
 (the orchestrator's, under the owner's standing authorization 2026-10-07); no
 migration; NO corpus row moves — the replay on snapshot 32 is byte-identical
 to the v104 set).**
@@ -23598,7 +23598,7 @@ to the v104 set).**
 
 **Matcher v104 (batch fix104; matcherVersion 96 → 97 — the fixes of dual-fleet
 review Run 077/078 over v98–v103, union U1–U25, the spec
-.claude/diag/2026-11-06/review077/union_R.md, the rulings in fix104/brief.md
+.diag/2026-11-06/review077/union_R.md, the rulings in fix104/brief.md
 (the orchestrator's, under the owner's standing authorization 2026-10-07); no
 migration; ONE corpus movement — two cup densities' state: three rows (the
 strawberries cup, the stuffed turkey's cubed Granny Smith line and its host's
@@ -23608,7 +23608,7 @@ routed line); replayed on snapshot 32 against the v103 set).**
   g/cup): "8 cups (40 ounces) strawberries, hulled" (Strawberry Shortcakes)
   prints the PURCHASE weight the engine nets on that print's own line (AH-102
   item 2473, strawberries good quality → flesh 94 %,
-  .claude/diag/2026-10-06/ah102_produce_meat.md); was the gross 141.75 g/cup
+  .diag/2026-10-06/ah102_produce_meat.md); was the gross 141.75 g/cup
   (the v103 U3 class). The basis: "… · approximate (ATK: 8 cups strawberries
   = 40 ounces, × 0.94 edible (AH-102 item 2473))". The row:
   strawberries-and-grapes-with-balsamic-and-red-wine-reduction|7 "1 quart
@@ -23779,7 +23779,7 @@ routed line); replayed on snapshot 32 against the v103 set).**
 
 **Matcher v103 (batch fix103; matcherVersion 95 → 96 — the fixes of dual-fleet
 review Run 075/076 over v30–v43, union U1–U24, the spec
-.claude/diag/2026-11-05/review075/union_P.md, the rulings in fix103/brief.md
+.diag/2026-11-05/review075/union_P.md, the rulings in fix103/brief.md
 (the orchestrator's, under the owner's standing authorization 2026-10-07);
 migration 022; ONE corpus movement — the Granny Smith cup, two apple rows and
 the stuffed turkey's route onto its stuffing; replayed on snapshot 32 against
@@ -23941,7 +23941,7 @@ the v102 set).**
   was −66.39, 9836d4e).
 
 **Matcher v102 (batch M98; matcherVersion 95, unchanged — a food decision
-settles its own recipe; the spec .claude/diag/2026-11-04/m98/design/design_v2.md
+settles its own recipe; the spec .diag/2026-11-04/m98/design/design_v2.md
 §2; a write-path batch: zero requests, no migration, no hash term, NO corpus
 row moves — replayed on snapshot 32 against the v101 set: rows, recs,
 sections, calls, notes and the buckets byte-identical, both orders, calls 0;
@@ -24090,7 +24090,7 @@ the rulings the orchestrator's under the owner's standing authorization
 
 **Matcher v101 (batch fix101; matcherVersion 95 — the fixes of dual-fleet
 review Run 073/074 over v70–v82 at the tip 30c1f83, union U1–U16
-(.claude/diag/2026-11-03/review073/union_Q.md); ONE corpus row moves, in its
+(.diag/2026-11-03/review073/union_Q.md); ONE corpus row moves, in its
 basis text only (nasi-goreng|9, U13); migration 021; zero requests — replayed
 on snapshot 32 against the v100 rows: rows differ on that one line, recs,
 sections, calls, notes and the buckets byte-identical, both orders
@@ -24298,7 +24298,7 @@ the other's rows, calls 0).**
   (171638), sauced or breaded dishes (2706580, 2706467, 2706384, 2706395),
   frozen meals, meat loaves. READ AND REJECTED: FNDDS 2706395 "Meatballs,
   Puerto Rican style" (its detail now cached; its inputFoods only in
-  .claude/diag/2026-11-02/live54_raw/2706395.json): 453.6 g raw ground beef,
+  .diag/2026-11-02/live54_raw/2706395.json): 453.6 g raw ground beef,
   113.4 g raw ham, 50 g egg, 31.25 g all-purpose flour (¼ cup — a dredge /
   binder), 110 g onions, 257 g tomato sauce, 28 g white bread, 56 g vegetable
   oil (¼ cup), 1.65 g nutmeg, 6 g salt (225 kcal, P 14.3, F 15.3, C 6.9, water
@@ -24685,7 +24685,7 @@ reproducing v98 byte for byte, calls 0).**
 - **The record (`_sweetFries`, engine.dart; the `_friesFried` form).** FNDDS
   2709712 "Sweet potato fries, from fresh" (cached detail: E 156, P 1.49,
   F 9.42, C 16.4 per 100 g; its hit in 'sweet potatoes' C 16.35; the cache
-  holds no inputs) — its inputFoods, read at L53 (.claude/diag/2026-11-02/
+  holds no inputs) — its inputFoods, read at L53 (.diag/2026-11-02/
   live53_raw/2709712.json), per 100 g of fries: 100 g 99997340 "Sweet
   potato, cooked, as ingredient", 10 g 82101000 "Vegetable oil, NFS", 0.4 g
   salt. Its profile is those inputs divided by their 110.4 g sum (a check,
@@ -24959,7 +24959,7 @@ recipe for fries from fresh lists the oil it adds.
 - **The record (`_friesFried`, engine.dart; the `_yucaFries` form).** FNDDS
   2709458 "Potato, french fries, from fresh, fried" (cached detail: E 198,
   P 1.93, F 13.1, C 18.5 per 100 g; the cache holds no inputs) — its
-  inputFoods, read at live step L51 #2 (.claude/diag/2026-10-29/live51_raw/
+  inputFoods, read at live step L51 #2 (.diag/2026-10-29/live51_raw/
   2709458.json), per 100 g of fries: 50 g 11674 "Potatoes, baked, flesh and
   skin, without salt", 50 g 11363 "Potatoes, baked, flesh, without salt",
   15 g 82101000 "Vegetable oil, NFS", 0.4 g salt.
@@ -24967,7 +24967,7 @@ recipe for fries from fresh lists the oil it adds.
   11674 is not cached (as a hit or a detail), so the flesh-and-skin half
   reads the RUSSET pair, a stand-in by cultivar: SR 170030 "Potatoes,
   Russet, flesh and skin, baked" (a cached hit, 21.4 g — the orchestrator's
-  live step L52 read its raw detail, .claude/diag/2026-10-30/live52_raw/
+  live step L52 read its raw detail, .diag/2026-10-30/live52_raw/
   raw_170030.json: NDB 11356, not 11674; 21.44) over SR 170027 "Potatoes,
   russet, flesh and skin, raw" (a hit, 18.1): 50 × 21.4 / 18.1 = 59.12 g
   raw. The flesh half is 11363 itself, SR 170033 (a hit, 21.6; L52's
@@ -25096,7 +25096,7 @@ recipe holds per gram of the raw browned food, capped at the line.
   engine.dart — its OWN constant, never the C4 `_panFatShare`).** FNDDS
   2705972 "Chicken breast, sauteed, skin not eaten" (a cached detail on
   snapshot 30: E 176, P 29.6, F 5.45; its `inputFoods` only in the raw JSON
-  read by L51 #1, `.claude/diag/2026-10-29/live51_raw/2705972.json`): 98 g
+  read by L51 #1, `.diag/2026-10-29/live51_raw/2705972.json`): 98 g
   24122131 "Chicken breast, baked, broiled, or roasted, skin not eaten, from
   raw" and 2 g 82101000 "Vegetable oil, NFS". The 98 g brought to raw by
   protein on prep47's pair (p3_read_figures.md row 27, `_breastFried`'s
@@ -28908,7 +28908,7 @@ v119 are new; shiitake (1999628), Swiss chard (169991), spinach (1999633)
 and the in-pod fava record (168574) have no row and stay gross — see
 "Matcher v119". (Since v138, 2026-12-09: the fava record has its row,
 marked v138 — item 407 transcribed in
-.claude/diag/2026-11-17/ah102/ah102_produce_p7.md; the other three stay
+.diag/2026-11-17/ah102/ah102_produce_p7.md; the other three stay
 gross.)
 
 **Scallions (Y9, `_scallionPartOf`)**: a COUNTED scallion (FNDDS 2709794,
@@ -28938,7 +28938,7 @@ FDC's own refuse classes stay (168242 chops 0.662, 167849 butt 0.758,
 back ribs, short/back ribs, picnic, lamb shoulder chops, veal shank and ham
 hocks (no row). **Shellfish (matcher v49, M47 Q11, `ah102Shells`)**, read
 for a weight bought in the shell on the raw record (transcribed into
-`.claude/diag/2026-10-06/ah102_produce_meat.md`, read on the page crops):
+`.diag/2026-10-06/ah102_produce_meat.md`, read on the page crops):
 
 | shellfish (record) | item | yield |
 |---|---|---|

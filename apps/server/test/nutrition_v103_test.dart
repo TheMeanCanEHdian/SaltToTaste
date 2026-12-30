@@ -1,6 +1,6 @@
 // Matcher v103 (batch fix103 at the base 63e4315; matcherVersion 95 → 96) —
 // the fixes of dual-fleet review Run 075/076 over v30–v43, union U1–U24
-// (.claude/diag/2026-11-05/review075/union_P.md; the rulings in
+// (.diag/2026-11-05/review075/union_P.md; the rulings in
 // fix103/brief.md). Every pin is a real corpus recipe through the real
 // compute / PUT on the recorded fixtures or a snapshot-32 record; each
 // STATED synthesized input names its exception and its corpus source.
@@ -895,7 +895,7 @@ void u14() {
 /// record. Each through the REAL PUT ([applyMatchOverride]) on the real
 /// corpus line, alone in its recipe (the v37 form: the row reads the line
 /// and the record), the fixtures' records; the expected grams from
-/// .claude/diag/2026-10-06/ah102_poultry.md (items 585, 590, 2592,
+/// .diag/2026-10-06/ah102_poultry.md (items 585, 590, 2592,
 /// 2595–2597) × the line's printed pounds. STATED synthesized: the turkey
 /// drumstick — no corpus line names turkey drumsticks alone; 0162's real
 /// "4 pounds turkey drumsticks and thighs, trimmed" reads the leg (pinned

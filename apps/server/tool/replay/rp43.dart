@@ -1,12 +1,12 @@
 // v43/v44 cache-only replay — rp41 EXTENDED for "sections as children"
 // (matcher v44, a18da27). REBUILT 2026-10-15 from the archived TSVs (the
 // original source was lost with the scratchpad); every column below was
-// inferred from .claude/diag/2026-10-09/v69_*.tsv and the older v44/v45
+// inferred from .diag/2026-10-09/v69_*.tsv and the older v44/v45
 // TSVs, and confirmed by byte-equality on snapshots 26 and 27 — EXCEPT the
 // columns CONSTANT in v69_* (byte-equality cannot tell their readings
 // apart): rows 22 (all 0), recs 7 and 14 (all 0), sections 4 (all
 // 'variation'), 9 (all 1) and 11 (all ''). Those are pinned only by the
-// v44/v45 archives (.claude/diag/2026-10-06/v44_*: col 22 = 1 on exactly the
+// v44/v45 archives (.diag/2026-10-06/v44_*: col 22 = 1 on exactly the
 // 17 engineUnavailableNote rows; sections fresh 0 = exactly the 13 with
 // calls) and by rp41's conventions. Usage:
 //   dart --packages=<repo>/.dart_tool/package_config.json rp43.dart <db-copy> \

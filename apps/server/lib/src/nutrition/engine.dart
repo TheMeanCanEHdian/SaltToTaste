@@ -1368,7 +1368,7 @@ bool _dredge(
 
 /// Whether [recipe]'s directions leave an EXCESS of a dry coat behind
 /// ([_dredge], v33; the owner's ruling 2026-10-03 on the dredge survey,
-/// `.claude/diag/2026-10-01/prep30/dredge.md`): a sentence that shakes,
+/// `.diag/2026-10-01/prep30/dredge.md`): a sentence that shakes,
 /// removes or pats off the excess — "dredge in the flour, shaking off the
 /// excess" (0148, 0122), "Shake excess flour from each steak" (0304),
 /// "shaking gently to remove excess" (0415, 1133), "Using pastry brush,
@@ -27911,7 +27911,7 @@ withdrawDecision(
 // "the four fried dredges stay held", and amends the discarded-media zero
 // for frying oil ("no source gives a fraction"): USDA's FNDDS fried-food
 // recipes do, read from their `inputFoods` at the live steps M53/M55
-// (.claude/diag/2026-10-07/prep47/p3_read_figures.md — every figure below
+// (.diag/2026-10-07/prep47/p3_read_figures.md — every figure below
 // is that table's READ figure, or its stated DERIVED one).
 
 /// One FNDDS recipe whose `inputFoods` were read: `b` g of breading (USDA
@@ -28101,7 +28101,7 @@ const _Fndds _cauliflowerFried = (
   r: '39.58',
 );
 
-/// v61 (M63, Q11; read at live step L3, .claude/diag/2026-10-08/
+/// v61 (M63, Q11; read at live step L3, .diag/2026-10-08/
 /// live60_raw/2706549.json): the crab cake fries in its own 5 g of oil per
 /// 65 g of crab ("blue, cooked, moist heat" — the line's crab is cooked
 /// too, so no protein conversion). Its 5 g of dry crumbs are mixed in, a
@@ -28157,7 +28157,7 @@ const _Sr _tostadaSr = (id: 167525, description: 'Tostada shells, corn');
 // v59 (M61 — fried doughs, fritters, rolls and falafel; prep48 design_v2
 // §2 M61, §1 Q12; the owner's rulings R-a … R-e of 2026-10-08 under the
 // 2026-10-07 standing authorization): the FNDDS recipes read at live step
-// L1 (.claude/diag/2026-10-08/live60_raw/), `o` g oil per `r` g of their
+// L1 (.diag/2026-10-08/live60_raw/), `o` g oil per `r` g of their
 // raw inputs other than the oil and water — the egg roll's 10 g of pork
 // steak (2705875) brought to raw by protein on the lumpia's own raw pork
 // (2514745), its prepared vegetable egg roll at the listed 90 g (no raw
@@ -28218,7 +28218,7 @@ const _Fndds _yucaFries = (
 );
 
 /// v97 (batch M95, prep51 design_v2 §1 Q9 / §2 M95, ruled by the owner
-/// 2026-10-29; read at live step L51 #2, .claude/diag/2026-10-29/
+/// 2026-10-29; read at live step L51 #2, .diag/2026-10-29/
 /// live51_raw/2709458.json): FNDDS 2709458 lists, per 100 g of fries, 50 g
 /// 11674 "Potatoes, baked, flesh and skin, without salt", 50 g 11363
 /// "Potatoes, baked, flesh, without salt", 15 g "Vegetable oil, NFS" and
@@ -28243,7 +28243,7 @@ const _Fndds _friesFried = (
   r: '119.89',
 );
 
-/// v99 (batch M96; read at live step L53, .claude/diag/2026-11-02/
+/// v99 (batch M96; read at live step L53, .diag/2026-11-02/
 /// live53_raw/2709712.json): FNDDS 2709712 "Sweet potato fries, from
 /// fresh" lists, per 100 g of fries, 100 g 99997340 "Sweet potato, cooked,
 /// as ingredient", 10 g "Vegetable oil, NFS" and 0.4 g salt (its profile is

@@ -1,7 +1,7 @@
 // Matcher v101 (batch fix101: the dual-fleet Run 073/074 fixes over v70–v82
 // at the tip 30c1f83; matcherVersion 94 → 95 — ONE corpus row moves, in its
 // basis text only: nasi-goreng|9 names every printing step, U13). The spec:
-// .claude/diag/2026-11-03/review073/union_Q.md (U1–U16). U1: a person's pick
+// .diag/2026-11-03/review073/union_Q.md (U1–U16). U1: a person's pick
 // of a move SOURCE kept as picked (migration 021 `as_picked`), the compute's
 // decided-line derivation shared with the un-skip. U2: a subsection's text
 // fields under the recipe's caps. U3 / U12: two hash terms (whether each own

@@ -29,7 +29,7 @@ const bindAttempts = 20;
 /// `127.0.0.1`: the three files are +80 -14 on port 0 (10 failures read that
 /// process's answer, 4 show the test's own server never saw the request) and
 /// all green on this. The kit and its outputs:
-/// .claude/diag/2026-11-19/dual-stack-port.
+/// .diag/2026-11-19/dual-stack-port.
 //
 // ponytail: the reservation is closed before [bind] runs, so a process that
 // binds 127.0.0.1:<port> by NUMBER in that instant, or while the server is

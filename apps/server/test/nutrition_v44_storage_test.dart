@@ -47,7 +47,7 @@ const _pie = '$_pieHost#Basic Single-Crust Pie Dough';
 const _roast = 'atk-tv-2023-0214-roast-beef-tenderloin';
 
 /// Snapshot 19 (the diag copy): the v43 replay's base, 13,615 main rows.
-const _snapshot19 = '../../.claude/diag/2026-10-06/snap19.db';
+const _snapshot19 = '../../.diag/2026-10-06/snap19.db';
 
 void main() {
   late Directory tempDir;

@@ -3229,7 +3229,7 @@ const String shellYieldLabel = 'USDA yield after shell removed';
 /// v49 (M47 Q11, decided under the owner's 2026-10-07 standing
 /// authorization): the shell yields FDC publishes for no record, from USDA
 /// AH-102 (1975) Table 1 — the v43 source; both rows read on the page crops
-/// (critic probe 12; .claude/diag/2026-10-06/ah102_produce_meat.md), keyed
+/// (critic probe 12; .diag/2026-10-06/ah102_produce_meat.md), keyed
 /// by the raw record a weight bought in the shell ([boughtInShell]) sits on
 /// (the mussel lines move there from FNDDS "Mussels", engine
 /// `_shellRecords`), each flagged with its item and range. The mussel flag
@@ -4929,7 +4929,7 @@ produceYields = {
     ),
   ],
   // v119 (batch M106 S6, prep52 design_v2 P7; AH-102 printed pp. 62, 67
-  // and 80 — .claude/diag/2026-10-06/ah102_produce_meat.md, the item
+  // and 80 — .diag/2026-10-06/ah102_produce_meat.md, the item
   // numbers read on the re-obtained scan): kale, edible-podded peas,
   // iceberg and green peas in the pod.
   323505: [
@@ -4969,7 +4969,7 @@ produceYields = {
     ),
   ],
   // v119 (batch M106 S6 R2 (b); AH-102 re-obtained 2026-11-17, transcribed
-  // in .claude/diag/2026-11-17/ah102/ah102_produce_p7.md): asparagus, snap
+  // in .diag/2026-11-17/ah102/ah102_produce_p7.md): asparagus, snap
   // beans, tomatoes, mushrooms, radish, napa cabbage and mustard greens.
   // Not shiitake (no fresh stems-removed row), Swiss chard (stalks counted
   // edible) or spinach (two packs): they stay gross.
@@ -5025,7 +5025,7 @@ produceYields = {
     ),
   ],
   // v138 (2026-12-09, KNOWN-GAPS L23; AH-102 printed p. 22, transcribed in
-  // .claude/diag/2026-11-17/ah102/ah102_produce_p7.md): fava in the pod —
+  // .diag/2026-11-17/ah102/ah102_produce_p7.md): fava in the pod —
   // v119's R2 (c) left the record gross ("a record question"). The
   // composition stays the in-pod record's.
   168574: [
