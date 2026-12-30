@@ -1789,7 +1789,7 @@ takes a reference row and the recipe reach never a food row (S18: the real
 The rules (replay of snapshot 17, cache-only, 0 requests): **R1** —
 sub-recipe routing, phase 1: a reference line resolves (first hit wins) no
 amount → a marinade → ONE own section → the first library title the
-parent's note names (until 2026-12-30 only a note that says "(this page)";
+parent's note names (until 2026-12-30 only a note that says "this page";
 since then with or without those words — engine.dart `noteNamedTitles`,
 where the rule is written; flagged when it names two or more) →
 the library title equal to the item (unless the parent is made FOR it:
