@@ -137,11 +137,20 @@ backup of the current state first if it may be wanted back. Unpacking into
 an empty directory works too; move `backups/` and each
 `library/<source>/images/` across afterwards.
 
+In Docker, stop the container and run the steps as the server's own user, in
+a throwaway container on the same volume:
+`docker run --rm -it -v salt-data:/data salttotaste sh`, then `cd /data`.
+Files unpacked as root belong to root, and the server, which runs as user
+1000, does not start on them;
+`docker run --rm -u root -v salt-data:/data salttotaste chown -R 1000 /data/salt.db /data/library`
+repairs it.
+
 Do not unpack over the data directory as it stands: `tar` replaces files
 and deletes none.
 
 - A `salt.db-wal` left by a server that did not stop cleanly is read into
-  the restored `salt.db`, which then holds the later changes again.
+  the restored `salt.db`, which then holds later changes again or is
+  damaged, and the server does not start on a damaged one.
 - The file of a recipe created after the backup stays, and the next start
   adds that recipe back.
 
@@ -150,7 +159,8 @@ and deletes none.
 before long file names were fixed: `tar` cuts its recipe files' names at
 100 characters. Its `salt.db` is whole. Unpack that alone into an empty
 directory (`tar -xzf <backup> -C <empty dir> salt.db`) and start the server
-on it, which writes the recipe files again; then move `backups/` and the
+on it, which writes the recipe files again; then stop it, delete the
+`backups/` folder that start made, and move the old `backups/` and the
 images across as above.
 
 ## Development

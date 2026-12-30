@@ -824,8 +824,9 @@ pool, so a bulk-delete session's burst of before-delete archives can never
 evict the scheduled history.
 
 The archive's entries are `salt.db` and the files under `library/`, named by
-their paths from the data directory. A path longer than 100 bytes — every
-imported recipe's file is — is preceded by a GNU long-name record
+their paths from the data directory. A path longer than 100 bytes — as that
+of every recipe file of the ATK book is (105 to 180 bytes), and of 94 of the
+3,526 recipe files of the other four sources — is preceded by a GNU long-name record
 (`././@LongLink`, type `L`), so that `tar -xzf` gives every file back under
 its whole name (2026-12-29: read so by bsdtar 3.5.3, which is the macOS
 `tar`, by Python's `tarfile` and by package:archive; GNU tar has not been run
@@ -2609,7 +2610,7 @@ one-per-food memo (since v142, 2026-12-11: except the PUTs that run a
 whole compute, "All" (the match PUT's "The eaten part of a line") and the
 un-skip FDC could serve that leaves an `auto` row on a food, at
 confidence 1 or more, with no grams (a person's pick that cannot weigh the
-line, or an engine row of that shape: 30 in the library), and since 2026-12-29 every un-skip that gives the line back to the app
+line, or an engine row of that shape: 30 in the library), and since 2026-12-29 every un-skip FDC could serve that gives the line back to the app
 from a row skipped on the app's own food or on no food (the match PUT's `{skipped: false}`) — each asks what one compute pass of the recipe asks (a Recompute also
 computes a stale section or library child first), through the same memo:
 none when the recipe's searches and records are cached, as on the library,
@@ -8907,9 +8908,9 @@ before → after)`.
   pepper pick reads 768.29 mg of sodium (379.85 before); 0 requests on each
   un-skip measured. Typed grams and a picked food that weighs the line are
   kept as before and run no compute; an un-skip FDC could not serve still
-  reads `underived`. (2026-12-29: the un-skip of a row skipped on the app's own
-  food or on no food runs the compute too — the match PUT's
-  `{skipped: false}`.) THE GATE'S FIX: an FDC failure that stops that compute
+  reads `underived`. (2026-12-29: so does an un-skip FDC could serve that gives the
+  line back to the app from a row skipped on the app's own food or on no
+  food — the match PUT's `{skipped: false}`.) THE GATE'S FIX: an FDC failure that stops that compute
   (an outage, no key, a rejected key, the budget spent) is caught — the
   un-skip is already written, so the PUT answers it and the label the compute
   left stale (`interrupted`) waits for a Recompute (the lane's verifier found
@@ -30063,7 +30064,8 @@ crispy-thai-eggplant-salad|7 after a pick of 333281, a skip and an
 un-skip: 170457 149 g, 682.61 kcal a serving, complete (was: 333281 with no
 grams, 669.20, partial, until the next compute); an un-skip FDC could not
 serve still reads `underived` and runs none) (since 2026-12-29: also every
-un-skip that gives the line back to the app — no typed grams come back — from
+un-skip FDC could serve that gives the line back to the app — no typed grams
+come back — from
 a row skipped on the app's own food or on no food: it runs the recipe's
 compute in the PUT too (nutrition_handlers.dart `applyMatchOverride`, where
 the rule is written). A skip keeps what the matcher of its day read, and no
@@ -30088,9 +30090,10 @@ came back `auto` for `unmatched`. A row skipped on a person's food is outside
 this and comes back as before: with the ingredient's decision, the row the
 compute writes; with none (the library's five picked rows; "Stop using it"),
 `auto` on that food, which the next compute matches anew (docs/KNOWN-GAPS.md,
-the "eaten (2026-12-27)" line on "Stop using it"). A row skipped before
-2026-12-27 carries no mark of the app's food and comes back as before too; the
-library holds no skipped row. The cost is one compute of the recipe on top of
+the "eaten (2026-12-27)" line on "Stop using it"). A row skipped on a food before
+2026-12-27 carries no mark of the app's food and comes back as before too; one
+skipped on no food needs none and is computed like any other; the library
+holds no skipped row. The cost is one compute of the recipe on top of
 the PUT, asking what that compute asks: on the 400-line cap shape
 (nutrition_v82_test.dart, CONFIRMED PARTS FREED) 4 plans, 844 record reads and
 30,777 mixing tests for 1, 409 and none, inside the cost bounds) — except a row whose grams a person typed

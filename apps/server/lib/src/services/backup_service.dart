@@ -149,7 +149,8 @@ String createBackup({
 /// Writes one file to the tar stream [out] under [name].
 ///
 /// A name longer than 100 bytes does not fit the header's name field; every
-/// recipe YAML's path under `library/…/recipes/` is that long. Such an entry
+/// recipe YAML's path of the ATK book under `library/…/recipes/` is that
+/// long. Such an entry
 /// is preceded by a GNU long-name record: an entry named `././@LongLink` of
 /// type `L` whose content is the whole name and a NUL. `TarEncoder.add` of
 /// package:archive 4.0.9 wrote that record with type `0` and its size in
