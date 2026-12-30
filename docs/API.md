@@ -4019,7 +4019,7 @@ library.
 
 **Since matcher v54 (Q25 — alcohol cooked off; matcherVersion 53;
 prep47 design_q25_v2, decided under the owner's 2026-10-07 standing
-authorization with his Q-a..Q-h; zero requests).** A counted row on one of
+authorization with their Q-a..Q-h; zero requests).** A counted row on one of
 the sixteen alcohol records (FNDDS wine white 2710689 / red 2710688 / rosé
 2710690 / rice 2710691 / dessert sweet 2710692, beer 2710616, brandy
 2710699, whiskey 2710700, vodka 2710704, rum 2710703, tequila 2710705,
