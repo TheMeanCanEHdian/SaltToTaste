@@ -11,14 +11,17 @@
 //   L5 a counted line over a whole-count yield reads its share.
 //   L6 a yield with no MAKES: the detail page (no serves), the basis and
 //      the label header agree with the MAKES clause.
+// And the titles a prep note names ([noteNamedTitles]; reader step 2, rule N),
+// on documents of the extraction's final format cut down, their files named.
 // Valid inputs are real: ATK corpus recipes, and single lines or servings
 // strings of the 2026-12-17 test recipes quoted as lines (Saffitz,
 // Lagerstrom, ChefSteps). "3 dozen cookies" is the brief's own string. STATED
 // SYNTHESIZED: L3's recipe holds the quoted reference line and one quoted
 // line of its "Italian Dressing" group; L4 stores a copy of 0329 under a
-// second source (no corpus holds one title in two sources).
+// second source (the ATK corpus holds no title in two sources).
 // Corpus-backed: the corpus is read inside test bodies only (skipIfNoCorpus).
 // ignore_for_file: lines_longer_than_80_chars
+import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/nutrition/engine.dart';
 import 'package:salt_server/src/services/nutrition_composite.dart';
 import 'package:salt_shared/salt_shared.dart';
@@ -55,6 +58,156 @@ Recipe _recipe(List<IngredientGroup> groups, {String? servings}) => Recipe(
   servings: servings,
   ingredients: groups,
 );
+
+Recipe _final(String yaml) => RecipeYamlCodec.decode(yaml).recipe;
+
+// atk/recipes/0977-classic-apple-pie.yaml
+const _pie = '''
+id: atk-tv-2023-0977-classic-apple-pie
+kind: recipe
+title: Classic Apple Pie
+slug: classic-apple-pie
+source: {name: The Complete America's Test Kitchen TV Show Cookbook 2001–2023, type: epub}
+servings: SERVES 8
+callouts:
+- label: null
+  role: prep_note
+  text: You can use All-Butter Double-Crust Pie Dough[@1], Basic Double-Crust Pie Dough[@2], or Foolproof Double-Crust Pie Dough[@3] for this pie. The pie is best eaten when cooled to room temperature, or even the next day. Serve with vanilla ice cream or lightly sweetened whipped cream.
+ingredients:
+- group: null
+  items:
+  - raw: 1 recipe double-crust pie dough
+    amounts:
+    - {measure: count, quantity: '1', unit: recipe, approximate: false, primary: true}
+    item: double-crust pie dough
+    prep: null
+''';
+// atk/recipes/0973-all-butter-double-crust-pie-dough.yaml
+const _dough = '''
+id: atk-tv-2023-0973-all-butter-double-crust-pie-dough
+kind: recipe
+title: All-Butter Double-Crust Pie Dough
+slug: all-butter-double-crust-pie-dough
+source: {name: The Complete America's Test Kitchen TV Show Cookbook 2001–2023, type: epub}
+servings: MAKES ENOUGH FOR ONE 9-INCH PIE
+ingredients:
+- group: null
+  items:
+  - raw: 3 tablespoons sour cream
+    amounts:
+    - {measure: volume, quantity: '3', unit: tablespoon, approximate: false, primary: true}
+    item: sour cream
+    prep: null
+''';
+// chefsteps/recipes/eclairs.yaml
+const _eclairs = '''
+id: chefsteps-eclairs
+kind: recipe
+title: Perfect Éclairs
+slug: eclairs
+source: {name: ChefSteps, type: website}
+servings: 12 éclairs
+callouts:
+- label: Before we begin
+  role: prep_note
+  text: 'Pâte à choux and pastry cream: This recipe requires one full batch of our pâte à choux recipe[@1], prepared through Step 5, and one full batch of pastry cream[@2].'
+ingredients:
+- group: null
+  items:
+  - raw: 1 recipe Pastry Cream (see “Before we begin” note)
+    amounts:
+    - {measure: count, quantity: '1', unit: recipe, approximate: false, primary: true}
+    item: Pastry Cream
+    prep: (see “Before we begin” note)
+''';
+// chefsteps/recipes/pastry-cream.yaml
+const _cream = '''
+id: chefsteps-pastry-cream
+kind: recipe
+title: Pastry Cream
+slug: pastry-cream
+source: {name: ChefSteps, type: website}
+servings: 2 1/2 cups (around 685 g)
+ingredients:
+- group: null
+  items:
+  - raw: 380 gram Whole milk
+    amounts:
+    - {measure: weight, quantity: '380', unit: gram, approximate: false, primary: true}
+    item: Whole milk
+    prep: null
+''';
+// dp/recipes/0321-pastry-cream.yaml
+const _dpCream = '''
+id: dessert-person-2020-0321-pastry-cream
+kind: recipe
+title: Pastry Cream
+slug: pastry-cream
+source: {name: Dessert Person, type: epub}
+servings: Makes about 2½ cups
+ingredients:
+- group: null
+  items:
+  - raw: ½ teaspoon Diamond Crystal kosher salt
+    amounts:
+    - {measure: volume, quantity: 1/2, unit: teaspoon, approximate: false, primary: true}
+    item: Diamond Crystal kosher salt
+    prep: null
+''';
+// chefsteps/recipes/clam-chowder-au-craquelin.yaml
+const _chowder = '''
+id: chefsteps-clam-chowder-au-craquelin
+kind: recipe
+title: Clam Chowder au Craquelin
+slug: clam-chowder-au-craquelin
+source: {name: ChefSteps, type: website}
+callouts:
+- label: Before we begin
+  role: prep_note
+  text: 'Choux au craquelin: For the chowder “bread bowls” we used a savory, onion-y riff on choux au craquelin. See the step below for instructions for making a sweet onion choux dough.'
+ingredients:
+- group: null
+  items:
+  - raw: 12 each Choux au Craquelin (see “Before we begin” note)
+    amounts:
+    - {measure: count, quantity: '12', unit: null, approximate: false, primary: true}
+    item: Choux au Craquelin
+    prep: (see “Before we begin” note)
+''';
+// chefsteps/recipes/choux-au-craquelin.yaml
+const _choux = '''
+id: chefsteps-choux-au-craquelin
+kind: recipe
+title: Choux au Craquelin
+slug: choux-au-craquelin
+source: {name: ChefSteps, type: website}
+servings: 12 choux au craquelin; 12 servings
+ingredients:
+- group: null
+  items:
+  - raw: 100 gram Light brown sugar
+    amounts:
+    - {measure: weight, quantity: '100', unit: gram, approximate: false, primary: true}
+    item: Light brown sugar
+    prep: null
+''';
+// atk/recipes/1158-choux-au-craquelin.yaml
+const _atkChoux = '''
+id: atk-tv-2023-1158-choux-au-craquelin
+kind: recipe
+title: Choux au Craquelin
+slug: choux-au-craquelin
+source: {name: The Complete America's Test Kitchen TV Show Cookbook 2001–2023, type: epub}
+servings: MAKES 24 CHOUX
+ingredients:
+- group: PASTRY CREAM
+  items:
+  - raw: 2½ cups whole milk, divided
+    amounts:
+    - {measure: volume, quantity: 2 1/2, unit: cup, approximate: false, primary: true}
+    item: whole milk
+    prep: divided
+''';
 
 void main() {
   test('L1: a bare "(this page)" after a comma and "recipe below" mark a '
@@ -178,6 +331,71 @@ void main() {
     expect(read('6 rolls'), (null, 6, 'per_serving', null));
     expect(read('3 dozen cookies'), (null, 36, 'per_serving', null));
     expect(read('2.5 L'), (null, 1, 'per_batch', 'batch'));
+  });
+
+  group('N: the recipe a prep note names', () {
+    void store(SaltDatabase db, Recipe r, String source) {
+      db
+        ..upsertSource(slug: source, name: source, type: 'book')
+        ..upsertRecipe(r, sourceSlug: source, contentHash: contentHashOf(r));
+    }
+
+    ReferenceResolution first(SaltDatabase db, Recipe host) => resolveReference(
+      db,
+      host,
+      nutritionLines(host).first,
+      ResolverMemo(db),
+    );
+
+    test('0977 Classic Apple Pie’s "1 recipe double-crust pie dough" routes '
+        'to 0973, which its note names with no "this page"; the hash moves '
+        'when 0973 comes into the library', () {
+      final db = wp.tempDb();
+      final pie = _final(_pie);
+      expect(pie.prepNotes, isNot(contains('this page')));
+      store(db, pie, 'atk');
+      final without = ingredientsHashOf(pie, ResolverMemo(db));
+      store(db, _final(_dough), 'atk');
+      final found = first(db, pie);
+      expect(
+        (found.kind, found.childId, found.share),
+        (
+          ReferenceKind.routed,
+          'atk-tv-2023-0973-all-butter-double-crust-pie-dough',
+          1.0,
+        ),
+      );
+      expect(ingredientsHashOf(pie, ResolverMemo(db)), isNot(without));
+    });
+
+    test('of two sources’ recipes of the title, the host’s own: ChefSteps’ '
+        'éclairs on its Pastry Cream, not Dessert Person’s', () {
+      // The library lists titles by recipe id, where ChefSteps' stands first
+      // as well: the next test is the one the source alone decides.
+      final db = wp.tempDb();
+      final eclairs = _final(_eclairs);
+      store(db, _final(_dpCream), 'dp');
+      store(db, _final(_cream), 'chefsteps');
+      store(db, eclairs, 'chefsteps');
+      final found = first(db, eclairs);
+      expect(
+        (found.kind, found.childId, found.named),
+        (ReferenceKind.routed, 'chefsteps-pastry-cream', 1),
+      );
+    });
+
+    test('… and ChefSteps’ clam chowder on its Choux au Craquelin, not '
+        'ATK’s, whose id sorts first', () {
+      // The resolver asked directly: the line has no mark of a recipe, so a
+      // compute does not ask it ([isReferenceIn] is false).
+      final db = wp.tempDb();
+      final chowder = _final(_chowder);
+      store(db, _final(_atkChoux), 'atk');
+      store(db, _final(_choux), 'chefsteps');
+      store(db, chowder, 'chefsteps');
+      final found = first(db, chowder);
+      expect((found.childId, found.named), ('chefsteps-choux-au-craquelin', 1));
+    });
   });
 
   group(

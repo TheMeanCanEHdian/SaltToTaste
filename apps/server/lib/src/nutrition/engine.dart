@@ -10641,14 +10641,12 @@ bool _ownSectionNames(
 /// own section (its title equals the item, the item starts with it, its
 /// parenthetical equals the item, or it starts with the item and a space;
 /// D11: under "recipes follow" too; v47 F6: of several, the ONE whose
-/// title equals the item) → the first library title the parent's
-/// note names ("(this page)" in the note; titles of two or more words
-/// holding every word of the item, by position, the longest of a span) →
-/// the library title equal to the item (unless the parent is made FOR it,
-/// D7) → another recipe's section → held. Self is never a candidate; a
-/// section's line naming its own host is `self` (v47, F7). A
-/// child made from a recipe itself is `nested` (depth 1); one whose yield
-/// reads no share is `noShare`.
+/// title equals the item) → the first library title the parent's note names
+/// ([noteNamedTitles]) → the library title equal to the item (unless the
+/// parent is made FOR it, D7) → another recipe's section → held. Self is
+/// never a candidate; a section's line naming its own host is `self` (v47,
+/// F7). A child made from a recipe itself is `nested` (depth 1); one whose
+/// yield reads no share is `noShare`.
 ///
 /// v52 (M51, prep47 design_v2 Q8, Q9, Q22; the owner's 2026-10-07 standing
 /// authorization; re-rules prep41 A3 (a) and CP3 for these lines). A line
@@ -11133,10 +11131,10 @@ List<LibraryTitle> _sameSourceFirst(
 }
 
 /// The library titles [recipe]'s prep note names for the reference [item],
-/// in the note's order (design_v3 §2.2 item 2): only a note that says
-/// "this page"; a title of two or more words, never [recipe] itself,
-/// holding every word of the item; a title inside a longer one at the same
-/// span is the longer one's. The first is the route; two or more flag it.
+/// in the note's order (design_v3 §2.2 item 2): a title of two or more
+/// words, never [recipe] itself, holding every word of the item; a title
+/// inside a longer one at the same span is the longer one's. The first is
+/// the route; two or more flag it.
 List<LibraryTitle> noteNamedTitles(
   Recipe recipe,
   String item,
@@ -11181,21 +11179,17 @@ List<LibraryTitle> noteNamedTitles(
 }
 
 /// v101 (Run 073 S6, U9): the library titles of two or more words
-/// [recipe]'s prep note names, each at its first offset in the note — only
-/// a note that says "this page" (else none). The note normalised and the
-/// library scanned ONCE per recipe instance and library title list
-/// (`memo:noteTitles`); per reference line [noteNamedTitles] and
-/// [similarTitles] read it (each renormalised the note and scanned every
-/// title per line: ~100 ms a line at a 48 k note).
+/// [recipe]'s prep note names, each at its first offset in the note. The
+/// note normalised and the library scanned ONCE per recipe instance and
+/// library title list (`memo:noteTitles`); per reference line
+/// [noteNamedTitles] and [similarTitles] read it (each renormalised the note
+/// and scanned every title per line: ~100 ms a line at a 48 k note).
 Map<String, int> _noteTitlesOf(Recipe recipe, ResolverMemo memo) => _memoIn(
   _noteMemos[recipe] ??= {},
   // Key: the library's title map by identity — one per memo.
   ('noteTitles', memo.titles),
   () {
     final note = _refNorm(recipe.prepNotes ?? '');
-    if (!note.contains('this page')) {
-      return const <String, int>{};
-    }
     return {
       for (final normalized in memo.titles.keys)
         if (normalized.split(' ').length >= 2)
