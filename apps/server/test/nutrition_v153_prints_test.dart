@@ -338,6 +338,65 @@ void main() {
       );
     });
 
+    test('a slash beside a sum of cups and spoons weighs what the line '
+        'prints; a sum after the slash is more', () async {
+      // NYT Cooking's lines, their amounts as the final format's files give
+      // them (1027089, 797278774; the neighbour 780503452).
+      Future<double> g(String raw, List<Amount> amounts, int fdcId) async =>
+          resolveGrams(
+            amounts: amounts,
+            food: await _fx.food(fdcId),
+            normalizedItem: parseIngredientLine(raw).item!,
+            raw: raw,
+          )!.grams;
+      Amount volume(String quantity, String unit, {bool primary = true}) =>
+          Amount(
+            measure: Measure.volume,
+            quantity: quantity,
+            unit: unit,
+            primary: primary,
+          );
+      Amount grams(String quantity, {bool primary = false}) => Amount(
+        measure: Measure.weight,
+        quantity: quantity,
+        unit: 'gram',
+        primary: primary,
+      );
+      expect(
+        await g(
+          '1 cup plus 3 tablespoons/300 grams cold unsalted butter',
+          [volume('1', 'cup'), grams('300')],
+          173430,
+        ),
+        closeTo(300, 1e-9),
+      );
+      expect(
+        await g(
+          '19 grams/1 tablespoon plus ¼ teaspoon fine sea salt',
+          [
+            grams('19', primary: true),
+            volume('1', 'tablespoon', primary: false),
+          ],
+          173468,
+        ),
+        closeTo(19, 1e-9),
+      );
+      final spoons = await g(
+        '2 tablespoons sugar',
+        [volume('2', 'tablespoon')],
+        746784,
+      );
+      expect(spoons, greaterThan(20));
+      expect(
+        await g(
+          '1 cup/200 grams plus 2 tablespoons sugar, divided',
+          [volume('1', 'cup'), grams('200')],
+          746784,
+        ),
+        closeTo(200 + spoons, 1e-9),
+      );
+    });
+
     test('a metric weight twin goes first when it differs from the '
         'primary weight by more than a twentieth, either way', () {
       double? g(String line) =>
@@ -365,6 +424,114 @@ void main() {
       // disagrees with the pound (a deliberately odd input no source
       // prints, STATED SYNTHESIZED).
       expect(g('1 pound (12 ounces) butter'), closeTo(453.592, 1e-3));
+    });
+
+    test('of the weights beside the primary amount the grams go before the '
+        'ounces; a primary ounce or pound stays', () {
+      // Printed lines with their amounts as the final format's files list
+      // them, the first amount primary.
+      double g(String raw, List<(Measure, String, String?)> amounts) =>
+          resolveGrams(
+            amounts: [
+              for (final (i, (measure, quantity, unit)) in amounts.indexed)
+                Amount(
+                  measure: measure,
+                  quantity: quantity,
+                  unit: unit,
+                  primary: i == 0,
+                ),
+            ],
+            food: null,
+            normalizedItem: parseIngredientLine(raw).item!,
+            raw: raw,
+          )!.grams;
+      const volume = Measure.volume;
+      const weight = Measure.weight;
+      const count = Measure.count;
+      // Dessert Person 0037 (spiced honey and rye cake).
+      expect(
+        g('¼ cup sugar (1.8 oz / 50g)', [
+          (volume, '1/4', 'cup'),
+          (weight, '1.8', 'ounce'),
+          (weight, '50', 'gram'),
+        ]),
+        50,
+      );
+      // What's for Dessert 0113 (floating islands).
+      expect(
+        g('2 cups whole milk (16 oz / 480g)', [
+          (volume, '2', 'cup'),
+          (weight, '16', 'ounce'),
+          (weight, '480', 'gram'),
+        ]),
+        480,
+      );
+      // Dessert Person 0155 (minty lime bars): a counted line.
+      expect(
+        g('1 large egg (1.8 oz / 50g)', [
+          (count, '1', null),
+          (weight, '1.8', 'ounce'),
+          (weight, '50', 'gram'),
+        ]),
+        50,
+      );
+      // ChefSteps (ultimate grilled chuck steak): a kilogram listed after the
+      // pounds.
+      expect(
+        g(
+          '1 each Beef chuck steak, about 1.4 kg (3 pounds), 1 1/2 to 2 inches '
+          '(4 to 5 cm) thick',
+          [
+            (count, '1', null),
+            (weight, '3', 'pound'),
+            (weight, '1.4', 'kilogram'),
+          ],
+        ),
+        closeTo(1400, 1e-6),
+      );
+      // What must not move. The primary is an ounce or a pound and its gram
+      // twin agrees: What's for Dessert 0075 (no-bake grapefruit bars),
+      // Dessert Person 0324 (classic cream cheese frosting).
+      expect(
+        g('8 ounces (227g) cream cheese, chilled', [
+          (weight, '8', 'ounce'),
+          (weight, '227', 'gram'),
+        ]),
+        closeTo(226.796, 1e-3),
+      );
+      expect(
+        g(
+          '1 pound (454g) full-fat cream cheese, preferably Philadelphia, at '
+          'room temperature',
+          [(weight, '1', 'pound'), (weight, '454', 'gram')],
+        ),
+        closeTo(453.592, 1e-3),
+      );
+      // NYT Cooking 1027455 (sweet potato layer cake): the twin that
+      // disagrees turns it already.
+      expect(
+        g('16 ounces/500 grams cream cheese, at room temperature', [
+          (weight, '16', 'ounce'),
+          (weight, '500', 'gram'),
+        ]),
+        500,
+      );
+      // A volume and one weight: ATK 0857 (rich chocolate Bundt cake), NYT
+      // Cooking 1026724 (all-purpose gluten-free flour blend).
+      expect(
+        g('1¾ cups (8¾ ounces) unbleached all-purpose flour', [
+          (volume, '1 3/4', 'cup'),
+          (weight, '8 3/4', 'ounce'),
+        ]),
+        closeTo(248.058, 1e-3),
+      );
+      expect(
+        g('3 cups/415 grams white rice flour', [
+          (volume, '3', 'cup'),
+          (weight, '415', 'gram'),
+        ]),
+        415,
+      );
     });
 
     test('dessertspoon, deciliter, centiliter: one true size each', () {

@@ -572,13 +572,18 @@ void _checkIngredients(List<IngredientGroup> groups) {
 }
 
 /// The step caps of a recipe and of each subsection: 120 steps of 1–10,000
-/// characters.
+/// characters. A step needs a heading or a text: with a heading its text may
+/// be empty.
 void _checkSteps(List<RecipeStep> steps) {
   if (steps.length > 120) {
     throw const ValidationException('At most 120 steps.');
   }
   for (final step in steps) {
-    _requireLength('step text', step.text, min: 1, max: 10000);
+    final headingOnly =
+        step.text.isEmpty && (step.label ?? '').trim().isNotEmpty;
+    if (!headingOnly) {
+      _requireLength('step text', step.text, min: 1, max: 10000);
+    }
     _checkLength('step label', step.label, 200);
   }
 }

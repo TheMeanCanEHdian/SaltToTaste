@@ -819,6 +819,39 @@ void main() {
       );
     });
 
+    // NYT Cooking's lines, each as its file prints it.
+    test('a slash beside a sum of cups and spoons: the whole line\'s '
+        'twin', () {
+      void reads(String line, String print, List<(String, String?)> amounts) {
+        expect(canonicalPrint(line), print);
+        expect(canonicalPrint(print), print, reason: 'read twice');
+        expect([
+          for (final a in parseIngredientLine(line).amounts)
+            (a.quantity, a.unit),
+        ], amounts);
+      }
+
+      // 1027089, apple and plum croustade.
+      reads(
+        '1 cup plus 3 tablespoons/300 grams cold unsalted butter',
+        '1 cup plus 3 tablespoons (300 grams) cold unsalted butter',
+        [('1', 'cup'), ('300', 'gram')],
+      );
+      // 797278774, garlic and rosemary sourdough bread.
+      reads(
+        '19 grams/1 tablespoon plus ¼ teaspoon fine sea salt',
+        '19 grams (1 tablespoon plus ¼ teaspoon) fine sea salt',
+        [('19', 'gram')],
+      );
+      // Neighbour (780503452, lemon ricotta cake): the slash closes before
+      // the "plus", whose spoons are more sugar.
+      reads(
+        '1 cup/200 grams plus 2 tablespoons sugar, divided',
+        '1 cup (200 grams) plus 2 tablespoons sugar, divided',
+        [('1', 'cup'), ('200', 'gram')],
+      );
+    });
+
     test('the food before its amount', () {
       same('Flour - 200 g', '200 grams flour');
       same('Sugar: 1/2 cup (100g)', '1/2 cup (100 grams) sugar');

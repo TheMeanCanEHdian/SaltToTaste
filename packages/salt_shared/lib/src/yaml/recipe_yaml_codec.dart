@@ -18,6 +18,12 @@ class RecipeDecodeResult {
   final List<String> warnings;
 }
 
+/// Thrown by [RecipeYamlCodec.decode] on a document that calls itself a guide
+/// (see `RecipeYamlCodec._refuseGuide`).
+class GuideDocumentException extends FormatException {
+  const GuideDocumentException() : super('kind: guide');
+}
+
 /// Reads and writes canonical recipe YAML documents.
 ///
 /// [decode] accepts both schema v1 (the Recipe Extraction corpus format) and
@@ -77,16 +83,30 @@ class RecipeYamlCodec {
 
   /// Parses [yamlText] into a [Recipe], upgrading v1 documents to v2.
   ///
-  /// Throws [FormatException] when the root is not a mapping or the document
-  /// does not fit the model (the message names the recipe id/title when
-  /// available). A `schema_version` greater than 2 produces a warning but the
-  /// decode is still attempted; an unrecognizable `schema_version` produces a
-  /// warning and is treated as v1.
+  /// A document of the extraction's final format (2026-12-29) is first turned
+  /// into what the model holds, one function per rule (`_refuseGuide` and the
+  /// ones called after it); a document without that format's keys and marks
+  /// passes them unchanged.
+  ///
+  /// Throws [GuideDocumentException] on a guide, and [FormatException] when
+  /// the root is not a mapping or the document does not fit the model (the
+  /// message names the recipe id/title when available). A `schema_version`
+  /// greater than 2 produces a warning but the decode is still attempted; an
+  /// unrecognizable `schema_version` produces a warning and is treated as v1.
   static RecipeDecodeResult decode(String yamlText) {
     final Object? root = yamlToPlain(loadYaml(yamlText));
     if (root is! Map<String, Object?>) {
       throw const FormatException('Recipe YAML root must be a mapping.');
     }
+    _refuseGuide(root);
+    _picturesToPaths(root);
+    _calloutsToNotes(root);
+    _cutMarks(root);
+    _leaveOutWordlessSteps(root);
+    _headingsToLabels(root);
+    _minutesToTimes(root);
+    _dropPlusAmounts(root);
+    _cutCircledDigits(root);
     final warnings = <String>[];
     _normalizeNullQuantities(root);
     _parseBareLines(root);
@@ -112,6 +132,194 @@ class RecipeYamlCodec {
   /// Serializes [recipe] as a canonical schema v2 YAML document.
   static String encode(Recipe recipe) =>
       emitYamlDocument(_canonicalize(recipe.toMap()));
+
+  // --- decode: the extraction's final format --------------------------------
+
+  /// `kind: guide` at the root: the file calls itself a guide, not a recipe,
+  /// even where it lists ingredients (6 of ChefSteps' 13 do). It is refused,
+  /// by a type of its own so that a caller can tell it from a broken file.
+  static void _refuseGuide(Map<String, Object?> root) {
+    if (root['kind'] == 'guide') throw const GuideDocumentException();
+  }
+
+  /// The main picture (`images.hero`) and a technique step's `image` are
+  /// records of a picture (`path`, `sha256`, …) where the model holds a path:
+  /// the record becomes its `path`. A record without one is no picture, not
+  /// an error.
+  static void _picturesToPaths(Map<String, Object?> root) {
+    void toPath(Map<String, Object?> holder, String key) {
+      if (holder[key] case final Map<String, Object?> record) {
+        holder[key] = record['path'];
+      }
+    }
+
+    if (root['images'] case final Map<String, Object?> images) {
+      toPath(images, 'hero');
+    }
+    for (final technique in _maps(root['techniques'])) {
+      for (final step in _maps(technique['steps'])) {
+        toPath(step, 'image');
+      }
+    }
+  }
+
+  /// Where `prep_notes` is empty, the recipe's and each sub-section's note is
+  /// its `callouts` that have a `role` (preparation, make-ahead), in print
+  /// order, a blank line between (the owner's answer of 2026-12-29). One
+  /// callout is its label, lead and text, a colon after the heading unless
+  /// that ends in `. ? ! … :`. A callout without a role (NYT Cooking's tips)
+  /// is not a note.
+  static void _calloutsToNotes(Map<String, Object?> root) {
+    for (final holder in [root, ..._maps(root['subsections'])]) {
+      if ('${holder['prep_notes'] ?? ''}'.trim().isNotEmpty) continue;
+      final notes = [
+        for (final callout in _maps(holder['callouts']))
+          if (callout['role'] != null) _calloutText(callout),
+      ];
+      if (notes.isNotEmpty) holder['prep_notes'] = notes.join('\n\n');
+    }
+  }
+
+  static String _calloutText(Map<String, Object?> callout) {
+    final heading = [callout['label'], callout['lead']].nonNulls.join(' ');
+    final colon = heading.isEmpty || RegExp(r'[.?!…:]$').hasMatch(heading)
+        ? ''
+        : ':';
+    return '$heading$colon ${callout['text'] ?? ''}'.trim();
+  }
+
+  /// `[^2]` (a footnote) and `[@1]` (a link) point to entries the model does
+  /// not hold: the mark and one space before it are cut from every text. One
+  /// space stands in its place where a letter or an opening bracket follows
+  /// ("ice cream base [@1]that", "cookies [@1](or another"); a changed text
+  /// is trimmed. It runs after [_calloutsToNotes], which therefore sees a
+  /// callout's heading with its marks: one that ends in a stop and a mark
+  /// would get a colon after the stop. No file has such a heading.
+  static Object? _cutMarks(Object? node) {
+    if (node is String && node.contains(_mark)) {
+      return node
+          .replaceAllMapped(_mark, (m) => m[1] == null ? '' : ' ')
+          .trim();
+    }
+    if (node is List<Object?>) {
+      for (var i = 0; i < node.length; i++) {
+        node[i] = _cutMarks(node[i]);
+      }
+    } else if (node is Map<String, Object?>) {
+      node.updateAll((_, value) => _cutMarks(value));
+    }
+    return node;
+  }
+
+  static final RegExp _mark = RegExp(
+    r' ?\[[\^@]\d+\](?=([\p{L}(])?)',
+    unicode: true,
+  );
+
+  /// A step entry of the final format (it has the key `kind`) may have no
+  /// text. With a heading ("Preheat oven to 195 °F") it stays, its text empty;
+  /// with none, or with a counter for one ("Step 7"), it has no words (most
+  /// hold a picture or link) and is left out. The steps of a list that lost an
+  /// entry are numbered 1, 2, 3 in their order, as the app's own save numbers
+  /// them. An entry without `kind` is left as it is: in a library file a
+  /// person edits, a step emptied of its text and its heading is reported,
+  /// never taken out.
+  static void _leaveOutWordlessSteps(Map<String, Object?> root) {
+    for (final holder in [root, ..._maps(root['subsections'])]) {
+      final steps = holder['steps'];
+      if (steps is! List<Object?>) continue;
+      final printed = steps.length;
+      steps.removeWhere((step) {
+        if (step is! Map<String, Object?> || !step.containsKey('kind')) {
+          return false;
+        }
+        if ('${step['text'] ?? ''}'.trim().isNotEmpty) return false;
+        step['text'] = '';
+        final heading = '${step['label'] ?? ''}'.trim();
+        return heading.isEmpty || RegExp(r'^Step \d+$').hasMatch(heading);
+      });
+      if (steps.length == printed) continue;
+      for (final (i, step) in _maps(steps).indexed) {
+        step['number'] = i + 1;
+      }
+    }
+  }
+
+  /// The final format prints the heading over a run of steps ("MAKE THE
+  /// DOUGH") as the `heading` of every step of the run. A step whose `heading`
+  /// differs from that of the entry before it in the list (an entry without
+  /// one has an empty heading), and that has no `label` of its own, gets it as
+  /// its `label`; the later steps of the run get nothing, and under a step
+  /// with a `label` of its own the run's heading is not kept. It runs after
+  /// [_cutMarks] and [_leaveOutWordlessSteps], so a run is read over the
+  /// entries that stay.
+  static void _headingsToLabels(Map<String, Object?> root) {
+    for (final holder in [root, ..._maps(root['subsections'])]) {
+      var before = '';
+      for (final step in _maps(holder['steps'])) {
+        final own = step['heading'];
+        final heading = own is String ? own.trim() : '';
+        if (heading.isNotEmpty &&
+            heading != before &&
+            '${step['label'] ?? ''}'.trim().isEmpty) {
+          step['label'] = heading;
+        }
+        before = heading;
+      }
+    }
+  }
+
+  /// NYT Cooking's `times` write whole minutes under `prepTime` and `cookTime`
+  /// where the model reads `prep` and `cook`: a number above 0 fills the
+  /// model's key where the document has none. A 0 fills nothing: it would be
+  /// drawn as "Prep 0 min".
+  static void _minutesToTimes(Map<String, Object?> root) {
+    if (root['times'] case final Map<String, Object?> times) {
+      for (final (key, minutes) in [
+        ('prep', times['prepTime']),
+        ('cook', times['cookTime']),
+      ]) {
+        if (times[key] == null && minutes is int && minutes > 0) {
+          times[key] = minutes;
+        }
+      }
+    }
+  }
+
+  /// An amount with the key `plus` is only the first part of what is printed
+  /// ("1 lb 13 oz" is 1 pound, `plus` 13 ounces). The model has no field for
+  /// the rest, and the format says that a reader without one skips the
+  /// amount: it is dropped.
+  static void _dropPlusAmounts(Map<String, Object?> root) {
+    for (final line in _lines(root)) {
+      if (line['amounts'] case final List<Object?> amounts) {
+        amounts.removeWhere((a) => a is Map && a.containsKey('plus'));
+      }
+    }
+  }
+
+  /// On a line with `footnote_numbers`, the circled digit (① to ⑳) in `raw`
+  /// points to a footnote the model does not hold: it is cut with the space
+  /// before it. A circled digit on any other line stays.
+  static void _cutCircledDigits(Map<String, Object?> root) {
+    for (final line in _lines(root)) {
+      if (line['footnote_numbers'] == null) continue;
+      if (line['raw'] case final String raw) {
+        line['raw'] = raw.replaceAll(RegExp(' ?[①-⑳]'), '');
+      }
+    }
+  }
+
+  /// Every ingredient line of the recipe and of its sub-sections.
+  static Iterable<Map<String, Object?>> _lines(Map<String, Object?> root) => [
+    for (final holder in [root, ..._maps(root['subsections'])])
+      for (final group in _maps(holder['ingredients']))
+        ..._maps(group['items']),
+  ];
+
+  /// The mappings of [list]; none when it is no list.
+  static Iterable<Map<String, Object?>> _maps(Object? list) =>
+      list is List ? list.whereType<Map<String, Object?>>() : const [];
 
   // --- decode helpers -------------------------------------------------------
 

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:logging/logging.dart';
 import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/exceptions.dart';
@@ -26,7 +27,87 @@ const _imageFiles = [
   '0857-rich-chocolate-bundt-cake-hero.jpg',
 ];
 
+/// dp/recipes/0022-how-to-form-a-log-of-cookie-dough.yaml of the extraction's
+/// final format, cut down to a few keys.
+const _guide = '''
+id: dessert-person-2020-0022-how-to-form-a-log-of-cookie-dough
+kind: guide
+title: HOW TO FORM A LOG OF COOKIE DOUGH
+slug: how-to-form-a-log-of-cookie-dough
+source: {name: Dessert Person, type: epub}
+servings: null
+ingredients: []
+steps: []
+''';
+
+/// dp/recipes/0037-spiced-honey-and-rye-cake.yaml, cut down likewise.
+const _ryeCake = '''
+id: dessert-person-2020-0037-spiced-honey-and-rye-cake
+kind: recipe
+title: Spiced Honey and Rye Cake
+slug: spiced-honey-and-rye-cake
+source: {name: Dessert Person, type: epub}
+servings: Makes 1 standard loaf
+ingredients:
+- group: null
+  items:
+  - raw: Neutral oil for the pan
+    amounts: []
+    item: Neutral oil for the pan
+    prep: null
+steps:
+- number: 2
+  label: Mix the dry ingredients
+  text: In a large bowl, whisk the all-purpose flour, rye flour, baking powder, salt, cinnamon, allspice, nutmeg, and cloves to combine. Set aside.
+''';
+
 void main() {
+  test('a guide is skipped: no failure, no warning, one line in the log', () {
+    final temp = Directory.systemTemp.createTempSync('salt_import_guide');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    final root = Directory('${temp.path}/dp');
+    Directory('${root.path}/recipes').createSync(recursive: true);
+    File(
+      '${root.path}/source.yaml',
+    ).writeAsStringSync('name: Dessert Person\ntype: epub\n');
+    const guideFile = '0022-how-to-form-a-log-of-cookie-dough.yaml';
+    File('${root.path}/recipes/$guideFile').writeAsStringSync(_guide);
+    File(
+      '${root.path}/recipes/0037-spiced-honey-and-rye-cake.yaml',
+    ).writeAsStringSync(_ryeCake);
+    final config = ServerConfig.fromEnvironment(
+      environment: {'DATA_DIR': '${temp.path}/data'},
+    );
+    final db = SaltDatabase.open(config.dbPath);
+    addTearDown(db.dispose);
+    final logged = <LogRecord>[];
+    final subscription = Logger.root.onRecord.listen(logged.add);
+    addTearDown(subscription.cancel);
+    final progress = <(int, int)>[];
+
+    final summary = importSourceRoot(
+      sourceRootPath: root.path,
+      db: db,
+      config: config,
+      onProgress: (done, total) => progress.add((done, total)),
+    );
+
+    expect(summary.total, 2);
+    expect(summary.imported, 1);
+    expect(summary.skipped, 1);
+    expect(summary.failed, 0);
+    expect(summary.warnings, isEmpty);
+    expect(progress, [(1, 2), (2, 2)], reason: 'the guide counts as done');
+    expect(db.recipeCount(), 1);
+    expect(
+      Directory('${config.libraryDir}/dessert-person/recipes').listSync(),
+      hasLength(1),
+      reason: 'a guide is not exported',
+    );
+    final aboutGuide = logged.where((r) => r.message.contains(guideFile));
+    expect(aboutGuide.single.level, Level.INFO);
+  });
+
   group('slugify', () {
     test('folds punctuation, diacritics, and fractions', () {
       expect(

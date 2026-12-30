@@ -5838,7 +5838,8 @@ GramResolution? _resolveGrams({
   return null;
 }
 
-/// Primary amount first, then the rest in written order. v153 (prints): a
+/// Primary amount first, then the rest in written order, but for the
+/// weights among the rest (last paragraph). v153 (prints): a
 /// printed metric volume twin (milliliters or liters) LARGER than the
 /// primary volume by more than a tenth says the line's pint, cup or
 /// tablespoon is not the American one ("½ pint (300 milliliters)" is a
@@ -5853,6 +5854,13 @@ GramResolution? _resolveGrams({
 /// conversion that agrees ("3 pounds (1.35 kilograms)") changes nothing.
 /// No ATK line prints an amount in milliliters, liters, grams or
 /// kilograms.
+///
+/// Of the weights a line lists beside its primary amount, a metric one
+/// (grams or kilograms) is read before one that is not (ounces, pounds): the
+/// gram is taken for the figure the author weighed and the ounce for its
+/// rounding ("¼ cup sugar (1.8 oz / 50g)"), which the print does not always
+/// bear out. The weights keep the places weights had in the list; an amount
+/// of another measure keeps its own.
 Iterable<Amount> _byPreference(List<Amount> amounts) sync* {
   final twin = _otherSizedTwin(amounts);
   if (twin != null) {
@@ -5863,10 +5871,21 @@ Iterable<Amount> _byPreference(List<Amount> amounts) sync* {
       yield amount;
     }
   }
-  for (final amount in amounts) {
-    if (!amount.primary && !identical(amount, twin)) {
-      yield amount;
-    }
+  final rest = [
+    for (final amount in amounts)
+      if (!amount.primary && !identical(amount, twin)) amount,
+  ];
+  final weights = [
+    for (final metric in const [true, false])
+      for (final amount in rest)
+        if (amount.measure == Measure.weight &&
+            const {'gram', 'kilogram'}.contains(amount.unit) == metric)
+          amount,
+  ].iterator;
+  for (final amount in rest) {
+    yield amount.measure == Measure.weight && weights.moveNext()
+        ? weights.current
+        : amount;
   }
 }
 

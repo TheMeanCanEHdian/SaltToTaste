@@ -562,7 +562,9 @@ class SaltDatabase {
   /// (383 of the 1,198 corpus recipes carry subsections — their ingredients
   /// and steps must be searchable). Subsection titles/body and technique
   /// headings/descriptions fold into the background column: prose, not
-  /// recipe titles, so they must not skew bm25's title weighting.
+  /// recipe titles, so they must not skew bm25's title weighting. A step
+  /// without a text is indexed by its heading; the heading of a step with a
+  /// text is not indexed.
   void _rebuildFts(Recipe recipe, int rowid) {
     _prepared('DELETE FROM recipe_fts WHERE rowid = ?').execute([rowid]);
     final tags = [
@@ -575,10 +577,12 @@ class SaltDatabase {
         for (final group in sub.ingredients ?? const <IngredientGroup>[])
           for (final line in group.items) line.raw,
     ].join('\n');
+    String words(RecipeStep step) =>
+        step.text.trim().isEmpty ? step.label ?? '' : step.text;
     final directions = [
-      for (final step in recipe.steps) step.text,
+      for (final step in recipe.steps) words(step),
       for (final sub in recipe.subsections)
-        for (final step in sub.steps ?? const <RecipeStep>[]) step.text,
+        for (final step in sub.steps ?? const <RecipeStep>[]) words(step),
       for (final technique in recipe.techniques)
         for (final step in technique.steps)
           if (step.caption.isNotEmpty) step.caption,

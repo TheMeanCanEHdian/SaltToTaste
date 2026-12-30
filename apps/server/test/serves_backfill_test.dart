@@ -3,7 +3,10 @@ import 'dart:io';
 import 'package:logging/logging.dart';
 import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
+import 'package:salt_server/src/services/import_service.dart';
+import 'package:salt_server/src/services/legacy_import.dart';
 import 'package:salt_server/src/services/library_io.dart';
+import 'package:salt_server/src/services/library_scan.dart';
 import 'package:salt_server/src/services/serves_backfill.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:test/test.dart';
@@ -14,6 +17,9 @@ import 'support/corpus.dart';
 /// dough whose verbatim servings is a YIELD ('MAKES ENOUGH FOR ONE 9-INCH
 /// PIE') and the Bundt cake, which really does state 'SERVES 12'.
 void main() {
+  // No corpus needed, so these stand above its gate.
+  _filledFromFiles();
+
   if (!corpusAvailable) {
     test(
       'corpus-backed tests (skipped: corpus absent)',
@@ -141,5 +147,149 @@ void main() {
         .toList();
     expect(conflicts, hasLength(1), reason: 'hand edit must not be clobbered');
     expect(conflicts.single.readAsStringSync(), contains('# hand edited'));
+  });
+}
+
+/// atk/recipes/0516-negimaki-japanese-grilled-steak-and-scallion-rolls.yaml of
+/// the extraction's final format, cut down to a few keys: the file says 4 to
+/// 10, a parse of its `servings` text 8 to 10.
+const _negimakiId =
+    'atk-tv-2023-0516-negimaki-japanese-grilled-steak-and-scallion-rolls';
+const _negimaki =
+    '''
+id: $_negimakiId
+kind: recipe
+title: Negimaki (Japanese Grilled Steak and Scallion Rolls)
+slug: negimaki-japanese-grilled-steak-and-scallion-rolls
+source: {name: The Complete America's Test Kitchen TV Show Cookbook 2001–2023, type: epub}
+servings: SERVES 8 TO 10 AS AN APPETIZER OR 4 TO 6 AS A MAIN DISH
+serves: {min: 4, max: 10, multiple_contexts: true}
+ingredients:
+- group: null
+  items:
+  - raw: 3 tablespoons sugar
+    amounts:
+    - {measure: volume, quantity: '3', unit: tablespoon, approximate: false, primary: true}
+    item: sugar
+    prep: null
+steps:
+- {number: 1, label: null, text: 'Place flank steak on large plate and freeze until firm, about 30 minutes.'}
+''';
+
+/// atk/recipes/0972-basic-double-crust-pie-dough.yaml, cut down likewise. It
+/// gives no `serves`; the 1 is what the old parser stored for its yield.
+const _pieDoughId = 'atk-tv-2023-0972-basic-double-crust-pie-dough';
+const _pieDoughAsStored =
+    '''
+id: $_pieDoughId
+title: Basic Double-Crust Pie Dough
+slug: basic-double-crust-pie-dough
+source: {name: The Complete America's Test Kitchen TV Show Cookbook 2001–2023, type: epub}
+servings: MAKES ENOUGH FOR ONE 9-INCH PIE
+serves: {min: 1, max: 1}
+ingredients:
+- group: null
+  items:
+  - raw: 2 tablespoons sugar
+    amounts:
+    - {measure: volume, quantity: '2', unit: tablespoon, approximate: false, primary: true}
+    item: sugar
+    prep: null
+''';
+
+/// The `serves` a file gives on a database this build filled from empty,
+/// against the corrected `serves` of a row an older build stored.
+void _filledFromFiles() {
+  group('a database filled from files', () {
+    late Directory temp;
+    late ServerConfig config;
+    late SaltDatabase db;
+
+    setUp(() {
+      temp = Directory.systemTemp.createTempSync('salt-backfill-files');
+      config = ServerConfig(
+        dataDir: '${temp.path}/data',
+        logLevel: Level.WARNING,
+        trustProxy: false,
+      );
+      db = SaltDatabase.open(config.dbPath);
+    });
+
+    tearDown(() {
+      db.dispose();
+      temp.deleteSync(recursive: true);
+    });
+
+    /// What `initServer` runs on the recipes at every start, in its order.
+    void firstStart() {
+      scanLibrary(db: db, config: config);
+      backfillServes(db, config);
+    }
+
+    void writeNegimaki(String recipesDir) {
+      Directory(recipesDir).createSync(recursive: true);
+      File('$recipesDir/$_negimakiId.yaml').writeAsStringSync(_negimaki);
+    }
+
+    ImportSummary importNegimaki() {
+      writeNegimaki('${temp.path}/atk/recipes');
+      return importSourceRoot(
+        sourceRootPath: '${temp.path}/atk',
+        db: db,
+        config: config,
+      );
+    }
+
+    void expectTheFilesServes() {
+      final recipe = db.recipeByIdOrSlug(_negimakiId)!.recipe;
+      expect((recipe.serves?.min, recipe.serves?.max), (4, 10));
+      final parsed = parseServings(recipe.servings);
+      expect(
+        (parsed?.min, parsed?.max),
+        (8, 10),
+        reason: 'premise: the correction would change this recipe',
+      );
+    }
+
+    test('an import into an empty database keeps the `serves` of the file', () {
+      expect(importNegimaki().imported, 1);
+      firstStart();
+      expectTheFilesServes();
+    });
+
+    test('a scan into an empty database keeps the `serves` of the file', () {
+      writeNegimaki('${config.libraryDir}/atk/recipes');
+      firstStart();
+      expectTheFilesServes();
+    });
+
+    test('an import after a legacy import keeps the `serves` of the file', () {
+      importLegacyRoot(
+        sourceRootPath: 'test/fixtures/legacy-v0',
+        db: db,
+        config: config,
+      );
+      expect(db.recipeCount(), greaterThan(0));
+      importNegimaki();
+      firstStart();
+      expectTheFilesServes();
+    });
+
+    test('an old row is still corrected, also after a new import', () {
+      final old = RecipeYamlCodec.decode(_pieDoughAsStored).recipe;
+      db
+        ..upsertSource(slug: 'old', name: 'Old', type: 'epub')
+        ..upsertRecipe(
+          old,
+          sourceSlug: 'old',
+          contentHash: contentHashOfText(RecipeYamlCodec.encode(old)),
+        );
+      expect(db.recipeByIdOrSlug(_pieDoughId)!.recipe.serves?.min, 1);
+
+      importNegimaki();
+      firstStart();
+
+      expect(db.recipeByIdOrSlug(_pieDoughId)!.recipe.serves, isNull);
+    });
   });
 }

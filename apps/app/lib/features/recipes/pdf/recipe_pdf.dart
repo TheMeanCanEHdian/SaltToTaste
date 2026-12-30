@@ -605,8 +605,14 @@ class _RecipeDocument {
     }
     final widgets = <pw.Widget>[if (heading != null) _sectionHeading(heading)];
     String? previousLabel;
-    for (final step in all) {
-      final label = _clean(step.label);
+    for (var step in all) {
+      var label = _clean(step.label);
+      // A step that is only a heading prints it beside its number, as the
+      // step's text, and has no phase label.
+      if (label != null && _clean(step.text) == null) {
+        step = step.copyWith(text: label);
+        label = null;
+      }
       // Some documents carry the phase label on every step of the phase,
       // others only on its first step; printing it when it changes reads
       // correctly either way.

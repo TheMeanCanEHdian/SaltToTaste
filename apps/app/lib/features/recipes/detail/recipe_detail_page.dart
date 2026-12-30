@@ -830,6 +830,18 @@ class _StepsList extends StatelessWidget {
 
   final List<RecipeStep> steps;
 
+  static const _textStyle = TextStyle(
+    fontSize: 13.5,
+    height: 1.55,
+    color: Color(0xFF3F3A38),
+  );
+
+  /// A step that is only a heading: no line is drawn for its empty text, and
+  /// its heading's line is as high as a line of [_textStyle] at every text
+  /// size, so it stands level with the number.
+  static bool _headingOnly(RecipeStep step) =>
+      step.label != null && step.text.trim().isEmpty;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -839,6 +851,7 @@ class _StepsList extends StatelessWidget {
         const SizedBox(height: 10),
         for (final step in steps)
           Container(
+            width: double.infinity,
             margin: const EdgeInsets.only(bottom: 11),
             padding: const EdgeInsets.fromLTRB(48, 13, 14, 13),
             decoration: BoxDecoration(
@@ -878,25 +891,23 @@ class _StepsList extends StatelessWidget {
                   children: [
                     if (step.label != null)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
+                        padding: EdgeInsets.only(
+                          bottom: _headingOnly(step) ? 0 : 4,
+                        ),
                         child: Text(
                           step.label!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
+                            height: _headingOnly(step)
+                                ? _textStyle.fontSize! * _textStyle.height! / 12
+                                : null,
                             fontWeight: FontWeight.w700,
                             color: SaltColors.rose,
                             letterSpacing: 0.6,
                           ),
                         ),
                       ),
-                    Text(
-                      step.text,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        height: 1.55,
-                        color: Color(0xFF3F3A38),
-                      ),
-                    ),
+                    if (!_headingOnly(step)) Text(step.text, style: _textStyle),
                   ],
                 ),
               ],

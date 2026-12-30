@@ -36,6 +36,15 @@ decision deviates from the plan).
   the folder name has spaces — quote it). Corpus-backed tests skip when it
   is absent. Missing key ≡ null; subsections omit (not null) their optional
   keys for prose-only variations; `quantity` is always a string.
+- The Recipe Extraction's **final format** (2026-12-29; five sources: NYT
+  Cooking, Dessert Person, What's for Dessert, ATK re-written, ChefSteps) is
+  read through "the door": `RecipeYamlCodec.decode` first turns such a
+  document into what the model holds, one function per rule, and each
+  function's comment is its rule (a `kind: guide` document is refused; the
+  import counts it as skipped). Those folders are external like the corpus:
+  point tests at their root (it holds `<source>/recipes`, the sources named `nyt`, `dp`, `wfd`, `atk`, `chefsteps`) with the
+  `SALT_FINAL_DIR` env var; the folder test skips when it is absent. None of
+  them is imported into the library yet.
 - Nutrition data (USDA FoodData Central; per-deployment API key; foods a person
   types from package labels; the part of a line a person says is eaten) and per-user data (favorites, personal notes) live
   in the DB only — never in YAML.

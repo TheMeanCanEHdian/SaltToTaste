@@ -9,6 +9,7 @@ import 'package:salt_server/src/nutrition/engine.dart' show saveRecipe;
 import 'package:salt_server/src/services/library_io.dart';
 import 'package:salt_server/src/services/recipe_edit_service.dart'
     show validateRecipeDocument;
+import 'package:salt_server/src/services/serves_backfill.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:yaml/yaml.dart' show loadYaml;
 
@@ -99,6 +100,7 @@ ScanReport scanLibrary({
   required SaltDatabase db,
   required ServerConfig config,
 }) {
+  skipServesBackfillWhenEmpty(db);
   final report = ScanReport(startedAt: DateTime.now().toUtc());
   final stopwatch = Stopwatch()..start();
   final root = Directory(config.libraryDir);

@@ -1436,10 +1436,12 @@ class EditorCubit extends Cubit<EditorState> {
     return groups;
   }
 
+  /// The steps a save sends: those with a text or a heading (a step may be
+  /// only a heading).
   static List<Map<String, Object?>> _stepsMap(List<EditorStep> steps) {
     final kept = [
       for (final step in steps)
-        if (step.text.trim().isNotEmpty) step,
+        if (step.text.trim().isNotEmpty || step.label.trim().isNotEmpty) step,
     ];
     // Preserve the authored numbering when every kept step still carries its
     // loaded number and the sequence is a valid run (non-decreasing from 1,

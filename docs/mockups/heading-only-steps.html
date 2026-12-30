@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heading-only steps</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#23201F;font-family:"Open Sans",system-ui,sans-serif}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:26px;line-height:1.25;margin:0 0 10px}
+h2{font-size:20px;line-height:1.3;margin:44px 0 6px;padding-top:20px;border-top:1px solid #d9d9d9}
+h3{font-size:16px;line-height:1.35;margin:28px 0 4px}
+/* everything that explains the drawing: grey, small, never inside a screen */
+.ex{font-size:13px;line-height:1.5;color:#6D6763;margin:0 0 6px;max-width:86ch}
+.cols{display:flex;flex-wrap:wrap;gap:24px 16px;align-items:flex-start;margin-top:12px}
+.col{width:360px;max-width:100%}
+.name{font-size:13px;font-weight:700;line-height:1.4;color:#6D6763;margin:0 0 8px;min-height:36px;display:flex;align-items:flex-end}
+.col .ex{margin-top:8px}
+/* THE RECIPE PAGE: recipe_detail_page.dart, 1 css px = 1 app px */
+.screen{background:#FAF7F4;outline:1px solid #cfcac6;padding:20px 20px 9px;line-height:1}
+.dir{font-size:14px;font-weight:700;letter-spacing:1.4px;color:#960000;margin-bottom:10px}
+.card{position:relative;background:#fff;border:1px solid #E7E2DE;border-radius:11px;padding:13px 14px 13px 48px;margin-bottom:11px}
+.num{position:absolute;left:13px;top:12px;width:24px;height:24px;border-radius:50%;background:#960000;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.lab{font-size:12px;font-weight:700;color:#8C4242;letter-spacing:.6px;margin-bottom:4px}
+.lab.only{line-height:1.75;margin-bottom:0}
+.txt{font-size:13.5px;line-height:1.55;color:#3F3A38;white-space:pre-wrap}
+/* THE PDF: recipe_pdf.dart, real points; Letter page 612pt, margins 36pt */
+.pdf{width:612pt;max-width:100%;background:#fff;outline:1px solid #cfcac6;padding:14pt 36pt 10pt;margin-top:12px}
+.plab{font-size:8pt;font-weight:600;line-height:1.362;letter-spacing:1.3pt;color:#6D6763;text-transform:uppercase;padding:7pt 0 3pt}
+.prow{display:flex;align-items:flex-start;padding-bottom:7pt}
+.pnum{flex:none;width:16pt;height:16pt;margin:1.5pt 8pt 0 0;border-radius:50%;background:#960000;color:#fff;font-size:9pt;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center}
+.ptxt{flex:1;min-width:0;font-size:10.4pt;line-height:15.96pt;margin:-.9pt 0;color:#4A4442;white-space:pre-wrap}
+@media(max-width:500px){.pdf{padding-left:16px;padding-right:16px}.name{min-height:0}}
+
+</style>
+</head>
+<body><div class="wrap">
+<h1>Heading-only steps</h1>
+<p class="ex">Approved by the owner on 2026-12-29 and built so: every heading is kept (“Yes, every heading (Recommended)”) and each is a numbered step (“Numbered (Recommended)”). See docs/NUTRITION-MATCHER-PLAN.md, Progress, the bullet of 2026-12-29.</p>
+<p class="ex">These are the directions of three real ChefSteps recipes, as the app would show and print them if a step may be only a heading. Beside them stand the other ways to treat the same headings.</p>
+<p class="ex">Only the outlined areas are the app; the small grey text outside them explains the drawing and would not be in the app.</p>
+<h2>The recipe page, on a phone</h2>
+<p class="ex">The phone is 360 px wide. Entries of a file that have no words at all, or only a counter such as “Step 3”, are left out, and the steps that are kept are counted 1, 2, 3 from the start of the recipe. That is why numbers differ between columns. Some long texts are shortened here; the app shows them whole.</p>
+<h3>French Country Bread in One Day</h3>
+<p class="ex">Entries 24 to 32 of the 40 in the file. Entries 26 to 30 are five short lines on turning the dough out of its basket. They have no text; four of them have a picture and “Press the cardboard onto the banneton” has none. The app shows no picture inside a step.</p>
+<div class="cols">
+<div class="col"><p class="name">Real steps only</p><div class="screen">
+<div class="card"><div class="num">20</div><div class="lab">Dutch oven or a baking stone?</div><div class="txt">If you have a Dutch oven with a lid, use it to bake this bread.</div></div>
+<div class="card"><div class="num">21</div><div class="lab">Time to transfer the dough!</div><div class="txt">All this is much easier if you make a makeshift pizza peel. Cut some cardboard and some baking paper into large enough squares to hold the base of your dough.</div></div>
+<div class="card"><div class="num">22</div><div class="txt">Baking—here is the game plan</div></div>
+<div class="card"><div class="num">23</div><div class="lab">Baking the bread—phase one</div><div class="txt">Lower the preheat temperature and set the oven to 230 °C.
+
+Place the dough into the Dutch oven spray some water into the pot (about eight squirts), then quickly put the lid back on to trap the steam that will form and bake with the lid on for 25 minutes.</div></div>
+</div><p class="ex">The five lines are gone. “Baking—here is the game plan” stays because the site marks it as a step; here it is shown as ordinary step text.</p></div>
+<div class="col"><p class="name">A step may be only a heading</p><div class="screen">
+<div class="card"><div class="num">21</div><div class="lab">Dutch oven or a baking stone?</div><div class="txt">If you have a Dutch oven with a lid, use it to bake this bread.</div></div>
+<div class="card"><div class="num">22</div><div class="lab">Time to transfer the dough!</div><div class="txt">All this is much easier if you make a makeshift pizza peel. Cut some cardboard and some baking paper into large enough squares to hold the base of your dough.</div></div>
+<div class="card"><div class="num">23</div><div class="lab only">Place the baking paper on the dough</div></div>
+<div class="card"><div class="num">24</div><div class="lab only">Add the cardboard</div></div>
+<div class="card"><div class="num">25</div><div class="lab only">Press the cardboard onto the banneton</div></div>
+<div class="card"><div class="num">26</div><div class="lab only">Then, flip it over</div></div>
+<div class="card"><div class="num">27</div><div class="lab only">And, carefully remove your banneton. Voilà!</div></div>
+<div class="card"><div class="num">28</div><div class="lab only">Baking—here is the game plan</div></div>
+<div class="card"><div class="num">29</div><div class="lab">Baking the bread—phase one</div><div class="txt">Lower the preheat temperature and set the oven to 230 °C.
+
+Place the dough into the Dutch oven spray some water into the pot (about eight squirts), then quickly put the lid back on to trap the steam that will form and bake with the lid on for 25 minutes.</div></div>
+</div><p class="ex">The look proposed. All nine entries are there, each with its number. A card with a one-line heading is as high as a card with one line of text. Every card is drawn at the full width: today the app makes a card with only a few words as narrow as its words, and the proposal gives all cards the same width.</p></div>
+<div class="col"><p class="name">The same, no number on a heading-only step</p><div class="screen">
+<div class="card"><div class="num">20</div><div class="lab">Dutch oven or a baking stone?</div><div class="txt">If you have a Dutch oven with a lid, use it to bake this bread.</div></div>
+<div class="card"><div class="num">21</div><div class="lab">Time to transfer the dough!</div><div class="txt">All this is much easier if you make a makeshift pizza peel. Cut some cardboard and some baking paper into large enough squares to hold the base of your dough.</div></div>
+<div class="card"><div class="lab only">Place the baking paper on the dough</div></div>
+<div class="card"><div class="lab only">Add the cardboard</div></div>
+<div class="card"><div class="lab only">Press the cardboard onto the banneton</div></div>
+<div class="card"><div class="lab only">Then, flip it over</div></div>
+<div class="card"><div class="lab only">And, carefully remove your banneton. Voilà!</div></div>
+<div class="card"><div class="lab only">Baking—here is the game plan</div></div>
+<div class="card"><div class="num">22</div><div class="lab">Baking the bread—phase one</div><div class="txt">Lower the preheat temperature and set the oven to 230 °C.
+
+Place the dough into the Dutch oven spray some water into the pot (about eight squirts), then quickly put the lid back on to trap the steam that will form and bake with the lid on for 25 minutes.</div></div>
+</div><p class="ex">The other look. The numbers count only the steps that have a text.</p></div>
+</div>
+<h3>Ancho Chile Adobo Sous Vide Sauce</h3>
+<p class="ex">Entries 1 to 4 of the 6 in the file. The first one stands over a link to a pork chop recipe, and the app shows no link in a step.</p>
+<div class="cols">
+<div class="col"><p class="name">Real steps only</p><div class="screen"><div class="dir">DIRECTIONS</div>
+<div class="card"><div class="num">1</div><div class="lab">Cook the vegetables</div><div class="txt">Set a small saucepan on medium heat. When the pan is hot, pour in the oil. Put the onion and garlic into the hot oil and cook, stirring occasionally, until they are soft and starting to become translucent, about five minutes. Do not let them brown.</div></div>
+<div class="card"><div class="num">2</div><div class="lab">Add the liquids</div><div class="txt">Add the beef stock, canned tomatoes, and liquid smoke to the onions and garlic. Bring the liquids to a simmer. Cook at a low simmer for five minutes.</div></div>
+<div class="card"><div class="num">3</div><div class="lab">Add the spices</div><div class="txt">Whisk together the salt, cumin, fennel seed, cinnamon, oregano, dried Ancho pepper, and ground chipotle in a bowl. Slowly, pour the dry ingredients into the simmering liquids and whisk until they are fully incorporated into a sauce.</div></div>
+</div><p class="ex">The first heading is gone. The recipe starts with the cooking.</p></div>
+<div class="col"><p class="name">A step may be only a heading</p><div class="screen"><div class="dir">DIRECTIONS</div>
+<div class="card"><div class="num">1</div><div class="lab only">Make this meal with this sauce</div></div>
+<div class="card"><div class="num">2</div><div class="lab">Cook the vegetables</div><div class="txt">Set a small saucepan on medium heat. When the pan is hot, pour in the oil. Put the onion and garlic into the hot oil and cook, stirring occasionally, until they are soft and starting to become translucent, about five minutes. Do not let them brown.</div></div>
+<div class="card"><div class="num">3</div><div class="lab">Add the liquids</div><div class="txt">Add the beef stock, canned tomatoes, and liquid smoke to the onions and garlic. Bring the liquids to a simmer. Cook at a low simmer for five minutes.</div></div>
+<div class="card"><div class="num">4</div><div class="lab">Add the spices</div><div class="txt">Whisk together the salt, cumin, fennel seed, cinnamon, oregano, dried Ancho pepper, and ground chipotle in a bowl. Slowly, pour the dry ingredients into the simmering liquids and whisk until they are fully incorporated into a sauce.</div></div>
+</div><p class="ex">The recipe opens with the heading, as step 1.</p></div>
+<div class="col"><p class="name">The same, without headings that only introduce a link or a video</p><div class="screen"><div class="dir">DIRECTIONS</div>
+<div class="card"><div class="num">1</div><div class="lab">Cook the vegetables</div><div class="txt">Set a small saucepan on medium heat. When the pan is hot, pour in the oil. Put the onion and garlic into the hot oil and cook, stirring occasionally, until they are soft and starting to become translucent, about five minutes. Do not let them brown.</div></div>
+<div class="card"><div class="num">2</div><div class="lab">Add the liquids</div><div class="txt">Add the beef stock, canned tomatoes, and liquid smoke to the onions and garlic. Bring the liquids to a simmer. Cook at a low simmer for five minutes.</div></div>
+<div class="card"><div class="num">3</div><div class="lab">Add the spices</div><div class="txt">Whisk together the salt, cumin, fennel seed, cinnamon, oregano, dried Ancho pepper, and ground chipotle in a bowl. Slowly, pour the dry ingredients into the simmering liquids and whisk until they are fully incorporated into a sauce.</div></div>
+</div><p class="ex">The heading is gone. In this recipe the result is the same as “Real steps only”.</p></div>
+</div>
+<h3>Smokerless Smoked Chicken</h3>
+<p class="ex">Entries 7 to 12 of the 14 in the file. Two of them, “Preheat oven to 195 °F” and “Preheat oven to 395 °F”, are only a heading.</p>
+<div class="cols">
+<div class="col"><p class="name">Today</p><p class="ex">The app refuses this file today, so there is nothing to show.</p></div>
+<div class="col"><p class="name">A step may be only a heading</p><div class="screen">
+<div class="card"><div class="num">7</div><div class="lab">Glaze</div><div class="txt">Grab a brush and paint both halves of your chicken with an even layer of glaze.</div></div>
+<div class="card"><div class="num">8</div><div class="lab only">Preheat oven to 195 °F</div></div>
+<div class="card"><div class="num">9</div><div class="lab">Bake, reglaze three times</div><div class="txt">Place the chicken in the oven and cook for 10 minutes. Remove chicken from oven, reglaze both halves, then return to the oven.
+
+Repeat process twice more.</div></div>
+<div class="card"><div class="num">10</div><div class="lab">Cook</div><div class="txt">Once you’ve completed the glazing process, allow the chicken to cook, undisturbed, until a thermometer inserted into the breast reads 63 °C.
+
+Remove chicken from the oven.</div></div>
+<div class="card"><div class="num">11</div><div class="lab only">Preheat oven to 395 °F</div></div>
+<div class="card"><div class="num">12</div><div class="lab">Roast</div><div class="txt">Once your oven is heated, put your chicken back in there and let roast for 6 or 7 minutes—this allows the skin to get all beautiful and crispy.</div></div>
+</div><p class="ex">The look proposed. Both temperatures are there, as steps 8 and 11.</p></div>
+</div>
+<p class="ex" style="margin-top:28px">On a screen 720 px wide or more, the steps stand in a second column to the right of the ingredients, and the cards are the same, only wider.</p>
+<h2>The PDF</h2>
+<h3>Smokerless Smoked Chicken</h3>
+<p class="ex">The same entries, 7 to 12, as part of a printed page, with the same two long texts shortened; the app prints them whole. The PDF prints a heading in small grey capitals above its step. A step that is only a heading would have its words beside the number instead, in the style of step text, so it would read like any other step.</p>
+<p class="name" style="min-height:0;margin-top:12px">A step may be only a heading</p>
+<div class="pdf">
+<div class="plab">Glaze</div>
+<div class="prow"><div class="pnum">7</div><div class="ptxt">Grab a brush and paint both halves of your chicken with an even layer of glaze.</div></div>
+<div class="prow"><div class="pnum">8</div><div class="ptxt">Preheat oven to 195 °F</div></div>
+<div class="plab">Bake, reglaze three times</div>
+<div class="prow"><div class="pnum">9</div><div class="ptxt">Place the chicken in the oven and cook for 10 minutes. Remove chicken from oven, reglaze both halves, then return to the oven.
+
+Repeat process twice more.</div></div>
+<div class="plab">Cook</div>
+<div class="prow"><div class="pnum">10</div><div class="ptxt">Once you’ve completed the glazing process, allow the chicken to cook, undisturbed, until a thermometer inserted into the breast reads 63 °C.
+
+Remove chicken from the oven.</div></div>
+<div class="prow"><div class="pnum">11</div><div class="ptxt">Preheat oven to 395 °F</div></div>
+<div class="plab">Roast</div>
+<div class="prow"><div class="pnum">12</div><div class="ptxt">Once your oven is heated, put your chicken back in there and let roast for 6 or 7 minutes—this allows the skin to get all beautiful and crispy.</div></div>
+</div>
+<p class="ex" style="margin-top:28px">The page where a recipe is edited looks as it does today.</p>
+</div></body></html>

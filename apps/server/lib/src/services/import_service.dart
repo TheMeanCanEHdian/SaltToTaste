@@ -9,6 +9,7 @@ import 'package:salt_server/src/exceptions.dart';
 import 'package:salt_server/src/nutrition/engine.dart' show saveRecipe;
 import 'package:salt_server/src/services/recipe_edit_service.dart'
     show validateRecipeDocument;
+import 'package:salt_server/src/services/serves_backfill.dart';
 import 'package:salt_server/src/services/slugify.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:yaml/yaml.dart';
@@ -33,7 +34,8 @@ class ImportSummary {
   /// Files whose recipe existed with different content and was rewritten.
   int updated = 0;
 
-  /// Files whose recipe was already stored with the same content hash.
+  /// Files whose recipe was already stored with the same content hash, and
+  /// guides (`GuideDocumentException`), which are no recipe.
   int skipped = 0;
 
   /// Files that could not be decoded or stored.
@@ -65,8 +67,9 @@ class ImportSummary {
 /// re-materializes a missing export file or image, so a lost library
 /// directory self-heals on re-import. Undecodable files (and files whose
 /// recipe id is not a safe filename) count as failed and are reported in
-/// [ImportSummary.warnings] without aborting the run. [onProgress] is called
-/// after every file.
+/// [ImportSummary.warnings] without aborting the run; a guide
+/// ([GuideDocumentException]) counts as skipped and is not reported there.
+/// [onProgress] is called after every file.
 ImportSummary importSourceRoot({
   required String sourceRootPath,
   required SaltDatabase db,
@@ -84,6 +87,7 @@ ImportSummary importSourceRoot({
     );
   }
 
+  skipServesBackfillWhenEmpty(db);
   final summary = ImportSummary();
   final sourceYaml = File('${root.path}/source.yaml');
   final source = _readSourceIdentity(root, sourceYaml, summary);
@@ -174,6 +178,10 @@ ImportSummary importSourceRoot({
         case UpsertOutcome.updated:
           summary.updated += 1;
       }
+    } on GuideDocumentException {
+      // Left out on purpose, so not a failure and no warning: the log only.
+      summary.skipped += 1;
+      _log.info('Left out $fileName: a guide, not a recipe');
       // A single unreadable or malformed file must not abort a corpus-sized
       // run, so everything file-scoped is caught and reported.
       // ignore: avoid_catches_without_on_clauses

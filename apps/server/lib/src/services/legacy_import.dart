@@ -7,6 +7,7 @@ import 'package:salt_server/src/exceptions.dart';
 import 'package:salt_server/src/nutrition/engine.dart' show saveRecipe;
 import 'package:salt_server/src/services/import_service.dart';
 import 'package:salt_server/src/services/library_io.dart';
+import 'package:salt_server/src/services/serves_backfill.dart';
 import 'package:salt_server/src/services/slugify.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:yaml/yaml.dart' show YamlException, loadYaml;
@@ -50,6 +51,7 @@ ImportSummary importLegacyRoot({
       'Legacy root has no _recipes/ directory: ${root.path}',
     );
   }
+  skipServesBackfillWhenEmpty(db);
   final summary = ImportSummary();
   db.upsertSource(
     slug: legacySourceSlug,

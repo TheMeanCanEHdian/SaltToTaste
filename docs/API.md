@@ -294,11 +294,14 @@ off the serving isolate. Plain listing (no `q`) is not limited.
 **Search DSL:** words next to each other all must match (`and` implied);
 `or` broadens; `"quoted phrases"` match exactly; scopes `title:`, `tag:`,
 `ingredient:`, `direction:`, `note:` bind the single word or quoted phrase
-after them; unscoped terms search everything (including the "why this
-works" background prose). `calories:<400` (also `<=`, `>`, `>=`, `=`)
-filters by computed calories per serving — compared as the whole number a
-tile prints, the stored figure rounded half up (Run 095 U16: `calories:=14`
-finds a recipe stored at 14.01; the sort still reads the stored figure) —
+after them; unscoped terms search everything (including the "why this works"
+background prose). `direction:` reads the steps' texts and the captions of
+technique steps, and since 2026-12-29 the heading of a step that has no
+text; the heading of a step with a text is not searched. `calories:<400`
+(also `<=`, `>`, `>=`, `=`) filters by computed calories per serving —
+compared as the whole number a tile prints, the stored figure rounded half
+up (Run 095 U16: `calories:=14` finds a recipe stored at 14.01; the sort
+still reads the stored figure) —
 forces calorie-ascending order,
 and may only be combined with `and`; recipes without computed nutrition
 never match (since Run 095 U15/U17, 2026-12-04: nor a recipe whose label is
@@ -411,7 +414,8 @@ holds a duplicate title.
 **v70 (F10, review Run 064's critic):** each subsection is held to the
 recipe's own editor caps — at most 60 ingredient groups and 400 lines
 (each line's `raw` 1–1,000 characters, `item`/`prep` ≤ 500, ≤ 8 amounts),
-at most 120 steps of 1–10,000 characters — with the same `422 validation`
+at most 120 steps of 1–10,000 characters (since 2026-12-29 a step with a
+heading, `label`, may have an empty `text`) — with the same `422 validation`
 messages ("At most 400 ingredient lines.", "At most 120 steps.", "'step
 text' must be 1-10000 characters.", …); before, only the 2 MB body bounded
 a subsection. The import and the rescan apply it too; every corpus recipe
@@ -5746,7 +5750,8 @@ invariant the dual-fleet review found broken on a non-corpus input:
   divergent; re-confirmed by v83's GATE-P (sw5–sw8 0 divergent at 4325a3d
   and at v83).
 - **F10 — a subsection is held to the recipe's editor caps** (60 groups,
-  400 lines, 120 steps of 1–10,000 characters, the line and step field
+  400 lines, 120 steps of 1–10,000 characters (since 2026-12-29 a step with a
+  heading may have an empty text), the line and step field
   lengths): nutrition computes each titled subsection as a recipe; only the
   2 MB body bounded them before. Every corpus recipe validates.
 - **F11 — the bird is the host's first turkey line WITH a printed
@@ -6450,7 +6455,16 @@ may be `own_group` (L). What the rules do not read is in docs/KNOWN-GAPS.md.
   5cm/2in knob" → "1 (2-inch) piece" (centimeters to the half inch, the metric
   length read; knob, chunk, length → piece); shape — "1 pound 8 ounces" → "24
   ounces"; "1 cup 2 tablespoons" and "+" before a number → "plus"; "1 cup/240
-  ml" → "1 cup (240 milliliters)"; metric first ("177g (1¼ cups)", "200 g/7
+  ml" → "1 cup (240 milliliters)", and so beside a sum of cups and spoons
+  joined by "plus" (a "+" becomes "plus" only after the slash is read, so "1
+  cup + 3 tablespoons/300 grams" is not read so and keeps its slash, and "19
+  grams/1 tablespoon + ¼ teaspoon" becomes "1 tablespoon (19 grams) plus ¼
+  teaspoon"), where the
+  other amount is the whole line's ("1 cup plus 3 tablespoons/300
+  grams cold unsalted butter" → "1 cup plus 3 tablespoons (300 grams) …",
+  weighed 300 g; "19 grams/1 tablespoon plus ¼ teaspoon fine sea salt" → "19
+  grams (1 tablespoon plus ¼ teaspoon) …"; no sum of weights: `_slashDualRe`,
+  `_slashSumRe`); metric first ("177g (1¼ cups)", "200 g/7
   oz") → US first; "3 cloves of garlic" → "3 garlic cloves"; "2 cups of flour"
   → "2 cups flour"; "heaped"/"level" after the number dropped; a Title Case
   line (no word opening lower case but a joining word) with a comma or a
@@ -6509,9 +6523,12 @@ may be `own_group` (L). What the rules do not read is in docs/KNOWN-GAPS.md.
   teaspoon ("1 teaspoon (10 ml) vanilla extract" weighs the teaspoon) change
   nothing. The rule moves only a milliliter or liter twin: a deciliter or
   fluid-ounce twin leaves the primary first ("1 cup (3 dl) milk" weighs the
-  cup); a weight beside a volume primary is weighed before any volume, the
-  first weight printed ("1 cup (300 grams) sugar" 300 g; "1 cup (8 ounces)
-  (300 grams) sugar" 226.80 g). When the primary amount is a weight, a gram or
+  cup); a weight beside a volume primary is weighed before any volume ("1 cup
+  (300 grams) sugar" 300 g); where a line's amounts list several, as a file in
+  the final format does, the comment of `_byPreference` says which is read
+  (2026-12-29; until then the first listed). The app's own parse of "1 cup (8
+  ounces) (300 grams) sugar" lists the ounces alone, 226.80 g. When the
+  primary amount is a weight, a gram or
   kilogram amount beside it that differs from it by more than a twentieth,
   either way, is weighed: "25g/1oz butter" (printed "1 ounce (25 grams)
   butter") weighs 25 g, not the ounce's 28.35 g; "1 pound (500 grams) sugar"
@@ -30591,7 +30608,44 @@ is already running.
 `{id, status: running|done|failed, source_path, legacy, total, done,
 imported, updated, skipped, failed, log, started_at, finished_at}` —
 `log` carries per-file warnings; a job interrupted by a restart is marked
-`failed` at the next boot.
+`failed` at the next boot. `skipped` counts the unchanged files and, since
+2026-12-29, the guides among the files (`kind: guide`, below), which `log`
+does not name.
+
+### Recipe files in the extraction's final format
+
+The import and the library rescan read a recipe file by
+`RecipeYamlCodec.decode`, which also takes the final format of the Recipe
+Extraction project (2026-12-29) and turns it into the fields above; each
+rule is the comment of its function there. The create and update endpoints
+do not pass it: a `recipe` body sent to them is read as schema v2 only.
+
+- A guide (`kind: guide`) is refused, never stored as a recipe; the import
+  counts the file as `skipped`, not `failed`, with no warning, and the rescan
+  lists it under `skipped`.
+- A picture record is stored as its `path`: `images.hero`, and `image` of a
+  technique's step.
+- `prep_notes`, where the file has none, is the recipe's (and each
+  sub-section's) `callouts` that have a `role`; a callout without one, such
+  as an NYT Cooking tip, is not stored.
+- The marks `[^2]` (a footnote) and `[@1]` (a link) are cut from every text.
+- An amount that has the key `plus` ("1 lb 13 oz": 1 pound, `plus` 13
+  ounces) is left out of its line's `amounts`; `raw` keeps the print.
+- The circled digit of a footnote is cut from the `raw` of a line that has
+  `footnote_numbers`.
+- A step entry with the key `kind` and no text keeps its heading as `label`,
+  with `text` empty; with no heading, or only a counter ("Step 7"), it is left
+  out and the list's steps are numbered 1, 2, 3.
+- The heading over a run of steps (`heading`, repeated on each step of the
+  run) becomes a step's `label` by `_headingsToLabels`.
+- NYT Cooking's `times.prepTime` and `times.cookTime` fill `times.prep` and
+  `times.cook` by `_minutesToTimes`.
+
+Every other key the fields above do not name (tips, footnotes, `yield`,
+authors, times in words, active times, a step's own ingredient list, oven card,
+box or pictures, …) is left out, as an
+unknown key always was: the file the rescan writes back holds the canonical
+document only.
 
 ## Serving & deployment behavior
 

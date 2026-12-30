@@ -7,9 +7,24 @@ import 'package:salt_shared/salt_shared.dart';
 
 final Logger _log = Logger('backfill');
 
-/// Settings key marking the serves backfill as already applied. Its value is
-/// the completion timestamp (informational).
+/// Settings key that keeps the serves backfill from running: set when it has
+/// been applied, and by [skipServesBackfillWhenEmpty] where nothing ran. Its
+/// value is the time it was set (informational).
 const String servesBackfillSetting = 'backfill.serves_vs_yield';
+
+/// Marks the backfill as applied on a database that holds no recipe yet: it
+/// has no row from before the parser learned the difference, and
+/// [backfillServes] would replace the `serves` a file gives by the parse of
+/// its `servings` text. Every function that can fill an empty database from
+/// files calls this before its first save.
+void skipServesBackfillWhenEmpty(SaltDatabase db) {
+  if (db.getSetting(servesBackfillSetting) == null && db.recipeCount() == 0) {
+    db.setSetting(
+      servesBackfillSetting,
+      DateTime.now().toUtc().toIso8601String(),
+    );
+  }
+}
 
 /// One-shot correction for recipes stored before the servings parser learned
 /// to tell a YIELD from a SERVING count.

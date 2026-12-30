@@ -296,6 +296,7 @@ String canonicalPrint(String text, {bool step = false}) {
       })
       .replaceFirstMapped(_bareSizeRe, (m) => '${m[1]} (${m[2]}) ')
       .replaceFirstMapped(_sizeTwinRe, (m) => '${m[1]} ')
+      .replaceFirstMapped(_slashSumRe, (m) => '${m[1]} (${m[2]})')
       .replaceFirstMapped(_slashDualRe, (m) => '${m[1]} (${m[2]})')
       .replaceFirstMapped(_metricFirstRe, (m) => '${m[2]} (${m[1]})')
       .replaceFirstMapped(_cloveRe, (m) => '${m[1]}${m[3]} clove${m[2]}')
@@ -769,11 +770,30 @@ final RegExp _sizeTwinRe = RegExp(
   '|ounces?|pounds?)\\) ',
 );
 
-/// "1 cup/240 milliliters milk" -> "1 cup (240 milliliters) milk".
+/// "1 cup/240 milliliters milk" -> "1 cup (240 milliliters) milk". The first
+/// amount may be a sum of cups and spoons, the second then the whole line's:
+/// "1 cup plus 3 tablespoons/300 grams cold unsalted butter" -> "1 cup plus 3
+/// tablespoons (300 grams) cold unsalted butter". Never a sum of weights: "3
+/// pounds plus 2 ounces/1.42 kilograms" reads right as it stands, and no file
+/// prints one.
 final RegExp _slashDualRe = RegExp(
-  '^($_printedNumber(?:–$_printedNumber)? $_spelledUnits)\\s*/\\s*'
+  '^($_printedNumber(?:–$_printedNumber)? $_spelledUnits'
+  '|$_printedNumber $_cupSpoon plus $_printedNumber $_cupSpoon)\\s*/\\s*'
   '($_printedNumber(?:–$_printedNumber)? $_spelledUnits)\\b',
 );
+
+/// The other way round, a weight, a slash, a sum of cups and spoons: "19
+/// grams/1 tablespoon plus ¼ teaspoon fine sea salt" -> "19 grams (1
+/// tablespoon plus ¼ teaspoon) fine sea salt". Read before [_slashDualRe],
+/// which would close the parenthesis at the "plus".
+final RegExp _slashSumRe = RegExp(
+  '^($_printedNumber (?:grams?|kilograms?|ounces?|pounds?))\\s*/\\s*'
+  '($_printedNumber (?:cups?|tablespoons?) plus '
+  '$_printedNumber (?:tablespoons?|teaspoons?))\\b',
+);
+
+/// The volumes a sum before or after a slash is made of.
+const String _cupSpoon = '(?:cups?|tablespoons?|teaspoons?)';
 
 /// "½ cup + 2 tablespoons", "2 eggs + 1 yolk": ATK's "plus".
 // (?<!\s): one try a whitespace run, not one a space (quadratic on a
