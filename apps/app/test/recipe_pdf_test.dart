@@ -342,33 +342,29 @@ void main() {
       // truncation the gate was introduced to fix. The newline case is the
       // damning one: 88 chars, and reachable by typing an ordinary multi-line
       // step into the editor's own multiline field.
-      test(
-        'a step cannot reach the hang band, whatever its shape',
-        () async {
-          final cases = <String, String>{
-            'wide glyphs under the old 3000-char gate': ('MMM ' * 700).trim(),
-            'just over it': ('MMM ' * 705).trim(),
-            '44 short newline-separated lines (88 chars)': 'a\n' * 44,
-            'a realistic 44-line checklist': List.generate(
-              44,
-              (i) => 'Step detail line $i, keep going',
-            ).join('\n'),
-          };
-          for (final entry in cases.entries) {
-            final bytes = await buildRecipePdf(
-              recipe: bundt.copyWith(
-                steps: [RecipeStep(number: 1, text: entry.value)],
-              ),
-            ).timeout(const Duration(seconds: 20));
-            expect(
-              String.fromCharCodes(bytes.take(5)),
-              '%PDF-',
-              reason: entry.key,
-            );
-          }
-        },
-        timeout: const Timeout(Duration(minutes: 2)),
-      );
+      test('a step cannot reach the hang band, whatever its shape', () async {
+        final cases = <String, String>{
+          'wide glyphs under the old 3000-char gate': ('MMM ' * 700).trim(),
+          'just over it': ('MMM ' * 705).trim(),
+          '44 short newline-separated lines (88 chars)': 'a\n' * 44,
+          'a realistic 44-line checklist': List.generate(
+            44,
+            (i) => 'Step detail line $i, keep going',
+          ).join('\n'),
+        };
+        for (final entry in cases.entries) {
+          final bytes = await buildRecipePdf(
+            recipe: bundt.copyWith(
+              steps: [RecipeStep(number: 1, text: entry.value)],
+            ),
+          ).timeout(const Duration(seconds: 20));
+          expect(
+            String.fromCharCodes(bytes.take(5)),
+            '%PDF-',
+            reason: entry.key,
+          );
+        }
+      }, timeout: const Timeout(Duration(minutes: 2)));
 
       // The caps that keep the header on one page must not touch data the API
       // itself accepts. This tests what is TRUE — every real title and category
@@ -594,51 +590,47 @@ void main() {
       expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     });
 
-    test(
-      'every corpus recipe lays out, with every glyph drawable',
-      () async {
-        // The whole-corpus gate: 1,198 real recipes must each produce a PDF,
-        // and none may hit a rune the bundled fonts cannot draw.
-        //
-        // A missing glyph does not throw — the pdf package draws a crossed-out
-        // box and warns via `print` inside an `assert`, so it is invisible in
-        // release and silently corrupts an amount (`10⅕` -> `10[x]`). Trapping
-        // that print is the only way to see it, and it asserts the symptom
-        // rather than the fix, so it still holds if the font chain changes.
-        final failures = <String>[];
-        final glyphWarnings = <String>{};
-        await runZoned(
-          () async {
-            for (final recipe in loadAllCorpusRecipes()) {
-              try {
-                await buildRecipePdf(recipe: recipe);
-              } catch (error) {
-                failures.add('${recipe.id}: $error');
-              }
+    test('every corpus recipe lays out, with every glyph drawable', () async {
+      // The whole-corpus gate: 1,198 real recipes must each produce a PDF,
+      // and none may hit a rune the bundled fonts cannot draw.
+      //
+      // A missing glyph does not throw — the pdf package draws a crossed-out
+      // box and warns via `print` inside an `assert`, so it is invisible in
+      // release and silently corrupts an amount (`10⅕` -> `10[x]`). Trapping
+      // that print is the only way to see it, and it asserts the symptom
+      // rather than the fix, so it still holds if the font chain changes.
+      final failures = <String>[];
+      final glyphWarnings = <String>{};
+      await runZoned(
+        () async {
+          for (final recipe in loadAllCorpusRecipes()) {
+            try {
+              await buildRecipePdf(recipe: recipe);
+            } catch (error) {
+              failures.add('${recipe.id}: $error');
+            }
+          }
+        },
+        zoneSpecification: ZoneSpecification(
+          print: (self, parent, zone, line) {
+            if (line.contains('Unable to find a font')) {
+              glyphWarnings.add(line);
+            } else {
+              parent.print(zone, line);
             }
           },
-          zoneSpecification: ZoneSpecification(
-            print: (self, parent, zone, line) {
-              if (line.contains('Unable to find a font')) {
-                glyphWarnings.add(line);
-              } else {
-                parent.print(zone, line);
-              }
-            },
-          ),
-        );
-        expect(failures, isEmpty, reason: 'recipes that failed to export');
-        expect(
-          glyphWarnings,
-          isEmpty,
-          reason:
-              'runes with no glyph in the bundled fonts; each prints as a '
-              'crossed-out box. Add the fraction to _undrawableFractions or '
-              'bundle a font that covers it',
-        );
-      },
-      timeout: const Timeout(Duration(minutes: 10)),
-    );
+        ),
+      );
+      expect(failures, isEmpty, reason: 'recipes that failed to export');
+      expect(
+        glyphWarnings,
+        isEmpty,
+        reason:
+            'runes with no glyph in the bundled fonts; each prints as a '
+            'crossed-out box. Add the fraction to _undrawableFractions or '
+            'bundle a font that covers it',
+      );
+    }, timeout: const Timeout(Duration(minutes: 10)));
 
     test(
       'the two real recipes with undrawable fractions still export',
@@ -665,6 +657,104 @@ void main() {
         }
       },
     );
+
+    // MultiPage breaks between any two of its children, and a heading is a
+    // child of its own, so it was placed wherever it fit — also where what
+    // stands under it no longer did. Each recipe below printed so: counted on
+    // 2026-12-29, 284 of the 1,198 library PDFs left 367 headings at the foot
+    // of a page. `_keepHeadings` in recipe_pdf.dart is the rule.
+    //
+    // Read off the page as drawn, not off the widgets: MultiPage paints a
+    // page's footer first and then its children in order, so the last text
+    // in a page's content stream is the last thing on the page, and a
+    // heading is told by its style (font size and letter spacing, which no
+    // two of the document's styles share).
+    test('no heading is left at the foot of a page, what stands under it on '
+        'the next', () async {
+      const headings = {
+        '9.5 Tf 1.4 Tc': 'a section title',
+        '8 Tf 1.3 Tc': "a step's heading or an ingredient group's name",
+        '12 Tf -0.1 Tc': "a sub-recipe's title",
+        '7 Tf 0.7 Tc': "the chip beside a sub-recipe's title",
+        '7.4 Tf 1.5 Tc': "a sub-recipe's yield line",
+        '9.5 Tf 1.2 Tc': "a technique's heading",
+        '7.4 Tf 1.4 Tc': "a note's label",
+      };
+      // The file, and the heading styles it must draw: without them the
+      // recipe (or a restyled heading) would pass this test by showing it
+      // nothing.
+      const recipes = {
+        // "DIRECTIONS" and "FOR THE VINAIGRETTE" closed page 1, step 1
+        // opened page 2.
+        '0048-classic-greek-salad.yaml': ['9.5 Tf 1.4 Tc', '8 Tf 1.3 Tc'],
+        // The ingredient group "GLAZE" closed page 1.
+        '0249-roast-fresh-ham.yaml': ['8 Tf 1.3 Tc'],
+        // "Buttery Rye Croutons" and "MAKES 1½ CUPS" closed page 1.
+        '0020-sweet-potato-soup.yaml': ['12 Tf -0.1 Tc', '7.4 Tf 1.5 Tc'],
+        // "DEVEINING SHRIMP" closed page 1.
+        '0278-pan-seared-shrimp.yaml': ['9.5 Tf 1.2 Tc'],
+        // A sub-recipe's title, its yield line and the label of its note
+        // closed page 1.
+        '0120-roasted-bone-in-chicken-breasts.yaml': ['7.4 Tf 1.4 Tc'],
+      };
+      // A recipe's pages. Uncompressed, only a page's content stream sets a
+      // text font.
+      Future<List<String>> pagesOf(String name) async {
+        final bytes = await buildRecipePdf(
+          recipe: loadCorpusRecipe(name),
+          compress: false,
+        );
+        return [
+          for (final stream in String.fromCharCodes(bytes).split('endstream'))
+            if (stream.contains(' Tf ')) stream,
+        ];
+      }
+
+      final textStyle = RegExp(r'/F\d+ (\S+ Tf \S+ Tc)');
+      for (final MapEntry(key: name, value: expected) in recipes.entries) {
+        final pages = await pagesOf(name);
+        expect(
+          pages.length,
+          greaterThan(1),
+          reason: 'fixture drifted: $name no longer fills more than a page',
+        );
+        for (final style in expected) {
+          expect(
+            pages.join(),
+            contains(style),
+            reason: 'fixture drifted: $name draws no ${headings[style]}',
+          );
+        }
+        for (final (index, page) in pages.indexed) {
+          final last = textStyle.allMatches(page).last.group(1);
+          expect(
+            headings[last],
+            isNull,
+            reason: '$name: page ${index + 1} ends with ${headings[last]}',
+          );
+        }
+      }
+
+      // And a heading moves ONLY where it stood alone. Page 1 of Mango,
+      // Orange, and Jicama Salad ends with the title of its first variation
+      // and one line of that variation's text: under a text that can split
+      // across pages the heading asks for room for its first line, not for
+      // all of it, so the title stays where it was.
+      final salad = await pagesOf('0046-mango-orange-and-jicama-salad.yaml');
+      expect(salad, hasLength(2), reason: 'fixture drifted');
+      expect(
+        salad.first,
+        contains('12 Tf -0.1 Tc'),
+        reason:
+            "the first variation's title left page 1, where one line of "
+            'its text stood under it',
+      );
+      expect(
+        textStyle.allMatches(salad.first).last.group(1),
+        '10 Tf 0 Tc',
+        reason: 'fixture drifted: page 1 no longer ends with a line of prose',
+      );
+    });
 
     group(
       'personal note (synthesized: a note cannot come from the corpus)',

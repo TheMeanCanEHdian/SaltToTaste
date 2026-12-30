@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -202,7 +203,7 @@ class _RecipeDocument {
   final _Fonts fonts;
   final String? personalNote;
 
-  List<pw.Widget> build(pw.Context context) => [
+  List<pw.Widget> build(pw.Context context) => _keepHeadings(context, [
     _header(),
     ..._prose(recipe.background, style: _headnoteStyle, justify: true),
     if (_clean(recipe.prepNotes) case final prepNotes?)
@@ -215,7 +216,109 @@ class _RecipeDocument {
     for (final technique in recipe.techniques) ..._technique(technique),
     ..._recipeNotes(),
     _sourceLine(),
-  ];
+  ]);
+
+  // -- headings -------------------------------------------------------------
+
+  /// The widgets [_heading] has marked.
+  final _headings = <pw.Widget>{};
+
+  /// Marks [widget] as a heading: [_keepHeadings] keeps it on the page of what
+  /// stands under it.
+  pw.Widget _heading(pw.Widget widget) {
+    _headings.add(widget);
+    return widget;
+  }
+
+  /// The height of the lines a text that can split has placed, read from
+  /// its [context]; for a step too tall for one page ([_stepRow]) the most
+  /// that either of its two columns has. Nothing for any other widget, so
+  /// that [_keepHeadings] asks for all of its height.
+  static double _placed(pw.WidgetContext? context) => switch (context) {
+    final pw.RichTextContext text => text.endOffset,
+    final pw.PartitionsContext columns =>
+      columns.partitionContext.map(_placed).fold(0, math.max),
+    _ => 0,
+  };
+
+  /// What a page holds above the footer, rounded down (letter, less the two
+  /// half-inch margins and the footer's 20.2pt: 699.8pt).
+  static const _pageRoom = 699.0;
+
+  /// [widgets], with a page break before each heading that would otherwise
+  /// stand alone at the foot of a page.
+  ///
+  /// MultiPage breaks between any two of its children, and a heading must be
+  /// a child of its own (the class comment), so it was placed wherever it
+  /// fit — also where what stands under it no longer did: "DIRECTIONS" and a
+  /// step's heading closed page 1 of Classic Greek Salad and step 1 opened
+  /// page 2. Before each run of headings this puts a `NewPage(freeSpace:)`,
+  /// the pdf package's "break here unless this much room is left": the
+  /// headings' own height plus what the widget under them needs to begin —
+  /// all of its height when it cannot split (a step, an ingredient line), the
+  /// height of its first line when it can (prose, a note, a step too tall for
+  /// one page). That is exactly the room in which MultiPage would have kept
+  /// them together, so a page is laid out differently only where a heading
+  /// stood alone. The heights are MEASURED, by laying the widgets out as
+  /// MultiPage will (multi_page.dart: a maximum width and no more), not
+  /// estimated.
+  ///
+  /// A `NewPage` takes no room, draws nothing and is passed whichever way it
+  /// answers, so it can neither throw nor make MultiPage retry. Headings and
+  /// a row that no page can hold together get none — a break would only move
+  /// the headings to the top of a page of their own.
+  List<pw.Widget> _keepHeadings(pw.Context context, List<pw.Widget> widgets) {
+    final constraints = pw.BoxConstraints(
+      maxWidth: PdfPageFormat.letter.width - PdfPageFormat.inch,
+    );
+    double heightOf(pw.Widget widget) {
+      widget.layout(context, constraints);
+      return widget.box!.height;
+    }
+
+    final kept = <pw.Widget>[];
+    for (final (index, widget) in widgets.indexed) {
+      final opensRun =
+          _headings.contains(widget) &&
+          (index == 0 || !_headings.contains(widgets[index - 1]));
+      if (opensRun) {
+        var room = 0.0;
+        var next = index;
+        while (next < widgets.length && _headings.contains(widgets[next])) {
+          room += heightOf(widgets[next++]);
+        }
+        if (next < widgets.length) {
+          final under = widgets[next];
+          final whole = heightOf(under);
+          var start = whole;
+          // `canSpan` is asked after the layout above: a Container knows it
+          // only once it is built.
+          if (under is pw.SpanningWidget && under.canSpan) {
+            // Given a hair less than its height, a text leaves out its last
+            // line (text.dart: `endOffset -= lines.last.height`), and its
+            // lines are of one height: what it then leaves unplaced is the
+            // room its first line needs, padding included. The package tells
+            // what a split has placed only through `cloneContext`, which it
+            // marks for the widgets that drive a split, as MultiPage does and
+            // as this does here (the box is the height given, not the height
+            // used).
+            under.layout(
+              context,
+              constraints.copyWith(maxHeight: whole - 0.01),
+            );
+            // ignore: invalid_use_of_protected_member
+            start = whole - _placed(under.cloneContext());
+          }
+          room += start;
+          if (room <= _pageRoom) {
+            kept.add(pw.NewPage(freeSpace: room));
+          }
+        }
+      }
+      kept.add(widget);
+    }
+    return kept;
+  }
 
   pw.Widget footer(pw.Context context) => pw.Container(
     alignment: pw.Alignment.centerRight,
@@ -461,13 +564,15 @@ class _RecipeDocument {
       child: child,
     );
     return [
-      band(
-        first: true,
-        child: pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 3),
-          child: pw.Text(
-            label.toUpperCase(),
-            style: _panelLabelStyle(labelColor),
+      _heading(
+        band(
+          first: true,
+          child: pw.Padding(
+            padding: const pw.EdgeInsets.only(bottom: 3),
+            child: pw.Text(
+              label.toUpperCase(),
+              style: _panelLabelStyle(labelColor),
+            ),
           ),
         ),
       ),
@@ -762,38 +867,43 @@ class _RecipeDocument {
     }
     final isVariation = subsection.kind == 'variation';
     return [
-      pw.Padding(
-        padding: const pw.EdgeInsets.only(top: 6, bottom: 4),
-        child: pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.center,
-          children: [
-            if (title != null) ...[
-              // Flexible, not Expanded: the chip belongs beside the title, and
-              // only a title long enough to need the room pushes it over.
-              pw.Flexible(
-                child: pw.Text(
-                  title,
-                  style: _subsectionTitleStyle,
-                  maxLines: 8,
+      _heading(
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 6, bottom: 4),
+          child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              if (title != null) ...[
+                // Flexible, not Expanded: the chip belongs beside the title,
+                // and only a title long enough to need the room pushes it
+                // over.
+                pw.Flexible(
+                  child: pw.Text(
+                    title,
+                    style: _subsectionTitleStyle,
+                    maxLines: 8,
+                  ),
                 ),
+                pw.SizedBox(width: 7),
+              ],
+              _chip(
+                isVariation ? 'Variation' : 'Extra',
+                outlined: !isVariation,
+                fontSize: 7,
               ),
-              pw.SizedBox(width: 7),
             ],
-            _chip(
-              isVariation ? 'Variation' : 'Extra',
-              outlined: !isVariation,
-              fontSize: 7,
-            ),
-          ],
+          ),
         ),
       ),
       if (servings != null)
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 5),
-          child: pw.Text(
-            servings.toUpperCase(),
-            style: _subsectionMetaStyle,
-            overflow: pw.TextOverflow.span,
+        _heading(
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(bottom: 5),
+            child: pw.Text(
+              servings.toUpperCase(),
+              style: _subsectionMetaStyle,
+              overflow: pw.TextOverflow.span,
+            ),
           ),
         ),
       ..._prose(body, style: _headnoteStyle),
@@ -818,12 +928,14 @@ class _RecipeDocument {
     }
     return [
       if (heading != null)
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(top: 8, bottom: 5),
-          child: pw.Text(
-            heading.toUpperCase(),
-            style: _techniqueHeadingStyle,
-            overflow: pw.TextOverflow.span,
+        _heading(
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(top: 8, bottom: 5),
+            child: pw.Text(
+              heading.toUpperCase(),
+              style: _techniqueHeadingStyle,
+              overflow: pw.TextOverflow.span,
+            ),
           ),
         ),
       ..._prose(description, style: _techniqueDescriptionStyle),
@@ -886,17 +998,21 @@ class _RecipeDocument {
 
   // -- shared pieces --------------------------------------------------------
 
-  pw.Widget _sectionHeading(String text) => pw.Padding(
-    padding: const pw.EdgeInsets.only(top: 8, bottom: 6),
-    child: pw.Text(text.toUpperCase(), style: _sectionStyle),
+  pw.Widget _sectionHeading(String text) => _heading(
+    pw.Padding(
+      padding: const pw.EdgeInsets.only(top: 8, bottom: 6),
+      child: pw.Text(text.toUpperCase(), style: _sectionStyle),
+    ),
   );
 
-  pw.Widget _minorLabel(String text) => pw.Padding(
-    padding: const pw.EdgeInsets.only(top: 7, bottom: 3),
-    child: pw.Text(
-      text.toUpperCase(),
-      style: _minorLabelStyle,
-      overflow: pw.TextOverflow.span,
+  pw.Widget _minorLabel(String text) => _heading(
+    pw.Padding(
+      padding: const pw.EdgeInsets.only(top: 7, bottom: 3),
+      child: pw.Text(
+        text.toUpperCase(),
+        style: _minorLabelStyle,
+        overflow: pw.TextOverflow.span,
+      ),
     ),
   );
 
