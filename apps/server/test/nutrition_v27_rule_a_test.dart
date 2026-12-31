@@ -847,8 +847,8 @@ void main() {
     test("D2 / Opus critic 2 #2 (zz_c2b): an un-skip of 0393's amount-edited "
         'psyllium (typed 77 g for "1½ tablespoons", now "2 '
         'tablespoons") during an outage keeps NO grams — never the old '
-        "amount's 77 g under the new text, never counted; FDC back, the "
-        'new amount is derived', () async {
+        "amount's 77 g under the new text, never counted; the app's own "
+        'guess under the gate waits on no USDA record (2026-12-31)', () async {
       final (db, outage, e, i, skippedTotal) = await skipEdited();
       await applyMatchOverride(db, outage, e, i, {
         'raw': threeTsp,
@@ -860,13 +860,22 @@ void main() {
       expect((row.grams, row.gramSource), (null, null));
       expect(row.derivedSeq, isNull);
       expect(db.nutritionFor(e.id)!.totalGrams, skippedTotal);
-      expect(nutritionIsFresh(db, e), isFalse);
-      outage.down = false;
-      await computeUntilFresh(db, outage, e);
+      // 2026-12-31 ([unskippedRow]): the psyllium is the app's own guess
+      // under the gate (0.07), so it comes back as the row a compute writes —
+      // no hold, on the line's new text, uncounted — and nothing waits on
+      // USDA: the label reads fresh. (Until then it came back held
+      // `food_unavailable` under the old text, the label stale until the next
+      // compute, USDA back or not.) The outage is still on: a compute asks
+      // USDA nothing more and leaves the row as it is.
+      expect((row.hold, row.raw), (null, threeTsp));
       expect(nutritionIsFresh(db, e), isTrue);
-      final derived = d.rowOf(db, e, i);
-      expect(derived.raw, threeTsp);
-      expect(derived.grams, isNot(77));
+      final asked = outage.failed;
+      expect(await matchAndCompute(db, outage, e), isNull);
+      expect(outage.failed, asked);
+      expect(nutritionIsFresh(db, e), isTrue);
+      final after = d.rowOf(db, e, i);
+      expect((after.status, after.hold, after.raw), ('auto', null, threeTsp));
+      expect((after.grams, after.gramSource), (null, null));
     });
 
     test(

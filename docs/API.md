@@ -30105,7 +30105,8 @@ compute in the PUT, so the row and label are the compute's at once, e.g.
 crispy-thai-eggplant-salad|7 after a pick of 333281, a skip and an
 un-skip: 170457 149 g, 682.61 kcal a serving, complete (was: 333281 with no
 grams, 669.20, partial, until the next compute); an un-skip FDC could not
-serve still reads `underived` and runs none) (since 2026-12-29: also every
+serve still reads `underived` and runs none (not every one since 2026-12-31:
+`unskippedRow`)) (since 2026-12-29: also every
 un-skip FDC could serve that gives the line back to the app — no typed grams
 come back — from
 a row skipped on the app's own food or on no food: it runs the recipe's
