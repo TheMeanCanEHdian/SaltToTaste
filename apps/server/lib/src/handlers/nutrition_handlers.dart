@@ -6,7 +6,6 @@ import 'package:salt_server/src/nutrition/bulk_job.dart';
 import 'package:salt_server/src/nutrition/engine.dart';
 import 'package:salt_server/src/nutrition/grams.dart';
 import 'package:salt_server/src/nutrition/matcher.dart';
-import 'package:salt_server/src/nutrition/nutrients.dart';
 import 'package:salt_server/src/nutrition/provider.dart';
 import 'package:salt_server/src/nutrition/typed_food.dart';
 import 'package:salt_server/src/services/nutrition_composite.dart';
@@ -197,17 +196,8 @@ double? _kcalPer100gOf(SaltDatabase db, FdcFood? food) {
   if (counted == null || (counted.serving?.mlAsGrams ?? false)) {
     return null;
   }
-  return _caloriesFrom.any(counted.nutrientsPer100g.containsKey)
-      ? kcalPer100g(counted)
-      : null;
+  return givesCalories(counted) ? kcalPer100g(counted) : null;
 }
-
-/// The numbers [kcalPer100g] reads.
-final Set<String> _caloriesFrom = {
-  for (final def in nutrientDefs)
-    if (const {'energy', 'protein', 'fat', 'carbs'}.contains(def.key))
-      ...def.fdcNumbers,
-};
 
 /// `GET /api/v1/nutrition/search` body: ranked FDC candidates for an
 /// admin-typed term, in the same shape as a line's `candidates` so the review
@@ -351,8 +341,9 @@ Future<Map<String, Object?>> _lineSearchBody(
 }
 
 /// `choice`: the foods a line names, sent when it names two or more and its
-/// row, as it stands, is out of the label for want of a match or for a name
-/// score under the gate, and for no other reason.
+/// row, as it stands, has no match ([MatchBucket.noMatch]) or is in `check`
+/// with no hold: the app's own food, its name score under the gate, whether or
+/// not it has a weight.
 ///
 /// THE RULE, written here alone (docs/API.md, the app and the tests point to
 /// it). [row] is the line's row as [matchesBody] shows it, [weighed] what the
@@ -361,9 +352,9 @@ Future<Map<String, Object?>> _lineSearchBody(
 /// engine settles are in other buckets; a hold is another reason.
 ///
 /// One entry per food ([choiceFoodsOf]), in the line's order: its `words` and
-/// the USDA food it would count as ([storedPickFor]), null where no stored
-/// answer names a good one. Foods on one record are one entry, at the first's
-/// place and with its score. Water ([asksFdc]) has none. USDA is never asked.
+/// the USDA food it would count as, or null for a search ([storedPickFor],
+/// which says when). Foods on one record are one entry, at the first's place
+/// and with its score. Water ([asksFdc]) has none. USDA is never asked.
 Future<List<Map<String, Object?>>> _choiceOf(
   SaltDatabase db,
   Recipe recipe,

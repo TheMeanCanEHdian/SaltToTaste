@@ -23837,7 +23837,8 @@ the v102 set).**
   `all` scope asks again). Reached when no cache knows the food at all, or —
   S3's own case — when it is known only as a search hit whose detail (the one
   the compute would fetch for a volume or count line) no cache holds: the
-  compute's own cache-only read (`gramsFor` on `cacheOnly`) throws. Before:
+  compute's own cache-only read (`gramsFor` on `cacheOnly`) throws (since
+  2026-12-31 not for the app's own guess under the gate: `unskippedRow`). Before:
   `auto`, no grams, no hold, fresh (0857|0: 12/13, 362.43 kcal/serving vs the
   compute's 13/13, 464.1). A rule row as before (Run 047).
 - **U5 — the hold on another record (migration 022).**
@@ -29165,7 +29166,8 @@ record's calories per 100 g as the totals count them — its energy, else
 4/9/4 from protein, fat and carbohydrate; a record whose nutrients are a
 sibling's (Foundation napa 2727583 → SR 169979) reads the SIBLING, 16 not 4 —
 from the same caches ALONE, never
-a fetch; null when nothing is picked or the record (or its sibling) is
+a fetch (of the stored search answers, which one: `knownFood`, engine.dart);
+null when nothing is picked or the record (or its sibling) is
 uncached, on a record with none of those figures (Foundation "Salt, table,
 iodized" 746775; since 2026-12-27, 0 before), and on a typed food whose
 serving is in milliliters alone; since 2026-12-27 each USDA food of
@@ -29287,8 +29289,9 @@ never sent empty. A member gets it too, as `candidates`; it never asks USDA.
 
 One entry a food, in the line's order; `words` is how the line names it
 (`choiceFoodsOf`, matcher.dart). `match` has the keys of a USDA food of
-`candidates`: the food the app would count it as, by the answers it has
-stored; null where they name no good one, which a search by hand may find.
+`candidates`: the food the app would count it as, by what it has stored, a
+person's decision among it; null where the food is to be searched for by hand.
+Which it is: `storedPickFor` (engine.dart), where that rule is written.
 Foods on one USDA record are one entry, their words joined by `, `, with the
 score of the first.
 
@@ -30131,6 +30134,8 @@ compute writes; with none (the library's five picked rows; "Stop using it"),
 `auto` on that food, which the next compute matches anew (docs/KNOWN-GAPS.md,
 the "eaten (2026-12-27)" line on "Stop using it"). A row skipped on a food before
 2026-12-27 carries no mark of the app's food and comes back as before too; one
+marked, on a doubtful food whose USDA record is not stored, is not held for that
+(2026-12-31: `unskippedRow`, engine.dart, where the rule is written); one
 skipped on no food needs none and is computed like any other; the library
 holds no skipped row. The cost is one compute of the recipe on top of
 the PUT, asking what that compute asks: on the 400-line cap shape

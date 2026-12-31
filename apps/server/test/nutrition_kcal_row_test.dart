@@ -156,6 +156,37 @@ void main() {
     },
   );
 
+  test('a food known from stored answers alone: the first that gives its '
+      'calories, on its row and in the label it is saved on', () async {
+    // Paniscia (1133). USDA's answer for it lists the hard salami with no
+    // calories; its answer for clams, stored later, has them.
+    const salami = '6 ounces salami, cut into ¼-inch dice';
+    const hard = 2759005;
+    final recipe = stored([salami]);
+    await searchCandidates(db, provider, 'salami');
+    Future<Object?> figure() async => _figures(
+      _items(await foodSearchBody(db, provider, 'salami')),
+    )[hard];
+    expect(knownFood(db, hard)!.nutrientsPer100g, isNotEmpty);
+    expect(await figure(), isNull);
+    await searchCandidates(db, provider, 'hard-shelled clams');
+    expect(await figure(), 417.0);
+
+    await applyMatchOverride(db, provider, recipe, 0, {
+      'raw': salami,
+      'fdc_id': hard,
+    });
+    final totals = jsonDecode(db.nutritionFor('r')!.totalsJson!) as _Item;
+    expect(totals['energy'], closeTo(4.17 * 170.1, 0.1));
+    expect(provider.foodCalls, 0);
+
+    // No answer has the calories of this one: the oldest answer's figures, 12
+    // of them, where the later answer has 13.
+    await searchCandidates(db, provider, 'rhubarb');
+    await searchCandidates(db, provider, 'rhubarb stalks');
+    expect(knownFood(db, 2758975)!.nutrientsPer100g, hasLength(12));
+  });
+
   test("a line's own search: the matches GET's foods, figures and all, and "
       'no request beyond the search', () async {
     final recipe = stored([_oil, _salt, _napa]);

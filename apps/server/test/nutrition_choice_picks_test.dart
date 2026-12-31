@@ -7,13 +7,13 @@
 // on the recorded USDA answers (FixtureProvider); the figures expected are
 // those records'. The rows are written, not computed, but where a test says so.
 // Loads without the recipe folders.
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/handlers/nutrition_handlers.dart';
 import 'package:salt_server/src/nutrition/engine.dart';
 import 'package:salt_server/src/nutrition/matcher.dart';
+import 'package:salt_server/src/nutrition/provider.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:test/test.dart';
@@ -92,6 +92,13 @@ _Pick _pick(Object? words, _Item? match) => (
 /// A food no good answer is stored for: its search.
 _Pick _search(String words) => (words, null, null, null);
 
+/// STATED: USDA failing every record it is asked for.
+class _FoodsDown extends FixtureProvider {
+  @override
+  Future<FdcFood?> food(int fdcId) async =>
+      throw const NutritionProviderException('down', scope: FailureScope.food);
+}
+
 void main() {
   late SaltDatabase db;
   late FixtureProvider provider;
@@ -110,11 +117,11 @@ void main() {
   int asked() => provider.searchCalls + provider.foodCalls;
 
   /// A stored recipe of [line] alone.
-  Recipe stored(IngredientLine line) {
+  Recipe stored(IngredientLine line, {String id = 'r'}) {
     final recipe = Recipe(
-      id: 'r',
-      title: 'r',
-      slug: 'r',
+      id: id,
+      title: id,
+      slug: id,
       source: const RecipeSource(name: 'Test', type: 'book'),
       ingredients: [
         IngredientGroup(items: [line]),
@@ -293,6 +300,16 @@ void main() {
       ('bucatini, linguine', 169736, '1.0000', '371.0'),
       _search('perciatelli'),
     ]);
+
+    // Pasta alla Norma: three.
+    const three = '1 pound ziti, rigatoni, or penne';
+    final norma = stored(_line(three, item: 'ziti, rigatoni, or penne'));
+    db.upsertIngredientMatch(
+      _row(three, null, 'No FoodData Central match', 0, status: 'unmatched'),
+    );
+    expect(_picks(await seen(norma)), [
+      ('ziti, rigatoni, penne', 169736, '1.0000', '371.0'),
+    ]);
   });
 
   test('6: Summer Fruit Tart: the blackberries the app would count, not the '
@@ -441,14 +458,10 @@ void main() {
   });
 
   // Of the two foods the store has an answer for the almonds alone: with one
-  // for the pistachios the app reads this line as pistachios, and it counts …
+  // for the pistachios the app reads this line as pistachios, and it counts.
   Future<Recipe> computedRadishes() async {
     final recipe = stored(_line(_pistachios));
     await known(['almonds']);
-    // … and the pistachios' own record, as a library holds it: an un-skip
-    // holds a line whose food it cannot read again (`food_unavailable`).
-    final pistachios = await provider.food(2515379);
-    db.fdcFoodCachePut(2515379, jsonEncode(pistachios!.toJson()));
     expect(await matchAndCompute(db, provider, recipe), isNull);
     final item = await seen(recipe);
     expect(item, onFood(2515379, 'auto'), reason: 'held: the app has a guess');
@@ -480,16 +493,21 @@ void main() {
   });
 
   test('12: nobody chose: skipped, nothing is offered; included again, the '
-      'picks are back', () async {
+      'line is as computed, its picks back, and USDA is not asked', () async {
     final recipe = await computedRadishes();
-    final before = _picks(await seen(recipe));
+    expect(db.fdcFoodCacheGet(2515379), isNull, reason: 'no record is stored');
+    final before = await seen(recipe);
+    Object? label() => nutritionBody(db, recipe, forAdmin: true)['status'];
+    final read = label();
+    final requests = asked();
     final skipped = await saved(recipe, {'skipped': true});
     expect(skipped, noKey);
     expect(skipped, onFood(2515379, 'skipped'));
 
     final back = await saved(recipe, {'skipped': false});
-    expect(back, onFood(2515379, 'auto'));
-    expect(_picks(back), before);
+    expect(back, before);
+    expect(label(), read);
+    expect(asked(), requests);
   });
 
   test('13: a search by hand gives no line a food: the line reads its whole '
@@ -599,5 +617,138 @@ void main() {
     provider.noHits = {};
     final again = await foodSearchBody(db, provider, 'queso fresco');
     expect(again['items'], hasLength(3));
+  });
+
+  /// A person's decision on [name], as a save on a line of it stores it.
+  void decide(String name, int fdcId, {bool asPicked = false}) =>
+      db.putDecision(
+        itemKey: decisionKeyFor(name),
+        item: name,
+        fdcId: fdcId,
+        description: knownFood(db, fdcId)?.description,
+        dataType: 'SR Legacy',
+        decidedBy: null,
+        asPicked: asPicked,
+      );
+
+  /// Peach Crisp's line, left out, beside a stored answer for each food.
+  Future<Recipe> peachCrisp() async {
+    final recipe = stored(
+      _line(_nuts, item: 'coarsely chopped pecans, walnuts, or almonds'),
+    );
+    db.upsertIngredientMatch(_row(_nuts, 2707490, 'Almonds, flavored', 0.2967));
+    await known(['pecans', 'walnuts', 'almonds']);
+    return recipe;
+  }
+
+  // Nut-Crusted Chicken Breasts with Lemon and Thyme (ATK).
+  const almonds = '1 cup almonds, chopped coarse';
+
+  test('16: a food a person decided on its own line is the pick, with no '
+      'request', () async {
+    final recipe = await peachCrisp();
+    final plain = stored(_line(almonds), id: 'plain');
+    expect(await matchAndCompute(db, provider, plain), isNull);
+    expect(await seen(plain), onFood(170567, 'auto'));
+    await saved(plain, {'fdc_id': 170568});
+
+    final before = asked();
+    expect(_picks(await seen(recipe)), [
+      ('coarsely chopped pecans', 2346395, '0.9200', '700.0'),
+      ('walnuts', 2346394, '0.9100', '679.0'),
+      ('almonds', 170568, '1.0000', '590.0'),
+    ]);
+    expect(asked(), before);
+  });
+
+  test('17: a food decided on one typed from a package is a search', () async {
+    final recipe = await peachCrisp();
+    final plain = stored(_line(almonds), id: 'plain');
+    // EXAMPLE INPUT, as a person types a package.
+    final typed = db.insertTypedFood('Almonds', '1/4 cup (30 g)', const {
+      'energy': 170,
+    });
+    await saved(plain, {'fdc_id': typed});
+    expect(db.decisionFor('almond')?.fdcId, typed);
+    expect(_picks(await seen(recipe)).last, _search('almonds'));
+  });
+
+  test("18: a decision is read under the food's own key, and moved as the "
+      "line's own words move it, but where it is kept as picked; one on a food "
+      'that cannot be read is none', () async {
+    Future<(int?, double?)> pick(IngredientLine line, String food) async {
+      final found = await storedPickFor(db, stored(line), line, food);
+      expect(found?.food.fdcId, found?.pick.candidate.fdcId);
+      return (found?.food.fdcId, found?.pick.confidence);
+    }
+
+    // Juicy Pub-Style Burgers (ATK): lean only, and the record of the cut.
+    final beef = _line(
+      '2 pounds sirloin steak tips or boneless beef short ribs, trimmed and '
+      'cut into ½-inch chunks',
+    );
+    const ribs = 'boneless beef short ribs';
+    await known([ribs]);
+    decide(ribs, 170783);
+    expect(await pick(beef, ribs), (170827, 1));
+    decide(ribs, 170783, asPicked: true);
+    expect(await pick(beef, ribs), (170783, 1));
+
+    // The whole line's key names its second food too.
+    await known(['dried oregano']);
+    decide('epazote', 171328);
+    expect(await pick(_line(_epazote), 'fresh epazote'), (171328, 1));
+
+    // STATED: a food no answer lists, and one whose nutrient record
+    // ([nutrientSiblings]) is not stored.
+    await known(['almonds', 'napa cabbage']);
+    for (final gone in [174582, 2727583]) {
+      decide('almonds', gone);
+      expect(await pick(_line(almonds), 'almonds'), (170567, 0.9));
+    }
+  });
+
+  test("19: Burrito Bowls: the line's own text ranks a pick, the canned "
+      'beans', () async {
+    final line = _line('1 (15-ounce) can black or pinto beans');
+    await known(['black beans']);
+    final pick = await storedPickFor(db, stored(line), line, 'black beans');
+    expect(pick?.food.fdcId, 2644285, reason: 'canned; without it 2707359');
+  });
+
+  test('20: the un-skip itself, no record stored: unheld on the guess of the '
+      'app, held on a food without its mark, on one at the gate and beside a '
+      'decision that USDA cannot serve now', () async {
+    final recipe = stored(_line(_pistachios));
+    await known(['toasted pistachios or almonds']);
+    Future<(String?, bool)> back({
+      double confidence = 0.1033,
+      bool appsFood = true,
+    }) async {
+      var outage = false;
+      final row = await unskippedRow(
+        db,
+        _FoodsDown(),
+        recipe,
+        0,
+        _row(
+          _pistachios,
+          2515379,
+          'Nuts, pistachio nuts, raw',
+          confidence,
+          dataType: 'Foundation',
+          status: 'skipped',
+        ).copyWith(appsFood: appsFood),
+        onUnavailable: () => outage = true,
+      );
+      return (row.hold, outage);
+    }
+
+    const held = ('food_unavailable', true);
+    expect(await back(), (null, false));
+    expect(await back(appsFood: false), held);
+    expect(await back(confidence: 0.5), held);
+    decide('chopped toasted pistachios or almonds', 2515379);
+    expect(await back(), held);
   });
 }

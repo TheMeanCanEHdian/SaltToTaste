@@ -1641,8 +1641,8 @@ class _FixPanelState extends State<FixPanel> {
             onPick: busy ? null : () => _stage(c.fdcId),
           ),
       // Shown whenever FDC was asked — including a line it found NOTHING
-      // for, which is the answer most worth refreshing. After a live search
-      // for this line's own words, the line reflects that answer.
+      // for, which is the answer most worth refreshing. Which search's answer
+      // it reflects: [_lineSearch].
       if (m.candidatesCachedAt != null)
         CacheLine(
           query: m.candidatesQuery,

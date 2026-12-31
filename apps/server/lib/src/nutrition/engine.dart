@@ -23411,7 +23411,8 @@ bool _singlePortionYield(String? servings) {
 /// top three, the first and those of its same food ([sameFoodAsTop]), the
 /// first that reports all four macros ([_macroComplete]), else the first that
 /// has a food at all; null when none has. Shared by the compute and
-/// [storedPickFor], so a food offered on a choice is the one it would count as.
+/// [storedPickFor], so a food offered on a choice that no person decided is the
+/// one it would count as.
 Future<({RankedCandidate pick, FdcFood food})?> _firstCountable(
   SaltDatabase db,
   NutritionProvider provider,
@@ -23539,10 +23540,25 @@ Future<List<RankedCandidate>> candidatesForLine(
 }
 
 /// The USDA record the app would count [food] on, a food [weighed] names
-/// ([choiceFoodsOf]), with its food; null when none clears the gate
-/// ([belowConfidenceGate]). From stored answers alone ([cacheOnly]): one that
-/// would have to be asked for is null too. [weighed]'s own text and amounts
-/// stay, because the ranking reads "canned" or "skinless" there.
+/// ([choiceFoodsOf]), with its food; null when it is to be searched for. From
+/// the caches alone ([cacheOnly]): nothing is asked for or written.
+///
+/// A person's decision comes first, the one stored under the key of a line that
+/// prints [food] alone ([lineKeyOf]: no amount is read there):
+///   - on a USDA food: that food at confidence 1, moved as the compute moves a
+///     decision it carries to a line ([carriedFoodOf]). What it weighs is not
+///     read, so it is the pick also where the compute would pass it over for
+///     weighing nothing of the line ([_decidedLineRow]'s `unweighed`);
+///   - on a food typed from a package: null. A member's matches GET carries
+///     the picks and names no typed food but the row's own (`matchesBody`); a
+///     search by hand lists the typed foods its words find first;
+///   - on no food, on one no cache knows ([knownFood]) or one whose nutrient
+///     record none holds ([_siblingCached]): read as no decision.
+///
+/// With none, the record the stored answers give ([_firstCountable]), null when
+/// it does not clear the gate ([belowConfidenceGate]) or would have to be asked
+/// for. [weighed]'s own text and amounts stay, because the ranking, and the
+/// moves of a decided food, read "canned" or "skinless" there.
 Future<({RankedCandidate pick, FdcFood food})?> storedPickFor(
   SaltDatabase db,
   Recipe recipe,
@@ -23550,6 +23566,31 @@ Future<({RankedCandidate pick, FdcFood food})?> storedPickFor(
   String food,
 ) async {
   final line = weighed.copyWith(item: food);
+  final prior = db.decisionFor(
+    lineKeyOf(IngredientLine(raw: food, item: food)),
+  );
+  if (prior?.fdcId case final decided?) {
+    if (isTypedFoodId(decided)) {
+      return null;
+    }
+    final bought = knownFood(db, decided, line: line);
+    final on = bought == null
+        ? null
+        : carriedFoodOf(db, recipe, line, bought, asPicked: prior!.asPicked);
+    if (on != null && _siblingCached(db, on.fdcId)) {
+      return (
+        pick: RankedCandidate(
+          candidate: FdcCandidate(
+            fdcId: on.fdcId,
+            description: on.description,
+            dataType: on.dataType,
+          ),
+          confidence: 1,
+        ),
+        food: on,
+      );
+    }
+  }
   final ranked = await candidatesForLine(
     db,
     cacheOnly,
@@ -25156,6 +25197,18 @@ double kcalPer100g(FdcFood food) {
       4 * (n['205'] ?? 0);
 }
 
+/// The numbers [kcalPer100g] reads.
+final Set<String> _caloriesFrom = {
+  for (final def in nutrientDefs)
+    if (const {'energy', 'protein', 'fat', 'carbs'}.contains(def.key))
+      ...def.fdcNumbers,
+};
+
+/// Whether [food] has any number [kcalPer100g] reads: without one its 0 is
+/// "not known", never a figure.
+bool givesCalories(FdcFood food) =>
+    _caloriesFrom.any(food.nutrientsPer100g.containsKey);
+
 /// How many [knownFood] reads ran since reset — what the tests pin "one
 /// resolution per row per request" by (RULE C v28, Run 058 O5/S10).
 @visibleForTesting
@@ -25164,12 +25217,18 @@ int knownFoodReads = 0;
 /// A food with NO provider call: the detail in fdc_food_cache, else the
 /// search hit a lazy compute stood in with (or FDC's only record of a
 /// superseded, 404 food) — read from [line]'s cached answer when given, and
-/// else from any cached answer that holds it. The fallback matters: which
+/// from any cached answer that holds it. The others matter: which
 /// answer a line reads depends on what is cached NOW ([lineSearchFor]), not
 /// on what was cached when the row was matched, and a food decided on one
 /// line is recomputed on others. A hit is never cached as the food: a
 /// portion-less row in fdc_food_cache would starve every later volume line
 /// of its portions. Null when no cache holds it.
+///
+/// Of the answers that hold it, [line]'s first and then the oldest first, the
+/// first whose hit gives calories ([givesCalories]); with none, the first
+/// whose hit has any figures: USDA lists one food with its calories in one
+/// answer and without them in another. (The compute's own pick is the hit it
+/// ranked, [_firstCountable], and is not read here.)
 FdcFood? knownFood(SaltDatabase db, int fdcId, {IngredientLine? line}) {
   knownFoodReads++;
   final cached = _foodFromCache(db, fdcId);
@@ -25198,17 +25257,18 @@ FdcFood? knownFood(SaltDatabase db, int fdcId, {IngredientLine? line}) {
 
   // The own answer first, then the other answers that list the food (an
   // indexed lookup, migration 016's `fdc_search_cache_foods`).
-  final fromOwn = own == null ? null : hitIn(own);
-  if (fromOwn != null) {
-    return fromOwn;
+  var known = own == null ? null : hitIn(own);
+  if (known != null && givesCalories(known)) {
+    return known;
   }
   for (final answer in db.fdcSearchCacheHolding(fdcId)) {
     final food = hitIn(answer);
-    if (food != null) {
+    if (food != null && givesCalories(food)) {
       return food;
     }
+    known ??= food;
   }
-  return null;
+  return known;
 }
 
 /// A decided food for [line] with no search: [knownFood] (cache only), else
@@ -26165,6 +26225,11 @@ Future<({Set<int> foods, bool unavailable})> settleKeyInRecipe(
 /// An engine row whose line the second-food rule counts moves to the rule's
 /// record with the rule's grams (checkpoint 5 review: an un-skip left a
 /// rule line held on the peel for good).
+/// The app's own guess under the gate ([belowConfidenceGate], a row skipped on
+/// the app's food, [IngredientMatchRow.appsFood], with no food decided for its
+/// key) that is known only as a search hit is not held for want of its record,
+/// nor is an outage reported: the compute asks for no record there
+/// ([gramsFor]'s `fetch`), so USDA has failed nothing.
 Future<IngredientMatchRow> unskippedRow(
   SaltDatabase db,
   NutritionProvider provider,
@@ -26272,8 +26337,13 @@ Future<IngredientMatchRow> unskippedRow(
   // detail — the one the compute would ask FDC for ([gramsFor]: a volume or
   // count needs its portions) — no cache holds: the compute's cache-only
   // read of a held row throws there. S3's own probe: 0857's butter survives
-  // as a hit in a cached answer, so [knownFood] answers it.
-  if (_foodFromCache(db, onRow.fdcId) == null) {
+  // as a hit in a cached answer, so [knownFood] answers it. Never the app's own
+  // guess under the gate, whose detail the compute does not ask for.
+  final guess =
+      row.appsFood &&
+      belowConfidenceGate(row.confidence) &&
+      db.decisionFor(key)?.fdcId == null;
+  if (!guess && _foodFromCache(db, onRow.fdcId) == null) {
     try {
       await gramsFor(db, cacheOnly, onRow, eaten, recipe: recipe);
     } on NutritionProviderException {
