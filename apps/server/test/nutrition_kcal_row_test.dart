@@ -118,7 +118,7 @@ void main() {
       'not asked for', () async {
     final recipe = stored([_napa]);
     // The answer alone, as before a compute has read the food's sibling.
-    await foodSearchBody(db, provider, 'napa cabbage');
+    await searchCandidates(db, provider, 'napa cabbage');
     db.upsertIngredientMatch(
       const IngredientMatchRow(
         recipeId: 'r',

@@ -8,14 +8,16 @@
 // only answer nothing. The line search itself answers as before.
 //
 // Real corpus recipes (Tamales 0475, Cold-Brew Coffee Concentrate 0779);
-// the old entries are written as a person's typed search writes them today
-// (the term path of `GET /nutrition/search`, [foodSearchBody]) from the
-// RECORDED FDC answers ('dried corn husks', 'filtered water', 'frozen corn'
-// — the library's own entries, fetched 2026-09-26). Nothing is computed:
+// the old entries are written where a person's typed search wrote them until
+// 2026-12-31 (since then: [handSearchKey]), from the RECORDED FDC answers
+// ('dried corn husks', 'filtered water', 'frozen corn' — the library's own
+// entries, fetched 2026-09-26). Nothing is computed:
 // the three keys are the GET's whatever the rows. Corpus-backed: every
 // corpus read sits in a test body; the group skips without SALT_CORPUS_DIR.
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/handlers/nutrition_handlers.dart';
+import 'package:salt_server/src/nutrition/engine.dart';
+import 'package:salt_server/src/nutrition/matcher.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:test/test.dart';
 
@@ -25,15 +27,19 @@ import 'support/fdc_fixtures.dart';
 
 final _fx = FixtureProvider(pending: pendingSearches);
 
-/// [file] stored (not computed), and each of [typed] searched as a person
-/// types it — the cache entry that term writes.
+/// [file] stored (not computed), and an old answer to each of [typed] in the
+/// row a line of those words reads.
 Future<(SaltDatabase, Recipe)> _stored(String file, List<String> typed) async {
   final (db, _) = a.pathDb();
   final r = loadCorpusRecipe(file);
   db.upsertRecipe(r, sourceSlug: 'src', contentHash: r.id);
   for (final term in typed) {
-    final body = await foodSearchBody(db, _fx, term);
-    expect(body['query'], term, reason: 'the typed key is the line key');
+    await searchCandidates(db, _fx, term);
+    expect(
+      searchQueryFor(normalizeItem(term)),
+      term,
+      reason: 'the typed key is the line key',
+    );
   }
   return (db, r);
 }

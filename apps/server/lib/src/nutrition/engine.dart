@@ -19627,66 +19627,13 @@ Future<NutritionProviderException?> _computePass(
         continue;
       }
 
-      // Candidate selection handles two real FDC quirks: the detail
-      // endpoint 404s for superseded records (the search payload's own
-      // nutrient list stands in), and some records omit whole macros
-      // (Foundation butter publishes no energy or saturated fat at all) —
-      // a macro-complete record slightly lower in the ranking beats an
-      // incomplete one at the top.
-      //
-      // The detail is fetched only when it adds something: a search hit
-      // already carries the food's nutrients — the detail's values, rounded to
-      // fewer digits (54 of the 70 recorded fixture foods differ somewhere, all
-      // under 1%; pinned in nutrition_sweep_audit_test) — so the hit itself is
-      // the food until the grams need FDC's household portions. A cached
-      // detail is still preferred whenever one is held. That stand-in is
-      // held in [standIns] for this compute's totals and NEVER written to
-      // fdc_food_cache — a portion-less row there would starve every later
-      // volume line of its portions. 92 of the sweep's first 227 detail fetches
-      // fed only weight-sourced lines.
-      RankedCandidate? best;
-      FdcFood? food;
-      RankedCandidate? fallbackCandidate;
-      FdcFood? fallbackFood;
-      for (final (rank, candidate) in ranked.take(3).indexed) {
-        // The top pick stands even when docked (the sheet shows it, held by its
-        // score); a record below it replaces it for its macros only when it is
-        // the same food in another form.
-        if (rank > 0 &&
-            !sameFoodAsTop(
-              search.query,
-              ranked.first.candidate.description,
-              candidate.candidate.description,
-            )) {
-          continue;
-        }
-        final id = candidate.candidate.fdcId;
-        final hasNutrients =
-            candidate.candidate.nutrientsPer100g?.isNotEmpty ?? false;
-        final resolved =
-            _foodFromCache(db, id) ??
-            (hasNutrients
-                ? candidate.candidate.toFood()
-                : await _cachedFood(db, lineProvider, id));
-        // A candidate whose nutrient record FDC no longer serves cannot be
-        // counted (v28, Sonnet critic 2: it left the recipe stale for 3
-        // passes): passed over like one with no record — the line re-matched.
-        if (resolved == null || await _siblingGone(db, lineProvider, id)) {
-          continue;
-        }
-        if (_macroComplete(resolved)) {
-          best = candidate;
-          food = resolved;
-          break;
-        }
-        fallbackCandidate ??= candidate;
-        fallbackFood ??= resolved;
-      }
-      if (best == null && fallbackCandidate != null) {
-        best = fallbackCandidate;
-        food = fallbackFood;
-      }
-      if (best == null) {
+      final chosen = await _firstCountable(
+        db,
+        lineProvider,
+        search.query,
+        ranked,
+      );
+      if (chosen == null) {
         write(
           IngredientMatchRow(
             recipeId: recipe.id,
@@ -19704,6 +19651,8 @@ Future<NutritionProviderException?> _computePass(
         );
         continue;
       }
+      var best = chosen.pick;
+      var food = chosen.food;
       // A pick below the review gate fetches no detail, so an uncached one
       // has no portions: a lower record of the same food whose detail IS
       // cached and sizes the line takes the row instead ([belowGateSizedTwin]).
@@ -19718,7 +19667,7 @@ Future<NutritionProviderException?> _computePass(
       final (weighedOn, weighed) = await gramsFor(
         db,
         lineProvider,
-        food!,
+        food,
         eaten,
         fetch: fetch,
         recipe: recipe,
@@ -23458,6 +23407,70 @@ bool _singlePortionYield(String? servings) {
   return singlePortionYields.contains(head);
 }
 
+/// The record a line counts on, of its [ranked] ones, with its food: of the
+/// top three, the first and those of its same food ([sameFoodAsTop]), the
+/// first that reports all four macros ([_macroComplete]), else the first that
+/// has a food at all; null when none has. Shared by the compute and
+/// [storedPickFor], so a food offered on a choice is the one it would count as.
+Future<({RankedCandidate pick, FdcFood food})?> _firstCountable(
+  SaltDatabase db,
+  NutritionProvider provider,
+  String query,
+  List<RankedCandidate> ranked,
+) async {
+  // Candidate selection handles two real FDC quirks: the detail
+  // endpoint 404s for superseded records (the search payload's own
+  // nutrient list stands in), and some records omit whole macros
+  // (Foundation butter publishes no energy or saturated fat at all) —
+  // a macro-complete record slightly lower in the ranking beats an
+  // incomplete one at the top.
+  //
+  // The detail is fetched only when it adds something: a search hit
+  // already carries the food's nutrients — the detail's values, rounded to
+  // fewer digits (54 of the 70 recorded fixture foods differ somewhere, all
+  // under 1%; pinned in nutrition_sweep_audit_test) — so the hit itself is
+  // the food until the grams need FDC's household portions. A cached
+  // detail is still preferred whenever one is held. That stand-in is
+  // held in the compute's `standIns` for its totals and NEVER written to
+  // fdc_food_cache — a portion-less row there would starve every later
+  // volume line of its portions. 92 of the sweep's first 227 detail fetches
+  // fed only weight-sourced lines.
+  ({RankedCandidate pick, FdcFood food})? fallback;
+  for (final (rank, candidate) in ranked.take(3).indexed) {
+    // The top pick stands even when docked (the sheet shows it, held by its
+    // score); a record below it replaces it for its macros only when it is
+    // the same food in another form.
+    if (rank > 0 &&
+        !sameFoodAsTop(
+          query,
+          ranked.first.candidate.description,
+          candidate.candidate.description,
+        )) {
+      continue;
+    }
+    final id = candidate.candidate.fdcId;
+    final hasNutrients =
+        candidate.candidate.nutrientsPer100g?.isNotEmpty ?? false;
+    final resolved =
+        _foodFromCache(db, id) ??
+        (hasNutrients
+            ? candidate.candidate.toFood()
+            : await _cachedFood(db, provider, id));
+    // A candidate whose nutrient record FDC no longer serves cannot be
+    // counted (v28, Sonnet critic 2: it left the recipe stale for 3
+    // passes): passed over like one with no record — the line re-matched.
+    if (resolved == null || await _siblingGone(db, provider, id)) {
+      continue;
+    }
+    final one = (pick: candidate, food: resolved);
+    if (_macroComplete(resolved)) {
+      return one;
+    }
+    fallback ??= one;
+  }
+  return fallback;
+}
+
 /// Re-ranked candidates for one line — ranked as the compute ranks them
 /// ([freshOverCured]); a caller passes the [weighedLine] (Run 047: 0249's
 /// sheet led with the cured record the compute moved away from, 0711's
@@ -23525,25 +23538,74 @@ Future<List<RankedCandidate>> candidatesForLine(
   ).take(8).toList();
 }
 
+/// The USDA record the app would count [food] on, a food [weighed] names
+/// ([choiceFoodsOf]), with its food; null when none clears the gate
+/// ([belowConfidenceGate]). From stored answers alone ([cacheOnly]): one that
+/// would have to be asked for is null too. [weighed]'s own text and amounts
+/// stay, because the ranking reads "canned" or "skinless" there.
+Future<({RankedCandidate pick, FdcFood food})?> storedPickFor(
+  SaltDatabase db,
+  Recipe recipe,
+  IngredientLine weighed,
+  String food,
+) async {
+  final line = weighed.copyWith(item: food);
+  final ranked = await candidatesForLine(
+    db,
+    cacheOnly,
+    line,
+    cacheOnly: true,
+    recipe: recipe,
+  );
+  if (ranked.isEmpty) {
+    return null;
+  }
+  final search = lineSearchFor(
+    db,
+    normalizeItem(lineItemOf(line)),
+    lineKeyOf(line),
+    line: line,
+  );
+  try {
+    final chosen = await _firstCountable(db, cacheOnly, search.query, ranked);
+    return chosen == null || belowConfidenceGate(chosen.pick.confidence)
+        ? null
+        : chosen;
+  } on NutritionProviderException {
+    return null;
+  }
+}
+
 /// Ranked candidates for an ADMIN-SUPPLIED search term — the review sheet's
 /// manual re-pick, for when none of the auto-found candidates fit (the
 /// matcher searched the wrong words, e.g. "minced oregano" -> ham).
 ///
 /// Unlike [candidatesForLine]'s cache-only GET path this MAY spend the FDC
 /// request budget on a cache miss, which is why its route is admin-only. The
-/// term is normalized so it shares the matcher's cache keys and ranking.
+/// term is normalized so it shares the matcher's search words and ranking.
+///
+/// [byHand] is how the route asks: the answer is kept apart ([handSearchKey]).
+/// The default fills the shelf the lines read, which is what the tests use it
+/// for.
 Future<List<RankedCandidate>> searchCandidates(
   SaltDatabase db,
   NutritionProvider provider,
   String query, {
   bool fresh = false,
+  bool byHand = false,
 }) async {
   final normalized = normalizeItem(query);
   if (normalized.isEmpty) {
     return const [];
   }
   final rewritten = searchQueryFor(normalized);
-  final candidates = await _cachedSearch(db, provider, rewritten, fresh: fresh);
+  final candidates = await _cachedSearch(
+    db,
+    provider,
+    rewritten,
+    fresh: fresh,
+    byHand: byHand,
+  );
   return rankCandidates(rewritten, candidates).take(8).toList();
 }
 
@@ -24696,15 +24758,45 @@ applyRecipeToOthers(
   );
 }
 
+/// The key the answer of a search by hand for [query] is stored under: a shelf
+/// of its own in the search cache. No line finds an answer there by its name —
+/// a line's name never holds a colon ([normalizeItem]) — so a search a person
+/// makes, saved or not, never gives a line a food. Its foods are still found
+/// by id ([knownFood]): their calories, and a save with no request.
+String handSearchKey(String query) => 'hand:$query';
+
+/// What a hand search of [query] shows without asking: its own row or the
+/// plain one, whichever is newer.
+({String response, String fetchedAt})? handSearchEntry(
+  SaltDatabase db,
+  String query,
+) {
+  final hand = db.fdcSearchCacheEntry(handSearchKey(query));
+  final plain = db.fdcSearchCacheEntry(query);
+  if (hand == null || plain == null) {
+    return hand ?? plain;
+  }
+  return hand.fetchedAt.compareTo(plain.fetchedAt) >= 0 ? hand : plain;
+}
+
+/// The answer to [query]: the stored one, else FDC's, stored. [byHand]: a
+/// search by hand, read by [handSearchEntry] and stored under
+/// [handSearchKey]; FDC is asked the plain words either way.
 Future<List<FdcCandidate>> _cachedSearch(
   SaltDatabase db,
   NutritionProvider provider,
   String query, {
   bool fresh = false,
+  bool byHand = false,
 }) async {
   // [fresh]: a person asked for a live answer — skip the cache and replace
-  // the stored row, so the next compute sees the newer answer too.
-  final cached = fresh ? null : db.fdcSearchCacheGet(query);
+  // the stored row; a line's own, so the next compute sees the newer answer
+  // too.
+  final cached = fresh
+      ? null
+      : byHand
+      ? handSearchEntry(db, query)?.response
+      : db.fdcSearchCacheGet(query);
   if (cached != null) {
     return [
       for (final entry in jsonDecode(cached) as List<dynamic>)
@@ -24717,14 +24809,16 @@ Future<List<FdcCandidate>> _cachedSearch(
   // would blank every line with this item — and the compute path — for
   // good. (A provider error already throws before this write; this is the
   // 200-with-no-foods case.) The caller still gets the live answer.
+  final key = byHand ? handSearchKey(query) : query;
   if (fresh && results.isEmpty) {
-    final stored = db.fdcSearchCacheGet(query);
-    if (stored != null && stored != '[]') {
-      return results;
+    for (final stored in {key, query}.map(db.fdcSearchCacheGet)) {
+      if (stored != null && stored != '[]') {
+        return results;
+      }
     }
   }
   db.fdcSearchCachePut(
-    query,
+    key,
     jsonEncode([for (final candidate in results) candidate.toJson()]),
   );
   _unholdOn(db, [for (final candidate in results) candidate.fdcId]);

@@ -221,6 +221,8 @@ final Set<String> _caloriesFrom = {
 /// ranked with the line's own flags, and `fresh` replaces THAT row. No line
 /// at the position: 404, as the PUT says it ([_lineSeen]).
 ///
+/// A term is a search by hand: where its answer is kept, [handSearchKey] says.
+///
 /// Foods typed from a package come first in either answer
 /// ([typedCandidates]); they are no part of what is searched or cached.
 Future<Map<String, Object?>> foodSearchBody(
@@ -236,9 +238,15 @@ Future<Map<String, Object?>> foodSearchBody(
   // What the cache held BEFORE this search decides whether the answer was
   // served from it; the entry afterwards says when it was fetched.
   final key = searchQueryFor(normalizeItem(query));
-  final before = key.isEmpty ? null : db.fdcSearchCacheEntry(key);
-  final ranked = await searchCandidates(db, provider, query, fresh: fresh);
-  final after = key.isEmpty ? null : db.fdcSearchCacheEntry(key);
+  final before = key.isEmpty ? null : handSearchEntry(db, key);
+  final ranked = await searchCandidates(
+    db,
+    provider,
+    query,
+    fresh: fresh,
+    byHand: true,
+  );
+  final after = key.isEmpty ? null : handSearchEntry(db, key);
   return {
     'items': [
       ...typedSearchItems(db, query),
@@ -340,6 +348,63 @@ Future<Map<String, Object?>> _lineSearchBody(
     'cached': before != null && !(fresh && asks),
     'cached_at': key == null ? null : db.fdcSearchCacheEntry(key)?.fetchedAt,
   };
+}
+
+/// `choice`: the foods a line names, sent when it names two or more and its
+/// row, as it stands, is out of the label for want of a match or for a name
+/// score under the gate, and for no other reason.
+///
+/// THE RULE, written here alone (docs/API.md, the app and the tests point to
+/// it). [row] is the line's row as [matchesBody] shows it, [weighed] what the
+/// line weighs. The bucket does all the leaving out: a skipped row, one a
+/// person decided or typed grams on, one that follows a decision and one the
+/// engine settles are in other buckets; a hold is another reason.
+///
+/// One entry per food ([choiceFoodsOf]), in the line's order: its `words` and
+/// the USDA food it would count as ([storedPickFor]), null where no stored
+/// answer names a good one. Foods on one record are one entry, at the first's
+/// place and with its score. Water ([asksFdc]) has none. USDA is never asked.
+Future<List<Map<String, Object?>>> _choiceOf(
+  SaltDatabase db,
+  Recipe recipe,
+  IngredientMatchRow? row,
+  IngredientLine weighed,
+) async {
+  final bucket = row == null ? null : _bucketOf(row);
+  if (bucket != MatchBucket.noMatch &&
+      !(bucket == MatchBucket.check && row!.hold == null)) {
+    return const [];
+  }
+  final entries = <Map<String, Object?>>[];
+  final byFood = <int, Map<String, Object?>>{};
+  for (final food in choiceFoodsOf(lineItemOf(weighed))) {
+    if (!asksFdc(normalizeItem(food))) {
+      continue;
+    }
+    final found = await storedPickFor(db, recipe, weighed, food);
+    final same = byFood[found?.pick.candidate.fdcId];
+    if (same != null) {
+      same['words'] = '${same['words']}, $food';
+      continue;
+    }
+    final entry = <String, Object?>{
+      'words': food,
+      'match': found == null
+          ? null
+          : {
+              'fdc_id': found.pick.candidate.fdcId,
+              'description': found.pick.candidate.description,
+              'data_type': found.pick.candidate.dataType,
+              'confidence': found.pick.confidence,
+              'kcal_per_100g': _kcalPer100gOf(db, found.food),
+            },
+    };
+    entries.add(entry);
+    if (found != null) {
+      byFood[found.pick.candidate.fdcId] = entry;
+    }
+  }
+  return entries;
 }
 
 /// `GET .../nutrition/matches` body: one entry per ingredient line with the
@@ -559,6 +624,7 @@ Future<Map<String, Object?>> matchesBody(
     final held =
         heldMediumLine(recipe, weighed) ||
         lineKeptShareOf(recipe, weighed) != null;
+    final choice = await _choiceOf(db, recipe, row, weighed);
     items.add({
       'position': position,
       'raw': line.raw,
@@ -708,6 +774,8 @@ Future<Map<String, Object?>> matchesBody(
             ),
           },
       ],
+      // Absent where there is nothing to offer.
+      if (choice.isNotEmpty) 'choice': choice,
     });
   }
   return {'items': items};

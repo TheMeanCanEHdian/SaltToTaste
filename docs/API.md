@@ -3001,7 +3001,8 @@ hold (`no_nutrients`, `dried_for_fresh`, `cured_for_fresh`, `borderline`,
 `in_shell`): a decision on the key names one food and cannot count the
 line's other part, say what a discarded medium leaves or how much of a shell
 is eaten) plus ranked `candidates`
-for re-picking, `candidates_query` (the words FDC is asked for this line's
+for re-picking (and `choice`, on a line that offers one: the matches GET's
+section), `candidates_query` (the words FDC is asked for this line's
 candidates, after normalization and the matcher's rewrites — e.g. `spices
 pepper black` for a pepper line, `brandy` for "brandy or dry sherry" (an
 "A or B" line reads A alone only when A's cached answer holds foods — an
@@ -29194,7 +29195,8 @@ never searches), `candidates_cached_at` (when FDC was last asked them, null
 if never — since v139 also on a line the matcher never searches, an old
 cache entry for its words notwithstanding — the search cache never expires on its own; the admin LINE
 search's `fresh=true` replaces it — 2026-12-04, Run 095 U19: a typed term's
-`fresh=true` replaces it only when the term keys to the line's own answer),
+`fresh=true` replaces it only when the term keys to the line's own answer;
+2026-12-31: no longer, a typed term has a row of its own, `handSearchKey`),
 `item` (the parsed ingredient item VERBATIM — it can carry
 the line's parenthetical, e.g. `(1 1/2 sticks) unsalted butter`; a client
 wanting a bare name strips parentheticals, as the app does; null when the
@@ -29267,6 +29269,28 @@ the totals count: RULE A's one unhappy outcome, v26), and
 `match.carried_from`: the line's previous text — the
 decision is from the line's previous amount until the next compute writes
 it (null on every other row). `others` reads that food.
+
+**`choice` (2026-12-31): the foods a line offers a choice of** ("pecans,
+walnuts, or almonds"), for a person to pick one. When it is sent: `_choiceOf`
+(nutrition_handlers.dart), where the rule is written; absent when there is
+nothing to offer. A member gets it too, as `candidates`; it never asks USDA.
+
+```json
+"choice": [
+  {"words": "bucatini, linguine",
+   "match": {"fdc_id": 169736, "description": "Pasta, dry, enriched",
+             "data_type": "SR Legacy", "confidence": 1.0,
+             "kcal_per_100g": 371.0}},
+  {"words": "perciatelli", "match": null}
+]
+```
+
+One entry a food, in the line's order; `words` is how the line names it
+(`choiceFoodsOf`, matcher.dart). `match` has the keys of a USDA food of
+`candidates`: the food the app would count it as, by the answers it has
+stored; null where they name no good one, which a search by hand may find.
+Foods on one USDA record are one entry, their words joined by `, `, with the
+score of the first.
 
 A sub-recipe line — "recipe(s) follow(s)" in its first alternative, "this
 page" before its first comma ("1 recipe Buttery Croutons (this page)", not
@@ -30057,7 +30081,8 @@ single row reads it; the apply-to-all receipt stands under its line the same
 way, and shows a non-zero `moved` ("N lines changed meanwhile and were left
 for their next compute").
 
-Override one line: `{fdc_id}` re-picks the food, `{grams}` hand-sets the
+Override one line (the answer is the matches GET's body, `choice` in it):
+`{fdc_id}` re-picks the food (a pick from `choice` is one), `{grams}` hand-sets the
 amount (an `auto` or a `skipped` row becomes `overridden` — typed grams on
 a skipped row count, as an un-skip then grams do: Run 095 U28,
 classic-macaroni-and-cheese|2 skipped then 3 g, sodium 805.74 → 999.53 mg
@@ -30387,7 +30412,8 @@ typed foods that match, when there is one, and **`usda_error`** in place of
 those three keys: the `code` and `message` of the `422` that stands when none
 matches. A search answers within 8 seconds: USDA not having answered by then
 counts as failing (`FoodData Central is slow to answer. Try again in a little
-while.`). The search goes on, and its answer is cached; the same term or line
+while.`). The search goes on, and its answer is cached (a term's in its own
+row, below); the same term or line
 asked again within 5 minutes, with `fresh=true` too, waits for that search (8
 seconds again) and is given its answer, once, with the typed foods of that
 moment, instead of starting another. An ask without `fresh` does not wait for
@@ -30406,14 +30432,18 @@ cached_at}` (USDA's top 8; `kcal_per_100g` as the matches GET's, absent on a
 typed food;
 `query` is what FDC was actually asked after normalization and rewrites,
 `cached` whether this answer was served from the search cache, `cached_at`
-when FDC was last asked it — the cache never expires on its own). Pass
-`fresh=true` to bypass the cache and replace its row with a live answer
-(one FDC request, none after a search cut off, above; it replaces the row of the term's own key — `query` —
-which the next compute of a line reads only when that is the line's own
-answer: a rank-as item reads another row (typed `mirin` replaces 'mirin';
-a mirin line reads 'sherry'). The LINE search below always replaces the
+when FDC was last asked it — the cache never expires on its own). The answer
+of a term is kept in a row of the search's own (2026-12-31; why, and under
+which key: `handSearchKey`, engine.dart), and a term is answered from that row
+or from the one the lines read under the same words, whichever is newer
+(`handSearchEntry`). Pass
+`fresh=true` to bypass the cache and replace the search's own row with a live
+answer (one FDC request, none after a search cut off, above; until 2026-12-31
+it replaced the row of the term's own key — `query` —
+which the next compute of a line read when that was the line's own
+answer; no line is looked up by the search's row). The LINE search below always replaces the
 row the line reads (2026-12-04, Run 095 U19 + U20). A live answer with NO hits is reported but does not replace a stored
-answer that had some — the cache never expires and an empty row counts as
+answer that had some (a term's: in either of those two rows) — the cache never expires and an empty row counts as
 a hit, so it would blank every line with that item for good) — the manual escape hatch
 for when the matcher searched the wrong words and none of a line's
 `candidates` fit. Feed a chosen `fdc_id` back through
@@ -30422,7 +30452,8 @@ SPENDS the FDC request budget (the per-line `matches` read stays
 cache-only so members never can) — which also makes it a
 [side-effectful GET](#cross-site-gets): a cookie session with neither
 `X-Requested-With` nor a same-origin `Sec-Fetch-Site` gets `403 csrf`.
-Repeat terms are served from the same search cache the matcher uses.
+Repeat terms are served from the search's own row, or the matcher's when that
+is newer (above), with no request.
 Which cached answers list which food is an index (migration 016,
 `fdc_search_cache_foods`, kept by triggers on every write of the cache and
 backfilled from the answers already cached when the migration runs), so a
@@ -30432,7 +30463,7 @@ cached answer (Run 058 O5/S10; the "400 typed rows, 3.3 s → under 0.1 s"
 the v28 notes credited to this index is v26's figure for the matches GET
 resolving each row's food once (above), not a measurement of
 the index, Run 059 S30). The term is normalized like an ingredient
-line, so it shares those cache keys and ranking — including the matcher's
+line, so it asks the same words and shares the ranking — including the matcher's
 rewrites of phrases FDC files elsewhere (pepper as a spice: `pepper`,
 `black pepper`, `red pepper flakes` search FDC's `Spices, pepper, …`
 records; brand liqueurs and spirits — Grand Marnier, Calvados, spiced rum,

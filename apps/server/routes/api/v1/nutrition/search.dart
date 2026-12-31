@@ -30,7 +30,8 @@ final _late =
 /// re-pick a match by hand when none of the auto-found candidates fit.
 ///
 /// Admin + full scope because a cache miss SPENDS the FDC request budget;
-/// the per-line `matches` GET stays cache-only so members never can.
+/// the per-line `matches` GET stays cache-only so members never can. Where a
+/// term's answer is kept: `handSearchKey` (engine.dart).
 ///
 /// `?recipe=<id-or-slug>&position=<n>[&section=<title>]` (Run 095 U19 +
 /// U20): the line's own search instead of a term — the answer its matches
@@ -57,7 +58,8 @@ Future<Response> onRequest(RequestContext context) async {
   requireNotCrossSite(context);
   final params = context.request.uri.queryParameters;
   final query = params['q']?.trim() ?? '';
-  // `fresh=true`: bypass the search cache and replace its row — a person
+  // `fresh=true`: bypass the search cache and replace the search's own row
+  // (engine `handSearchKey`; with a line, the row the line reads) — a person
   // asking for a live answer, which costs one FDC request.
   final freshParam = params['fresh'];
   if (freshParam != null && freshParam != 'true' && freshParam != 'false') {

@@ -344,8 +344,9 @@ void main() {
         final (first, _) = await get(lineSearch(_salmon, 3));
         expect(first, HttpStatus.ok);
         age('sherry');
-        age('wine dessert dry');
-        final wine = row('wine dessert dry');
+        age('hand:wine dessert dry');
+        final wine = row('hand:wine dessert dry');
+        expect(wine, isNotNull, reason: "the typed term's own row");
         final asked = provider.asked.length;
         final (status, body) = await get(lineSearch(_salmon, 3, fresh: true));
         expect(status, HttpStatus.ok, reason: '$body');
@@ -357,13 +358,16 @@ void main() {
           isNot('2026-01-01 00:00:00'),
           reason: 'moved',
         );
-        expect(row('wine dessert dry'), wine, reason: 'byte for byte');
+        expect(row('hand:wine dessert dry'), wine, reason: 'byte for byte');
         expect(_lead(body['items']), 2710692);
         // The same press through `q` (today's app): another row is asked.
         final before = provider.asked.length;
         final (_, todayBody) = await get(termSearch('sherry', fresh: true));
         expect(provider.asked.sublist(before), ['wine dessert dry']);
         expect(todayBody['query'], 'wine dessert dry');
+        // … and it is the search's own, never the one a line reads.
+        expect(row('hand:wine dessert dry')![2], isNot(wine![2]));
+        expect(row('wine dessert dry'), isNull);
       });
 
       test("U20: the unbleached flour line's search leads with the sheet's "
