@@ -463,6 +463,7 @@ class IngredientMatch {
     this.eatenPart,
     this.wholeGrams,
     this.candidates = const [],
+    this.choice = const [],
     this.lineAmount,
     this.portions = const [],
     this.kcalPer100g,
@@ -480,6 +481,15 @@ class IngredientMatch {
       if (json['candidates'] is List)
         for (final raw in json['candidates'] as List<dynamic>)
           MatchCandidate.fromJson(raw as Map<String, dynamic>),
+    ];
+    final choice = [
+      for (final raw in _list(json['choice']))
+        (
+          words: raw['words'] as String? ?? '',
+          match: raw['match'] is Map<String, dynamic>
+              ? MatchCandidate.fromJson(raw['match'] as Map<String, dynamic>)
+              : null,
+        ),
     ];
     final lineAmount = json['line_amount'] as String?;
     final kcalPer100g = (json['kcal_per_100g'] as num?)?.toDouble();
@@ -499,6 +509,7 @@ class IngredientMatch {
         candidatesNameIngredient: json['candidates_name_ingredient'] as bool?,
         candidatesCachedAt: _timestamp(json['candidates_cached_at']),
         candidates: candidates,
+        choice: choice,
         lineAmount: lineAmount,
         portions: portions,
         kcalPer100g: kcalPer100g,
@@ -535,6 +546,7 @@ class IngredientMatch {
       parts: [for (final raw in _list(match['parts'])) MatchPart.fromJson(raw)],
       flag: match['flag'] as String?,
       candidates: candidates,
+      choice: choice,
       lineAmount: lineAmount,
       portions: portions,
       kcalPer100g: kcalPer100g,
@@ -631,6 +643,11 @@ class IngredientMatch {
   /// weigh the previous amount until the next compute. Null otherwise.
   final String? carriedFrom;
   final List<MatchCandidate> candidates;
+
+  /// The foods the line names, in its order, each with the food it would count
+  /// as, or null where only a search may find one. Empty on every line the
+  /// server's rule does not let in (docs/API.md, the matches GET's `choice`).
+  final List<({String words, MatchCandidate? match})> choice;
 
   /// The line's first unit amount as written ("4 stick"), null when none.
   final String? lineAmount;

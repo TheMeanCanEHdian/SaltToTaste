@@ -430,6 +430,14 @@ class WhyLine extends StatelessWidget {
         '$held — held out of the totals until you confirm it',
         SaltColors.warnInk,
       ),
+      // Below the holds, whose reasons are their own.
+      MatchBucket.check when match.choice.isNotEmpty => (
+        match.grams == null
+            ? 'This line offers a choice, and no amount found — not counted'
+            : 'This line offers a choice — held out of the totals until a '
+                  'food is picked',
+        SaltColors.warnInk,
+      ),
       // A weak match counts only when it has an amount; without one it is a
       // wrong food AND an unfilled amount, and it contributes nothing.
       MatchBucket.check => (
@@ -1096,11 +1104,17 @@ class _FixPanelState extends State<FixPanel> {
   /// of the panel are that choice's ([_gramsFromField]).
   double? get _chosen => _pressed ?? (_amountDirty ? null : _storedPart);
 
-  /// Another food than the stored one is picked and not saved; on a zero row,
-  /// whose stored food is a guess, any food is.
+  /// The stored food is only the app's guess: a press on it is a pick like any
+  /// other. So on a zero row, and on a line whose choice offers that very food.
+  bool get _openGuess =>
+      zeroGuessOf(widget.match) ||
+      widget.match.choice.any((c) => c.match?.fdcId == widget.match.fdcId);
+
+  /// Another food than the stored one is picked and not saved; where that one
+  /// is a guess ([_openGuess]), any food is.
   bool get _pickChanged =>
       _stagedFdcId != null &&
-      (zeroGuessOf(widget.match) || _stagedFdcId != widget.match.fdcId);
+      (_openGuess || _stagedFdcId != widget.match.fdcId);
 
   /// Fills the box with what [part] of a line weighing [whole] grams counts. On
   /// the choice the line stands on there is nothing to save, and the box holds
@@ -1122,6 +1136,13 @@ class _FixPanelState extends State<FixPanel> {
 
   /// The amount-first block's "Wrong food? Change the match…" is open.
   bool _changeOpen = false;
+
+  /// "Other foods found" is open, under the foods the recipe offers. Only a
+  /// press opens it.
+  bool _othersOpen = false;
+
+  /// The search box, which "Search for …" brings into view.
+  final GlobalKey _searchRow = GlobalKey();
 
   /// The typed-food form is open, in place of the amount and its Save: one
   /// thing to save at a time.
@@ -1224,12 +1245,18 @@ class _FixPanelState extends State<FixPanel> {
   /// The last hand search's answer as a whole (its cache state and age).
   FoodSearch? _search;
 
-  /// That answer when it was for the LINE's own words (the "Search live"
-  /// under the candidate list), so the line's cache line can reflect it.
+  /// Whether [_search] asked for the line itself (`line: true`), not for words
+  /// somebody typed.
+  bool _searchedLine = false;
+
+  /// That answer when it was the LINE's own (the "Search live" under the
+  /// candidate list), so the line's cache line can reflect it. The words are
+  /// compared too: the panel may stand on another line by now.
   FoodSearch? get _lineSearch {
     final search = _search;
     final query = widget.match.candidatesQuery;
     return search != null &&
+            _searchedLine &&
             search.usdaError == null &&
             query != null &&
             search.query == query
@@ -1296,6 +1323,7 @@ class _FixPanelState extends State<FixPanel> {
             ? null
             : found.items;
         _search = found;
+        _searchedLine = line;
         _searched = query;
         // USDA could not be asked: what the answer lists is typed foods.
         _searchError = found.usdaError;
@@ -1350,6 +1378,16 @@ class _FixPanelState extends State<FixPanel> {
             _formFood != null &&
             _formFood != widget.match.typed?.id)) {
       _startForm();
+    }
+    if (old.match.raw != widget.match.raw) {
+      _othersOpen = false;
+    }
+    // The line was skipped, included again or decided on the very food pressed
+    // here: that press is spent. Beside the test below, not in it: a typed
+    // amount stays.
+    if (old.match.status != widget.match.status &&
+        _stagedFdcId == widget.match.fdcId) {
+      _stagedFdcId = null;
     }
     // A save landed and the server sent back the recomputed line — show its
     // amount and drop the staged pick, which is now the stored match. Or
@@ -1500,8 +1538,8 @@ class _FixPanelState extends State<FixPanel> {
 
     final grams = _gramsFromField();
     // What is selected in this panel right now (staged pick, else the stored
-    // match — never the guess of a zero row). Nothing is written until Save.
-    final selectedId = zero ? _stagedFdcId : (_stagedFdcId ?? m.fdcId);
+    // match — never a guess, [_openGuess]). Nothing is written until Save.
+    final selectedId = _openGuess ? _stagedFdcId : (_stagedFdcId ?? m.fdcId);
     final pickChanged = _pickChanged;
     final canSave = zero
         ? !busy && pickChanged && grams != null
@@ -1557,8 +1595,23 @@ class _FixPanelState extends State<FixPanel> {
           )
         : null;
 
+    // The foods the line names stand first; with one to pick among them, the
+    // others wait behind a row.
+    final hasPick = m.choice.any((c) => c.match != null);
+    final others = [
+      for (final food in candidates)
+        if (!m.choice.any((c) => c.match?.fdcId == food.fdcId)) food,
+    ];
     final change = <Widget>[
-      if (m.candidatesNameIngredient == false &&
+      if (m.choice.isNotEmpty) _offered(m, selectedId: selectedId, busy: busy),
+      if (hasPick && others.isNotEmpty)
+        _foldRow(
+          text: 'Other foods found (${others.length})',
+          expanded: _othersOpen,
+          onPress: () => setState(() => _othersOpen = !_othersOpen),
+        ),
+      if (!hasPick &&
+          m.candidatesNameIngredient == false &&
           !candidates.any((c) => c.isTyped))
         const Padding(
           padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -1568,7 +1621,7 @@ class _FixPanelState extends State<FixPanel> {
             style: TextStyle(fontSize: 12.5, color: SaltColors.muted),
           ),
         ),
-      if (candidates.isEmpty)
+      if (!hasPick && candidates.isEmpty)
         const Padding(
           padding: EdgeInsets.fromLTRB(12, 0, 12, 10),
           child: Text(
@@ -1576,8 +1629,9 @@ class _FixPanelState extends State<FixPanel> {
             style: TextStyle(fontSize: 12.5, color: SaltColors.muted),
           ),
         )
-      else
-        for (final c in candidates)
+      else if (!hasPick || _othersOpen)
+        // Without a pick these are all of [candidates].
+        for (final c in others)
           CandidateRow(
             candidate: c,
             isCurrent: c.fdcId == m.fdcId,
@@ -1599,6 +1653,7 @@ class _FixPanelState extends State<FixPanel> {
               : () => _runSearch(term: _lineTerm(m), fresh: true, line: true),
         ),
       SearchRow(
+        key: _searchRow,
         controller: _term,
         searching: _searching,
         onSearch: busy ? null : _runSearch,
@@ -1897,6 +1952,81 @@ class _FixPanelState extends State<FixPanel> {
     );
   }
 
+  /// The foods the line names, in its order and its words: each the food it
+  /// would count as, picked like any other, or a search for it.
+  Widget _offered(
+    IngredientMatch m, {
+    required int? selectedId,
+    required bool busy,
+  }) {
+    const title = 'The recipe offers';
+    return SelectionContainer.disabled(
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: title,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const ExcludeSemantics(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(12, 8, 12, 6),
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: SaltColors.muted,
+                  ),
+                ),
+              ),
+            ),
+            for (final (:words, :match) in m.choice)
+              if (match != null)
+                CandidateRow(
+                  candidate: match,
+                  words: words,
+                  isCurrent: match.fdcId == m.fdcId,
+                  selected: match.fdcId == selectedId,
+                  busy: busy,
+                  onPick: busy ? null : () => _stage(match.fdcId),
+                )
+              else
+                Container(
+                  width: double.infinity,
+                  alignment: Alignment.centerLeft,
+                  decoration: const BoxDecoration(
+                    border: Border(top: BorderSide(color: SaltColors.hairline)),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  child: FButton(
+                    variant: FButtonVariant.outline,
+                    size: FButtonSizeVariant.sm,
+                    mainAxisSize: MainAxisSize.min,
+                    onPress: busy ? null : () => _searchFor(words),
+                    prefix: const Icon(FLucideIcons.search, size: 14),
+                    // Wraps: the words are the recipe's, of any length.
+                    child: Flexible(child: Text('Search for $words')),
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Searches for a food the line names, and brings the box and what will
+  /// stand under it into view.
+  void _searchFor(String words) {
+    _runSearch(term: words);
+    if (_searchRow.currentContext case final box?) {
+      Scrollable.ensureVisible(box);
+    }
+  }
+
   /// How much of the line, [whole] grams, is eaten: one press, saved with "Save
   /// match & amount".
   Widget _eatenRow(double whole, Widget Function(String) caption) {
@@ -1953,15 +2083,18 @@ class _FixPanelState extends State<FixPanel> {
   }
 
   /// A line of the panel that opens what stands under it. [open]: the typed-
-  /// food form's reads as its heading then.
+  /// food form's reads as its heading then. [expanded], where given, is drawn
+  /// as a chevron in place of [icon] and said to a screen reader.
   Widget _foldRow({
-    required IconData icon,
+    IconData? icon,
     required String text,
     required VoidCallback? onPress,
     bool open = false,
+    bool? expanded,
   }) => SelectionContainer.disabled(
     child: FTappable(
       onPress: onPress,
+      semanticsExpanded: expanded,
       child: Container(
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: SaltColors.hairline)),
@@ -1969,7 +2102,15 @@ class _FixPanelState extends State<FixPanel> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         child: Row(
           children: [
-            Icon(icon, size: 14, color: SaltColors.muted),
+            Icon(
+              switch (expanded) {
+                null => icon,
+                true => FLucideIcons.chevronDown,
+                false => FLucideIcons.chevronRight,
+              },
+              size: 14,
+              color: SaltColors.muted,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -2499,6 +2640,7 @@ class CandidateRow extends StatelessWidget {
     required this.busy,
     required this.onPick,
     this.guess = false,
+    this.words,
   });
 
   final MatchCandidate candidate;
@@ -2506,6 +2648,10 @@ class CandidateRow extends StatelessWidget {
   /// The engine's guess on a zero row below the gate (ruling 9): struck
   /// through and marked "not used" — pickable, never pre-selected.
   final bool guess;
+
+  /// How the recipe names the food, on a row under "The recipe offers": it
+  /// stands for the food's own name, which then opens the grey text.
+  final String? words;
 
   /// The stored match — what the line uses today.
   final bool isCurrent;
@@ -2519,7 +2665,7 @@ class CandidateRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = Text(
-      candidate.description,
+      words ?? candidate.description,
       style: TextStyle(
         fontSize: 12.5,
         fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
@@ -2566,6 +2712,7 @@ class CandidateRow extends StatelessWidget {
                     else
                       Text(
                         [
+                          if (words != null) candidate.description,
                           if (guess)
                             'engine guess'
                           else if (isCurrent)

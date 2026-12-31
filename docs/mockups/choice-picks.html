@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lines that offer a choice: the foods as picks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;700&family=Open+Sans:wght@400;600;700;800&display=swap">
+<style>
+/* app surfaces: line height 1.0; borders drawn as inset shadows, which take no room */
+:root{--bg:#faf8f7;--fg:#231c1b;--muted:#6b5f5d;--line:#e4dcda;--accent:#960000;--soft:#f6e9e8;--ok:#2f6b3a;--hl:#fff3c4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Open Sans',system-ui,sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:22px}
+h1{font-size:26px;line-height:1.2;margin:0}
+h2{font-size:18px;margin:0}
+h3{font-size:15px;margin:0}
+p{margin:0;max-width:80ch}
+.ask{background:var(--soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:4px;display:flex;flex-direction:column;gap:8px}
+.ask b{color:var(--accent)}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0;border-top:1px solid var(--line);padding-top:14px}
+figcaption{font-size:13px;color:var(--muted);max-width:92ch}
+figcaption b{color:var(--fg)}
+.cols{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.cap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:8px}
+.cap.prop{color:var(--ok)}
+.rec{color:var(--ok);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;max-width:86ch}
+.foot{color:var(--muted);font-size:12px}
+table{border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.gap{padding:9px 18px;font-size:11px;font-style:italic;color:#9a918d;background:#fbfaf9;box-shadow:inset 0 1px 0 #e7e2de;line-height:1.3}
+.gap.bare{box-shadow:none;background:none;padding:4px 0}
+.app{color:#23201f;line-height:1;font-family:'Open Sans',sans-serif;font-size:14px}
+svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dlg{width:760px;max-width:100%;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #e7e2de,0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+.ph{width:375px;flex:none;background:#8f8a87;box-shadow:0 0 0 8px #2b2523;border-radius:6px;margin:8px;overflow:hidden;padding-top:40px}
+.ph .sheet{background:#fff;border-radius:18px 18px 0 0;overflow:hidden}
+.ph.pg{background:#faf7f4;padding:16px 20px 20px}
+.shd{display:flex;align-items:flex-start;gap:10px;padding:18px 20px 12px}
+.shd .t{font-size:17px;font-weight:700}
+.shd .s{font-size:12px;color:#6d6763;margin-top:6px;line-height:1.3}
+.shd .x{margin-left:auto;width:19px;height:19px}
+.basis{display:flex;align-items:center;gap:10px;padding:0 20px 10px;font-size:12.5px;font-weight:600}
+.basis .n{font-size:14px;font-weight:700}
+.basis .h{font-size:11.5px;color:#6d6763;font-weight:400}
+.basis svg{width:16px;height:16px}
+.tabs{margin:0 20px 8px;display:flex;background:#efecea;padding:4px}
+.tab{flex:1;min-height:32px;display:flex;align-items:center;justify-content:center;font:500 14px/1 Inter,sans-serif;color:#6d6763;border-radius:7px}
+.tab.on{background:#fff;color:#23201f;box-shadow:inset 0 0 0 1px #e7e2de}
+.gh{display:flex;align-items:center;gap:8px;padding:11px 18px;box-shadow:inset 0 1px 0 #e7e2de}
+.gh svg{width:18px;height:18px;color:#6d6763}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.gh .gt{font-size:13px;font-weight:700}
+.gh .gc{font-size:12px;color:#6d6763;font-weight:600}
+.row{padding:12px 18px;box-shadow:inset 0 1px 0 #e7e2de}
+.row.top{box-shadow:none}
+.l1{display:flex;align-items:flex-start;gap:10px}
+.raw{flex:1;font-size:13.5px;font-weight:700;line-height:1.25}
+.b{flex:none;font:700 11.5px/1 'Open Sans',sans-serif;padding:3px 9px;border-radius:6px;white-space:nowrap}
+.b.ok{background:#e8f3e4;color:#2c5a1e}
+.b.err{background:#fbe9e9;color:#8a1212}
+.why{font-size:12px;font-weight:600;margin-top:4px;line-height:1.3}
+.why.err{color:#8a1212}
+.cur{margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12.5px;line-height:1.3}
+.cur .m{color:#6d6763}
+.cur .f{font-weight:600}
+.cur .a{font-size:12px;color:#6d6763}
+.chip{font-size:11px;font-weight:600;color:#6d6763;padding:1px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px #e7e2de}
+.chip.pk{background:#f6e4e4;color:#7d1420;box-shadow:none}
+.basisn{margin-top:2px;font-size:11.5px;color:#6d6763;font-style:italic;line-height:1.3}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:8px;font:500 14px/1 Inter,sans-serif;white-space:nowrap}
+.btn.p{background:#960000;color:#fff}
+.btn.o{background:#fff;color:#23201f;box-shadow:inset 0 0 0 1px #e7e2de}
+.btn.g{color:#23201f}
+.btn.sm{min-height:30px;font-size:13px}
+.btn.dis{opacity:.5}
+.pnl{margin-top:10px;background:#fdfbf9;border-radius:10px;box-shadow:inset 0 0 0 1px #e7e2de;overflow:hidden}
+.pc{font-size:11.5px;font-weight:700;color:#6d6763;padding:9px 12px}
+.hr{box-shadow:inset 0 1px 0 #e7e2de}
+.srow{display:flex;gap:8px;padding:10px 12px}
+.fld{height:36px;background:#fff;border-radius:8px;box-shadow:inset 0 0 0 1px #d9d3cf;display:flex;align-items:center;padding:0 10px;font:400 14px/1 Inter,sans-serif;color:#23201f;min-width:0}
+.fld.h{color:#9a918d}
+.fld.grow{flex:1}
+.fld.w92{width:92px;flex:none}
+.seg{display:inline-flex;border-radius:8px;box-shadow:inset 0 0 0 1px #e7e2de;overflow:hidden}
+.seg span{padding:7px 10px;font-size:12.5px;font-weight:600;color:#6d6763;line-height:1}
+.seg span.on{background:#960000;color:#fff}
+.ed{padding:11px 12px 12px}
+.ar{display:flex;align-items:center;gap:8px;margin-top:7px}
+.fold{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;color:#6d6763;line-height:1.3}
+.fold b{color:#23201f}
+.new{background:var(--hl)}
+.hint{font-size:11.5px;color:#6d6763;line-height:1.35}
+.nf{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #000;padding:10px 12px 12px;font-family:Arimo,Arial,sans-serif;font-size:12.5px;line-height:1.35}
+.nf-t{font-size:26px;font-weight:900;line-height:1.05}
+.nf-s{display:flex;justify-content:space-between;font-weight:700}
+.r8{height:8px;background:#000;margin:4px 0}
+.nf-a{font-size:10.5px;font-weight:700}
+.nf-c{display:flex;justify-content:space-between;align-items:flex-end;font-weight:900}
+.nf-c span:first-child{font-size:21px}
+.nf-c span:last-child{font-size:30px;line-height:1}
+.nf-bar{margin-top:8px;box-shadow:inset 0 1px 0 #000;padding:6px 0 0;display:flex;justify-content:center;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.nf-bar svg{width:15px;height:15px}
+.bd{display:inline-flex;align-items:center;gap:5px;font:700 11.5px/1 'Open Sans',sans-serif;padding:6px 12px;border-radius:6px}
+.bd svg{width:13px;height:13px}
+.bd svg.c{width:14px;height:14px;margin-left:1px}
+.bd.w{background:#fdf1e2;color:#8a5a12;box-shadow:inset 0 0 0 1px #e4d0b4}
+.bd.ok{background:#e8f3e4;color:#2c5a1e;box-shadow:inset 0 0 0 1px #bfd1b8}
+.bd.full{display:flex}
+.bd.full span{flex:1}
+.src{font-size:11.5px;color:#6d6763;margin-top:8px;line-height:1.3}
+.rail{width:464px;max-width:100%}
+.ttl{font-size:14px;font-weight:700;color:#960000;letter-spacing:1.4px;margin-bottom:10px}
+.why.w{color:#8a5a12}
+.cand{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;font-weight:600;background:#f6e4e4;line-height:1.3}
+.cand svg{width:15px;height:15px;color:#960000}
+.cand .nm{flex:1}
+.cand .p{font-size:11px;font-weight:400;color:#6d6763}
+.b.warn{background:#fdf1e2;color:#8a5a12}
+.cand{gap:0}
+.cand.u{background:none;font-weight:400}
+.cand .ic{width:20px;flex:none;display:flex}
+.cand .p{margin-left:8px;white-space:nowrap}
+.cand .fl{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px}
+.cand .fl .nm{flex:none;max-width:100%}
+.cand .fl .p{margin-left:0}
+.cl{display:flex;align-items:center;gap:6px;padding:5px 8px 6px 12px;font-size:11.5px;color:#6d6763;line-height:1.3}
+.cl .t{flex:1}
+.cl svg{width:12px;height:12px}
+.app .raw,.app .why,.app .cur,.app .basisn,.app .cand,.app .cl,.app .fold,.app .hint,.app .src,.shd .s{line-height:1}
+.app .cur{padding-top:2px;margin-top:0}
+.app .why{margin-top:4px}
+.shd{padding:16px 12px 10px 20px}
+.shd .s{margin-top:4px}
+.tab{min-height:36px}
+.cand.u{padding-left:32px}
+.basis{gap:0;white-space:nowrap}
+.basis svg{width:36px;height:36px;padding:10px;margin-left:0}
+.basis>span:first-child{margin-right:10px}
+.basis .h{margin-left:6px;white-space:normal;line-height:1}
+.btn.sm{min-height:32px;font-size:14px}
+.cl .btn{min-height:36px}
+.sfr{padding:7px 12px 7px 32px}
+.fold svg{color:#6d6763}
+.pane{width:492px;max-width:100%;background:#fdfbf9;padding:16px 18px 18px;box-shadow:0 0 0 1px #e7e2de}
+.pane .acts{gap:8px;margin-top:12px}
+.pane .pnl{margin-top:12px}
+.pane .pnl{background:#fdfbf9}
+.app .cand .fl .p{white-space:normal;max-width:100%}
+.app .fld{display:block;line-height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .new{background:linear-gradient(transparent 16%,var(--hl) 16%,var(--hl) 86%,transparent 86%)}
+.nb{white-space:nowrap}
+.pm{font-size:11.5px;color:#6d6763}
+.praw{font-size:15px;font-weight:700;margin:3px 0 8px}
+.qlist{width:500px;max-width:100%;background:#fff;box-shadow:0 0 0 1px #e7e2de}
+.qrow{display:flex;gap:10px;align-items:center;padding:12px 14px 12px 13px;border-left:3px solid #8a5a12;background:#f7ecec}
+.qrow .main{flex:1;min-width:0}
+.meta{font-size:11px;color:#6d6763;display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;background:#e8f3e4;color:#2c5a1e}
+.pill svg{width:11px;height:11px}
+.qraw{font-size:13.5px;font-weight:700;margin-top:2px}
+.qfood i{font-style:normal;color:#6d6763}
+.qfood{font-size:12px;color:#8a1212;margin-top:3px}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.conf{font-size:11.5px;color:#6d6763}
+.pk{margin-top:8px;background:#fdfbf9;border-radius:10px;box-shadow:inset 0 0 0 1px #e7e2de;overflow:hidden}
+.pr{display:flex;align-items:center;gap:10px;padding:7px 12px}
+.pr .tx{flex:1;min-width:0;font-size:12.5px}
+.pr .rec1{font-size:11px;color:#6d6763;margin-top:4px}
+.col{min-width:0;max-width:100%}
+.opt{border-top:4px solid var(--accent)}
+.three{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:14px}
+.sfr.l{padding-left:12px}
+@media(max-width:480px){section{padding:12px}.ph{margin:8px 0;max-width:100%}}
+.app .sv{margin-top:11px;gap:8px}
+</style>
+</head>
+<body>
+<div style="margin:16px;padding:12px 16px;border:1px solid #c9b8b6;background:#fff;font:14px/1.5 system-ui,sans-serif;color:#231c1b"><b>Note added 2026-12-31; not part of the page the owner approved on 2026-12-30, which follows unchanged.</b> The page says that the answer of a search is not kept where labels are computed from. As built, the answer of a search by hand (the search box, “Search for …”) is kept, under a name of its own that no recipe line is looked up by: no line takes a food because somebody searched, and a repeated search or a Save asks USDA nothing more (docs/API.md, the search route).</div>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="cd" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="sl" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+<symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+<symbol id="srch" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="pkg" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="M3.29 7 12 12l8.71-5"/><path d="m7.5 4.27 9 5.15"/></symbol>
+<symbol id="mi" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="pl" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="ck" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="clk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="rf" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="cr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="ta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="cc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="fg" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol>
+</svg>
+<div class="wrap">
+<div class="kicker">SaltToTaste · Nutrition · lines that offer a choice · mockup 2026-12-30 · for approval, nothing is built</div>
+<h1>“Pecans, walnuts, or almonds”: pick the one you use</h1>
+<div class="ask"><div class="kicker">1 · The ask</div>
+<p><b>What is slow.</b> In its re-written file, which is not in your library yet, Peach Crisp asks for “¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds”. The app looks the whole phrase up at once, finds “Almonds, flavored”, is not sure of it, and leaves the nuts out. The label says 428 calories a serving; with pecans it would say 627. To mend it you read through eight foods, almond chicken and almond oil among them, and if yours is not there you type its name.</p>
+<p><b>What I propose (A).</b> Where you fix such a line, the foods the recipe itself names stand first, ready to pick: pecans, walnuts, almonds. The app guesses nothing. You say which one you use.</p>
+<p><b>What you are deciding.</b> Where the picks stand and whether one press saves at once (A or B); the words on the line; and whether lines that already count should show the other foods too (C).</p>
+<p><b>Your library shows no such line today.</b> No line there that offers a choice is left out for its name. Peach Crisp is in it, and its nuts count as pecans, because the older files name that line by its first food alone. The re-written America’s Test Kitchen files name all three nuts. They would bring 31 such lines, in 29 recipes, once you import them. In 600 NYT Cooking recipes there are 178. Until such recipes are in your library, A and B show nothing new there. The recipes, foods and figures on this page come from trial copies of those two.</p>
+</div>
+<section><div class="kicker">2 · Today</div><h2>What the app draws now</h2><p>One real line on every screen where it shows, from the trial copy of the re-written files. Grey italic strips stand for parts not drawn.</p><figure><figcaption><b>T1 · The recipe page.</b> The label leaves the nuts out. Only the amber badge says so, and it does not say which line. The label is folded, as on a recipe with a photo.</figcaption><div class="cols"><div class="col"><div class="cap">Desktop · right column</div><div class="app rail"><div class="nf"><div class="nf-t">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-s"><span>Serving size</span><span>333g</span></div><div class="r8"></div><div class="nf-a">Amount per serving</div><div class="nf-c"><span>Calories</span><span>428</span></div><div class="nf-bar">Full nutrition facts <svg><use href="#cd"/></svg></div></div><div style="margin-top:10px"><span class="bd w"><svg><use href="#ta"/></svg><span>10/11 ingredients matched — review</span><svg class="c"><use href="#cr"/></svg></span></div><div class="src">Computed from USDA FoodData Central</div></div></div><div class="col"><div class="cap">Phone · 375 px</div><div class="app ph pg"><div class="ttl">NUTRITION</div><span class="bd w full"><svg><use href="#ta"/></svg><span>10/11 ingredients matched — review</span><svg class="c"><use href="#cr"/></svg></span><div style="height:10px"></div><div class="nf"><div class="nf-t">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-s"><span>Serving size</span><span>333g</span></div><div class="r8"></div><div class="nf-a">Amount per serving</div><div class="nf-c"><span>Calories</span><span>428</span></div><div class="nf-bar">Full nutrition facts <svg><use href="#cd"/></svg></div></div><div class="src">Computed from USDA FoodData Central</div></div></div></div></figure>
+<figure><figcaption><b>T2 · The badge is pressed, then “Fix match &amp; amount”.</b> The app’s own food is marked; Save stays pale until you choose another. Pecans and walnuts are in the list, in the sixth and seventh place, with 9 % and 8 %. Plain almonds are not in it.</figcaption><div class="cap">Desktop · review dialog</div><div class="app dlg"><div class="shd"><div><div class="t">Ingredient matches</div><div class="s">11 lines · 10 counting (1 to review) · computed <span class="nb">2026-12-29</span></div></div><svg class="x"><use href="#x"/></svg></div><div class="basis"><span>Per-serving basis</span><svg><use href="#mi"/></svg><span class="n">4</span><svg><use href="#pl"/></svg><span class="h">Totals divide by this — no new lookups.</span></div><div class="tabs"><span class="tab on">List</span><span class="tab">Guided (1)</span></div>
+<div class="gh"><svg><use href="#cd"/></svg><span class="dot" style="background:#8a5a12"></span><span class="gt">Needs your attention</span><span class="gc">1</span></div>
+<div class="row"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b warn">check match</span></div><div class="why w">Match looks off — 30% name confidence, held out of the totals until you confirm it</div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div>
+<div class="acts"><span class="btn o"><svg><use href="#x"/></svg>Close</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="cand hr"><span class="ic"><svg><use href="#ck"/></svg></span><span class="fl"><span class="nm">Almonds, flavored</span><span class="p">current · 30% · 599 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Almond chicken</span><span class="p">Survey (FNDDS) · 24% · 195 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Almond butter</span><span class="p">Survey (FNDDS) · 11% · 641 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Almond oil</span><span class="p">Survey (FNDDS) · 11% · 884 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Almond paste</span><span class="p">Survey (FNDDS) · 11% · 458 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Nuts, pecans, halves, raw</span><span class="p">Foundation · 9% · 700 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Nuts, walnuts, English, halves, raw</span><span class="p">Foundation · 8% · 679 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Nuts, pecans</span><span class="p">SR Legacy · 7% · 691 kcal per 100 g</span></span></div>
+<div class="cl hr"><svg><use href="#clk"/></svg><span class="t">FDC asked for “pecans walnuts or almonds” · cached 14 h ago</span><span class="btn g"><svg><use href="#rf"/></svg>Search live</span></div>
+<div class="srow hr"><span class="fld grow h">Search USDA for a better match…</span><span class="btn o"><svg><use href="#srch"/></svg>Search</span></div>
+<div class="fold hr"><svg><use href="#pkg"/></svg>Not in USDA? Type it from the package…</div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: from 4 ounce</div><div class="ar"><span class="fld w92">113</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div><div class="acts sv"><span class="btn p dis">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div></div></div>
+<div class="gh"><svg><use href="#cr"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">10</span></div></div></figure>
+<figure><figcaption><b>T3 · The same on a phone.</b> On the left the line as it first shows; on the right the panel. You scroll past all eight foods to reach Save.</figcaption><div class="cols"><div class="col"><div class="cap">Phone · 375 px · before the press</div><div class="app ph"><div class="sheet"><div class="shd"><div><div class="t">Ingredient matches</div><div class="s">11 lines · 10 counting (1 to review) · computed <span class="nb">2026-12-29</span></div></div><svg class="x"><use href="#x"/></svg></div><div class="basis"><span>Per-serving basis</span><svg><use href="#mi"/></svg><span class="n">4</span><svg><use href="#pl"/></svg><span class="h">Totals divide by this — no new lookups.</span></div><div class="tabs"><span class="tab on">List</span><span class="tab">Guided (1)</span></div>
+<div class="gh"><svg><use href="#cd"/></svg><span class="dot" style="background:#8a5a12"></span><span class="gt">Needs your attention</span><span class="gc">1</span></div>
+<div class="row"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b warn">check match</span></div><div class="why w">Match looks off — 30% name confidence, held out of the totals until you confirm it</div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div>
+<div class="acts"><span class="btn p"><svg><use href="#sl"/></svg>Fix match &amp; amount</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div></div>
+<div class="gh"><svg><use href="#cr"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">10</span></div></div></div></div><div class="col"><div class="cap">Phone · 375 px · the panel</div><div class="app ph"><div class="sheet"><div class="gap">the top of the sheet — as on the left</div>
+<div class="row"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b warn">check match</span></div><div class="why w">Match looks off — 30% name confidence, held out of the totals until you confirm it</div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div>
+<div class="acts"><span class="btn o"><svg><use href="#x"/></svg>Close</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="cand hr"><span class="ic"><svg><use href="#ck"/></svg></span><span class="fl"><span class="nm">Almonds, flavored</span><span class="p">current · 30% · 599 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Almond chicken</span><span class="p">Survey (FNDDS) · 24% · 195 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Almond butter</span><span class="p">Survey (FNDDS) · 11% · 641 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Almond oil</span><span class="p">Survey (FNDDS) · 11% · 884 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Almond paste</span><span class="p">Survey (FNDDS) · 11% · 458 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Nuts, pecans, halves, raw</span><span class="p">Foundation · 9% · 700 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Nuts, walnuts, English, halves, raw</span><span class="p">Foundation · 8% · 679 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Nuts, pecans</span><span class="p">SR Legacy · 7% · 691 kcal per 100 g</span></span></div>
+<div class="cl hr"><svg><use href="#clk"/></svg><span class="t">FDC asked for “pecans walnuts or almonds” · cached 14 h ago</span><span class="btn g"><svg><use href="#rf"/></svg>Search live</span></div>
+<div class="srow hr"><span class="fld grow h">Search USDA for a better match…</span><span class="btn o"><svg><use href="#srch"/></svg>Search</span></div>
+<div class="fold hr"><svg><use href="#pkg"/></svg>Not in USDA? Type it from the package…</div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: from 4 ounce</div><div class="ar"><span class="fld w92">113</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div><div class="acts sv"><span class="btn p dis">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div></div></div></div></div></div></div></figure>
+<figure><figcaption><b>T4 · The Recipe review page.</b> The line in the list, and the pane beside it (under it on a phone). The panel is always open here, so there is no “Fix match &amp; amount” to press.</figcaption><div class="cols"><div class="col"><div class="cap">Desktop · one row of the list</div><div class="app qlist"><div class="qrow"><div class="main"><div class="meta"><span>Peach Crisp · line 7</span><span class="pill"><svg><use href="#fg"/></svg>finishes this recipe</span></div><div class="qraw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</div><div class="qfood"><i>→ </i>Almonds, flavored</div></div><div class="right"><span class="b warn">check match</span><span class="conf">30% name</span></div></div></div></div><div class="col"><div class="cap">Desktop · the pane</div><div class="app pane"><div class="pm">Peach Crisp · ingredient line 7</div><div class="praw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</div><div class="why w">Match looks off — 30% name confidence, held out of the totals until you confirm it</div><div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div><div class="acts"><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn g"><svg><use href="#ban"/></svg>Skip</span></div><div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="cand hr"><span class="ic"><svg><use href="#ck"/></svg></span><span class="fl"><span class="nm">Almonds, flavored</span><span class="p">current · 30% · 599 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Almond chicken</span><span class="p">Survey (FNDDS) · 24% · 195 kcal per 100 g</span></span></div>
+<div class="gap">the other six foods, the search, the package row, the amount and Save — as in T2, without “Cancel”</div></div></div></div></div></figure>
+<figure><figcaption><b>T5 · A member</b> opens the same dialog and reads the same line. No buttons, no foods, no search. The sentence speaks of a confirmation a member cannot give.</figcaption><div class="cap">Desktop · review dialog, member</div><div class="app dlg"><div class="shd"><div><div class="t">Ingredient matches</div><div class="s">11 lines · 10 counting (1 to review) · computed <span class="nb">2026-12-29</span></div></div><svg class="x"><use href="#x"/></svg></div><div class="tabs"><span class="tab on">List</span><span class="tab">Guided (1)</span></div>
+<div class="gh"><svg><use href="#cd"/></svg><span class="dot" style="background:#8a5a12"></span><span class="gt">Needs your attention</span><span class="gc">1</span></div>
+<div class="row"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b warn">check match</span></div><div class="why w">Match looks off — 30% name confidence, held out of the totals until you confirm it</div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div></div>
+<div class="gh"><svg><use href="#cr"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">10</span></div></div></figure></section>
+<section class="opt"><div class="kicker">3 · The proposal</div><h2>Option A <span class="rec">· recommended</span> — the picks stand in the panel, Save saves</h2><p><span class="new">Yellow</span> marks what is new; the app would not colour it. Where two dialogs stand side by side, they are drawn narrower than the app’s (760 px).</p><table><tr><th>Presses to settle such a line, counted by reading the app’s code, not timed</th><th>Today</th><th>With A</th><th>With B</th></tr><tr><td>From the recipe page, your food is in the app’s list</td><td>4</td><td>4</td><td><b>2</b></td></tr>
+<tr><td>From the recipe page, it is not in the list</td><td>6 and typing its name (5 with the Return key)</td><td><b>4, no typing</b></td><td><b>2, no typing</b></td></tr>
+<tr><td>On the Recipe review page, the line already open</td><td>2, or 4 and typing</td><td><b>2, no typing</b></td><td><b>1</b></td></tr>
+<tr><td>From the recipe page, your food has no good record yet, so you search</td><td>6 and typing its name</td><td>5, no typing</td><td>4, no typing</td></tr></table><p>Fewer presses only in part: what A takes away is the reading and the typing. I recommend it over B because a press can still be taken back before it counts, and because it is one change in one place that all screens share. B can be added later.</p><figure><figcaption><b>A1 · Every named food has a good record</b>, that is, a USDA food whose name the app scores at 50 % or more. The foods the line names stand first, in the recipe’s order and in its own words, each with the USDA food it would count as. Here pecans are pressed and not saved yet: a press only marks the food, as today. The app’s other foods wait behind one row, so Save is close; if you would rather see them open, as in T2, say so under question 1.</figcaption><div class="cap prop">Desktop · review dialog</div><div class="app dlg"><div class="shd"><div><div class="t">Ingredient matches</div><div class="s">11 lines · 10 counting (1 to review) · computed <span class="nb">2026-12-29</span></div></div><svg class="x"><use href="#x"/></svg></div><div class="basis"><span>Per-serving basis</span><svg><use href="#mi"/></svg><span class="n">4</span><svg><use href="#pl"/></svg><span class="h">Totals divide by this — no new lookups.</span></div><div class="tabs"><span class="tab on">List</span><span class="tab">Guided (1)</span></div>
+<div class="gh"><svg><use href="#cd"/></svg><span class="dot" style="background:#8a5a12"></span><span class="gt">Needs your attention</span><span class="gc">1</span></div>
+<div class="row"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice — held out of the totals until a food is picked</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div>
+<div class="acts"><span class="btn o"><svg><use href="#x"/></svg>Close</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="pc hr"><span class="new">The recipe offers</span></div>
+<div class="cand hr"><span class="ic"><svg><use href="#ck"/></svg></span><span class="fl"><span class="nm"><span class="new">coarsely chopped pecans</span></span><span class="p"><span class="new">Nuts, pecans, halves, raw · Foundation · 92% · 700 kcal per 100 g</span></span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">walnuts</span></span><span class="p"><span class="new">Nuts, walnuts, English, halves, raw · Foundation · 91% · 679 kcal per 100 g</span></span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">almonds</span></span><span class="p"><span class="new">Nuts, almonds · SR Legacy · 90% · 579 kcal per 100 g</span></span></span></div>
+<div class="fold hr"><svg><use href="#cr"/></svg><span class="new">Other foods found (6)</span></div>
+<div class="cl hr"><svg><use href="#clk"/></svg><span class="t">FDC asked for “pecans walnuts or almonds” · cached 14 h ago</span><span class="btn g"><svg><use href="#rf"/></svg>Search live</span></div>
+<div class="srow hr"><span class="fld grow h">Search USDA for a better match…</span><span class="btn o"><svg><use href="#srch"/></svg>Search</span></div>
+<div class="fold hr"><svg><use href="#pkg"/></svg>Not in USDA? Type it from the package…</div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: from 4 ounce</div><div class="ar"><span class="fld w92">113</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div><div class="hint" style="margin-top:6px">Leave this as-is and the amount is recalculated for the food you picked.</div><div class="acts sv"><span class="btn p">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div></div></div>
+<div class="gh"><svg><use href="#cr"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">10</span></div></div></figure>
+<figure><figcaption><b>A2 · On a phone.</b> Left: the same line as it opens, nothing pressed yet, Save pale. No row is marked, because the app’s own food, Almonds, flavored, waits behind “Other foods found” with the rest. Right: Pasta with Tomato, Bacon, and Onion, where the app finds no food at all today. Two of its three pastas are one and the same USDA food, so they share one row: whichever you use, the calories are the same. The third has no stored answer, so it is a search. (Today this panel says “Nothing in the search names this ingredient — search by hand below.” and “No other cached matches for this line.” With a pick above, neither would show.)</figcaption><div class="cols"><div class="col"><div class="cap prop">Phone · 375 px · as it opens</div><div class="app ph"><div class="sheet"><div class="gap">the top of the sheet — as in T3</div>
+<div class="row"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice — held out of the totals until a food is picked</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div>
+<div class="acts"><span class="btn o"><svg><use href="#x"/></svg>Close</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="pc hr"><span class="new">The recipe offers</span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">coarsely chopped pecans</span></span><span class="p"><span class="new">Nuts, pecans, halves, raw · Foundation · 92% · 700 kcal per 100 g</span></span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">walnuts</span></span><span class="p"><span class="new">Nuts, walnuts, English, halves, raw · Foundation · 91% · 679 kcal per 100 g</span></span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">almonds</span></span><span class="p"><span class="new">Nuts, almonds · SR Legacy · 90% · 579 kcal per 100 g</span></span></span></div>
+<div class="fold hr"><svg><use href="#cr"/></svg><span class="new">Other foods found (6)</span></div>
+<div class="cl hr"><svg><use href="#clk"/></svg><span class="t">FDC asked for “pecans walnuts or almonds” · cached 14 h ago</span><span class="btn g"><svg><use href="#rf"/></svg>Search live</span></div>
+<div class="srow hr"><span class="fld grow h">Search USDA for a better match…</span><span class="btn o"><svg><use href="#srch"/></svg>Search</span></div>
+<div class="fold hr"><svg><use href="#pkg"/></svg>Not in USDA? Type it from the package…</div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: from 4 ounce</div><div class="ar"><span class="fld w92">113</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div><div class="acts sv"><span class="btn p dis">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div></div></div></div></div></div><div class="col"><div class="cap prop">Phone · 375 px · no food found today</div><div class="app ph"><div class="sheet"><div class="gap">the top of the sheet — as today</div>
+<div class="row"><div class="l1"><span class="raw">1 pound bucatini, perciatelli, or linguine</span><span class="b err">no match</span></div><div class="why err">No USDA match found — not counted</div>
+<div class="acts"><span class="btn o"><svg><use href="#x"/></svg>Close</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="pc hr"><span class="new">The recipe offers</span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">bucatini, linguine</span></span><span class="p"><span class="new">Pasta, dry, enriched · SR Legacy · 100% · 371 kcal per 100 g</span></span></span></div>
+<div class="sfr hr"><span class="btn o sm"><svg><use href="#srch"/></svg><span class="new">Search for perciatelli</span></span></div>
+<div class="cl hr"><svg><use href="#clk"/></svg><span class="t">FDC asked for “bucatini perciatelli or linguine” · cached 14 h ago</span><span class="btn g"><svg><use href="#rf"/></svg>Search live</span></div>
+<div class="srow hr"><span class="fld grow h">Search USDA for a better match…</span><span class="btn o"><svg><use href="#srch"/></svg>Search</span></div>
+<div class="fold hr"><svg><use href="#pkg"/></svg>Not in USDA? Type it from the package…</div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div><div class="ar"><span class="fld w92 h">e.g. 250</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div><div class="acts sv"><span class="btn p dis">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div></div></div></div></div></div></div></figure>
+<figure><figcaption><b>A3 · One food has a good record, one has not.</b> Risotto With Roasted Peppers and Pecorino. USDA’s best answer for Carnaroli rice is rice crackers, scored under the app’s 50 % line, so it is not offered as a pick. A button searches for it instead. On the right it is pressed: the words go into the search box and the results stand under it, as with a search you type. Here they do not help; the Arborio pick does.</figcaption><div class="cols"><div class="col"><div class="cap prop">Desktop · the row</div><div class="app dlg" style="width:500px"><div class="row top"><div class="l1"><span class="raw">1 ½ cups Carnaroli or Arborio rice</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice — held out of the totals until a food is picked</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Rice crackers</span></span><span class="chip">SR Legacy</span><span class="a">· 302 g · volume estimate</span></div><div class="basisn">amount: 1 1/2 cup ≈ 355 mL</div>
+<div class="acts"><span class="btn o"><svg><use href="#x"/></svg>Close</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="pc hr"><span class="new">The recipe offers</span></div>
+<div class="sfr hr"><span class="btn o sm"><svg><use href="#srch"/></svg><span class="new">Search for Carnaroli rice</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">Arborio rice</span></span><span class="p"><span class="new">Rice, white, short-grain, raw, unenriched · SR Legacy · 95% · 358 kcal per 100 g</span></span></span></div>
+<div class="fold hr"><svg><use href="#cr"/></svg><span class="new">Other foods found (8)</span></div>
+<div class="cl hr"><svg><use href="#clk"/></svg><span class="t">FDC asked for “carnaroli or arborio rice” · cached 1 d ago</span><span class="btn g"><svg><use href="#rf"/></svg>Search live</span></div>
+<div class="srow hr"><span class="fld grow h">Search USDA for a better match…</span><span class="btn o"><svg><use href="#srch"/></svg>Search</span></div>
+<div class="fold hr"><svg><use href="#pkg"/></svg>Not in USDA? Type it from the package…</div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: 1 1/2 cup ≈ 355 mL</div><div class="ar"><span class="fld w92">302</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div><div class="acts sv"><span class="btn p dis">Save match &amp; amount</span><span class="btn g">Cancel</span></div></div></div></div></div></div><div class="col"><div class="cap prop">Desktop · the search is pressed</div><div class="app dlg" style="width:500px"><div class="row top"><div class="l1"><span class="raw">1 ½ cups Carnaroli or Arborio rice</span><span class="b warn">check match</span></div><div class="gap bare">the reason, the match and the buttons — as on the left</div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="pc hr"><span class="new">The recipe offers</span></div>
+<div class="sfr hr"><span class="btn o sm"><svg><use href="#srch"/></svg><span class="new">Search for Carnaroli rice</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">Arborio rice</span></span><span class="p"><span class="new">Rice, white, short-grain, raw, unenriched · SR Legacy · 95% · 358 kcal per 100 g</span></span></span></div>
+<div class="fold hr"><svg><use href="#cr"/></svg><span class="new">Other foods found (8)</span></div>
+<div class="cl hr"><svg><use href="#clk"/></svg><span class="t">FDC asked for “carnaroli or arborio rice” · cached 1 d ago</span><span class="btn g"><svg><use href="#rf"/></svg>Search live</span></div>
+<div class="srow hr"><span class="fld grow">Carnaroli rice</span><span class="btn o"><svg><use href="#srch"/></svg>Search</span></div>
+<div class="pc" style="padding:2px 12px 6px">Results for "Carnaroli rice"</div>
+<div class="cand hr"><span class="ic"><svg><use href="#ck"/></svg></span><span class="fl"><span class="nm">Rice crackers</span><span class="p">current · 48% · 416 kcal per 100 g</span></span></div>
+<div class="gap">the other results, the package row, the amount and Save — as today</div></div></div></div></div></div></figure>
+<figure><figcaption><b>A4 · No named food has a good record.</b> Stir-Fried Cumin Green Beans and Chicken. Two searches and no pick. Today’s list then stays open, because it is all there is. A line whose foods were never looked up looks the same. The app also has no weight for this line, so its reason ends differently.</figcaption><div class="cap prop">Desktop · review dialog</div><div class="app dlg"><div class="row top"><div class="l1"><span class="raw">2 red or green chiles, seeded or not, thinly sliced</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice, and no amount found — not counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Peppers, hot chile, sun-dried</span></span><span class="chip">SR Legacy</span><span class="a">· 324 kcal per 100 g</span></div>
+<div class="acts"><span class="btn o"><svg><use href="#x"/></svg>Close</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="pc hr"><span class="new">The recipe offers</span></div>
+<div class="sfr hr"><span class="btn o sm"><svg><use href="#srch"/></svg><span class="new">Search for red chiles</span></span></div>
+<div class="sfr hr"><span class="btn o sm"><svg><use href="#srch"/></svg><span class="new">Search for green chiles</span></span></div>
+<div class="cand hr"><span class="ic"><svg><use href="#ck"/></svg></span><span class="fl"><span class="nm">Peppers, hot chile, sun-dried</span><span class="p">current · 25% · 324 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Grapes, red or green (European type, such as Thompson seedless), raw</span><span class="p">SR Legacy · 24% · 69 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Tomatoes, red, ripe, canned, with green chilies</span><span class="p">SR Legacy · 18% · 15 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Corn with red and green peppers, canned, solids and liquids</span><span class="p">SR Legacy · 17% · 75 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Peppers, red, cooked</span><span class="p">Survey (FNDDS) · 16% · 55 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Cabbage, red, raw</span><span class="p">Foundation · 10% · 30 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Onions, red, raw</span><span class="p">Foundation · 10% · 44 kcal per 100 g</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm">Sangria, red</span><span class="p">Survey (FNDDS) · 6% · 85 kcal per 100 g</span></span></div>
+<div class="cl hr"><svg><use href="#clk"/></svg><span class="t">FDC asked for “red or green chiles” · cached 2 d ago</span><span class="btn g"><svg><use href="#rf"/></svg>Search live</span></div>
+<div class="gap">the search, the package row, the amount and Save — as today</div></div></div></div></figure>
+<figure><figcaption><b>A5 · Where the reading is poor.</b> The foods are read from the printed line. Left, Cabbage Caesar Salad: “cabbage or coleslaw mix” is read as if “mix” belonged to both, so one button offers a clumsy search. The other pick is right: USDA has the mix as plain green cabbage. Right, Hóng Shāo Ròu: the choice stands in brackets, and the app does not read this one as a choice (it does read some, mostly where the second food has its own amount). No picks, and the line is exactly as today. A poor reading costs a poor suggestion; by itself it never changes a label.</figcaption><div class="cols"><div class="col"><div class="cap prop">Desktop · a poor reading</div><div class="app dlg" style="width:500px"><div class="row top"><div class="l1"><span class="raw">8 cups shredded cabbage or coleslaw mix (24 ounces)</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice — held out of the totals until a food is picked</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Coleslaw</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 680 g · from the weight you gave</span></div><div class="basisn">amount: from 24 ounce</div>
+<div class="acts"><span class="btn o"><svg><use href="#x"/></svg>Close</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="pc hr"><span class="new">The recipe offers</span></div>
+<div class="sfr hr"><span class="btn o sm"><svg><use href="#srch"/></svg><span class="new">Search for shredded cabbage mix</span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">coleslaw mix</span></span><span class="p"><span class="new">Cabbage, green, raw · Foundation · 100% · 28 kcal per 100 g</span></span></span></div>
+<div class="fold hr"><svg><use href="#cr"/></svg><span class="new">Other foods found (8)</span></div>
+<div class="gap">the rest of the panel — as in A1</div></div></div></div></div><div class="col"><div class="cap">Desktop · not read as a choice</div><div class="app dlg" style="width:500px"><div class="row top"><div class="l1"><span class="raw">¼ cup Shaoxing wine (or dry sherry)</span><span class="b warn">check match</span></div><div class="why w">Match looks off — 47% name confidence, held out of the totals until you confirm it</div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Wine spritzer</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 59 g · volume estimate</span></div><div class="basisn">amount: 1/4 cup ≈ 59 mL</div>
+<div class="acts"><span class="btn p"><svg><use href="#sl"/></svg>Fix match &amp; amount</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div></div></div></div></div></figure>
+<figure><figcaption><b>A6 · After Save.</b> The line counts, the badge turns green, the label goes from 428 to 627. This is what every saved food does today; nothing here is new. The line now stands under “Counted — looks good”, with nothing left to look at. If you change your mind, “Adjust…” opens today’s list, without the picks; only C would show them there. If the app cannot weigh the food you picked, the line stays under “Needs your attention”, says “Matched, but no amount found — not counted yet” and, once opened, asks “How much is it?”, also as today.</figcaption><div class="cols"><div class="col"><div class="cap">Desktop · review dialog</div><div class="app dlg" style="width:560px"><div class="shd"><div><div class="t">Ingredient matches</div><div class="s">11 lines · 11 counting · computed 2026-12-30</div></div><svg class="x"><use href="#x"/></svg></div><div class="basis"><span>Per-serving basis</span><svg><use href="#mi"/></svg><span class="n">4</span><svg><use href="#pl"/></svg><span class="h">Totals divide by this — no new lookups.</span></div>
+<div class="gh"><svg><use href="#cd"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">11</span></div>
+<div class="gap">the seven lines above it — as today</div>
+<div class="row"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b ok">counted</span></div><div class="cur"><span><span class="m">matched to </span><span class="f">Nuts, pecans, halves, raw</span></span><span class="chip">Foundation</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div>
+<div class="acts"><span class="btn o"><svg><use href="#sl"/></svg>Adjust…</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div></div>
+<div class="gap">the three lines below it — as today</div></div></div><div class="col"><div class="cap">Desktop · the recipe page</div><div class="app rail"><div class="nf"><div class="nf-t">Nutrition Facts</div><div>Per serving · serves 4</div><div class="nf-s"><span>Serving size</span><span>362g</span></div><div class="r8"></div><div class="nf-a">Amount per serving</div><div class="nf-c"><span>Calories</span><span>627</span></div><div class="nf-bar">Full nutrition facts <svg><use href="#cd"/></svg></div></div><div style="margin-top:10px"><span class="bd ok"><svg><use href="#cc"/></svg><span>11/11 ingredients matched</span><svg class="c"><use href="#cr"/></svg></span></div><div class="src">Computed from USDA FoodData Central</div></div></div></div></figure>
+<figure><figcaption><b>A7 · The Recipe review page.</b> The same panel in the pane. The row in the list stays as in T4. Two presses: the food, Save.</figcaption><div class="cap prop">Desktop · the pane</div><div class="app pane"><div class="pm">Peach Crisp · ingredient line 7</div><div class="praw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</div><div class="why w"><span class="new">This line offers a choice — held out of the totals until a food is picked</span></div><div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div><div class="acts"><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn g"><svg><use href="#ban"/></svg>Skip</span></div><div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="pc hr"><span class="new">The recipe offers</span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">coarsely chopped pecans</span></span><span class="p"><span class="new">Nuts, pecans, halves, raw · Foundation · 92% · 700 kcal per 100 g</span></span></span></div>
+<div class="cand hr"><span class="ic"><svg><use href="#ck"/></svg></span><span class="fl"><span class="nm"><span class="new">walnuts</span></span><span class="p"><span class="new">Nuts, walnuts, English, halves, raw · Foundation · 91% · 679 kcal per 100 g</span></span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">almonds</span></span><span class="p"><span class="new">Nuts, almonds · SR Legacy · 90% · 579 kcal per 100 g</span></span></span></div>
+<div class="fold hr"><svg><use href="#cr"/></svg><span class="new">Other foods found (6)</span></div>
+<div class="gap">the search and the package row — as in A1</div>
+<div class="ed hr"><div class="pc" style="padding:0">Amount</div><div class="basisn">currently: from 4 ounce</div><div class="ar"><span class="fld w92">113</span><span class="seg"><span class="on">g</span><span>oz</span><span>lb</span></span></div><div class="hint" style="margin-top:6px">Leave this as-is and the amount is recalculated for the food you picked.</div><div class="acts sv"><span class="btn p">Save match &amp; amount</span></div></div></div></div></figure>
+<figure><figcaption><b>A8 · A member, and the words.</b> A member sees no picks, as they see no list today, but does read the reason. So the recommended sentence (left) says what the line waits for and gives no order. (“Confirm as-is” still counts the line too, on the app’s own food.) The other sentence (right) is shorter and speaks to you, but it asks a member for something they cannot do, and does not say that the line is left out.</figcaption><div class="cols"><div class="col"><div class="cap prop">Member · recommended words</div><div class="app dlg" style="width:500px"><div class="row top"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice — held out of the totals until a food is picked</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div></div></div></div><div class="col"><div class="cap prop">Member · the other words</div><div class="app dlg" style="width:500px"><div class="row top"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice — pick the one you use</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div></div></div></div></div></figure><div class="three"><h3>New words on screen</h3><table><tr><th>Exactly</th><th>Where</th></tr><tr><td>This line offers a choice — held out of the totals until a food is picked</td><td>the amber reason, in place of “Match looks off — {n}% name confidence, held out of the totals until you confirm it”. The score of the app’s own food then shows only in the list of foods (behind “Other foods found” where there is a pick) and on the Recipe review page</td></tr>
+<tr><td>This line offers a choice, and no amount found — not counted</td><td>the same place, on a line with no weight, in place of “Match looks off — {n}% name confidence, and no amount found — not counted”</td></tr>
+<tr><td>The recipe offers</td><td>over the picks</td></tr>
+<tr><td>Search for {food}</td><td>a button, for a named food with no good record. {food} is the recipe’s own words</td></tr>
+<tr><td>Other foods found ({n})</td><td>the row that opens today’s list, only when there is a pick. Foods already shown as picks are not in it</td></tr></table><h3>What it costs</h3>
+<p>A change on the server and one in the app; the stored data keep their shape (no migration). <b>One condition:</b> USDA is asked about a named food only when you press, never when a label is computed, and the answer is not kept where labels are computed from. Otherwise the app’s habit of reading “A or B” as A, once it holds an answer for A, would start counting some of these lines by itself. Today every search made in this panel is kept there, so this is a real change on the server, and it covers the searches you type too. The price: such a search asks USDA again each time you make it, and saving a food found that way asks USDA once more.</p>
+<p>What to expect: Peach Crisp is a good case. Of the 178 such lines in the 600 NYT Cooking recipes, 39 would show every named food as a pick, 78 only some of them, and 61 none (searches only, or nothing). Used on every such line, the picks could complete 28 of the 400 incomplete labels there, and 26 in the re-written America’s Test Kitchen files. A pick can still be the wrong food, which is why each one names the USDA food. And where the second food has its own amount (“2 Persian or mini cucumbers, or 1 small zucchini”), the app may weigh it by the first one, as it does today; look at the grams after you save.</p>
+<h3>What stays as today</h3><ul><li>A pick counts nothing until you press Save. One thing is added to Save: today it stays pale on the food the app already found; it would also work when that food is one of the picks.</li>
+<li>A line with another reason keeps that reason, for example “This line also calls for a second ingredient the match does not cover”. So does a line with no food at all: “No USDA match found — not counted”, as in A2.</li>
+<li>“Confirm as-is”, “Skip”, the package row and the amount. The search box looks and works the same; only its answers are no longer kept for the labels. “Search live” beside “FDC asked for …” still refreshes the answer for the whole line.</li>
+<li>A saved food is remembered, in every recipe, for lines that offer the same choice in the same words, as every saved food is today. Picking pecans here says nothing about other pecan lines.</li></ul></div></section>
+<section class="opt"><div class="kicker">3 · The proposal</div><h2>Option B — the picks stand on the line, one press saves</h2><p>Two presses fewer than A from the recipe page, one fewer on the Recipe review page.</p><figure><figcaption><b>B1 · The picks stand on the line itself.</b> No panel to open: the badge, then one press on “Count this”. The line is saved at once, as “Confirm as-is” saves at once today.</figcaption><div class="cols"><div class="col"><div class="cap prop">Desktop · review dialog</div><div class="app dlg" style="width:620px"><div class="shd"><div><div class="t">Ingredient matches</div><div class="s">11 lines · 10 counting (1 to review) · computed <span class="nb">2026-12-29</span></div></div><svg class="x"><use href="#x"/></svg></div><div class="basis"><span>Per-serving basis</span><svg><use href="#mi"/></svg><span class="n">4</span><svg><use href="#pl"/></svg><span class="h">Totals divide by this — no new lookups.</span></div><div class="tabs"><span class="tab on">List</span><span class="tab">Guided (1)</span></div>
+<div class="gh"><svg><use href="#cd"/></svg><span class="dot" style="background:#8a5a12"></span><span class="gt">Needs your attention</span><span class="gc">1</span></div>
+<div class="row"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice — held out of the totals until a food is picked</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div>
+<div class="pk"><div class="pc"><span class="new">The recipe offers</span></div><div class="pr hr"><div class="tx"><span class="new">coarsely chopped pecans</span><div class="rec1"><span class="new">Nuts, pecans, halves, raw · Foundation · 92% · 700 kcal per 100 g</span></div></div><span class="btn o sm"><span class="new">Count this</span></span></div>
+<div class="pr hr"><div class="tx"><span class="new">walnuts</span><div class="rec1"><span class="new">Nuts, walnuts, English, halves, raw · Foundation · 91% · 679 kcal per 100 g</span></div></div><span class="btn o sm"><span class="new">Count this</span></span></div>
+<div class="pr hr"><div class="tx"><span class="new">almonds</span><div class="rec1"><span class="new">Nuts, almonds · SR Legacy · 90% · 579 kcal per 100 g</span></div></div><span class="btn o sm"><span class="new">Count this</span></span></div></div>
+<div class="acts"><span class="btn p"><svg><use href="#sl"/></svg>Fix match &amp; amount</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div></div>
+<div class="gh"><svg><use href="#cr"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">10</span></div></div></div><div class="col"><div class="cap prop">Phone · 375 px</div><div class="app ph"><div class="sheet"><div class="gap">the top of the sheet — as in T3</div>
+<div class="row"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice — held out of the totals until a food is picked</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div>
+<div class="pk"><div class="pc"><span class="new">The recipe offers</span></div><div class="pr hr"><div class="tx"><span class="new">coarsely chopped pecans</span><div class="rec1"><span class="new">Nuts, pecans, halves, raw · Foundation · 92% · 700 kcal per 100 g</span></div></div><span class="btn o sm"><span class="new">Count this</span></span></div>
+<div class="pr hr"><div class="tx"><span class="new">walnuts</span><div class="rec1"><span class="new">Nuts, walnuts, English, halves, raw · Foundation · 91% · 679 kcal per 100 g</span></div></div><span class="btn o sm"><span class="new">Count this</span></span></div>
+<div class="pr hr"><div class="tx"><span class="new">almonds</span><div class="rec1"><span class="new">Nuts, almonds · SR Legacy · 90% · 579 kcal per 100 g</span></div></div><span class="btn o sm"><span class="new">Count this</span></span></div></div>
+<div class="acts"><span class="btn p"><svg><use href="#sl"/></svg>Fix match &amp; amount</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div></div>
+<div class="gh"><svg><use href="#cr"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">10</span></div></div></div></div></div></figure>
+<figure><figcaption><b>B2 · One food without a good record; and none with one.</b> “Search for …” opens the panel of today, with the search made. There a food is chosen and saved as today.</figcaption><div class="cols"><div class="col"><div class="cap prop">Desktop · one has none</div><div class="app dlg" style="width:500px"><div class="row top"><div class="l1"><span class="raw">1 ½ cups Carnaroli or Arborio rice</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice — held out of the totals until a food is picked</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Rice crackers</span></span><span class="chip">SR Legacy</span><span class="a">· 302 g · volume estimate</span></div><div class="basisn">amount: 1 1/2 cup ≈ 355 mL</div>
+<div class="pk"><div class="pc"><span class="new">The recipe offers</span></div><div class="sfr l hr"><span class="btn o sm"><svg><use href="#srch"/></svg><span class="new">Search for Carnaroli rice</span></span></div>
+<div class="pr hr"><div class="tx"><span class="new">Arborio rice</span><div class="rec1"><span class="new">Rice, white, short-grain, raw, unenriched · SR Legacy · 95% · 358 kcal per 100 g</span></div></div><span class="btn o sm"><span class="new">Count this</span></span></div></div>
+<div class="acts"><span class="btn p"><svg><use href="#sl"/></svg>Fix match &amp; amount</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div></div></div></div><div class="col"><div class="cap prop">Desktop · none has one</div><div class="app dlg" style="width:500px"><div class="row top"><div class="l1"><span class="raw">2 red or green chiles, seeded or not, thinly sliced</span><span class="b warn">check match</span></div><div class="why w"><span class="new">This line offers a choice, and no amount found — not counted</span></div>
+<div class="cur"><span><span class="m">matched to </span><span class="f">Peppers, hot chile, sun-dried</span></span><span class="chip">SR Legacy</span><span class="a">· 324 kcal per 100 g</span></div>
+<div class="pk"><div class="pc"><span class="new">The recipe offers</span></div><div class="sfr l hr"><span class="btn o sm"><svg><use href="#srch"/></svg><span class="new">Search for red chiles</span></span></div>
+<div class="sfr l hr"><span class="btn o sm"><svg><use href="#srch"/></svg><span class="new">Search for green chiles</span></span></div></div>
+<div class="acts"><span class="btn p"><svg><use href="#sl"/></svg>Fix match &amp; amount</span><span class="btn o"><svg><use href="#ck"/></svg>Confirm</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div></div></div></div></div></figure>
+<figure><figcaption><b>B3 · After the press, and the way back.</b> The line leaves for “Counted — looks good”. If you pressed the wrong food, two ways exist today: “Adjust…” to choose another food, “Skip” to leave the line out. “Adjust…” opens today’s list, without the picks, because the line counts now: walnuts are in that list, almonds you would type. Only C would show the picks there. No button in the app puts a saved line back as it was, undecided. An undo would be new work and is not part of B.</figcaption><div class="cap">Desktop · the saved line</div><div class="app dlg" style="width:640px"><div class="gh"><svg><use href="#cd"/></svg><span class="dot" style="background:#2c5a1e"></span><span class="gt">Counted — looks good</span><span class="gc">11</span></div>
+<div class="gap">the seven lines above it — as today</div>
+<div class="row"><div class="l1"><span class="raw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</span><span class="b ok">counted</span></div><div class="cur"><span><span class="m">matched to </span><span class="f">Nuts, pecans, halves, raw</span></span><span class="chip">Foundation</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div>
+<div class="acts"><span class="btn o"><svg><use href="#sl"/></svg>Adjust…</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div></div></div></figure>
+<figure><figcaption><b>B4 · The Recipe review page.</b> The box stands above the panel. One press, and the next line comes up by itself, as today. Where other recipes wait on the same choice, the app first offers to apply the food to them, also as today.</figcaption><div class="cap prop">Desktop · the pane</div><div class="app pane"><div class="pm">Peach Crisp · ingredient line 7</div><div class="praw">¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or almonds</div><div class="why w"><span class="new">This line offers a choice — held out of the totals until a food is picked</span></div><div class="cur"><span><span class="m">matched to </span><span class="f">Almonds, flavored</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 113 g · from the weight you gave</span></div><div class="basisn">amount: from 4 ounce</div><div class="pk"><div class="pc"><span class="new">The recipe offers</span></div><div class="gap">the three foods, each with “Count this” — as in B1</div></div><div class="acts"><span class="btn o"><svg><use href="#ck"/></svg>Confirm as-is</span><span class="btn g"><svg><use href="#ban"/></svg>Skip</span></div><div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="gap">the panel — as in T4</div></div></div></figure><div class="three"><h3>New words on screen</h3><table><tr><th>Exactly</th><th>Where</th></tr><tr><td>The two reasons, “The recipe offers” and “Search for {food}”</td><td>as in A</td></tr>
+<tr><td>Count this</td><td>a button beside each pick; it saves</td></tr></table><h3>What it costs</h3>
+<p>A change on the server and one in the app; no migration. More of the app changes than in A: the line in the dialog, the guided steps and the Recipe review pane each gain the box. The same condition holds as in A, at the same price.</p>
+<p>Every such line grows taller, picked or not. A slip of the finger is saved. And “Count this” promises too much on a line the app cannot weigh: the food is saved, and the line then asks for its amount.</p>
+<h3>What stays as today</h3><ul><li>The panel behind “Fix match &amp; amount”, with its list and its Save.</li>
+<li>“Confirm as-is” and “Skip”. A line with another reason keeps that reason.</li>
+<li>A saved food is remembered for lines that offer the same choice in the same words, as in A.</li></ul></div></section>
+<section class="opt"><div class="kicker">3 · The proposal, a possible addition</div><h2>Option C — A, and the same picks on a line that already counts</h2><p>This is the only part that would show in your library as it is today: this recipe stands there too, and its line counts the same way.</p><figure><figcaption><b>C1 · Quinoa and Vegetable Stew, “Adjust…” pressed.</b> The line counts on queso fresco, the first food printed, and the label is complete at 447 calories a serving. If you use feta, today you must search for it; here it is one press and Save. The label would go from 447 to about 435.</figcaption><div class="cap prop">Desktop · review dialog</div><div class="app dlg"><div class="row top"><div class="l1"><span class="raw">8 ounces queso fresco or feta cheese, crumbled (2 cups)</span><span class="b ok">counted</span></div><div class="cur"><span><span class="m">matched to </span><span class="f">Queso Fresco</span></span><span class="chip">Survey (FNDDS)</span><span class="a">· 227 g · from the weight you gave</span></div><div class="basisn">amount: from 8 ounce</div>
+<div class="acts"><span class="btn o"><svg><use href="#x"/></svg>Close</span><span class="btn o"><svg><use href="#ban"/></svg>Skip</span></div>
+<div class="pnl"><div class="pc">Change the match &amp; set the amount</div>
+<div class="pc hr"><span class="new">The recipe offers</span></div>
+<div class="cand hr"><span class="ic"><svg><use href="#ck"/></svg></span><span class="fl"><span class="nm"><span class="new">queso fresco</span></span><span class="p"><span class="new">Queso Fresco · current · 99% · 298 kcal per 100 g</span></span></span></div>
+<div class="cand u hr"><span class="fl"><span class="nm"><span class="new">feta cheese</span></span><span class="p"><span class="new">Cheese, feta · SR Legacy · 100% · 265 kcal per 100 g</span></span></span></div>
+<div class="fold hr"><svg><use href="#cr"/></svg><span class="new">Other foods found (2)</span></div>
+<div class="gap">the rest of the panel, with “How much of this line is eaten?” — as today</div></div></div></div></figure><div class="three"><h3>New words on screen</h3><p>None beyond A’s. The line’s green badge stays, and no reason is added.</p><h3>What it costs</h3><p>The server sends the picks for more lines; otherwise A’s change, no migration, and the same condition on when USDA is asked.</p><p>I would leave it for later. Such a line already counts, and most of them need nothing. It can be added once A has shown that the foods are read well. What speaks for it: of the 354 lines in your library that print an “or” and find a USDA food, 24 count a later food than the first one printed.</p><h3>What stays as today</h3><ul><li>What the line counts, until you pick and save.</li>
+<li>The picks show only after “Adjust…”, never on the line itself.</li></ul></div></section>
+<section><div class="kicker">4</div><h2>What does not change</h2><ul><li>No line counts by itself because of this. No label moves when it is built.</li>
+<li>The label, its badge, and what a member may do.</li>
+<li>Recipes, the import, foods typed from a package, and “How much of this line is eaten?”.</li>
+<li>It knows no recipe, source or food by name: it reads the “or” of any printed line.</li></ul></section>
+<section><div class="kicker">5</div><h2>Three questions</h2>
+<h3>1 · Where do the picks stand? <span class="foot">(look at A1 and A2, then B1 and B3)</span></h3><ul><li><b>Recommended: In the panel, then Save (A).</b> The app’s other foods wait behind one row, or stay open if you say so.</li>
+<li><b>On the line, one press saves (B).</b></li>
+<li><b>Neither.</b> The screens of section 2 stay.</li></ul>
+<h3>2 · Which sentence stands on the line? <span class="foot">(look at A8, left and right)</span></h3><ul><li><b>Recommended: The left one.</b> “This line offers a choice — held out of the totals until a food is picked”</li>
+<li><b>The right one.</b> “This line offers a choice — pick the one you use”. A line with no weight would say the same.</li>
+<li><b>Today’s sentence.</b> As in T2; only the picks are new.</li></ul>
+<h3>3 · Should lines that already count show the other foods too? <span class="foot">(look at C1)</span></h3><ul><li><b>Recommended: Not now.</b> Only lines that are left out.</li>
+<li><b>Yes, with C.</b></li></ul></section>
+<div class="foot" style="display:flex;flex-direction:column;gap:8px"><p style="max-width:none"><b>The real lines.</b> Foods, scores, weights and today’s labels are stored ones from trial copies, not from your live library.</p><table style="font-size:12px"><tr><th>Recipe</th><th>Source</th><th>Label today: calories a serving × servings, lines counted</th></tr><tr><td>Peach Crisp</td><td>America’s Test Kitchen, re-written files</td><td>428.28 × 4, 10 of 11</td></tr>
+<tr><td>Pasta with Tomato, Bacon, and Onion</td><td>the same</td><td>188.39 × 4, 7 of 8</td></tr>
+<tr><td>Quinoa and Vegetable Stew</td><td>the same</td><td>447.45 × 6, 17 of 17</td></tr>
+<tr><td>Risotto With Roasted Peppers and Pecorino</td><td>NYT Cooking</td><td>298.17 × 4, 13 of 15</td></tr>
+<tr><td>Stir-Fried Cumin Green Beans and Chicken</td><td>NYT Cooking</td><td>322.58 × 4, 12 of 13</td></tr>
+<tr><td>Cabbage Caesar Salad</td><td>NYT Cooking</td><td>350.07 × 6, 10 of 11</td></tr>
+<tr><td>Hóng Shāo Ròu (Red-Braised Pork Belly)</td><td>NYT Cooking</td><td>267.82 × 4, 8 of 13</td></tr></table>
+<p style="max-width:none"><b>Worked out for this page.</b> With pecans: (1,713.1 + 113.4 × 6.996) ÷ 4 = 626.6. With feta: (2,684.7 − 675.9 + 226.8 × 2.65) ÷ 6 = 435.0. The order of the listed foods comes from a copy of the app’s ranking, not from the running app. 354 and 24: docs/KNOWN-GAPS.md. 178, 39, 78, 61, 28 and 26: counted by a copy of the app’s matcher over stored answers, so estimates.</p></div>
+</div>
+</body>
+</html>
