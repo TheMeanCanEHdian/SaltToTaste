@@ -404,6 +404,8 @@ void main() {
       expect(parsed.matchedCount, raw['matched_count']);
       expect(parsed.totalCount, raw['total_count']);
       expect(parsed.lowConfidence, raw['low_confidence']);
+      expect(raw['no_amount_count'], isA<int>());
+      expect(parsed.noAmountCount, raw['no_amount_count']);
       expect(parsed.computedAt, raw['computed_at']);
       expect(parsed.computingJobId, isNull, reason: 'no compute in flight');
 

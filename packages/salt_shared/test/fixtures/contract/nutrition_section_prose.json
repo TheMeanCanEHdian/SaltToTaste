@@ -191,6 +191,7 @@
   "matched_count": 14,
   "total_count": 14,
   "low_confidence": 0,
+  "no_amount_count": 0,
   "includes": [
     {
       "slug": "basic-double-crust-pie-dough",

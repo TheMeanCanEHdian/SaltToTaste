@@ -185,6 +185,7 @@
   "matched_count": 12,
   "total_count": 13,
   "low_confidence": 0,
+  "no_amount_count": 0,
   "includes": [],
   "partial": [],
   "served_with": [],

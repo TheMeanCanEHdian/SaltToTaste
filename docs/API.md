@@ -923,6 +923,7 @@ first compute, else:
   "matched_count": 12,
   "total_count": 13,
   "low_confidence": 0,
+  "no_amount_count": 2,
   "includes": [{"slug": "…", "title": "…", "flag": "approximation"}],
   "partial": [{"position": 5, "kind": "held", "name": "Rustic Tart Dough",
                "title": null, "matched": null, "total": null,
@@ -1077,6 +1078,16 @@ on a food with no record, `food_gone` or `food_unavailable`, which only a
 pick of another food or a skip clears: its action table, below) — never an
 engine 0 g (`discarded` / `unmeasured` at `grams: 0`) unless it is held
 `unnamed_food`.
+
+`no_amount_count` (2026-12-30): how many ingredient lines the app calls "with
+no amount". What is counted is written in one place, the comment of
+`noAmountCountOf` (`apps/server/lib/src/handlers/nutrition_handlers.dart`).
+Always sent, 0 when there is none, for members too. Like `low_confidence` it
+is worked out from the stored rows on each GET, so no label has to be computed
+again for it. The app says it on the match badge ("18/18 ingredients matched ·
+1 with no amount") and in the top line of the ingredient list the badge opens
+("18 lines · 18 counting, 1 of them with no amount"); it reads a missing key
+(an older server) as 0.
 
 `computing_job_id` appears **only for admins, and only while a compute is in
 flight** — it is the handle for re-attaching a reopened page to a running job

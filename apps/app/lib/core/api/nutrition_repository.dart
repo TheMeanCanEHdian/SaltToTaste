@@ -48,6 +48,7 @@ class RecipeNutrition {
     this.matchedCount = 0,
     this.totalCount = 0,
     this.lowConfidence = 0,
+    this.noAmountCount = 0,
     this.computedAt,
     this.computingJobId,
     this.staleReason,
@@ -88,6 +89,7 @@ class RecipeNutrition {
       matchedCount: (json['matched_count'] as num?)?.toInt() ?? 0,
       totalCount: (json['total_count'] as num?)?.toInt() ?? 0,
       lowConfidence: (json['low_confidence'] as num?)?.toInt() ?? 0,
+      noAmountCount: (json['no_amount_count'] as num?)?.toInt() ?? 0,
       computedAt: json['computed_at'] as String?,
       computingJobId: (json['computing_job_id'] as num?)?.toInt(),
       staleReason: json['stale_reason'] as String?,
@@ -200,6 +202,10 @@ class RecipeNutrition {
 
   /// Auto matches below 0.5 confidence that nobody has reviewed yet.
   final int lowConfidence;
+
+  /// The server's `no_amount_count` (docs/API.md), said by the match badge
+  /// and the ingredient list alike; 0 from an older server.
+  final int noAmountCount;
   final String? computedAt;
 
   /// A background compute in flight for this recipe (the client polls this

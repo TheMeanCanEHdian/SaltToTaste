@@ -188,6 +188,7 @@
   "matched_count": 16,
   "total_count": 16,
   "low_confidence": 0,
+  "no_amount_count": 1,
   "includes": [
     {
       "slug": "chraime",

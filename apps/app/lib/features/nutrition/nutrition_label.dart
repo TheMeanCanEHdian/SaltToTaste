@@ -407,6 +407,11 @@ class _MatchBadge extends StatelessWidget {
     } else if (!complete) {
       label = '$label — review';
     }
+    if (nutrition.noAmountCount > 0) {
+      // No-break spaces: these words stay together where the label wraps.
+      label =
+          '$label · ${nutrition.noAmountCount}\u00A0with\u00A0no\u00A0amount';
+    }
     // Run 095 U1: a label that counted nothing is not a green result — the
     // same words, grey with an "i".
     final nothing = nothingCounted(nutrition);

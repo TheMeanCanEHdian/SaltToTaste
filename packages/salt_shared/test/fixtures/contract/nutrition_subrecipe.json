@@ -190,6 +190,7 @@
   "matched_count": 10,
   "total_count": 10,
   "low_confidence": 0,
+  "no_amount_count": 1,
   "includes": [
     {
       "slug": "all-butter-double-crust-pie-dough",

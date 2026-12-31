@@ -367,7 +367,10 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('10 lines · 10 counting, 1 of them from a recipe'),
+        find.textContaining(
+          '10 lines · 10 counting, 1 of them with no amount, 1 of them from a '
+          'recipe',
+        ),
         findsOneWidget,
       );
       expect(
@@ -1160,7 +1163,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Partial:'), findsNothing);
-      expect(find.text('4/4 ingredients matched'), findsOneWidget);
+      expect(
+        find.text('4/4 ingredients matched · 1\u00A0with\u00A0no\u00A0amount'),
+        findsOneWidget,
+      );
       expect(find.byIcon(FLucideIcons.circleCheck), findsOneWidget);
     });
 

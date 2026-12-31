@@ -264,32 +264,35 @@ IngredientMatch get _ginger => IngredientMatch.fromJson(const {
 
 /// Rainbow Cake's stored label on snapshot 11 (complete, 10/10, basis 20),
 /// over the rows a test puts on its sheet.
-NutritionState _state(List<IngredientMatch> matches) => NutritionState(
-  loading: false,
-  nutrition: RecipeNutrition.fromJson(const {
-    'status': 'complete',
-    'serving_basis': 20,
-    'matched_count': 10,
-    'total_count': 10,
-    'low_confidence': 0,
-    'per_serving': {
-      'energy': {'label': 'Calories', 'amount': 811.2, 'unit': 'kcal'},
-    },
-  }),
-  matches: matches,
-);
+NutritionState _state(List<IngredientMatch> matches, {int noAmountCount = 0}) =>
+    NutritionState(
+      loading: false,
+      nutrition: RecipeNutrition.fromJson({
+        'status': 'complete',
+        'serving_basis': 20,
+        'matched_count': 10,
+        'total_count': 10,
+        'low_confidence': 0,
+        'no_amount_count': noAmountCount,
+        'per_serving': const {
+          'energy': {'label': 'Calories', 'amount': 811.2, 'unit': 'kcal'},
+        },
+      }),
+      matches: matches,
+    );
 
 void main() {
   Future<_Recording> openSheet(
     WidgetTester tester,
     List<IngredientMatch> matches, {
     bool isAdmin = true,
+    int noAmountCount = 0,
   }) async {
     tester.view.physicalSize = const Size(1000, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final cubit = _Recording(_state(matches));
+    final cubit = _Recording(_state(matches, noAmountCount: noAmountCount));
     await tester.pumpWidget(
       MaterialApp(
         theme: buildMaterialTheme(buildForuiTheme()),
@@ -374,7 +377,7 @@ void main() {
     ) async {
       // Both zeros are counted, and nothing needs attention: the Counted
       // group opens by itself.
-      await openSheet(tester, [_dye, _lemon]);
+      await openSheet(tester, [_dye, _lemon], noAmountCount: 1);
       expect(find.text('counts as zero'), findsOneWidget);
       expect(
         find.textContaining('Counts as zero (no amount)', findRichText: true),
@@ -388,7 +391,7 @@ void main() {
       );
       expect(find.text('counted'), findsOneWidget);
       expect(
-        find.textContaining('10 counting, 1 of them as zero'),
+        find.textContaining('10 lines · 10 counting, 1 of them with no amount'),
         findsOneWidget,
       );
       await tester.tap(find.text('Engine guess — not used'));
@@ -1413,7 +1416,10 @@ void main() {
       );
       expect(find.textContaining('coleslaw'), findsNothing);
       expect(find.text('skipped'), findsOneWidget);
-      expect(find.textContaining('of them as zero'), findsNothing);
+      expect(
+        find.textContaining('10 lines · 10 counting · 1 skipped'),
+        findsOneWidget,
+      );
     });
 
     // Synthesized (stated exception): no snapshot holds a person's confirm

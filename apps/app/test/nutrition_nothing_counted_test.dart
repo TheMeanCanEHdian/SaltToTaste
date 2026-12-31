@@ -45,7 +45,8 @@ const _adminLine =
 
 /// The four that counted nothing, with their badge's words.
 const _four = {
-  'tacos-dorados-crispy-tacos': '5/5 ingredients matched',
+  'tacos-dorados-crispy-tacos':
+      '5/5 ingredients matched · 5\u00A0with\u00A0no\u00A0amount',
   'thai-style-grilled-chicken-with-spicy-sweet-and-sour-dipping-sauce':
       '1/1 ingredients matched',
   'best-baked-potatoes': '0/0 ingredients matched',
@@ -350,7 +351,7 @@ void main() {
   ) async {
     final today = {
       'ground-beef-tacos': (
-        '20/20 ingredients matched',
+        '20/20 ingredients matched · 5\u00A0with\u00A0no\u00A0amount',
         SaltBadgeTone.ok,
         FLucideIcons.circleCheck,
         '230g',
@@ -367,7 +368,7 @@ void main() {
         'Computed from USDA FoodData Central',
       ),
       'cold-brew-coffee-concentrate': (
-        '2/3 ingredients matched — review',
+        '2/3 ingredients matched — review · 1\u00A0with\u00A0no\u00A0amount',
         SaltBadgeTone.warn,
         FLucideIcons.triangleAlert,
         '1 batch (0g)',
@@ -649,9 +650,13 @@ Widget _reviewApp(_ReviewServer server) {
 /// is Tacos Dorados after a save of the ingredient lines of Ground Beef
 /// Tacos (the same book page), not yet recomputed. An admin's body and a
 /// member's differ only by `computing_job_id`, absent from all nine.
+/// `no_amount_count` (2026-12-30) came later: three bodies were given the
+/// number the server answers for the recipe now; it answers 0 for the stale
+/// one, and that body and the other five stay without the key, as an older
+/// server sends them.
 const _bodies = <String, String>{
   'tacos-dorados-crispy-tacos':
-      r'''{"status":"complete","serving_basis":4,"basis_kind":"per_serving","basis_unit":null,"yield_words":null,"calories_per_serving":null,"per_serving":{},"total_grams":0.0,"matched_count":5,"total_count":5,"low_confidence":0,"includes":[],"partial":[],"served_with":[],"computed_at":"2026-12-04T10:43:52.632750Z"}''',
+      r'''{"status":"complete","serving_basis":4,"basis_kind":"per_serving","basis_unit":null,"yield_words":null,"calories_per_serving":null,"per_serving":{},"total_grams":0.0,"matched_count":5,"total_count":5,"low_confidence":0,"no_amount_count":5,"includes":[],"partial":[],"served_with":[],"computed_at":"2026-12-04T10:43:52.632750Z"}''',
   'thai-style-grilled-chicken-with-spicy-sweet-and-sour-dipping-sauce':
       r'''{"status":"complete","serving_basis":4,"basis_kind":"per_serving","basis_unit":null,"yield_words":null,"calories_per_serving":null,"per_serving":{},"total_grams":0.0,"matched_count":1,"total_count":1,"low_confidence":0,"includes":[],"partial":[],"served_with":[],"computed_at":"2026-12-04T10:43:53.681380Z"}''',
   'best-baked-potatoes':
@@ -661,11 +666,11 @@ const _bodies = <String, String>{
   'homemade-ricotta-cheese':
       r'''{"status":"partial","serving_basis":2,"basis_kind":"per_serving","basis_unit":"pound","yield_words":"about 2 pounds (4 cups)","calories_per_serving":null,"per_serving":{},"total_grams":0.0,"matched_count":0,"total_count":4,"low_confidence":4,"includes":[],"partial":[],"served_with":[],"computed_at":"2026-12-04T10:43:51.662554Z"}''',
   'cold-brew-coffee-concentrate':
-      r'''{"status":"partial","serving_basis":1,"basis_kind":"per_batch","basis_unit":"batch","yield_words":"about 1½ cups","calories_per_serving":null,"per_serving":{},"total_grams":0.0,"matched_count":2,"total_count":3,"low_confidence":1,"includes":[],"partial":[],"served_with":[],"computed_at":"2026-12-04T10:43:55.237061Z"}''',
+      r'''{"status":"partial","serving_basis":1,"basis_kind":"per_batch","basis_unit":"batch","yield_words":"about 1½ cups","calories_per_serving":null,"per_serving":{},"total_grams":0.0,"matched_count":2,"total_count":3,"low_confidence":1,"no_amount_count":1,"includes":[],"partial":[],"served_with":[],"computed_at":"2026-12-04T10:43:55.237061Z"}''',
   'sourdough-starter':
       r'''{"status":"partial","serving_basis":2,"basis_kind":"per_serving","basis_unit":"cup","yield_words":"about 2 cups","calories_per_serving":null,"per_serving":{},"total_grams":0.0,"matched_count":1,"total_count":3,"low_confidence":2,"includes":[],"partial":[],"served_with":[],"computed_at":"2026-12-04T10:43:55.374790Z"}''',
   'ground-beef-tacos':
-      r'''{"status":"complete","serving_basis":4,"basis_kind":"per_serving","basis_unit":null,"yield_words":null,"calories_per_serving":400.52,"per_serving":{"energy":{"label":"Calories","amount":400.52,"unit":"kcal","dv_percent":20.0},"fat":{"label":"Total Fat","amount":23.55,"unit":"g","dv_percent":30.0},"saturated":{"label":"Saturated Fat","amount":8.05,"unit":"g","dv_percent":40.0,"filled_share":0.0006},"trans":{"label":"Trans Fat","amount":0.59,"unit":"g","unread_share":0.1131},"monounsaturated":{"label":"Monounsaturated Fat","amount":8.19,"unit":"g"},"polyunsaturated":{"label":"Polyunsaturated Fat","amount":3.13,"unit":"g"},"cholesterol":{"label":"Cholesterol","amount":74.73,"unit":"mg","dv_percent":25.0},"sodium":{"label":"Sodium","amount":426.17,"unit":"mg","dv_percent":19.0,"filled_share":0.0008},"carbs":{"label":"Total Carbohydrate","amount":24.16,"unit":"g","dv_percent":9.0},"fiber":{"label":"Dietary Fiber","amount":4.32,"unit":"g","dv_percent":15.0},"sugars":{"label":"Total Sugars","amount":3.89,"unit":"g","unread_share":0.0104,"filled_share":0.0054},"protein":{"label":"Protein","amount":24.21,"unit":"g","dv_percent":48.0},"vitamin_d":{"label":"Vitamin D","amount":0.11,"unit":"µg","dv_percent":1.0,"filled_share":1.0},"calcium":{"label":"Calcium","amount":70.56,"unit":"mg","dv_percent":5.0,"filled_share":0.0542},"iron":{"label":"Iron","amount":4.48,"unit":"mg","dv_percent":25.0,"filled_share":0.008},"potassium":{"label":"Potassium","amount":636.97,"unit":"mg","dv_percent":14.0,"filled_share":0.0133},"vitamin_a":{"label":"Vitamin A","amount":70.08,"unit":"µg","dv_percent":8.0},"vitamin_c":{"label":"Vitamin C","amount":4.04,"unit":"mg","dv_percent":4.0},"vitamin_e":{"label":"Vitamin E","amount":2.67,"unit":"mg","dv_percent":18.0},"vitamin_k":{"label":"Vitamin K","amount":10.53,"unit":"µg","dv_percent":9.0},"thiamin_b1":{"label":"Thiamin (B1)","amount":0.08,"unit":"mg","dv_percent":7.0},"riboflavin_b2":{"label":"Riboflavin (B2)","amount":0.09,"unit":"mg","dv_percent":7.0},"niacin_b3":{"label":"Niacin (B3)","amount":1.71,"unit":"mg","dv_percent":11.0},"vitamin_b6":{"label":"Vitamin B6","amount":0.18,"unit":"mg","dv_percent":10.0},"folate_equivalent":{"label":"Folate (DFE)","amount":26.3,"unit":"µg","dv_percent":7.0},"folate_food":{"label":"Folate (food)","amount":16.24,"unit":"µg"},"vitamin_b12":{"label":"Vitamin B12","amount":0.03,"unit":"µg","dv_percent":1.0},"magnesium":{"label":"Magnesium","amount":56.8,"unit":"mg","dv_percent":14.0},"phosphorus":{"label":"Phosphorus","amount":268.49,"unit":"mg","dv_percent":21.0}},"total_grams":920.3,"matched_count":20,"total_count":20,"low_confidence":0,"includes":[],"partial":[],"served_with":[],"computed_at":"2026-12-04T10:43:58.779702Z"}''',
+      r'''{"status":"complete","serving_basis":4,"basis_kind":"per_serving","basis_unit":null,"yield_words":null,"calories_per_serving":400.52,"per_serving":{"energy":{"label":"Calories","amount":400.52,"unit":"kcal","dv_percent":20.0},"fat":{"label":"Total Fat","amount":23.55,"unit":"g","dv_percent":30.0},"saturated":{"label":"Saturated Fat","amount":8.05,"unit":"g","dv_percent":40.0,"filled_share":0.0006},"trans":{"label":"Trans Fat","amount":0.59,"unit":"g","unread_share":0.1131},"monounsaturated":{"label":"Monounsaturated Fat","amount":8.19,"unit":"g"},"polyunsaturated":{"label":"Polyunsaturated Fat","amount":3.13,"unit":"g"},"cholesterol":{"label":"Cholesterol","amount":74.73,"unit":"mg","dv_percent":25.0},"sodium":{"label":"Sodium","amount":426.17,"unit":"mg","dv_percent":19.0,"filled_share":0.0008},"carbs":{"label":"Total Carbohydrate","amount":24.16,"unit":"g","dv_percent":9.0},"fiber":{"label":"Dietary Fiber","amount":4.32,"unit":"g","dv_percent":15.0},"sugars":{"label":"Total Sugars","amount":3.89,"unit":"g","unread_share":0.0104,"filled_share":0.0054},"protein":{"label":"Protein","amount":24.21,"unit":"g","dv_percent":48.0},"vitamin_d":{"label":"Vitamin D","amount":0.11,"unit":"µg","dv_percent":1.0,"filled_share":1.0},"calcium":{"label":"Calcium","amount":70.56,"unit":"mg","dv_percent":5.0,"filled_share":0.0542},"iron":{"label":"Iron","amount":4.48,"unit":"mg","dv_percent":25.0,"filled_share":0.008},"potassium":{"label":"Potassium","amount":636.97,"unit":"mg","dv_percent":14.0,"filled_share":0.0133},"vitamin_a":{"label":"Vitamin A","amount":70.08,"unit":"µg","dv_percent":8.0},"vitamin_c":{"label":"Vitamin C","amount":4.04,"unit":"mg","dv_percent":4.0},"vitamin_e":{"label":"Vitamin E","amount":2.67,"unit":"mg","dv_percent":18.0},"vitamin_k":{"label":"Vitamin K","amount":10.53,"unit":"µg","dv_percent":9.0},"thiamin_b1":{"label":"Thiamin (B1)","amount":0.08,"unit":"mg","dv_percent":7.0},"riboflavin_b2":{"label":"Riboflavin (B2)","amount":0.09,"unit":"mg","dv_percent":7.0},"niacin_b3":{"label":"Niacin (B3)","amount":1.71,"unit":"mg","dv_percent":11.0},"vitamin_b6":{"label":"Vitamin B6","amount":0.18,"unit":"mg","dv_percent":10.0},"folate_equivalent":{"label":"Folate (DFE)","amount":26.3,"unit":"µg","dv_percent":7.0},"folate_food":{"label":"Folate (food)","amount":16.24,"unit":"µg"},"vitamin_b12":{"label":"Vitamin B12","amount":0.03,"unit":"µg","dv_percent":1.0},"magnesium":{"label":"Magnesium","amount":56.8,"unit":"mg","dv_percent":14.0},"phosphorus":{"label":"Phosphorus","amount":268.49,"unit":"mg","dv_percent":21.0}},"total_grams":920.3,"matched_count":20,"total_count":20,"low_confidence":0,"no_amount_count":5,"includes":[],"partial":[],"served_with":[],"computed_at":"2026-12-04T10:43:58.779702Z"}''',
   'tacos-dorados-crispy-tacos (stale)':
       r'''{"status":"stale","stale_reason":"inputs","serving_basis":4,"basis_kind":"per_serving","basis_unit":null,"yield_words":null,"calories_per_serving":null,"per_serving":{},"total_grams":0.0,"matched_count":5,"total_count":5,"low_confidence":0,"includes":[],"partial":[],"served_with":[],"computed_at":"2026-12-04T10:43:52.632750Z"}''',
 };

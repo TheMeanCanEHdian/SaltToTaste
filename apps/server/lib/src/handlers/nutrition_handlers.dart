@@ -28,6 +28,50 @@ Recipe routeRecipeOf(SaltDatabase db, Recipe found, String? section) {
   return recipe;
 }
 
+/// `no_amount_count`: how many lines of [recipe] give no amount and add
+/// nothing to its label because of that.
+///
+/// THE RULE, written here alone (docs/API.md, the app and the tests point to
+/// it): a line of the recipe's own ingredient list — the lines `total_count`
+/// counts, never a section's — whose amounts are empty as the engine reads
+/// the line ([nutritionLines]), and whose row in [stored] is the rule row
+/// "Seasoning to taste — no measurable amount", or a food that is counted at
+/// 0 g with `gram_source` `unmeasured`. The basis alone is not the test: a
+/// sprig has it too, and prints an amount. A line printed twice counts twice.
+///
+/// A stored row whose text is no longer the line's (the recipe was edited
+/// since the compute) is left out, as [referenceSummary] leaves it out: it
+/// says nothing about the line that stands there now.
+int noAmountCountOf(Recipe recipe, List<IngredientMatchRow> stored) {
+  final lines = nutritionLines(recipe);
+  return stored.where((row) {
+    if (row.position >= lines.length) {
+      return false;
+    }
+    final line = lines[row.position];
+    if (line.raw != row.raw || line.amounts.isNotEmpty) {
+      return false;
+    }
+    final seasoning =
+        isEngineRuleRow(row) && row.description == engineRuleNotes[1];
+    return seasoning ||
+        row.fdcId != null &&
+            row.grams == 0 &&
+            row.gramSource == GramSource.unmeasured.name &&
+            _bucketOf(row) == MatchBucket.counted;
+  }).length;
+}
+
+/// The review bucket of a stored [row] ([matchBucketFor]).
+MatchBucket _bucketOf(IngredientMatchRow row) => matchBucketFor(
+  status: row.status,
+  fdcId: row.fdcId,
+  grams: row.grams,
+  confidence: row.confidence,
+  hold: row.hold,
+  gramSource: row.gramSource,
+);
+
 /// `GET .../nutrition` body: the label data plus match transparency.
 ///
 /// [forAdmin] gates `computing_job_id`. The id is only useful to a client that
@@ -61,16 +105,7 @@ Map<String, Object?> nutritionBody(
   final lowConfidence = stored
       .where(
         (match) =>
-            match.position < lineCount &&
-            matchBucketFor(
-                  status: match.status,
-                  fdcId: match.fdcId,
-                  grams: match.grams,
-                  confidence: match.confidence,
-                  hold: match.hold,
-                  gramSource: match.gramSource,
-                ) ==
-                MatchBucket.check,
+            match.position < lineCount && _bucketOf(match) == MatchBucket.check,
       )
       .length;
   final summary = referenceSummary(db, recipe, stored, memo);
@@ -121,6 +156,7 @@ Map<String, Object?> nutritionBody(
     'matched_count': row.matchedCount,
     'total_count': row.totalCount,
     'low_confidence': lowConfidence,
+    'no_amount_count': noAmountCountOf(recipe, stored),
     // v41: the child recipes the totals count, and the reference lines that
     // make the label partial ([referenceSummary]); `[]` when none.
     'includes': summary.includes,

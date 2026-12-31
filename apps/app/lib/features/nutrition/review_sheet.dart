@@ -1207,13 +1207,8 @@ String? _summaryLine(NutritionState state) {
   if (nutrition == null || !nutrition.exists) {
     return null;
   }
-  // Ruling 9: the counted zeros below the gate are said, not hidden.
-  // A skipped zero counts nothing at all: it is among the skipped.
-  final zeros =
-      state.matches
-          ?.where((match) => zeroGuessOf(match) && match.status == 'auto')
-          .length ??
-      0;
+  // The match badge's number, from the same answer: never counted here.
+  final noAmount = nutrition.noAmountCount;
   // v41: how many of the counting lines are counted from a child recipe.
   final routed =
       state.matches
@@ -1226,7 +1221,7 @@ String? _summaryLine(NutritionState state) {
   final parts = <String>[
     '${nutrition.totalCount} lines',
     '${nutrition.matchedCount} counting'
-        '${zeros > 0 ? ', $zeros of them as zero' : ''}'
+        '${noAmount > 0 ? ', $noAmount of them with no amount' : ''}'
         '${routed > 0 ? ', $routed of them from a recipe' : ''}'
         '${nutrition.lowConfidence > 0 ? ' (${nutrition.lowConfidence} to review)' : ''}',
   ];

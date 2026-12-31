@@ -184,6 +184,7 @@
   "matched_count": 7,
   "total_count": 7,
   "low_confidence": 0,
+  "no_amount_count": 0,
   "includes": [
     {
       "slug": "panna-cotta",
