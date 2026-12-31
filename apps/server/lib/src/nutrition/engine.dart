@@ -25227,8 +25227,9 @@ int knownFoodReads = 0;
 /// Of the answers that hold it, [line]'s first and then the oldest first, the
 /// first whose hit gives calories ([givesCalories]); with none, the first
 /// whose hit has any figures: USDA lists one food with its calories in one
-/// answer and without them in another. (The compute's own pick is the hit it
-/// ranked, [_firstCountable], and is not read here.)
+/// answer and without them in another. (A compute chooses its own pick by the
+/// hit it ranked, [_firstCountable], not by this; what is read of that row
+/// afterwards comes from here.)
 FdcFood? knownFood(SaltDatabase db, int fdcId, {IngredientLine? line}) {
   knownFoodReads++;
   final cached = _foodFromCache(db, fdcId);

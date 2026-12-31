@@ -23838,7 +23838,7 @@ the v102 set).**
   S3's own case — when it is known only as a search hit whose detail (the one
   the compute would fetch for a volume or count line) no cache holds: the
   compute's own cache-only read (`gramsFor` on `cacheOnly`) throws (since
-  2026-12-31 not for the app's own guess under the gate: `unskippedRow`). Before:
+  2026-12-31 not every such row: `unskippedRow`). Before:
   `auto`, no grams, no hold, fresh (0857|0: 12/13, 362.43 kcal/serving vs the
   compute's 13/13, 464.1). A rule row as before (Run 047).
 - **U5 — the hold on another record (migration 022).**
@@ -30133,9 +30133,9 @@ this and comes back as before: with the ingredient's decision, the row the
 compute writes; with none (the library's five picked rows; "Stop using it"),
 `auto` on that food, which the next compute matches anew (docs/KNOWN-GAPS.md,
 the "eaten (2026-12-27)" line on "Stop using it"). A row skipped on a food before
-2026-12-27 carries no mark of the app's food and comes back as before too; one
-marked, on a doubtful food whose USDA record is not stored, is not held for that
-(2026-12-31: `unskippedRow`, engine.dart, where the rule is written); one
+2026-12-27 carries no mark of the app's food and comes back as before too; what becomes
+of one marked, on a doubtful food: `unskippedRow` (engine.dart), where the rule
+is written (2026-12-31); one
 skipped on no food needs none and is computed like any other; the library
 holds no skipped row. The cost is one compute of the recipe on top of
 the PUT, asking what that compute asks: on the 400-line cap shape

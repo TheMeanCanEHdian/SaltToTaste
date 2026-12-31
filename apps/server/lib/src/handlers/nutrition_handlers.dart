@@ -349,7 +349,8 @@ Future<Map<String, Object?>> _lineSearchBody(
 /// it). [row] is the line's row as [matchesBody] shows it, [weighed] what the
 /// line weighs. The bucket does all the leaving out: a skipped row, one a
 /// person decided or typed grams on, one that follows a decision and one the
-/// engine settles are in other buckets; a hold is another reason.
+/// engine settles are in other buckets; a row with a hold is out for that
+/// hold, and gets none.
 ///
 /// One entry per food ([choiceFoodsOf]), in the line's order: its `words` and
 /// the USDA food it would count as, or null for a search ([storedPickFor],
