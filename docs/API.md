@@ -29272,8 +29272,8 @@ it (null on every other row). `others` reads that food.
 
 **`choice` (2026-12-31): the foods a line offers a choice of** ("pecans,
 walnuts, or almonds"), for a person to pick one. When it is sent: `_choiceOf`
-(nutrition_handlers.dart), where the rule is written; absent when there is
-nothing to offer. A member gets it too, as `candidates`; it never asks USDA.
+(nutrition_handlers.dart), where the rule is written; the key is left out,
+never sent empty. A member gets it too, as `candidates`; it never asks USDA.
 
 ```json
 "choice": [
@@ -30445,7 +30445,7 @@ answer; no line is looked up by the search's row). The LINE search below always 
 row the line reads (2026-12-04, Run 095 U19 + U20). A live answer with NO hits is reported but does not replace a stored
 answer that had some (a term's: in either of those two rows): the cache never expires and an empty row counts as
 a hit. In the row a line reads it would blank every line with that item for good.
-In the search's own row, which no line is looked up by, it would be the newer of
+In the search's own row it would be the newer of
 the two: the term asked again without `fresh` would list no USDA food, and the
 foods that row held would no longer be found there by id (`knownFood`). The
 search is the manual escape hatch for when the matcher searched the wrong words and none of a line's

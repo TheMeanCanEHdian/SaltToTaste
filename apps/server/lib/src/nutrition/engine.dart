@@ -24764,13 +24764,13 @@ applyRecipeToOthers(
 /// gives no line a food: a person has to save one.
 ///
 /// Its foods are still found by id ([knownFood]): their calories, a save with
-/// no request, and the figures of a food a line already stands on, or of its
-/// nutrient record ([nutrientSiblings]), where that record itself is not
-/// stored. So one kind of line can count again after a search by hand: one
-/// held for want of a record ([noRecordHolds]). Storing an answer that lists
-/// the record re-opens the line ([_unholdOn]); the next compute reads the hold
-/// again ([_rereadsHold]) and can count the line, on the food decided for it or
-/// on the app's own match, where the hit gives all that its grams need.
+/// no request (unless its grams need USDA's portions), and the figures of a
+/// food a line already stands on, or of its nutrient record
+/// ([nutrientSiblings]), where that record itself is not stored. So a line left
+/// out for want of a record can count after a search by hand, at its next
+/// compute: on the food a person decided for it, or on the app's own match,
+/// where the hit gives all that its grams need. Which held lines the stored
+/// answer re-opens: [SaltDatabase.unholdOn].
 String handSearchKey(String query) => 'hand:$query';
 
 /// What a hand search of [query] shows without asking: its own row or the
