@@ -26230,7 +26230,7 @@ Future<({Set<int> foods, bool unavailable})> settleKeyInRecipe(
 /// the app's food, [IngredientMatchRow.appsFood], with no food decided for its
 /// key) that is known only as a search hit is not held for want of its record,
 /// nor is an outage reported: the compute asks for no record there
-/// ([gramsFor]'s `fetch`), so USDA has failed nothing.
+/// ([gramsFor]'s `fetch`), so nothing waits on USDA.
 Future<IngredientMatchRow> unskippedRow(
   SaltDatabase db,
   NutritionProvider provider,
