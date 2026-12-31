@@ -1,8 +1,9 @@
 // `no_amount_count` of the nutrition GET, on real corpus recipes computed
 // over recorded FDC answers (FixtureProvider). The rule is the doc comment of
-// `noAmountCountOf`; each test here holds one part of it. The three STATED
+// `noAmountCountOf`; each test here holds one part of it. The STATED
 // synthesized inputs (a line's amounts cut, a line's basis changed, a line's
-// text edited) are states no corpus recipe is in.
+// text edited, lines moved) are states no corpus recipe is in. "Mutant" names
+// the change of the code that a test must fail on.
 import 'dart:io';
 
 import 'package:salt_server/src/db/salt_database.dart';
@@ -25,6 +26,9 @@ const _starter = '0799-sourdough-starter.yaml';
 const _stuffedTurkey = '0159-julia-childs-stuffed-turkey-updated.yaml';
 const _rainbowCake = '1201-rainbow-cake.yaml';
 const _pastaSalad = '0061-italian-pasta-salad.yaml';
+const _roastTurkey = '0154-classic-roast-turkey.yaml';
+const _torta = '0896-torta-caprese.yaml';
+const _meringues = '1198-meringue-christmas-trees.yaml';
 
 void main() {
   group('no_amount_count', skip: skipIfNoCorpus, () {
@@ -60,6 +64,30 @@ void main() {
 
     Map<String, Object?> body(Recipe recipe) =>
         nutritionBody(db, recipe, forAdmin: false);
+
+    /// How many rows the matches body shows as counting with no amount, by
+    /// the words it says there.
+    Future<int> listed(Recipe recipe) async {
+      final items = (await matchesBody(db, provider, recipe))['items']!;
+      return (items as List<Map<String, Object?>>).where((item) {
+        final match = item['match'] as Map<String, Object?>?;
+        return item['line_amount'] == null &&
+            match != null &&
+            match['status'] != 'skipped' &&
+            (match['description'] == engineRuleNotes[1] ||
+                '${match['gram_basis']}'.startsWith('no amount on the line'));
+      }).length;
+    }
+
+    /// Writes [act] on [recipe]'s line printed [raw], as the match PUT does.
+    Future<void> decide(Recipe recipe, String raw, Map<String, Object?> act) =>
+        applyMatchOverride(
+          db,
+          provider,
+          recipe,
+          nutritionLines(recipe).indexWhere((line) => line.raw == raw),
+          act,
+        );
 
     /// The row of [recipe]'s line printed [raw]: grams and amount basis.
     (double?, String?) rowOf(Recipe recipe, String raw) {
@@ -170,14 +198,7 @@ void main() {
     test('a line a person skipped is out: $_paella without its lemon '
         'wedges', () async {
       final recipe = await computed(loadCorpusRecipe(_paella));
-      final lines = nutritionLines(recipe);
-      await applyMatchOverride(
-        db,
-        provider,
-        recipe,
-        lines.indexWhere((line) => line.raw == 'Lemon wedges'),
-        {'skipped': true},
-      );
+      await decide(recipe, 'Lemon wedges', {'skipped': true});
       expect(rowOf(recipe, 'Lemon wedges'), (0.0, 'unmeasured'));
       expect(body(recipe)['no_amount_count'], 0);
     });
@@ -200,20 +221,164 @@ void main() {
       );
     });
 
-    test("a stored row whose text is no longer the line's is out until the "
-        'next compute: $_paella, its lemon wedges edited (synthesized) to '
-        'lime wedges', () async {
+    // Mutant: optional lines left out.
+    test('an optional line is in: $_torta, "Confectioners’ sugar '
+        '(optional)"', () async {
+      final recipe = await computed(loadCorpusRecipe(_torta));
+      expect(rowOf(recipe, 'Confectioners’ sugar (optional)'), (
+        0.0,
+        'unmeasured',
+      ));
+      expect(body(recipe)['no_amount_count'], 1);
+    });
+
+    // Mutants: the food arm asks for a score of 0.5 or more; a skipped line
+    // under 0.5 is counted.
+    test('a line on a guess under the gate is in, and out once a person '
+        'skipped it: $_meringues, "Sugar stars"', () async {
+      const stars = 'Sugar stars';
+      final recipe = await computed(loadCorpusRecipe(_meringues));
+      final row = db
+          .ingredientMatchesFor(recipe.id)
+          .singleWhere((row) => row.raw == stars);
+      expect(belowConfidenceGate(row.confidence), isTrue);
+      expect(body(recipe)['no_amount_count'], 3);
+      await decide(recipe, stars, {'skipped': true});
+      expect(body(recipe)['no_amount_count'], 2);
+    });
+
+    // Mutant: the food arm asks for the status `auto`.
+    test('a line a person confirmed is in: $_paella, its lemon '
+        'wedges', () async {
       final recipe = await computed(loadCorpusRecipe(_paella));
+      await decide(recipe, 'Lemon wedges', {'confirmed': true});
+      final row = db
+          .ingredientMatchesFor(recipe.id)
+          .singleWhere((row) => row.raw == 'Lemon wedges');
+      expect(row.status, 'confirmed');
+      expect(body(recipe)['no_amount_count'], 1);
+    });
+
+    // Mutant: `isEngineRuleRow` dropped (the row keeps the rule's note).
+    test('a seasoning line a person skipped is out: $_tortillaSoup, its '
+        'salt', () async {
+      final recipe = await computed(loadCorpusRecipe(_tortillaSoup));
+      final salt = db
+          .ingredientMatchesFor(recipe.id)
+          .singleWhere((row) => row.description == engineRuleNotes[1]);
+      await decide(recipe, salt.raw, {'skipped': true});
+      final row = db
+          .ingredientMatchesFor(recipe.id)
+          .singleWhere((row) => row.position == salt.position);
+      expect((row.status, row.description), ('skipped', engineRuleNotes[1]));
+      expect(body(recipe)['no_amount_count'], 6);
+    });
+
+    // Mutant: each stored row read against the line at its stored position.
+    test('lines a save moved keep the number, and the list shows as many '
+        'before the next compute: $_tortillaSoup', () async {
+      final recipe = await computed(loadCorpusRecipe(_tortillaSoup));
+      final thighs = loadCorpusRecipe(_paella).ingredients.first.items.first;
+      final own = recipe.ingredients.first.items;
+      expect(await listed(recipe), 7);
+      for (final (edit, items) in [
+        ('a line added at the top', [thighs, ...own]),
+        ('the first line removed', own.sublist(1)),
+        ('the first two swapped', [own[1], own[0], ...own.sublist(2)]),
+      ]) {
+        final moved = recipe.copyWith(
+          ingredients: [
+            recipe.ingredients.first.copyWith(items: items),
+            ...recipe.ingredients.skip(1),
+          ],
+        );
+        store(moved);
+        expect(body(moved)['status'], 'stale', reason: edit);
+        expect(body(moved)['no_amount_count'], 7, reason: edit);
+        expect(await listed(moved), 7, reason: edit);
+      }
+    });
+
+    // Mutant: the seasoning rule row counts on a line of other words.
+    test('a reworded seasoning line is out before the next compute, as the '
+        'list shows it: $_tortillaSoup, its salt (synthesized)', () async {
+      final recipe = await computed(loadCorpusRecipe(_tortillaSoup));
+      final reworded = edited(
+        recipe,
+        'Table salt',
+        (line) => line.copyWith(raw: 'Table salt, to taste'),
+      );
+      store(reworded);
+      expect(body(reworded)['no_amount_count'], 6);
+      expect(await listed(reworded), 6);
+    });
+
+    test('a reworded line counts before the next compute where the list shows '
+        'its row, under a Confirm: $_paella, reworded '
+        '(synthesized)', () async {
+      const lemon = 'Lemon wedges';
+      const broth = '4 cups chicken broth';
+      final recipe = await computed(loadCorpusRecipe(_paella));
+      Future<void> says(Recipe reworded, int count) async {
+        store(reworded);
+        expect(body(reworded)['status'], 'stale');
+        expect(body(reworded)['no_amount_count'], count);
+        expect(await listed(reworded), count);
+      }
+
+      // Another food, and the same food on the engine's own row: no row shown.
+      // Mutant: a reworded line counts under any row.
       final lime = edited(
         recipe,
-        'Lemon wedges',
+        lemon,
         (_) => const IngredientLine(raw: 'Lime wedges', item: 'lime wedges'),
       );
-      store(lime);
-      expect(body(lime)['status'], 'stale');
-      expect(body(lime)['no_amount_count'], 0);
-      await matchAndCompute(db, provider, lime);
-      expect(body(lime)['no_amount_count'], 1);
+      await says(lime, 0);
+      final serving = edited(
+        recipe,
+        lemon,
+        (line) => line.copyWith(raw: 'Lemon wedges, for serving'),
+      );
+      await says(serving, 0);
+      await matchAndCompute(db, provider, serving);
+      expect(body(serving)['no_amount_count'], 1);
+
+      // Confirmed. Mutant: a reworded line never counts.
+      await computed(recipe);
+      await decide(recipe, lemon, {'confirmed': true});
+      await says(serving, 1);
+
+      // A confirmed line whose amount the rewording took away. Mutant: its
+      // stored weight is asked to be 0 g.
+      store(recipe);
+      await decide(recipe, broth, {'confirmed': true});
+      expect(rowOf(recipe, broth).$1, greaterThan(0));
+      await says(
+        edited(
+          recipe,
+          broth,
+          (line) => IngredientLine(raw: line.item!, item: line.item),
+        ),
+        2,
+      );
+    });
+
+    // Mutant: any reworded line under a Confirm counts.
+    test('a reworded line poured away under a Confirm is out, as the list '
+        'shows it: $_roastTurkey, its brine salt without the amount '
+        '(synthesized)', () async {
+      const salt = '2 cups table salt';
+      final recipe = await computed(loadCorpusRecipe(_roastTurkey));
+      await decide(recipe, salt, {'confirmed': true});
+      expect(rowOf(recipe, salt), (0.0, 'discarded'));
+      final reworded = edited(
+        recipe,
+        salt,
+        (line) => IngredientLine(raw: line.item!, item: line.item),
+      );
+      store(reworded);
+      expect(body(reworded)['no_amount_count'], 0);
+      expect(await listed(reworded), 0);
     });
   });
 }

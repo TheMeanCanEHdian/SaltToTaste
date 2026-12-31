@@ -1207,7 +1207,8 @@ String? _summaryLine(NutritionState state) {
   if (nutrition == null || !nutrition.exists) {
     return null;
   }
-  // The match badge's number, from the same answer: never counted here.
+  // The server's number for the list shown, never counted here: on a recipe's
+  // own list the match badge says the same one; a section's has no badge.
   final noAmount = nutrition.noAmountCount;
   // v41: how many of the counting lines are counted from a child recipe.
   final routed =

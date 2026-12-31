@@ -34,31 +34,37 @@ Recipe routeRecipeOf(SaltDatabase db, Recipe found, String? section) {
 /// THE RULE, written here alone (docs/API.md, the app and the tests point to
 /// it): a line of the recipe's own ingredient list — the lines `total_count`
 /// counts, never a section's — whose amounts are empty as the engine reads
-/// the line ([nutritionLines]), and whose row in [stored] is the rule row
+/// the line ([nutritionLines]), and whose row in [paired] is the rule row
 /// "Seasoning to taste — no measurable amount", or a food that is counted at
 /// 0 g with `gram_source` `unmeasured`. The basis alone is not the test: a
 /// sprig has it too, and prints an amount. A line printed twice counts twice.
 ///
-/// A stored row whose text is no longer the line's (the recipe was edited
-/// since the compute) is left out, as [referenceSummary] leaves it out: it
-/// says nothing about the line that stands there now.
-int noAmountCountOf(Recipe recipe, List<IngredientMatchRow> stored) {
+/// [paired] is the row each line takes, as the matches GET pairs them
+/// ([pairRowsToLines]): a save that moves lines leaves the number as it was,
+/// and the ingredient list says the same before the next compute. A line
+/// reworded since the compute counts only under a person's Confirm of a food,
+/// the one row that list goes on to show at 0 g there: with its old words'
+/// weight too, which went with their amount, unless it was poured away. (The
+/// list shows no row of the engine's own, and a pick without grams.)
+int noAmountCountOf(Recipe recipe, List<IngredientMatchRow?> paired) {
   final lines = nutritionLines(recipe);
-  return stored.where((row) {
-    if (row.position >= lines.length) {
+  return paired.indexed.where((entry) {
+    final (at, row) = entry;
+    if (row == null || lines[at].amounts.isNotEmpty) {
       return false;
     }
-    final line = lines[row.position];
-    if (line.raw != row.raw || line.amounts.isNotEmpty) {
-      return false;
+    final reworded = row.raw != lines[at].raw;
+    if (row.fdcId == null) {
+      return !reworded &&
+          isEngineRuleRow(row) &&
+          row.description == engineRuleNotes[1];
     }
-    final seasoning =
-        isEngineRuleRow(row) && row.description == engineRuleNotes[1];
-    return seasoning ||
-        row.fdcId != null &&
-            row.grams == 0 &&
-            row.gramSource == GramSource.unmeasured.name &&
-            _bucketOf(row) == MatchBucket.counted;
+    final unmeasured =
+        row.grams == 0 && row.gramSource == GramSource.unmeasured.name;
+    return (reworded
+            ? row.status == 'confirmed' && (unmeasured || row.grams != 0)
+            : unmeasured) &&
+        _bucketOf(row) == MatchBucket.counted;
   }).length;
 }
 
@@ -100,12 +106,13 @@ Map<String, Object?> nutritionBody(
   // Unreviewed low-confidence or held matches — the `check` bucket: the
   // UI's badge only turns green once every line is matched AND none of these
   // remain (a human confirm/override clears one).
-  final lineCount = nutritionLines(recipe).length;
+  final lines = nutritionLines(recipe);
   final stored = db.ingredientMatchesFor(recipe.id);
   final lowConfidence = stored
       .where(
         (match) =>
-            match.position < lineCount && _bucketOf(match) == MatchBucket.check,
+            match.position < lines.length &&
+            _bucketOf(match) == MatchBucket.check,
       )
       .length;
   final summary = referenceSummary(db, recipe, stored, memo);
@@ -156,7 +163,14 @@ Map<String, Object?> nutritionBody(
     'matched_count': row.matchedCount,
     'total_count': row.totalCount,
     'low_confidence': lowConfidence,
-    'no_amount_count': noAmountCountOf(recipe, stored),
+    'no_amount_count': noAmountCountOf(
+      recipe,
+      pairRowsToLines(
+        stored,
+        lines,
+        laidOut: db.layoutOf(recipe.id).lines,
+      ),
+    ),
     // v41: the child recipes the totals count, and the reference lines that
     // make the label partial ([referenceSummary]); `[]` when none.
     'includes': summary.includes,

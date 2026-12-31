@@ -33,11 +33,16 @@ final class RecipeDetailLoaded extends RecipeDetailState {
 /// Loads a single recipe by id or slug and mutates the viewer's personal
 /// data (favorite mark, private note).
 class RecipeDetailCubit extends Cubit<RecipeDetailState> {
-  RecipeDetailCubit(this._repository) : super(const RecipeDetailLoading()) {
+  RecipeDetailCubit(this._repository, {this.onSaved})
+    : super(const RecipeDetailLoading()) {
     _changes = _repository.recipeChanges.listen(_onRecipeChanged);
   }
 
   final RecipeRepository _repository;
+
+  /// Told of every save this cubit reloads for: the page's nutrition is read
+  /// again with the recipe.
+  final void Function()? onSaved;
   bool _togglingFavorite = false;
   late final StreamSubscription<RecipeChange> _changes;
 
@@ -68,6 +73,7 @@ class RecipeDetailCubit extends Cubit<RecipeDetailState> {
                 change.idOrSlug == loaded.detail.recipe.id));
     if (mine) {
       load(key);
+      onSaved?.call();
     }
   }
 

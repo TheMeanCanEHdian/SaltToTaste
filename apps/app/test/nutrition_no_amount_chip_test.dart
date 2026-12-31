@@ -4,8 +4,9 @@
 // `no_amount_count`, docs/API.md.
 //
 // The bodies are REAL GET bodies (`nutritionBody` on five library recipes,
-// members' form, 2026-12-30). One state is synthesized and says so: no
-// library recipe has low-confidence lines with every line matched.
+// members' form, 2026-12-30). Two states are synthesized and say so: no
+// library recipe has low-confidence lines with every line matched, and a stale
+// body is a computed one with the two keys a save changes.
 //
 // MUST run with the app's real fonts: the line counts read here are the
 // words'.
@@ -42,6 +43,10 @@ final Map<String, dynamic> _bodies =
 
 Map<String, dynamic> _body(String slug) =>
     Map.of(_bodies[slug]! as Map<String, dynamic>);
+
+/// The body of [slug] after a save that moves lines, not computed again.
+Map<String, dynamic> _stale(String slug) =>
+    _body(slug)..addAll({'status': 'stale', 'stale_reason': 'inputs'});
 
 /// The new words, as drawn: no-break spaces hold them together.
 String _words(int n) => '$n\u00A0with\u00A0no\u00A0amount';
@@ -180,6 +185,14 @@ void main() {
         SaltBadgeTone.warn,
         FLucideIcons.triangleAlert,
       ),
+      // Mutant: the words hidden on a stale label.
+      (
+        'stale, SYNTHESIZED',
+        _stale(_paella),
+        '18/18 ingredients matched · ${_words(1)}',
+        SaltBadgeTone.ok,
+        FLucideIcons.circleCheck,
+      ),
       (
         'none: nothing is added',
         _body(_potatoes),
@@ -222,18 +235,42 @@ void main() {
     });
   }
 
-  for (final (slug, top) in [
-    (_tortillaSoup, '19 lines · 19 counting, 7 of them with no amount · '),
-    (_paella, '18 lines · 18 counting, 1 of them with no amount · '),
-    (_potatoes, '6 lines · 6 counting · '),
+  // Mutants on the stale and the review one: the top line's words hidden when
+  // the label is not complete, when a line waits for review, and unless every
+  // line is matched.
+  for (final (name, body, top) in [
+    (
+      _tortillaSoup,
+      _body(_tortillaSoup),
+      '19 lines · 19 counting, 7 of them with no amount · ',
+    ),
+    (
+      _paella,
+      _body(_paella),
+      '18 lines · 18 counting, 1 of them with no amount · ',
+    ),
+    (
+      '$_paella, stale',
+      _stale(_paella),
+      '18 lines · 18 counting, 1 of them with no amount · ',
+    ),
+    (
+      '$_burgers, one line to review',
+      _body(_burgers),
+      '13 lines · 12 counting, 2 of them with no amount (1 to review) · ',
+    ),
+    (_potatoes, _body(_potatoes), '6 lines · 6 counting · '),
   ]) {
-    testWidgets("$slug: a press opens the list, its top line starting "
+    testWidgets("$name: a press opens the list, its top line starting "
         "'$top'", (tester) async {
-      await _mount(tester, _body(slug));
+      await _mount(tester, body);
       await tester.tap(find.byType(SaltBadge));
       await tester.pumpAndSettle();
       expect(find.text('Ingredient matches'), findsOneWidget);
-      expect(find.textContaining(RegExp('^$top')), findsOneWidget);
+      expect(
+        find.textContaining(RegExp('^${RegExp.escape(top)}')),
+        findsOneWidget,
+      );
     });
   }
 }

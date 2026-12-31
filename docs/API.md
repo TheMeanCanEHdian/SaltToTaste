@@ -1083,8 +1083,9 @@ engine 0 g (`discarded` / `unmeasured` at `grams: 0`) unless it is held
 no amount". What is counted is written in one place, the comment of
 `noAmountCountOf` (`apps/server/lib/src/handlers/nutrition_handlers.dart`).
 Always sent except in the `{"status": "none"}` body, 0 when there is none, for
-members too. Like `low_confidence` it is worked out from the stored rows on
-each GET, so no label has to be computed again for it. The app says it on the
+members too. It is worked out on each GET from the stored rows, paired with
+today's lines as the matches GET pairs them, so no label has to be computed
+again for it and a save that only moves lines keeps it. The app says it on the
 match badge ("18/18 ingredients matched · 1 with no amount") and in the top
 line of the ingredient list the badge opens ("18 lines · 18 counting, 1 of
 them with no amount"); it reads a missing key (an older server) as 0.

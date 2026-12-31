@@ -447,12 +447,13 @@ class NutritionCubit extends Cubit<NutritionState> {
   }
 
   /// Reads the label again, then the rows when a review sheet has loaded some:
-  /// the server changed both, by a compute that ended ([computed]) or by a
-  /// write in the sheet of a recipe this one is made with. The old rows stay
-  /// shown until then: dropping them took an open sheet's panels down with
-  /// whatever was typed there. A label that cannot be read is an error only
-  /// after a compute, which the person asked for; else both stay as they were
-  /// and are read when the sheet next opens ([loadMatches]).
+  /// the server changed both, by a compute that ended ([computed]), by a save
+  /// of the recipe or by a write in the sheet of a recipe this one is made
+  /// with. The old rows stay shown until then: dropping them took an open
+  /// sheet's panels down with whatever was typed there. A label that cannot be
+  /// read is an error only after a compute, which the person asked for; else
+  /// both stay as they were and are read when the sheet next opens
+  /// ([loadMatches]).
   Future<void> reread({bool computed = false}) async {
     _rowsStale = true;
     try {

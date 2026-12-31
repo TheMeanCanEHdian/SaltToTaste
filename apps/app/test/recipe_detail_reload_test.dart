@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +14,7 @@ import 'package:salt_app/core/api/nutrition_repository.dart';
 import 'package:salt_app/core/api/recipe_repository.dart';
 import 'package:salt_app/core/api/tags_repository.dart';
 import 'package:salt_app/core/theme/salt_theme.dart';
+import 'package:salt_app/core/widgets/salt_badge.dart';
 import 'package:salt_app/features/auth/auth_cubit.dart';
 import 'package:salt_app/features/recipes/detail/recipe_detail_page.dart';
 import 'package:salt_app/features/tags/tag_styles_cubit.dart';
@@ -127,6 +131,50 @@ class _SodaBreadLabel extends NutritionRepository {
           },
         },
       });
+}
+
+/// Paella on the Grill's label, a real GET body
+/// (test/fixtures/nutrition_no_amount_bodies.json); once [saved], the same
+/// with the two keys a save changes.
+class _SavedLabel extends NutritionRepository {
+  _SavedLabel() : super(Dio());
+
+  bool saved = false;
+  String jobStatus = 'running';
+  int labelReads = 0;
+  int rowReads = 0;
+
+  @override
+  Future<RecipeNutrition> nutrition(String idOrSlug, {String? section}) async {
+    labelReads++;
+    final bodies = jsonDecode(
+      File('test/fixtures/nutrition_no_amount_bodies.json').readAsStringSync(),
+    );
+    return RecipeNutrition.fromJson({
+      ...(bodies as Map<String, dynamic>)['paella-on-the-grill']
+          as Map<String, dynamic>,
+      if (saved) ...{'status': 'stale', 'stale_reason': 'inputs'},
+    });
+  }
+
+  @override
+  Future<List<IngredientMatch>> matches(
+    String idOrSlug, {
+    String? section,
+  }) async {
+    rowReads++;
+    return const [];
+  }
+
+  @override
+  Future<int> startCompute(String idOrSlug) async => 7;
+
+  @override
+  Future<NutritionJob> job(int id) async => NutritionJob.fromJson({
+    'id': id,
+    'status': jobStatus,
+    'log': const <String>[],
+  });
 }
 
 class _SignedIn extends AuthCubit {
@@ -277,6 +325,96 @@ void main() {
       },
     );
   }
+
+  group('the label after Edit, Save and back', () {
+    const banner = 'Ingredients changed since this was computed.';
+
+    Future<(GoRouter, _Repo, _SavedLabel)> openPage(WidgetTester tester) async {
+      final label = _SavedLabel();
+      final (router, repo) = await pumpApp(
+        tester,
+        deepLink: false,
+        nutrition: label,
+      );
+      router.push('/r/$slug');
+      await tester.pumpAndSettle();
+      return (router, repo, label);
+    }
+
+    Future<void> save(WidgetTester tester, GoRouter router, _Repo repo) async {
+      router.push('/r/$slug/edit');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(() => repo.updateRecipe(slug, {'title': 'x'}));
+      router.pop();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    // Mutant: the re-read removed (`onSaved` not given).
+    testWidgets('is read again and says the ingredients changed; the opened '
+        'list is read again too; every save reads once', (tester) async {
+      final (router, repo, label) = await openPage(tester);
+      final chip = find.byWidgetPredicate(
+        (w) => w is SaltBadge && w.label.startsWith('18/18 ingredients'),
+      );
+      expect(find.text(banner), findsNothing);
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('Ingredient matches'))).pop();
+      await tester.pumpAndSettle();
+      expect((label.labelReads, label.rowReads), (1, 1));
+
+      label.saved = true;
+      await save(tester, router, repo);
+      expect((label.labelReads, label.rowReads), (2, 2));
+      expect(find.text(banner), findsOneWidget);
+      expect(find.text('Recompute'), findsOneWidget);
+      expect(
+        tester.widget<SaltBadge>(chip).label,
+        endsWith(' · 1\u00A0with\u00A0no\u00A0amount'),
+      );
+
+      await save(tester, router, repo);
+      expect((label.labelReads, label.rowReads), (3, 3));
+    });
+
+    testWidgets('is read again by a save while a compute runs, which goes on '
+        'and reads it at its end', (tester) async {
+      final (router, repo, label) = await openPage(tester);
+      label.saved = true;
+      await save(tester, router, repo);
+      await tester.tap(find.text('Recompute'));
+      await tester.pump();
+      expect(find.text('Computing…'), findsOneWidget);
+
+      await save(tester, router, repo);
+      expect(label.labelReads, 3);
+      expect(find.text('Computing…'), findsOneWidget);
+
+      label
+        ..saved = false
+        ..jobStatus = 'done';
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(label.labelReads, 4);
+      expect(find.text(banner), findsNothing);
+    });
+
+    testWidgets('is not read for a recipe deleted, nor by a page that is '
+        'gone', (tester) async {
+      final (router, repo, label) = await openPage(tester);
+      await tester.runAsync(() => repo.deleteRecipe(slug));
+      await tester.pumpAndSettle();
+      expect(label.labelReads, 1);
+      router.go('/');
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => repo.updateRecipe(slug, {'title': 'x'}));
+      await tester.pumpAndSettle();
+      expect(label.labelReads, 1);
+      expect(tester.takeException(), isNull);
+    });
+  });
 
   // Both layouts hand the recipe's servings to the label: the right rail
   // (wide) and the section after the content (narrow).

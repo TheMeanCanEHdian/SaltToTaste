@@ -1405,9 +1405,18 @@ void main() {
       },
     });
 
-    testWidgets('A5: a skipped zero keeps its guess hidden from a member, '
-        'and is not counted as a zero', (tester) async {
-      await openSheet(tester, [skippedDye, _lemon], isAdmin: false);
+    // Whether a skipped line is in the number is the server's rule: "a line a
+    // person skipped is out" in
+    // apps/server/test/nutrition_no_amount_count_test.dart.
+    // Mutant: the top line's words hidden when a line is skipped.
+    testWidgets('A5: a skipped zero keeps its guess hidden from a member, and '
+        "the top line says the server's number beside it", (tester) async {
+      await openSheet(
+        tester,
+        [skippedDye, _lemon],
+        isAdmin: false,
+        noAmountCount: 1,
+      );
       await tester.tap(find.text('Skipped'));
       await tester.pumpAndSettle();
       expect(
@@ -1417,7 +1426,9 @@ void main() {
       expect(find.textContaining('coleslaw'), findsNothing);
       expect(find.text('skipped'), findsOneWidget);
       expect(
-        find.textContaining('10 lines · 10 counting · 1 skipped'),
+        find.textContaining(
+          '10 lines · 10 counting, 1 of them with no amount · 1 skipped',
+        ),
         findsOneWidget,
       );
     });

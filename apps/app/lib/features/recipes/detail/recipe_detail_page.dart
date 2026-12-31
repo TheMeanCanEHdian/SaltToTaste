@@ -41,11 +41,14 @@ class RecipeDetailPage extends StatelessWidget {
       providers: [
         BlocProvider(
           create: (context) =>
-              RecipeDetailCubit(context.read<RecipeRepository>())..load(slug),
-        ),
-        BlocProvider(
-          create: (context) =>
               NutritionCubit(context.read<NutritionRepository>(), slug)..load(),
+        ),
+        // Under the nutrition, which a save makes it read again.
+        BlocProvider(
+          create: (context) => RecipeDetailCubit(
+            context.read<RecipeRepository>(),
+            onSaved: () => context.read<NutritionCubit>().reread(),
+          )..load(slug),
         ),
       ],
       child: Scaffold(
