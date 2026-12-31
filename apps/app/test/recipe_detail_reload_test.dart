@@ -142,11 +142,17 @@ class _SavedLabel extends NutritionRepository {
   bool saved = false;
   String jobStatus = 'running';
   int labelReads = 0;
+
+  /// The label request that fails, counted from 1; 0 is none.
+  int failOn = 0;
   int rowReads = 0;
 
   @override
   Future<RecipeNutrition> nutrition(String idOrSlug, {String? section}) async {
     labelReads++;
+    if (labelReads == failOn) {
+      throw const RepositoryException('offline');
+    }
     final bodies = jsonDecode(
       File('test/fixtures/nutrition_no_amount_bodies.json').readAsStringSync(),
     );
@@ -377,6 +383,31 @@ void main() {
 
       await save(tester, router, repo);
       expect((label.labelReads, label.rowReads), (3, 3));
+    });
+
+    // Mutant: `loadMatches` returns after its `reread` on a page with no rows.
+    testWidgets('that could not be read again: the list opened for the first '
+        'time reads it and shows its lines', (tester) async {
+      final (router, repo, label) = await openPage(tester);
+      label
+        ..saved = true
+        ..failOn = 2;
+      await save(tester, router, repo);
+      expect((label.labelReads, label.rowReads), (2, 0));
+      expect(find.text(banner), findsNothing);
+
+      final chip = find.byWidgetPredicate(
+        (w) => w is SaltBadge && w.label.startsWith('18/18 ingredients'),
+      );
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      // Not pumpAndSettle: a spinner that stays never settles.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect((label.labelReads, label.rowReads), (3, 1));
+      expect(find.text('Counted — looks good'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text(banner), findsOneWidget);
     });
 
     testWidgets('is read again by a save while a compute runs, which goes on '
