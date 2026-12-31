@@ -119,6 +119,8 @@ const List<String> corpusFreeContractGoldenNames = [
   'nutrition_typed_food_saved_on_was',
   // What the form is told on a line that names two foods.
   'nutrition_serving_two_foods',
+  // The picks: lines that offer a choice of foods (`choice`).
+  'nutrition_matches_choice',
 ];
 
 /// Goldens that genuinely need the ATK corpus: a real v1 import source (with

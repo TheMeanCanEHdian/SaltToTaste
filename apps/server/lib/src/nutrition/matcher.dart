@@ -3061,25 +3061,71 @@ String? coreItemOf(String item, {String raw = '', bool choice = false}) {
 
 /// v156: the first food of a printed [item] that offers a choice, on its own
 /// words, where the commas still stand: "mint, basil or cilantro leaves" is
-/// mint, "hazelnuts, walnuts or pecans" hazelnuts. A lone singular first word
-/// no table knows — and an animal, or an adjective a table names
-/// ([_adjectiveKeys]) — takes the words the next longer food has after its
-/// own first word: "black or pinto beans" is black beans. Null when [item]
-/// offers no choice, or its first food is a stand-in ([_standIns]).
-String? _firstFood(String item) {
+/// mint, "hazelnuts, walnuts or pecans" hazelnuts ([_firstOfPieces]). Null
+/// when [item] offers no choice, or its first food is a stand-in
+/// ([_standIns]).
+String? _firstFood(String item) => _firstOfPieces(_choicePieces(item));
+
+/// The foods a printed [item] offers a choice of, in its order and its own
+/// words: "medium red or white onion" is medium red onion and white onion.
+/// Empty when it names fewer than two.
+///
+/// Each food is read as the first one is ([_firstOfPieces], on the pieces from
+/// its own on), so a one-word food takes the words of the next longer one; the
+/// last stands as printed, and so does a stand-in ([_standIns]). A piece that
+/// makes no guess ("slivered or sliced almonds") is left out. A later food
+/// loses the amount it opens with ("2–3 smoked ham hocks"), unless the first
+/// opens with a number too ("85 or 93 percent lean ground turkey"). A name
+/// said twice ([normalizeItem]) stands once.
+List<String> choiceFoodsOf(String item) {
+  final printed = _choicePieces(item);
+  if (printed.length < 2) {
+    return const [];
+  }
+  final numbered = _opensNumber.hasMatch(normalizeItem(printed.first));
+  final pieces = [
+    printed.first,
+    for (final piece in printed.skip(1))
+      if (numbered) piece else piece.split(' ').skipWhile(_ofAmount).join(' '),
+  ].where((piece) => normalizeItem(piece).isNotEmpty).toList();
+  final foods = <String, String>{};
+  for (final (i, piece) in pieces.indexed) {
+    final food =
+        i == pieces.length - 1 || _standIns.contains(normalizeItem(piece))
+        ? piece
+        : _firstOfPieces(pieces.sublist(i));
+    if (food != null) {
+      foods.putIfAbsent(normalizeItem(food), () => food);
+    }
+  }
+  return foods.length < 2 ? const [] : foods.values.toList();
+}
+
+/// The pieces of a printed [item] between its commas and its "or", without
+/// asides, tail ([_coreTail]) and qualifiers ([_qualifierWords]); a piece that
+/// names nothing is dropped. Empty when [item] says no "or".
+List<String> _choicePieces(String item) {
   final text = _withoutParens(
     item.replaceAllMapped(_pluralMark, (m) => m[1]!),
   ).replaceFirst(_coreTail, ' ').trim().split(RegExp(r'\s+')).join(' ');
   if (!_orWord.hasMatch(text)) {
-    return null;
+    return const [];
   }
-  final foods = [
+  return [
     for (final part in text.split(_choiceJoint))
       [
         for (final word in part.split(' '))
           if (!_qualifierWords.contains(word.toLowerCase())) word,
       ].join(' '),
   ].where((food) => normalizeItem(food).isNotEmpty).toList();
+}
+
+/// The first of [foods] ([_choicePieces]) on its own words. A lone singular
+/// first word no table knows — and an animal, or an adjective a table names
+/// ([_adjectiveKeys]) — takes the words the next longer food has after its own
+/// first word: "black or pinto beans" is black beans. Null for fewer than two
+/// foods, for a stand-in ([_standIns]) and where no guess is made.
+String? _firstOfPieces(List<String> foods) {
   if (foods.length < 2) {
     return null;
   }
@@ -3103,20 +3149,13 @@ String? _firstFood(String item) {
     // "slivered or sliced almonds"): no guess is made.
     return foods.skip(1).any((food) => food.contains(' ')) ? null : first;
   }
-  final number = RegExp('^[^A-Za-z]');
   final longer = next
       .split(' ')
       .where((word) => normalizeItem(word).isNotEmpty)
       // Its own amount, a range too, is no word of it ("cumin or 1 teaspoon
       // caraway seeds"), unless two numbers are the choice ("85 or 93 percent
       // lean").
-      .skipWhile(
-        (word) =>
-            !number.hasMatch(name) &&
-            (number.hasMatch(word) ||
-                const {'to', 'about'}.contains(word.toLowerCase()) ||
-                _amountUnits.contains(word.toLowerCase())),
-      );
+      .skipWhile((word) => !_opensNumber.hasMatch(name) && _ofAmount(word));
   // A longer food that is the first one described, or a product of it, lends
   // it nothing ("salt or kosher salt", "garlic or garlic paste"); neither does
   // one that goes on to a second amount ("epazote or 8 to 10 sprigs cilantro
@@ -3125,10 +3164,20 @@ String? _firstFood(String item) {
   return longer.isEmpty ||
           said(longer.first) ||
           said(longer.last) ||
-          longer.skip(1).any(number.hasMatch)
+          longer.skip(1).any(_opensNumber.hasMatch)
       ? first
       : [first, ...longer.skip(1).where((word) => !said(word))].join(' ');
 }
+
+/// What opens with a number (or a sign): no word of a food's name.
+final RegExp _opensNumber = RegExp('^[^A-Za-z]');
+
+/// Whether [word] is part of an amount a food opens with ("8 to 10", "about 1
+/// teaspoon").
+bool _ofAmount(String word) =>
+    _opensNumber.hasMatch(word) ||
+    const {'to', 'about'}.contains(word.toLowerCase()) ||
+    _amountUnits.contains(word.toLowerCase());
 
 /// Whether a table names the food [name]: a rewrite phrase or a rank-as item.
 bool _tableNames(String name) =>

@@ -1824,13 +1824,15 @@ void main() {
       expect(fixtureProvider.searchCalls, calls + 1, reason: 'no FDC call');
 
       // Age the row so a fresh fetch is observable within one second.
-      sqlite3.open(config.dbPath)
+      // The row a search by hand has ([handSearchKey]).
+      final raw = sqlite3.open(config.dbPath)
         ..execute(
           "UPDATE fdc_search_cache SET fetched_at = '2026-01-01 00:00:00' "
           'WHERE query = ?',
-          ['brandy'],
-        )
-        ..dispose();
+          ['hand:brandy'],
+        );
+      expect(raw.updatedRows, 1, reason: 'the row is there');
+      raw.dispose();
       final (fresh, freshBody) = await send(
         'GET',
         '/api/v1/nutrition/search?q=brandy&fresh=true',

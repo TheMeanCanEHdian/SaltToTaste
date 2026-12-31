@@ -762,14 +762,14 @@ void main() {
           ).timeout(const Duration(seconds: 5));
           expect(none, HttpStatus.unprocessableEntity);
           expect((answer['error'] as _Json)['message'], message);
-          expect(db.fdcSearchCacheGet('red cur'), isNull);
+          expect(db.fdcSearchCacheGet('hand:red cur'), isNull);
         } finally {
           // Let the two searches end before the database closes.
           gate.complete();
           await pumpEventQueue();
         }
-        expect(db.fdcSearchCacheGet('red cur'), '[]');
-        expect(db.fdcSearchCacheGet('green curry paste'), '[]');
+        expect(db.fdcSearchCacheGet('hand:red cur'), '[]');
+        expect(db.fdcSearchCacheGet('hand:green curry paste'), '[]');
       },
     );
 
@@ -1934,7 +1934,11 @@ void main() {
       final term = await search({'q': 'curry paste'});
       expect(first(term['items']), offer);
       expect(term['query'], 'curry paste');
-      expect(db.fdcSearchCacheGet('curry paste'), '[]', reason: "USDA's own");
+      expect(
+        db.fdcSearchCacheGet('hand:curry paste'),
+        '[]',
+        reason: "USDA's own",
+      );
       expect(first((await search({'q': 'red cur'}))['items']), offer);
       final line = await search({'recipe': curry, 'position': '2'});
       expect(first(line['items']), offer);

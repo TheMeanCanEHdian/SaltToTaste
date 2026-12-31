@@ -45,7 +45,7 @@ void main() {
     const line = IngredientLine(raw: '1 cup sour cream', item: 'sour cream');
     final key = searchQueryFor(normalizeItem('sour cream'));
 
-    await foodSearchBody(db, provider, 'sour cream');
+    await searchCandidates(db, provider, 'sour cream');
     final before = await candidatesForLine(db, provider, line, cacheOnly: true);
     expect(before, isNotEmpty, reason: 'the recording holds sour cream');
     final storedBefore = db.fdcSearchCacheGet(key);
@@ -58,6 +58,15 @@ void main() {
     expect(live['items'], isEmpty, reason: 'the live answer is reported');
     expect(live['cached'], isFalse);
 
+    expect(db.fdcSearchCacheGet(key), storedBefore, reason: 'row kept');
+
+    // The line's own "Search live", which does write the row the lines read.
+    provider.noHits = true;
+    expect(
+      await candidatesForLine(db, provider, line, fresh: true),
+      isEmpty,
+    );
+    expect(provider.calls, calls + 2, reason: 'one live call more');
     expect(db.fdcSearchCacheGet(key), storedBefore, reason: 'row kept');
     final after = await candidatesForLine(db, provider, line, cacheOnly: true);
     expect(after.length, before.length, reason: 'every line still has them');

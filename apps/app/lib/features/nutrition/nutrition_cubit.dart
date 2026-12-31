@@ -571,13 +571,18 @@ class NutritionCubit extends Cubit<NutritionState> {
       // rows and an old label would stand there as if they were not. Not once
       // another write was sent or other rows came: they speak for themselves.
       if (!isClosed &&
+          state.matches != null &&
           _rowsStale &&
           (rowsOld || _labelStale) &&
           identical(write, _write) &&
           state.error == null) {
         emit(state.copyWith(error: _putBack = told));
       }
-      return;
+      // [reread] stops before the rows when the page holds none: this opening
+      // then reads them, as any first one does.
+      if (isClosed || state.matches != null) {
+        return;
+      }
     }
     try {
       final matches = await _repository.matches(idOrSlug, section: section);

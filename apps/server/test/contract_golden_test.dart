@@ -9,6 +9,7 @@ import 'package:salt_server/src/config.dart';
 import 'package:salt_server/src/db/salt_database.dart';
 import 'package:salt_server/src/handlers/auth_handlers.dart';
 import 'package:salt_server/src/logging/log_store.dart';
+import 'package:salt_server/src/nutrition/engine.dart';
 import 'package:salt_server/src/search/search_service.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -1489,6 +1490,106 @@ void main() {
         'nutrition_serving_two_foods',
         'GET',
         '/api/v1/nutrition/search?$eggs',
+        headers: harness.auth(adminSession),
+      );
+
+      // The picks: five lines that offer a choice, on one sheet — Peach
+      // Crisp's nuts; Pasta with Tomato, Bacon, and Onion's pasta; Risotto
+      // With Roasted Peppers and Pecorino's rice; Stir-Fried Cumin Green
+      // Beans and Chicken's chiles; Roasted Radishes with Yogurt-Tahini
+      // Sauce's nuts. Straight into the store, with the row each has in its
+      // own recipe: a POST would cut the lists at their first comma, and a
+      // compute would ask USDA about more than is stored here. Last: its
+      // flagged lines would move the queue captured above.
+      const choice = 'lines-that-offer-a-choice';
+      const choiceLines = [
+        (
+          raw:
+              '¾ cup (about 4 ounces) coarsely chopped pecans, walnuts, or '
+              'almonds',
+          item: 'coarsely chopped pecans, walnuts, or almonds',
+          food: (2707490, 'Almonds, flavored', 'Survey (FNDDS)', 0.2967),
+          grams: (113.4, 'weight'),
+        ),
+        (
+          raw: '1 pound bucatini, perciatelli, or linguine',
+          item: 'bucatini, perciatelli, or linguine',
+          food: null,
+          grams: null,
+        ),
+        (
+          raw: '1 ½ cups Carnaroli or Arborio rice',
+          item: 'Carnaroli or Arborio rice',
+          food: (173161, 'Rice crackers', 'SR Legacy', 0.3667),
+          grams: (301.65, 'density'),
+        ),
+        (
+          raw: '2 red or green chiles, seeded or not, thinly sliced',
+          item: 'red or green chiles',
+          food: (168570, 'Peppers, hot chile, sun-dried', 'SR Legacy', 0.2467),
+          grams: null,
+        ),
+        (
+          raw: '2 tablespoons chopped toasted pistachios or almonds',
+          item: 'chopped toasted pistachios or almonds',
+          food: (2515379, 'Nuts, pistachio nuts, raw', 'Foundation', 0.1033),
+          grams: (15.38, 'portion'),
+        ),
+      ];
+      harness.db.upsertRecipe(
+        Recipe(
+          id: choice,
+          title: 'Lines that offer a choice',
+          slug: choice,
+          source: const RecipeSource(name: 'Test', type: 'book'),
+          ingredients: [
+            IngredientGroup(
+              items: [
+                for (final line in choiceLines)
+                  IngredientLine(
+                    raw: line.raw,
+                    item: line.item,
+                    amounts: parseIngredientLine(line.raw).amounts,
+                  ),
+              ],
+            ),
+          ],
+        ),
+        sourceSlug: stored.sourceSlug,
+        contentHash: choice,
+      );
+      for (final (position, line) in choiceLines.indexed) {
+        harness.db.upsertIngredientMatch(
+          IngredientMatchRow(
+            recipeId: choice,
+            position: position,
+            raw: line.raw,
+            fdcId: line.food?.$1,
+            description: line.food?.$2 ?? 'No FoodData Central match',
+            dataType: line.food?.$3,
+            confidence: line.food?.$4 ?? 0,
+            grams: line.grams?.$1,
+            gramSource: line.grams?.$2,
+            status: line.food == null ? 'unmatched' : 'auto',
+          ),
+        );
+      }
+      for (final asked in [
+        for (final line in choiceLines) line.item,
+        'pecans',
+        'walnuts',
+        'almonds',
+        'bucatini',
+        'Carnaroli rice',
+        'Arborio rice',
+        'toasted pistachios',
+      ]) {
+        await searchCandidates(harness.db, harness.fdc, asked);
+      }
+      await harness.capture(
+        'nutrition_matches_choice',
+        'GET',
+        '/api/v1/recipes/$choice/nutrition/matches',
         headers: harness.auth(adminSession),
       );
     });

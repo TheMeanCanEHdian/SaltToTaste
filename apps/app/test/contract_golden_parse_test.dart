@@ -761,6 +761,44 @@ void main() {
       expect(parsed.last.lineAmount, isNull);
     });
 
+    test('the foods a line offers a choice of parse in its order; without the '
+        'key, or without a match, too', () async {
+      final raw = golden('nutrition_matches_choice');
+      final items = (raw['items']! as List<dynamic>)
+          .cast<Map<String, dynamic>>();
+      final parsed = await NutritionRepository(goldenDio(raw)).matches('slug');
+      expect(parsed, hasLength(5));
+      for (final (index, line) in parsed.indexed) {
+        final choice = (items[index]['choice']! as List<dynamic>)
+            .cast<Map<String, dynamic>>();
+        expect(line.choice, hasLength(choice.length));
+        for (final (i, food) in line.choice.indexed) {
+          expect(food.words, choice[i]['words']);
+          final match = choice[i]['match'] as Map<String, dynamic>?;
+          expect(food.match?.fdcId, match?['fdc_id']);
+          expect(food.match?.description, match?['description']);
+          expect(food.match?.dataType, match?['data_type']);
+          expect(food.match?.confidence, match?['confidence']);
+          expect(food.match?.kcalPer100g, match?['kcal_per_100g']);
+        }
+      }
+      expect(
+        [for (final food in parsed[1].choice) (food.words, food.match?.fdcId)],
+        [('bucatini, linguine', 169736), ('perciatelli', null)],
+      );
+      // The other branch of fromJson, for a row whose `match` is null, reads
+      // the key too. EDITED: no golden holds such a row with `choice`.
+      expect(
+        IngredientMatch.fromJson({...items[1], 'match': null}).choice,
+        hasLength(2),
+      );
+      // An older server, and every line the rule does not let in: no key.
+      expect(
+        IngredientMatch.fromJson({...items[0]}..remove('choice')).choice,
+        isEmpty,
+      );
+    });
+
     test('Run 046: every line_amount, kcal_per_100g and portion field of '
         'the matches golden parses, a portion unit included', () async {
       final raw = golden('nutrition_matches');
