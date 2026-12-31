@@ -1,6 +1,6 @@
 // The picks on a line that offers a choice (docs/mockups/choice-picks.html,
-// approved 2026-12-30): the foods the line names stand first in the fix panel,
-// each one press from being saved, through the real cubit and repository.
+// approved 2026-12-30): the foods the line names stand first in the fix panel;
+// a press marks one and Save sends it, through the real cubit and repository.
 //
 // The rows are the contract golden `nutrition_matches_choice`: five real lines
 // (Peach Crisp 7; Pasta with Tomato, Bacon, and Onion 6; Risotto With Roasted
@@ -749,13 +749,14 @@ void main() {
 
   group('11. drawn whole with the real fonts:', () {
     /// Runs [body] with the overflows of rows older than the picks let pass
-    /// (the dialog's buttons, the amount row at a large text).
+    /// (the dialog's buttons, the amount row at a large text). A search button's
+    /// overflow is let pass too: Flutter's report names the Row's file, not the
+    /// button's words. That a button is drawn whole is [expectWhole]'s to say.
     Future<void> letting(Future<void> Function() body) async {
       final report = FlutterError.onError!;
       FlutterError.onError = (details) {
         if (!'${details.exception}'.startsWith('A RenderFlex overflowed') ||
-            '$details'.contains('CandidateRow') ||
-            '$details'.contains('Search for ')) {
+            '$details'.contains('CandidateRow')) {
           report(details);
         }
       };

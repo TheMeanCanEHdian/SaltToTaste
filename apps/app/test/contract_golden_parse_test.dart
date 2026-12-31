@@ -787,7 +787,7 @@ void main() {
         [('bucatini, linguine', 169736), ('perciatelli', null)],
       );
       // The other branch of fromJson, for a row whose `match` is null, reads
-      // the key too. EDITED: no golden holds such a row.
+      // the key too. EDITED: no golden holds such a row with `choice`.
       expect(
         IngredientMatch.fromJson({...items[1], 'match': null}).choice,
         hasLength(2),
