@@ -21,6 +21,10 @@ const _potRoast = '0083-pressure-cooker-pot-roast.yaml';
 const _eggplant = '0407-eggplant-parmesan.yaml';
 const _turkey =
     '0165-crisp-skin-high-roast-butterflied-turkey-with-sausage-dressing.yaml';
+const _starter = '0799-sourdough-starter.yaml';
+const _stuffedTurkey = '0159-julia-childs-stuffed-turkey-updated.yaml';
+const _rainbowCake = '1201-rainbow-cake.yaml';
+const _pastaSalad = '0061-italian-pasta-salad.yaml';
 
 void main() {
   group('no_amount_count', skip: skipIfNoCorpus, () {
@@ -95,6 +99,40 @@ void main() {
       test('$file: $count — $why', () async {
         final recipe = await computed(loadCorpusRecipe(file));
         expect(body(recipe), containsPair('no_amount_count', count));
+      });
+    }
+
+    // Four rule rows other than the one `noAmountCountOf` names, each on a real
+    // line without an amount: the count is that of the recipe's other lines.
+    for (final (file, count, raw, note) in [
+      (_starter, 0, 'Water, room temperature', 'Water/ice — counts as zero'),
+      (
+        _stuffedTurkey,
+        1,
+        'Wooden skewers',
+        'Equipment — not food, counts as zero',
+      ),
+      (
+        _rainbowCake,
+        0,
+        'Gel food dye (red, orange, yellow, green, blue, and purple)',
+        'Flavouring — no nutrients, counts as zero',
+      ),
+      (
+        _pastaSalad,
+        1,
+        '⅜-inch dice and patted dry with paper towels',
+        'Continues the line above — counted with it',
+      ),
+    ]) {
+      test('$file: $count — "$raw" is out ("$note")', () async {
+        final recipe = await computed(loadCorpusRecipe(file));
+        final row = db
+            .ingredientMatchesFor(recipe.id)
+            .singleWhere((row) => row.raw == raw);
+        expect(row.description, note);
+        expect(nutritionLines(recipe)[row.position].amounts, isEmpty);
+        expect(body(recipe)['no_amount_count'], count);
       });
     }
 
