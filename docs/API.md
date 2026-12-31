@@ -3001,8 +3001,8 @@ hold (`no_nutrients`, `dried_for_fresh`, `cured_for_fresh`, `borderline`,
 `in_shell`): a decision on the key names one food and cannot count the
 line's other part, say what a discarded medium leaves or how much of a shell
 is eaten) plus ranked `candidates`
-for re-picking (and `choice`, on a line that offers one: the matches GET's
-section), `candidates_query` (the words FDC is asked for this line's
+for re-picking (`choice` beside them: the matches GET's section),
+`candidates_query` (the words FDC is asked for this line's
 candidates, after normalization and the matcher's rewrites — e.g. `spices
 pepper black` for a pepper line, `brandy` for "brandy or dry sherry" (an
 "A or B" line reads A alone only when A's cached answer holds foods — an
@@ -30443,17 +30443,18 @@ it replaced the row of the term's own key — `query` —
 which the next compute of a line read when that was the line's own
 answer; no line is looked up by the search's row). The LINE search below always replaces the
 row the line reads (2026-12-04, Run 095 U19 + U20). A live answer with NO hits is reported but does not replace a stored
-answer that had some (a term's: in either of those two rows) — the cache never expires and an empty row counts as
-a hit, so it would blank every line with that item for good) — the manual escape hatch
-for when the matcher searched the wrong words and none of a line's
+answer that had some (a term's: in either of those two rows): the cache never expires and an empty row counts as
+a hit. In the row a line reads it would blank every line with that item for good.
+In the search's own row, which no line is looked up by, it would be the newer of
+the two: the term asked again without `fresh` would list no USDA food, and the
+foods that row held would no longer be found there by id (`knownFood`). The
+search is the manual escape hatch for when the matcher searched the wrong words and none of a line's
 `candidates` fit. Feed a chosen `fdc_id` back through
 `PUT …/nutrition/matches/{pos}`. Admin + full scope because a cache miss
 SPENDS the FDC request budget (the per-line `matches` read stays
 cache-only so members never can) — which also makes it a
 [side-effectful GET](#cross-site-gets): a cookie session with neither
 `X-Requested-With` nor a same-origin `Sec-Fetch-Site` gets `403 csrf`.
-Repeat terms are served from the search's own row, or the matcher's when that
-is newer (above), with no request.
 Which cached answers list which food is an index (migration 016,
 `fdc_search_cache_foods`, kept by triggers on every write of the cache and
 backfilled from the answers already cached when the migration runs), so a

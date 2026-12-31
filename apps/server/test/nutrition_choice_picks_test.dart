@@ -1,8 +1,7 @@
-// The picks (docs/mockups/choice-picks.html, approved 2026-12-30): a line that
-// offers a choice of foods and is left out of the label for its name lists the
-// foods it names, each with the USDA food it would count as (`choice`). When it
-// is sent: `_choiceOf` (nutrition_handlers.dart). How the names are cut:
-// [choiceFoodsOf]. Where a search by hand is kept: [handSearchKey].
+// The picks (docs/mockups/choice-picks.html, approved 2026-12-30): `choice` on
+// a line of the matches GET. When it is sent and what it holds: `_choiceOf`
+// (nutrition_handlers.dart). How the names are cut: [choiceFoodsOf]. Where a
+// search by hand is kept: [handSearchKey].
 //
 // Real lines of the re-written ATK files and of NYT Cooking recipes, by title,
 // on the recorded USDA answers (FixtureProvider); the figures expected are

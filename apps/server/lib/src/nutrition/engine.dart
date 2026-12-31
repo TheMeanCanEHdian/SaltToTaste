@@ -24760,9 +24760,17 @@ applyRecipeToOthers(
 
 /// The key the answer of a search by hand for [query] is stored under: a shelf
 /// of its own in the search cache. No line finds an answer there by its name —
-/// a line's name never holds a colon ([normalizeItem]) — so a search a person
-/// makes, saved or not, never gives a line a food. Its foods are still found
-/// by id ([knownFood]): their calories, and a save with no request.
+/// a line's name never holds a colon ([normalizeItem]) — so a search alone
+/// gives no line a food: a person has to save one.
+///
+/// Its foods are still found by id ([knownFood]): their calories, a save with
+/// no request, and the figures of a food a line already stands on, or of its
+/// nutrient record ([nutrientSiblings]), where that record itself is not
+/// stored. So one kind of line can count again after a search by hand: one
+/// held for want of a record ([noRecordHolds]). Storing an answer that lists
+/// the record re-opens the line ([_unholdOn]); the next compute reads the hold
+/// again ([_rereadsHold]) and can count the line, on the food decided for it or
+/// on the app's own match, where the hit gives all that its grams need.
 String handSearchKey(String query) => 'hand:$query';
 
 /// What a hand search of [query] shows without asking: its own row or the
@@ -24790,8 +24798,9 @@ Future<List<FdcCandidate>> _cachedSearch(
   bool byHand = false,
 }) async {
   // [fresh]: a person asked for a live answer — skip the cache and replace
-  // the stored row; a line's own, so the next compute sees the newer answer
-  // too.
+  // the stored row (but see the guard below). A line's own search replaces
+  // the row the line reads, so the next compute sees the newer answer too; a
+  // search by hand replaces its own row, which no compute looks a line up by.
   final cached = fresh
       ? null
       : byHand
@@ -24805,9 +24814,13 @@ Future<List<FdcCandidate>> _cachedSearch(
   }
   final results = await provider.search(query);
   // A live answer with NO hits must not evict a stored one that had some:
-  // the cache never expires and an empty row is a hit, so one no-hits reply
-  // would blank every line with this item — and the compute path — for
-  // good. (A provider error already throws before this write; this is the
+  // the cache never expires and an empty row is a hit. In the row a line
+  // reads, one no-hits reply would blank every line with this item — and the
+  // compute path — for good. In a search by hand's own row it would be the
+  // newer of the two ([handSearchEntry]): the next search by hand that is not
+  // [fresh] would show no food, the plain row's hidden behind it, and the
+  // foods the row held would no longer be found there by id ([knownFood]).
+  // (A provider error already throws before this write; this is the
   // 200-with-no-foods case.) The caller still gets the live answer.
   final key = byHand ? handSearchKey(query) : query;
   if (fresh && results.isEmpty) {
