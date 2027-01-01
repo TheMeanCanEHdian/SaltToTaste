@@ -119,7 +119,10 @@ cd apps/server && dart run salt_server:recover --data-dir=.data
 cd apps/server && dart_frog dev               # needs a real TTY (hot-reload key listener);
                                               # headless: dart_frog build && DATA_DIR=.data dart build/bin/server.dart
                                               # (dart_frog build copies apps/server/.data into build/.data, which the
-                                              #  server started this way does not read: delete that copy after each build)
+                                              #  server started this way does not read: delete that copy after each build.
+                                              #  Before that it copies the whole of apps/server, .data included, into a new
+                                              #  folder under the system temp folder and never deletes it: give each build
+                                              #  a new temp folder of its own (mkdir it first), TMPDIR=<folder> dart_frog build, and delete it too)
 
 # App against the server — prefer SAME-ORIGIN (auth cookies flow; matches prod):
 cd apps/app && flutter build web --release --no-web-resources-cdn && rm -rf ../server/public && cp -r build/web ../server/public
