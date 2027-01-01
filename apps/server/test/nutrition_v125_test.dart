@@ -786,6 +786,10 @@ void main() {
     });
   });
 
+  // The timeout at the group's end: all but one of its tests start a Dart
+  // VM, and one of them, which takes about a second by itself, met
+  // package:test's 30 s inside full runs (docs/IMPLEMENTATION.md, the entries
+  // of 2026-12-29 and 2026-12-31).
   group('tool/gen_panel_fills.dart — run as a subprocess on the committed '
       'mini input (test/fixtures/panel_fills/: three real table lines in '
       'DESCENDING own order, their raws verbatim)', () {
@@ -1273,8 +1277,9 @@ void main() {
         );
       },
     );
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
+  // The timeout: as the group above.
   group('tool/fdc_merge_numbers.dart — the shared loop’s new refusals and '
       'the no-value check (R0), run as a subprocess', () {
     late Directory temp;
@@ -1367,5 +1372,5 @@ void main() {
         'refused: --raw-dir needs a value\n',
       );
     });
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

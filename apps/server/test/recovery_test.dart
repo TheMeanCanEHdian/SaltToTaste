@@ -124,6 +124,9 @@ void main() {
       addTearDown(after.dispose);
       expect(after.select('PRAGMA user_version').first.columnAt(0), behind);
     },
+    // As the first subprocess group of nutrition_v125_test.dart: the test
+    // starts a Dart VM.
+    timeout: const Timeout(Duration(minutes: 2)),
   );
 
   group('issueRecoveryCode / checkRecoveryCode', () {

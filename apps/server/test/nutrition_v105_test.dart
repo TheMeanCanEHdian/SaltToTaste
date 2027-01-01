@@ -287,7 +287,8 @@ void u2() {
 /// U3 (MED; S6, O5): v104 U10's class on a sibling caller —
 /// applyRecipeToOthers called [derivedFor] per reached TARGET with no
 /// `references:`, so the child was decoded and rescanned once per target
-/// (3 parents × 400 lines: 1,220 decodes, 13.95 s, over the backstop).
+/// (3 parents × 400 lines: 1,220 decodes, 13.95 s, over the backstop of
+/// the time, 10 s).
 /// v105: the request's one memo. STATED synthesized cap shape (the Opus O5
 /// probe): 0972 Basic Double-Crust Pie Dough re-lined with its own real
 /// lines to 400 and 120 × 10,000-char steps of its own step 1, stored under

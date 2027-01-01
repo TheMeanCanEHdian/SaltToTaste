@@ -25,7 +25,6 @@ import 'package:test/test.dart';
 
 import '../routes/api/v1/admin/logs.dart' as logs_route;
 import '../routes/api/v1/auth/login.dart' as login_route;
-import 'support/cost_bounds.dart' show backstopMs;
 import 'support/dual_stack_bind.dart';
 
 /// The shipped web app is NOT served by the middleware chain.
@@ -1509,7 +1508,9 @@ void main() {
       expect(staticJoin('/r', segments).length, 2 + 200000 * 2);
       // THE KILL. Measured (fix109): this join 3–7 ms; v108's quadratic one
       // 10,165 ms (its mutant, killed here) — the bound is 70× the former.
-      expect(sw.elapsedMilliseconds, lessThan(backstopMs ~/ 20));
+      // A number of its own (2027-01-01), as the one below: a kill must not
+      // grow with the cost tests' backstop, which it was a part of.
+      expect(sw.elapsedMilliseconds, lessThan(500));
       // The cap at the bound: 2,048 one-character segments (4,095
       // characters — v111 Y7: the most a request reaching the join holds
       // is 4,096, `maxRequestPathLength`) 1,000 times. Measured: 41 ms
@@ -1520,7 +1521,7 @@ void main() {
       for (var i = 0; i < 1000; i++) {
         staticJoin('/r', longest);
       }
-      expect(sw.elapsedMilliseconds, lessThan(backstopMs ~/ 10));
+      expect(sw.elapsedMilliseconds, lessThan(1000));
       // The POSIX rule by value: an empty part skipped, a `/` part resets.
       expect(staticJoin('/r', ['a', '', '/b/', 'c']), '/b/c');
       expect(staticJoin('/r/', ['a']), '/r/a');

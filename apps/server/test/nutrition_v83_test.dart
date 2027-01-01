@@ -632,8 +632,11 @@ void main() {
       // RULE C at the editor caps (closer 4, verify4 D1): a typed row's term
       // is the line's own weigh WITHOUT the recipe's step readers — with them
       // each typed row paid `skinDiscarded`'s scans of the memoized skin
-      // sentences again (uncounted, so the clock is this pin's kill: the TRUE
-      // shape's GET 12.5 s, over the backstop). STATED synthesized cost inputs
+      // sentences again (uncounted then, so the clock was this pin's kill:
+      // the TRUE shape's GET 12.5 s, over the backstop of the time, 10 s;
+      // since v98 the answer is kept per item text, so 400 like rows cost
+      // one scan a step index, each counted, `skinScans` below). STATED
+      // synthesized cost inputs
       // (the house's cap-shape exception, nutrition_v82_test `costShapes`):
       // 0637|0's real line × 400 under 120 steps × 10,000 characters of a real
       // 0637 sentence — TRUE "Using fingers and shears, peel skin off chicken,
@@ -649,7 +652,8 @@ void main() {
       // 4325a3d, 4,474 / 4,340 here, 12,513 / 12,563 with `recipe:`; QUIET
       // 344 / 336 at 4325a3d, 370 / 361 here (the arm's 400 weighs, no step
       // reader). The counts are base's exactly (count-pinned: the clock is
-      // the backstop, never the kill — except for the uncounted scans above).
+      // the backstop, never the kill; the scans above are counted too, since
+      // v98).
       Map<String, int> capCounts(int indexes, int sentences, int words) => {
         // Each memo family once per index: the cap recipe's. (Before v134 the
         // TRUE shape's first GET also built 0637's, through its reached row's

@@ -296,6 +296,8 @@ void main() {
     });
   });
 
+  // The timeout at the group's end: as in nutrition_v125_test.dart, its first
+  // subprocess group.
   group('R2 (b) tool/fdc_merge_numbers.dart — a thin loop, run as a '
       'subprocess', () {
     late Directory temp;
@@ -632,7 +634,7 @@ void main() {
       );
       expect(run.stdout, contains('rows merged: 3\n'));
     });
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   group(
     'R3 the map: sugars [269, 269.3] on whole corpus recipes',

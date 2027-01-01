@@ -21867,9 +21867,11 @@ symbols, grep commands and hit counts — never a line number.)**
   validators for the 200,000-segment path and the 4,097 reset spelling (a
   path under the bound > 0), each answering as bare (status, type, body, no
   ETag); (ii) `staticJoin` of 200,000 segments under `backstopMs / 20`
-  (measured 3–7 ms; the quadratic join 10,165 ms — the kill), 2,048 segments
-  × 1,000 under `backstopMs / 10` (41 ms; the quadratic 449 ms: the cap at
-  the bound, NOT a separator), the POSIX rule by value; (iii) exactly 4,096
+  (500 ms; since 2027-01-01 a number of its own, as the next one; measured
+  3–7 ms; the quadratic join 10,165 ms — the kill), 2,048 segments × 1,000
+  under `backstopMs / 10` (1,000 ms; measured 41 ms; the quadratic 449 ms:
+  the cap at the bound, NOT a separator), the POSIX rule by value; (iii)
+  exactly 4,096
   characters → 200 + the ETag, 4,097 → bare's 200, no ETag. Mutants (value):
   the guard removed (calls 1 for 0), the join quadratic again (10,165 ms for
   < 500), `>=` for `>` (no ETag at 4,096). (Corrected 2026-11-14, v110 X1: the

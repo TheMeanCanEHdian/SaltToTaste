@@ -1,6 +1,6 @@
 // The per-family count bounds of RULE C (Run 056 I4/O20): what every
 // cost pin checks its stepIndexCounts against, shared by the v25 and v26
-// cost files so no pin there is a clock alone.
+// cost files so no pin there on backstopMs is a clock alone.
 import 'dart:math';
 
 import 'package:salt_server/src/nutrition/engine.dart';
@@ -8,17 +8,27 @@ import 'package:salt_server/src/nutrition/matcher.dart';
 import 'package:salt_shared/salt_shared.dart';
 import 'package:test/test.dart';
 
-/// Every RULE C clock: a backstop, never the kill (count pins kill) — at
-/// least 5× the slowest path the tree measures (797 ms quiet, v26
-/// long-lines; Run 057 O12: brine measured 1,554 ms loaded, and a 2,000 ms
-/// bound failed on machine load alone at 2,013 and 2,702 ms).
+/// Every RULE C clock: a backstop, not the kill (count pins kill; but no
+/// count sees the fault of U6 in nutrition_v103_test.dart, 281 s by its
+/// comment) — at least 5× what the slowest clocked step takes by itself.
 ///
-/// 2026-12-31: no longer 5× on the development machine. Alone, the
-/// apply-to-all of nutrition_v28_rule_c_test.dart at the caps took 7.9 to
-/// 10.7 s there, and full runs trip this bound on elapsed time alone
-/// (docs/KNOWN-GAPS.md, section 3, the `picks` line on the time limits).
-/// The bound is unchanged.
-const backstopMs = 10000;
+/// 60 s since 2027-01-01; 10 s before, from v27, when the slowest path
+/// measured 797 ms on a quiet machine. The slowest step today, the
+/// apply-to-all over 20 cap recipes of nutrition_v28_rule_c_test.dart,
+/// takes 7.9 to 8.7 s by itself (12.6 s while another session's tests
+/// ran) and took 9.6 to 12.4 s inside five full runs of the suite, on
+/// 2026-12-31 and 2027-01-01. The same step took 1.7 s at v28, timed on
+/// 2027-01-01: it grew with the matcher. What a clock at 60 s no longer
+/// sees, and how the step was timed: docs/KNOWN-GAPS.md, section 3, the
+/// `rebase` line on the time limits.
+///
+/// package:test's 30 s, for a test with no `timeout:` of its own or of
+/// its group, is a timer: it fires only once the test waits for an event
+/// (a subprocess, a socket, a delay), and then at once if overdue. The
+/// cost tests' acts wait for none: six tests of
+/// nutrition_v26_cost_test.dart with no timeout took 58 to 66 s in each of
+/// two full runs on 2027-01-01 and passed.
+const backstopMs = 60000;
 
 /// The most each counted family may derive on [r]: once per recipe, per
 /// head, per step, per sentence, per line, per mention. An unknown family
