@@ -12,6 +12,12 @@ import 'package:test/test.dart';
 /// least 5× the slowest path the tree measures (797 ms quiet, v26
 /// long-lines; Run 057 O12: brine measured 1,554 ms loaded, and a 2,000 ms
 /// bound failed on machine load alone at 2,013 and 2,702 ms).
+///
+/// 2026-12-31: no longer 5× on the development machine. Alone, the
+/// apply-to-all of nutrition_v28_rule_c_test.dart at the caps took 7.9 to
+/// 10.7 s there, and full runs trip this bound on elapsed time alone
+/// (docs/KNOWN-GAPS.md, section 3, the `picks` line on the time limits).
+/// The bound is unchanged.
 const backstopMs = 10000;
 
 /// The most each counted family may derive on [r]: once per recipe, per
