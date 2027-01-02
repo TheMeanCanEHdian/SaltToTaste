@@ -15,9 +15,11 @@
 # /data MUST be a local filesystem (SQLite WAL is unsafe on NFS/SMB).
 
 # ---- Stage 1: Flutter web build --------------------------------------
-# No published image carries Flutter 3.50.1 (ghcr.io/cirruslabs/flutter stops
-# at 3.44.0), so this stage installs the SDK itself: the release tag, checked
-# against the release's commit. A clone works on amd64 and arm64 alike.
+# ghcr.io/cirruslabs/flutter, the image this stage started from before, had
+# no 3.50.1 tag on 2027-01-01 (newest numbered tag seen: 3.44.0; no other
+# publisher was looked at), so this stage installs the SDK itself: the release
+# tag, checked against the release's commit. By the SDK's own scripts a clone
+# serves amd64 and arm64 alike; arm64 was not built when this was written.
 FROM debian:bookworm-slim AS web
 ARG FLUTTER_VERSION=3.50.1
 ARG FLUTTER_COMMIT=ae9b586f34a8443573f82ef57c3bf914a908cbf7
