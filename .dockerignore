@@ -2,6 +2,7 @@
 .git
 .claude
 .diag
+.review
 .dart_tool
 **/.dart_tool
 **/build

@@ -19,6 +19,9 @@ apps/server/.build_inputs
 .claude/
 # The local archive of diagnostic kits (no slash: a link of this name is ignored too)
 .diag
+# The review server of the Jaspr move (docs/JASPR.md, from chunk F3): a second checkout and
+# copies of the library. Never committed; nothing backs it up.
+.review
 
 # macOS Finder metadata
 .DS_Store
