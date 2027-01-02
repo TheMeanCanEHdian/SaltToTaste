@@ -89,7 +89,7 @@ void main() {
             Uri.parse('http://127.0.0.1:${server.port}/probe'),
           );
           final resp = await req.close();
-          return utf8.decoder.bind(resp).join();
+          return await utf8.decoder.bind(resp).join();
         } finally {
           client.close();
         }

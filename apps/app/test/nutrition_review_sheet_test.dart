@@ -28,8 +28,8 @@ void expectRawSent(NutritionState state, int position, String? raw) => expect(
 
 /// Seeds match state and never touches the network.
 class _SeededCubit extends NutritionCubit {
-  _SeededCubit(NutritionState s, {String? section})
-    : super(NutritionRepository(Dio()), 'slug', section: section) {
+  _SeededCubit(NutritionState s, {super.section})
+    : super(NutritionRepository(Dio()), 'slug') {
     emit(s);
   }
 

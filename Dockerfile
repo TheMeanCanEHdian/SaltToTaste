@@ -15,8 +15,21 @@
 # /data MUST be a local filesystem (SQLite WAL is unsafe on NFS/SMB).
 
 # ---- Stage 1: Flutter web build --------------------------------------
-# Latest cirruslabs tag on the 3.44 line (3.44.3 exists only upstream).
-FROM ghcr.io/cirruslabs/flutter:3.44.0 AS web
+# No published image carries Flutter 3.50.1 (ghcr.io/cirruslabs/flutter stops
+# at 3.44.0), so this stage installs the SDK itself: the release tag, checked
+# against the release's commit. A clone works on amd64 and arm64 alike.
+FROM debian:bookworm-slim AS web
+ARG FLUTTER_VERSION=3.50.1
+ARG FLUTTER_COMMIT=ae9b586f34a8443573f82ef57c3bf914a908cbf7
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      ca-certificates curl git unzip xz-utils && \
+    rm -rf /var/lib/apt/lists/* && \
+    git clone --depth 1 --branch "${FLUTTER_VERSION}" \
+      https://github.com/flutter/flutter.git /opt/flutter && \
+    test "$(git -C /opt/flutter rev-parse HEAD)" = "${FLUTTER_COMMIT}"
+ENV PATH="/opt/flutter/bin:${PATH}"
+RUN flutter --version && flutter precache --web
 WORKDIR /src
 # Pubspecs (+ lockfile) first, so `pub get` caches until a dependency
 # actually changes — editing source no longer re-resolves everything.
@@ -33,7 +46,7 @@ WORKDIR /src/apps/app
 RUN flutter build web --release --no-web-resources-cdn
 
 # ---- Stage 2: Dart Frog AOT compile ----------------------------------
-FROM dart:3.12.2 AS server
+FROM dart:3.14.0 AS server
 WORKDIR /src
 COPY pubspec.yaml pubspec.lock analysis_options.yaml ./
 COPY packages/salt_shared/pubspec.yaml packages/salt_shared/

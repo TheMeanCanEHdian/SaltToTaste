@@ -5,6 +5,19 @@
 # IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
 # invoked from the command line by running `flutter analyze`.
 
+analyzer:
+  exclude:
+    - build/**
+    - web/**
+  errors:
+    # Flutter 3.50 marks `package:flutter/material.dart` as deprecated in
+    # favour of a separate package (`material_ui`): 90 files here import it.
+    # This app is frozen for features while the frontend moves to Jaspr, so
+    # the notice is switched off instead of moving 90 files to a new package.
+    # It is the whole rule: every other deprecation notice in this app is
+    # hidden with it. Take this line out when the app's future is decided.
+    deprecated_member_use: ignore
+
 # The following line activates a set of recommended lints for Flutter apps,
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
