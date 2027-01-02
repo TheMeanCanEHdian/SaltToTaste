@@ -76,6 +76,16 @@ decision deviates from the plan).
   recipe has, and a weakness in our own tests while the app is right, are a
   one-line note there — not a fix, and not another review round. Check it
   before fixing a review finding; delete a line when it stops being true.
+- **Toolchain** — Flutter 3.50.1 / Dart 3.14.0, the version on the owner's
+  Mac on 2027-01-01. `.github/workflows/ci.yml` (`flutter-version`) and the
+  `Dockerfile` (the Flutter tag with its commit, and the `dart:` image, which
+  is the Dart inside that Flutter) name it; `pubspec.lock` does not name it
+  but is committed exactly as that Flutter's `flutter pub get` writes it. All
+  three and the local Flutter move together, in one commit, after the owner's
+  yes. After a move, look up `_robotoUrl` in the new Flutter's own source
+  (`engine/src/flutter/lib/web_ui/lib/src/engine/canvaskit/fonts.dart` and
+  `.../skwasm/skwasm_impl/font_collection.dart`) and compare its path with
+  the file under `apps/app/web/fallback-fonts/`; no test notices a change.
 - Roles: admin = full access; member = read + personal features. Auth: opaque
   session tokens (HttpOnly cookie on web, bearer elsewhere) + per-user PATs
   scoped `read`/`full` (effective permission = role ∩ scope).
